@@ -54,7 +54,7 @@ export function http(options,client,conversation){
         return await t.handleRequest(req,res,corps)
       }
       let resultat
-      if(pathname==='/outil') resultat=await client.callTool(corps)
+      if(pathname==='/outil') resultat=await client.callTool(corps,undefined,{timeout:130000})
       else if(pathname==='/conversation'&&conversation) resultat=await conversation(corps)
       else return res.writeHead(404).end()
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(resultat))

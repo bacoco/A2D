@@ -29,7 +29,7 @@ async function capturer({surfaceId,reperes}){
     await rm(dir,{recursive:true,force:true})
   }
 }
-const options={coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+const options={cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const client=await clientLocal(options)

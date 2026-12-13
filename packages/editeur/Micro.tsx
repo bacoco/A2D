@@ -1,4 +1,91 @@
+import {useEffect,useRef,useState} from 'react'
+import {appeler} from '../rendu/direct'
+
+const maintenant=()=>performance.timeOrigin+performance.now()
 export function Micro(){
-  const surface=new URLSearchParams(location.search).get('surface')||'ecran'
-  return <section className="micro"><h1>Micro · {surface}</h1><p>Enregistrement indisponible</p></section>
+  const surfaceId=new URLSearchParams(location.search).get('surface')||'ecran'
+  const [etat,indiquer]=useState('Prêt')
+  const [texte,afficher]=useState('')
+  const [secondes,duree]=useState(0)
+  const [niveau,mesurer]=useState(0)
+  const quitter=useRef<(annuler:boolean)=>void>(()=>{})
+  useEffect(()=>{
+    const fermer=()=>quitter.current(true)
+    window.addEventListener('pagehide',fermer)
+    return ()=>{window.removeEventListener('pagehide',fermer);fermer()}
+  },[])
+  async function lancer(){
+    indiquer('Ouverture')
+    afficher('')
+    let flux:MediaStream|undefined,ctx:AudioContext|undefined,prise:string|undefined
+    let timer:number|undefined
+    const liberer=()=>{
+      clearInterval(timer)
+      flux?.getTracks().forEach(t=>t.stop())
+      void ctx?.close()
+      mesurer(0)
+    }
+    const abandonner=async()=>{
+      if(prise)await appeler('abandonner_prise',{surfaceId,prise}).catch(()=>{})
+    }
+    try{
+      flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+      ctx=new AudioContext()
+      const analyse=ctx.createAnalyser()
+      ctx.createMediaStreamSource(flux).connect(analyse)
+      const valeurs=new Uint8Array(analyse.fftSize)
+      const type=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))
+      if(!type)throw Error('Format audio incompatible.')
+      const rec=new MediaRecorder(flux,{mimeType:type})
+      const blocs:Blob[]=[]
+      rec.ondataavailable=e=>blocs.push(e.data)
+      const debut=maintenant()
+      rec.start(1000)
+      prise=(await appeler('demarrer_prise',{surfaceId,debut,type})).prise
+      const ref={surfaceId,prise}
+      const suivre=()=>{
+        duree(Math.floor((maintenant()-debut)/1000))
+        analyse.getByteTimeDomainData(valeurs)
+        mesurer(Math.max(...valeurs)-Math.min(...valeurs))
+      }
+      suivre()
+      timer=window.setInterval(suivre,100)
+      quitter.current=annuler=>{
+        quitter.current=()=>{}
+        const fin=maintenant()
+        indiquer(annuler?'Abandon':'Transcription')
+        const abandon=annuler?abandonner():undefined
+        rec.onstop=async()=>{
+          try{
+            if(annuler){await abandon;return}
+            const fichier=new Blob(blocs,{type})
+            for(let i=0;i<fichier.size;i+=120000){
+              const octets=new Uint8Array(await fichier.slice(i,i+120000).arrayBuffer())
+              const data=btoa(Array.from(octets,x=>String.fromCharCode(x)).join(''))
+              await appeler('ajouter_audio',{...ref,index:i/120000,data})
+            }
+            const resultat=await appeler('terminer_prise',{...ref,fin})
+            afficher(resultat.texte)
+          }catch(e){await abandonner();afficher(String(e))}
+          finally{indiquer('Prêt')}
+        }
+        if(rec.state==='inactive')void rec.onstop(new Event('stop'))
+        else rec.stop()
+        liberer()
+      }
+      rec.onerror=()=>{quitter.current(true);afficher('Micro interrompu.')}
+      flux.getAudioTracks()[0].onended=()=>quitter.current(true)
+      indiquer('Enregistrement')
+    }catch(e){liberer();await abandonner();indiquer('Prêt');afficher('Micro indisponible. '+String(e))}
+  }
+  const actif=etat==='Enregistrement'
+  return <section className="micro">
+    <h1>Micro · {surfaceId}</h1>
+    <p role="status">{etat} {actif&&secondes+' s'}</p>
+    <button className="prise" disabled={!actif&&etat!=='Prêt'} aria-pressed={actif}
+      onClick={()=>actif?quitter.current(false):lancer()}>{actif?'Arrêter et envoyer':'Enregistrer'}</button>
+    {actif&&<><meter aria-label="Niveau" max="255" value={niveau}/><button onClick={()=>quitter.current(true)}>Abandonner</button></>}
+    <p>À l’arrêt, le serveur envoie le son à Albert pour transcription.</p>
+    <output>{texte}</output>
+  </section>
 }

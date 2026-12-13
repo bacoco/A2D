@@ -1,3 +1,4 @@
+import {voix} from './voix.mjs'
 import {partage} from './partage.mjs'
 import {z} from 'zod'
 import {McpServer,ResourceTemplate} from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -42,6 +43,7 @@ export function serveurMcp(options){
       }
     })
   }
+  voix(outil,options,chaine)
   partage(outil,options,chaine)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>coeur.appliquer(nom,a))

@@ -1,0 +1,10 @@
+Micro · ecran
+
+Enregistrement 0 s
+
+Arrêter et envoyer
+Abandonner
+
+À l’arrêt, le serveur envoie le son à Albert pour transcription.
+Amplitude 108
+Micro simulé par fichier, Albert réel Renomme ce titre.Déplace ce bouton.

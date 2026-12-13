@@ -4,7 +4,7 @@ import {Surfaces} from './Surfaces'
 import type {Catalog} from '@a2ui/web_core'
 
 export async function appeler(name:string,args:object){
-  const rep=await fetch('/outil',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
+  const rep=await fetch('/outil',{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
   if(!rep.ok)throw Error('Outil indisponible')
   const r=await rep.json()
   if(r.isError)throw Error(r.content[0].text)
