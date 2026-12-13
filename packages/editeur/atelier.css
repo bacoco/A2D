@@ -31,3 +31,5 @@
 .fenetres button{padding:.35rem .65rem;color:#000091;border:1px solid #cacafb;font-size:.9rem}
 .micro{text-align:center;padding:1.75rem}
 .micro h1{font-size:1.4rem}
+.scene [data-enfant].choisi{outline:2px dashed #000091}.selection{overflow-wrap:anywhere;font-size:.8rem}
+.inspecteur input[type=checkbox]{display:inline;width:auto}

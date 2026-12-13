@@ -1,0 +1,35 @@
+import {essai} from './local.mjs'
+import assert from 'node:assert/strict'
+await essai(async({appel,creer,ab,url})=>{
+  await creer()
+  await appel('retoucher',{id:'libre',proprietes:{html:'<table><tbody><tr><td>A</td></tr></tbody></table>'.repeat(2)}})
+  await ab('open',url)
+  await ab('wait','nav.outils select')
+  await ab('wait','300')
+  await ab('click','nav.outils button:nth-of-type(2)')
+  await ab('wait','[data-structure=b_valider]')
+  await ab('click','[data-enfant=b_valider]')
+  assert.match(await ab('get','text','.inspecteur b'),/b_valider/)
+  await ab('click','.inspecteur input[type=checkbox]')
+  await ab('wait','400')
+  const cellule='[data-noeud=tableau] tbody tr:nth-of-type(2) td:nth-child(2)'
+  await ab('eval','document.querySelector("'+cellule+'").scrollIntoView({block:"center",behavior:"instant"})')
+  assert.match(await ab('get','text',cellule),/Justificatif/)
+  await ab('click',cellule)
+  await ab('click','.inspecteur input[type=checkbox]')
+  const s=await ab('get','text','.selection')
+  console.log(s)
+  assert.match(s,/b_valider.*tableau lignes\/1\/1/s)
+  await ab('click','main [data-enfant=o2]')
+  assert.match(await ab('get','text','.inspecteur b'),/o2/)
+  await ab('click','.inspecteur > button:first-of-type')
+  const parent=await ab('get','text','.inspecteur b')
+  assert.match(parent,/onglets/)
+  const chemins=new Set()
+  for(const n of [1,2]){
+    await ab('click','[data-noeud=libre] table:nth-of-type('+n+') td')
+    chemins.add(await ab('get','text','.selection'))
+  }
+  assert.equal(chemins.size,2)
+  console.log('Parent du deuxième onglet',parent)
+})

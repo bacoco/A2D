@@ -1,3 +1,4 @@
+import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useRef,useEffect} from 'react'
 import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
@@ -6,7 +7,14 @@ type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
 type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
 const modes=['Utiliser','Montrer','Annoter']
-export function Gestes({catalogue,afficher,action,cible,viser,surfaceId,surface,demander}:Parametres){
+export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
+  const [multiple,cumuler]=useState(false)
+  const [selection,selectionner]=useState<Cible[]>([])
+  function choisir(liste:Cible[]){
+    selectionner(liste)
+    principal(liste.at(-1)?.id)
+  }
+  function viser(id?:string){choisir(id?[{id}]:[])}
   const [mode,changer]=useState(modes[0])
   const [numeros,numeroter]=useState(false)
   const [liste,lister]=useState<ElementUI[]>([])
@@ -42,11 +50,11 @@ export function Gestes({catalogue,afficher,action,cible,viser,surfaceId,surface,
     return ()=>{actif=false}
   },[choix?.component,afficher])
   useEffect(()=>{
-    for(const el of zone.current?.querySelectorAll<HTMLElement>('[data-noeud]')??[]){
-      el.classList.toggle('choisi',actif&&el.dataset.noeud===cible)
+    for(const el of zone.current?.querySelectorAll<HTMLElement>('[data-noeud],[data-enfant]')??[]){
+      el.classList.toggle('choisi',actif&&selection.some(c=>c.id===(el.dataset.enfant??el.dataset.noeud)))
       el.draggable=mode==='Montrer'&&el.dataset.noeud!=='root'
     }
-  },[liste,cible,mode])
+  },[liste,selection,mode])
   async function faire(op:string,args:object){
     try{
       const r=await appeler(op,{surfaceId,...args})
@@ -67,7 +75,7 @@ export function Gestes({catalogue,afficher,action,cible,viser,surfaceId,surface,
     if(glisse&&glisse!==id&&p?.enfants)faire('deplacer_composant',{id:glisse,parent:p.id,position:p.enfants.filter(i=>i!==glisse).indexOf(id)})
     glisser('');inserer('')
   }
-  const identifiant=(e:React.SyntheticEvent)=>(e.target as HTMLElement).closest<HTMLElement>('[data-noeud]')?.dataset.noeud
+  const identifiant=(e:React.SyntheticEvent)=>localiser(e.target as Element)?.id
   function arbre(id:string):React.ReactNode{
     const c=liste.find(n=>n.id===id)
     return c&&<li key={id} className={insertion===id?'insertion':''}>
@@ -121,8 +129,11 @@ export function Gestes({catalogue,afficher,action,cible,viser,surfaceId,surface,
     <div className={actif?'edition':''}>
       <div key={surfaceId} ref={zone} className="scene" onClickCapture={e=>{
         if(!actif)return
-        const id=identifiant(e)
-        if(id){e.preventDefault();e.stopPropagation();viser(id)}
+        const point=localiser(e.target as Element)
+        if(!point)return
+        e.preventDefault();e.stopPropagation()
+        const reste=selection.filter(c=>c.id!==point.id||c.chemin!==point.chemin)
+        choisir(multiple||e.shiftKey||e.metaKey||e.ctrlKey?(reste.length===selection.length?[...reste,point]:reste):[point])
       }} onDoubleClickCapture={editer}
         onDragStart={e=>{const id=identifiant(e);if(id){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
         onDragOver={e=>{if(glisse){e.preventDefault();inserer(identifiant(e)??'')}}}
@@ -131,6 +142,9 @@ export function Gestes({catalogue,afficher,action,cible,viser,surfaceId,surface,
         <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
       </div>
       {actif&&<aside className="inspecteur">
+        <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple (Maj + clic)</label>
+        <ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>
+        {cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>Parent · {parent(cible)?.id}</button>}
         {choix&&<><b>{choix.component} · {choix.id}</b>
           {mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
             <div className="outils">

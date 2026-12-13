@@ -124,6 +124,6 @@ const suite=C.CONTRATS.slice(C.BASE.length).map(api=>createComponentImplementati
   <>{vues[api.name](props,()=>jetons((props as any).enfants).map(e=>buildChild(e)))}</>))
 const reperables=[...COMPOSANTS_DSFR,...suite].map(c=>{
   const Vue=c.view!
-  return {...c,view:(p:React.ComponentProps<typeof Vue>)=><div style={{display:'contents'}} data-noeud={p.node.componentId}><Vue {...p}/></div>}
+  return {...c,view:(p:React.ComponentProps<typeof Vue>)=><div style={{display:'contents'}} data-noeud={p.node.componentId} data-matrice={c===Tableau?'oui':undefined}><Vue {...p}/></div>}
 })
 export const catalogueDsfr=new Catalog(C.ID_CATALOGUE,'1.0',reperables,[],C.OPTIONS_CATALOGUE)

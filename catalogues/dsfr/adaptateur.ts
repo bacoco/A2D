@@ -1,6 +1,6 @@
 // L'ADAPTATEUR : contrat du catalogue (JSON sérialisable, déjà résolu par le moteur) → propriétés react-dsfr.
 // Fonctions pures, sans JSX : c'est la seule traduction « noms du catalogue → noms de react-dsfr ».
-import type {ChangeEvent} from 'react';
+import {createElement,type ChangeEvent} from 'react';
 import type {ButtonProps} from '@codegouvfr/react-dsfr/Button';
 import type {ButtonsGroupProps} from '@codegouvfr/react-dsfr/ButtonsGroup';
 import type {InputProps} from '@codegouvfr/react-dsfr/Input';
@@ -18,17 +18,18 @@ export const SEVERITE = {info: 'info', succes: 'success', avertissement: 'warnin
 type BoutonResolu = {libelle?: string; priorite?: keyof typeof PRIORITE; action: () => void};
 
 /** Bouton : `action` (déjà une fonction liée au composant) → `onClick`. */
-export const versBouton = (p: BoutonResolu): ButtonProps => ({
+export const versBouton = (p: BoutonResolu,id?:string): ButtonProps => ({
   children: p.libelle ?? '',
   priority: PRIORITE[p.priorite ?? 'primaire'],
   onClick: () => p.action(),
+  nativeButtonProps: {'data-enfant':id},
 });
 
 /** GroupeBoutons : les enfants Bouton du catalogue → le tableau `buttons`. */
 export const versGroupeBoutons = (p: {alignement?: keyof typeof ALIGNEMENT}, enfants: Enfant[]): ButtonsGroupProps => ({
   inlineLayoutWhen: 'always',
   alignment: ALIGNEMENT[p.alignement ?? 'gauche'],
-  buttons: enfants.map(e => versBouton(e.props as BoutonResolu)) as ButtonsGroupProps['buttons'],
+  buttons: enfants.map(e => versBouton(e.props as BoutonResolu,e.id)) as ButtonsGroupProps['buttons'],
 });
 
 /** ChampSaisie : valeur liée ↔ `nativeInputProps` ; la saisie écrit dans le modèle de données par le setter du moteur. */
@@ -47,7 +48,7 @@ export const versChampSaisie = (
 
 /** Onglets : les enfants Onglet → le tableau `tabs` ; le contenu de chaque onglet est rendu par le moteur. */
 export const versOnglets = (enfants: Enfant[], contenu: (jeton: string) => ReactNode): TabsProps.Uncontrolled => ({
-  tabs: enfants.map(e => ({label: e.props.libelle ?? '', content: contenu(e.jeton)})),
+  tabs: enfants.map(e => ({label: createElement('span',{'data-enfant':e.id},e.props.libelle ?? ''), content: contenu(e.jeton)})),
 });
 
 /** FilAriane : `segments` [{libelle, lien}] → [{label, linkProps}]. */
