@@ -2,25 +2,10 @@ import {essai} from './local.mjs'
 import assert from 'node:assert/strict'
 await essai(async({creer,ab,url,trace,appel})=>{
   await creer()
-  await ab('open',url+'/?voix&duo')
+  await ab('--init-script',process.cwd()+'/essais/atelier/veille.js','open',url+'/?voix&duo')
   await ab('wait','.prise')
-  await ab('eval',`window.ouvertures=0;window.depart=[];window.arrets=0
-    navigator.mediaDevices.getUserMedia=async()=>{
-      ouvertures++
-      await new Promise(r=>setTimeout(r,500))
-      return window.flux=new AudioContext().createMediaStreamDestination().stream
-    }
-    const debut=MediaRecorder.prototype.start,fin=MediaRecorder.prototype.stop
-    MediaRecorder.prototype.start=function(...args){depart.push(performance.now()-window.touche);return debut.apply(this,args)}
-    MediaRecorder.prototype.stop=function(){arrets++;return fin.call(this)}
-    document.addEventListener('keydown',()=>window.touche=performance.now(),true)
-    const envoyer=window.fetch
-    window.fetch=async(...args)=>{
-      if(args[1]?.body?.includes('demarrer_prise'))await new Promise(r=>setTimeout(r,550))
-      return envoyer(...args)
-    };true`)
-  assert.equal(await ab('get','count','.veille'),'1')
-  await ab('click','.veille')
+  assert.equal(await ab('get','text','.signal strong'),'Ouverture')
+  assert.equal(await ab('is','enabled','.prise'),'false')
   await ab('wait','.veille[aria-pressed=true]')
   assert.equal(await ab('eval','flux.active&&depart.length===0'),'true')
   assert.doesNotMatch(trace.join(''),/demarrer_prise/)
@@ -39,6 +24,11 @@ await essai(async({creer,ab,url,trace,appel})=>{
   assert.doesNotMatch(trace.join(''),/ajouter_audio|apercu_audio|terminer_prise/)
   await ab('click','.veille')
   assert.equal(await ab('eval','flux.active'),'false')
+  await ab('reload')
+  await ab('wait','.prise')
+  await ab('wait','800')
+  assert.equal(await ab('eval','ouvertures'),'0')
+  assert.equal(await ab('get','text','.signal strong'),'Micro coupé')
   console.log('Deux appuis, une ouverture, aucun audio transmis après abandon. Coupure vérifiée.')
   await ab('click','.veille')
   await ab('wait','.veille[aria-pressed=true]')

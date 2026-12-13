@@ -19,7 +19,7 @@ try{
     await ab('eval',`navigator.mediaDevices.getUserMedia=async()=>{
       const ctx=new AudioContext(),src=ctx.createBufferSource(),dest=ctx.createMediaStreamDestination()
       src.buffer=await ctx.decodeAudioData(Uint8Array.from(atob(window.son),c=>c.charCodeAt(0)).buffer)
-      src.connect(dest);src.start();return dest.stream
+      src.connect(dest);window.parler=()=>src.start();return dest.stream
     };true`)
     await ab('tab','new',url+'/?editeur&duo')
     await ab('set','viewport','1280','900')
@@ -28,8 +28,11 @@ try{
     assert.equal(await ab('get','attr','.prise','aria-label'),'Maintenir pour parler')
     assert.equal(await ab('get','count','.direct input'),'0')
     const centre=JSON.parse(await ab('eval','(()=>{const r=document.querySelector(".prise").getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()'))
+    await ab('click','.veille')
+    await ab('wait','.veille[aria-pressed=true]')
     await ab('mouse','move',...centre.map(String))
     await ab('mouse','down')
+    await ab('eval','parler();true')
     await ab('wait','meter')
     await ab('wait','3000')
     await ab('mouse','up')

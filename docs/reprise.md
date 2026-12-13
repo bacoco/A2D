@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Démarrage du micro · 13 décembre 2026
+
+Sur 42c81b3, la télécommande indiquait « Prêt » avant l’ouverture du micro. Elle le prépare désormais au chargement si le navigateur a déjà donné accès au périphérique. Sinon, utiliser Activer. Couper libère le micro et garde ce choix au rechargement dans la fenêtre. La synchronisation entre fenêtres utilise BroadcastChannel. L’enregistreur démarre localement avant la demande de prise au MCP. L’audio part après le relâchement.
+
+**Observé** sur un micro physique après rechargement, état Prêt et bouton Couper. **Test simulé** avec une ouverture de 700 ms et un retard MCP de 550 ms, [deux démarrages locaux](../essais/atelier/veille-instant.txt) sous 3 ms, mesurés jusqu’au retour de MediaRecorder.start. Cela ne mesure ni le premier échantillon ni le délai du modèle. **Albert réel, voix synthétique** pour la [dictée](../essais/atelier/veille-dictee.txt), les [réponses](../essais/atelier/veille-reponse.txt) et les [deux fenêtres](../essais/atelier/veille-duo.txt).
+
 ## Modifier la page et ses composants · 13 décembre 2026
 
 **Lu sur 74ffe52**. La page ne déclarait aucune propriété de fond. Une sélection limitait le chat à la retouche du seul élément sélectionné. Une question sans liste d’opérations pouvait apparaître comme une panne.

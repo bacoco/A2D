@@ -50,7 +50,7 @@ await essai(async({creer,ab,url,appel,trace,client})=>{
   assert.equal(await ab('is','visible','.conversation textarea'),'true')
   assert.equal((await ordre('demander_micro')).invitation,true)
   await ab('wait','[role=alert]')
-  assert.equal((await ordre('maintien')).statut,'Prêt')
+  assert.equal((await ordre('maintien')).statut,'Micro coupé')
   console.log('Discussion ouverte et repliée, invitation sans démarrage du micro.')
   await ab('eval',`navigator.mediaDevices.enumerateDevices=async()=>[]
     navigator.mediaDevices.getUserMedia=async()=>{throw Error()}
@@ -78,6 +78,8 @@ await essai(async({creer,ab,url,appel,trace,client})=>{
     const r=await client.callTool({name:'commander_telecommande',arguments:{surfaceId:'ecran',action}})
     assert.equal(r.isError,true)
   }
+  await ab('click','.veille')
+  await ab('wait','.veille[aria-pressed=true]')
   await ab('focus','.prise')
   await ab('keydown',' ')
   await ab('wait','500');console.log(await ab('get','text','.micro > .commande strong'))

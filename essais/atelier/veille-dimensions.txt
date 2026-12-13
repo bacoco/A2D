@@ -1,0 +1,10 @@
+320 380 .discussion débordement horizontal, commande dans la fenêtre [ 0, true ]
+560 310 .discussion débordement horizontal, commande dans la fenêtre [ 0, true ]
+380 620 .discussion débordement horizontal, commande dans la fenêtre [ 0, true ]
+280 460 .discussion débordement horizontal, commande dans la fenêtre [ 0, true ]
+Micro simulé lent, appui bloqué pendant la préparation, coupure sans envoi.
+Entrée choisie retrouvée.
+800 620 [aria-label=Propriétés] débordement horizontal, commande dans la fenêtre [ 0, true ]
+520 540 [aria-label=Propriétés] débordement horizontal, commande dans la fenêtre [ 0, true ]
+380 550 [aria-label=Propriétés] débordement horizontal, commande dans la fenêtre [ 0, true ]
+380 540 .inspecteur h2 débordement horizontal, commande dans la fenêtre [ 0, true ]

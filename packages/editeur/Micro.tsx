@@ -30,30 +30,49 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   const reserve=useRef<MediaStream|undefined>(undefined)
   const [chaud,signalerVeille]=useState(false)
   const generation=useRef(0)
-  const ouvrirEntree=()=>navigator.mediaDevices.getUserMedia({audio:{...(entree?{deviceId:{exact:entree}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+  const enOuverture=useRef(false)
+  const ouvrirEntree=(entree:string)=>navigator.mediaDevices.getUserMedia({audio:{...(entree?{deviceId:{exact:entree}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
   function couper(){
     generation.current++
+    enOuverture.current=false
     reserve.current?.getTracks().forEach(t=>t.stop())
     reserve.current=undefined
     signalerVeille(false)
+    demander(false)
   }
-  async function preparer(){
-    if(reserve.current){quitter.current(true);couper();return}
+  async function preparer(source=entree){
+    if(reserve.current||enOuverture.current)return
+    enOuverture.current=true
     const tour=++generation.current
     demander(true)
     signalerEntree('')
     try{
-      const flux=await ouvrirEntree()
+      const flux=await ouvrirEntree(source)
       if(tour!==generation.current){flux.getTracks().forEach(t=>t.stop());return}
+      sessionStorage.removeItem('microCoupe')
       reserve.current=flux
       flux.getAudioTracks()[0].addEventListener('ended',()=>{
-        if(reserve.current===flux){couper();signalerEntree('Micro déconnecté. Choisissez une entrée.')}
+        if(reserve.current===flux){tenu.current='';quitter.current(true);couper();signalerEntree('Micro déconnecté. Choisissez une entrée.')}
       })
       signalerVeille(true)
       void actualiser.current()
-    }catch{signalerEntree('Ouverture impossible. Vérifiez le micro et son autorisation.')}
-    finally{demander(false)}
+    }catch{if(tour===generation.current)signalerEntree('Ouverture impossible. Vérifiez le micro et son autorisation.')}
+    finally{if(tour===generation.current){enOuverture.current=false;demander(false)}}
   }
+  useEffect(()=>{
+    async function anticiper(){
+      const tour=generation.current
+      if(sessionStorage.getItem('microCoupe')||reserve.current)return
+      try{
+        const permission=await navigator.permissions.query({name:'microphone' as PermissionName})
+        if(permission.state==='granted'&&tour===generation.current)await preparer()
+      }catch{} // L'activation manuelle reste disponible.
+    }
+    void anticiper()
+    const retour=(e:PageTransitionEvent)=>{if(e.persisted)void anticiper()}
+    window.addEventListener('pageshow',retour)
+    return ()=>window.removeEventListener('pageshow',retour)
+  },[entree])
   const [disposition,disposer]=useState(()=>localStorage.getItem('presentationMicro')||'centre')
   const [erreurEntree,signalerEntree]=useState('')
   const [autorisation,demander]=useState(false)
@@ -77,6 +96,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     return ()=>{tour++;medias.removeEventListener('devicechange',lire)}
   },[])
   async function autoriser(){
+    generation.current++
     demander(true)
     signalerEntree('')
     try{
@@ -146,27 +166,21 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     session.current=''
   }
   async function lancer(){
-    if(occupe.current||etat!=='Prêt')return
+    const flux=reserve.current
+    if(!flux?.active||occupe.current||etat!=='Prêt')return
     occupe.current=true
-    let annule=false
-    quitter.current=abandon=>{
-      annule=true
-      if(!abandon)afficher('Trop tôt. Maintenez le bouton jusqu’à « Enregistrement » avant de parler.')
-    }
     inviter(false)
     memoriser([])
-    indiquer('Ouverture')
     const reponseA=question?session.current:undefined
     if(!reponseA)nouvelleDemande()
     else {deplier(false);afficher('')}
     resumer('')
-    let flux:MediaStream|undefined,ctx:AudioContext|undefined,prise:string|undefined
+    let ctx:AudioContext|undefined,prise:string|undefined
     let timer:number|undefined, enregistreur:MediaRecorder|undefined, ouverture:Promise<string>|undefined
     const liberer=()=>{
       clearInterval(timer)
       if(enregistreur?.state==='recording')enregistreur.stop()
-      if(flux&&flux===reserve.current)flux.getAudioTracks().forEach(t=>{t.enabled=true;t.onended=null})
-      else flux?.getTracks().forEach(t=>t.stop())
+      flux.getAudioTracks().forEach(t=>{t.onended=null})
       void ctx?.close()
       mesurer(0)
     }
@@ -174,16 +188,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       if(prise)await appeler('abandonner_prise',{surfaceId,prise}).catch(()=>{})
     }
     try{
-      flux=reserve.current??await ouvrirEntree()
-      if(annule)throw Error('Prise annulée.')
-      signalerEntree('')
-      void actualiser.current()
-      ctx=new AudioContext()
-      const analyse=ctx.createAnalyser()
-      ctx.createMediaStreamSource(flux).connect(analyse)
-      analyse.fftSize=4096
-      let enveloppe=0,sonDetecte=false
-      const valeurs=new Float32Array(analyse.fftSize)
       const type=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))
       if(!type)throw Error('Format audio incompatible.')
       const rec=enregistreur=new MediaRecorder(flux,{mimeType:type})
@@ -191,6 +195,12 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       rec.ondataavailable=e=>blocs.push(e.data)
       const debut=maintenant()
       rec.start(1000)
+      ctx=new AudioContext()
+      const analyse=ctx.createAnalyser()
+      ctx.createMediaStreamSource(flux).connect(analyse)
+      analyse.fftSize=4096
+      let enveloppe=0,sonDetecte=false
+      const valeurs=new Float32Array(analyse.fftSize)
       const depart=ouverture=appeler('demarrer_prise',{surfaceId,reponseA,debut,type}).then(r=>r.prise as string)
       const chronologie=ecouter(surfaceId,depart,debut)
       let fini=false
@@ -263,13 +273,14 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       if(ouverture)prise=await ouverture.catch(()=>undefined)
       await abandonner()
       occupe.current=false;indiquer('Prêt')
-      if(!annule&&String(e).includes('a changé')){nouvelleDemande();resumer('La page a changé. Refaites la demande.')}
-      else if(!annule)afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
+      if(String(e).includes('a changé')){nouvelleDemande();resumer('La page a changé. Refaites la demande.')}
+      else afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
   }
   const actif=etat==='Enregistrement'
   const pret=etat==='Prêt'&&!autorisation
+  const statut=etat!=='Prêt'?etat:autorisation?'Ouverture':chaud?'Prêt':'Micro coupé'
   const mode='maintien'
-  usePilotage(surfaceId,{invitation,mode,statut:etat,chat,discussionDisponible:disponible},action=>{
+  usePilotage(surfaceId,{invitation,mode,statut,chat,discussionDisponible:disponible},action=>{
     if(action==='ouvrir_chat'&&disponible)deplier(true)
     else if(action==='fermer_chat')deplier(false)
     else if(action==='demander_micro'&&pret){inviter(true);window.focus()}
@@ -280,7 +291,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     }else throw Error('Commande indisponible dans cet état.')
   })
   function presser(geste:string){
-    if(!pret||tenu.current||occupe.current)return
+    if(!chaud||!pret||tenu.current||occupe.current)return
     tenu.current=geste
     void lancer()
   }
@@ -305,7 +316,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       </svg>
       <select className="entree" aria-label="Microphone" value={entree} disabled={!pret} onChange={e=>{
         if(e.target.value==='autoriser'){void autoriser();return}
+        const garder=!!reserve.current
         couper()
+        if(garder)void preparer(e.target.value)
         localStorage.setItem('microChoisi',e.target.value)
         choisir(e.target.value);signalerEntree('')
       }}>
@@ -315,15 +328,21 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         {!entrees.length&&<option value="autoriser">Autoriser l’accès pour lister les micros…</option>}
       </select>
     </div>
-    <button className="veille" aria-pressed={chaud} disabled={!chaud&&!pret} onClick={preparer}
+    <button className="veille" aria-pressed={chaud} disabled={!chaud&&!pret} onClick={()=>{
+      if(!chaud){void preparer();return}
+      sessionStorage.setItem('microCoupe','1')
+      tenu.current=''
+      quitter.current(true)
+      couper()
+    }}
       title={chaud?'Couper le micro et abandonner la prise en cours':'Garder le micro ouvert entre les prises, sans enregistrer'}>
-      {chaud?'Couper':autorisation?'Ouverture…':'Préparer'}
+      {chaud?'Couper':autorisation?'Ouverture…':'Activer'}
     </button>
     </div>
     {erreurEntree&&<p role="alert">{erreurEntree}</p>}
     {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
     <div className="commande" data-actif={actif}>
-      <button className="prise" disabled={!actif&&!pret&&etat!=='Ouverture'} aria-pressed={actif}
+      <button className="prise" disabled={!chaud||(!actif&&!pret)} aria-pressed={actif}
         aria-label={question?'Maintenir pour répondre':'Maintenir pour parler'}
         onPointerDown={e=>{if(e.button===0&&e.isPrimary&&!tenu.current){e.currentTarget.setPointerCapture(e.pointerId);presser('p'+e.pointerId)}}}
         onPointerUp={e=>{relacher('p'+e.pointerId)}} onPointerCancel={e=>relacher('p'+e.pointerId,true)}
@@ -334,13 +353,12 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         >
         <Roue niveaux={onde} active={actif}/>
       </button>
-      <div className="signal"><strong role="status">{etat}</strong>
+      <div className="signal"><strong role="status">{statut}</strong>
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}
       </div>
     </div>
-    {etat==='Ouverture'&&!texte&&<p role="status">Gardez le bouton appuyé. Attendez « Enregistrement » pour parler.</p>}
     {actif&&<button className="abandon" onClick={()=>{tenu.current='';quitter.current(true)}}>Abandonner</button>}
-    {!texte&&(pret||actif)&&<p>{actif?'Relâchez pour envoyer à Albert.':'Maintenez le micro pour parler. Relâchez pour envoyer.'}</p>}
+    {!texte&&(pret||actif)&&<p>{!chaud?'Activez le micro pour parler.':actif?'Relâchez pour envoyer à Albert.':'Maintenez le micro pour parler. Relâchez pour envoyer.'}</p>}
     <output aria-live="polite">{question&&chat?'Micro · réponse à la question en attente':texte}</output>
     {resultat&&<p role="status">{resultat}</p>}
     {question&&!chat&&<form className="precision" onSubmit={async e=>{

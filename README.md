@@ -28,7 +28,7 @@ Essayez « Ajoute un bouton jour et nuit en haut à droite ». Passez en mode **
 
 ## Choisir son micro et sa disposition
 
-Sélectionnez votre micro en haut de la télécommande. Cliquez sur **Préparer** pour le garder ouvert entre deux demandes. Le voyant système reste allumé. Appuyez pendant toute la phrase puis relâchez pour envoyer. **Couper** libère le micro. Pendant la prise, le centre du micro pulse même dans le silence. Votre voix fait courir une vague autour du cercle.
+Sélectionnez votre micro en haut de la télécommande. Si le navigateur a déjà autorisé le micro, la télécommande le prépare à l’ouverture. Sinon, cliquez sur **Activer** et autorisez le micro. Dès que **Prêt** apparaît, le micro reste ouvert entre deux demandes. Le voyant système reste allumé. Appuyez pendant toute la phrase puis relâchez pour envoyer. **Couper** libère le micro. Pendant la prise, le centre du micro pulse même dans le silence. Votre voix fait courir une vague autour du cercle.
 
 | Micro central | Console | Bandeau |
 | --- | --- | --- |

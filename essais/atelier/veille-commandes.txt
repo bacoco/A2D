@@ -1,0 +1,7 @@
+[ 214, 327, 'Justificatif de domicile', 'Justificatif de domicile', 1 ]
+Déplacement au clavier bloqué puis accepté après activation.
+Discussion ouverte et repliée, invitation sans démarrage du micro.
+Enregistrement
+Variation du diamètre en pixels, variation d’opacité, écart maximal au centre en pixels [ 4.777740478515625, 0.189963, 0.0000152587890625 ]
+Espace maintenu, envoi MCP refusé, Entrée sans effet, aucun audio transmis.
+Micro simulé. Maintien seul, abandon et arrêt de la pulsation vérifiés.
