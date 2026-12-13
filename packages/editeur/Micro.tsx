@@ -1,3 +1,4 @@
+import {ecouter} from './chronologie'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
 
@@ -39,9 +40,10 @@ export function Micro(){
       const rec=new MediaRecorder(flux,{mimeType:type})
       const blocs:Blob[]=[]
       rec.ondataavailable=e=>blocs.push(e.data)
+      prise=(await appeler('demarrer_prise',{surfaceId,debut:maintenant(),type})).prise
       const debut=maintenant()
+      const terminer=ecouter(surfaceId,prise!,debut)
       rec.start(1000)
-      prise=(await appeler('demarrer_prise',{surfaceId,debut,type})).prise
       const ref={surfaceId,prise}
       const suivre=()=>{
         duree(Math.floor((maintenant()-debut)/1000))
@@ -54,17 +56,19 @@ export function Micro(){
         quitter.current=()=>{}
         const fin=maintenant()
         indiquer(annuler?'Abandon':'Transcription')
+        const gestes=terminer(fin,annuler).then(()=>true,()=>false)
         const abandon=annuler?abandonner():undefined
         rec.onstop=async()=>{
           try{
             if(annuler){await abandon;return}
+            if(!await gestes)throw Error('Envoi des gestes impossible.')
             const fichier=new Blob(blocs,{type})
             for(let i=0;i<fichier.size;i+=120000){
               const octets=new Uint8Array(await fichier.slice(i,i+120000).arrayBuffer())
               const data=btoa(Array.from(octets,x=>String.fromCharCode(x)).join(''))
               await appeler('ajouter_audio',{...ref,index:i/120000,data})
             }
-            const resultat=await appeler('terminer_prise',{...ref,fin})
+            const resultat=await appeler('terminer_prise',{...ref,debut,fin})
             afficher(resultat.texte)
           }catch(e){await abandonner();afficher(String(e))}
           finally{indiquer('Prêt')}

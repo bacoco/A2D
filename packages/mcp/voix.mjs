@@ -14,9 +14,17 @@ export function voix(outil,options,chaine){
   outil('demarrer_prise',{...ref,debut:z.number(),type:z.enum(['audio/webm','audio/wav','audio/mp4','audio/ogg'])},'Démarrer une prise, date en millisecondes Unix.',a=>{
     const ancienne=prises.get(a.surfaceId)
     if(ancienne?.blocs&&Date.now()-ancienne.creation<1800000)throw Error('Une prise est en cours.')
-    const p={...a,creation:Date.now(),prise:randomUUID(),blocs:[],taille:0}
+    const p={...a,creation:Date.now(),prise:randomUUID(),blocs:[],taille:0,evenements:[]}
     prises.set(a.surfaceId,p)
     return {prise:p.prise}
+  })
+  outil('ajouter_gestes',{...session,evenements:z.array(z.object({
+    instant:z.number(),type:z.string(),version:z.number().int().positive(),fenetre:z.string()
+  }).passthrough())},'Ajouter les gestes horodatés de la prise.',a=>{
+    const p=trouver(a)
+    if(!p.blocs||p.envoi||a.evenements.some(e=>e.instant<p.debut))throw Error('Geste hors prise.')
+    p.evenements.push(...a.evenements)
+    return {nombre:p.evenements.length}
   })
   outil('ajouter_audio',{...session,index:z.number().int(),data:z.string().max(180000)},'Ajouter un bloc audio en base64.',a=>{
     const p=trouver(a)
@@ -32,11 +40,17 @@ export function voix(outil,options,chaine){
     prises.delete(a.surfaceId)
     return {supprime:true}
   })
-  outil('terminer_prise',{...session,fin:z.number()},'Transcrire le fichier avec Albert.',async a=>{
+  outil('terminer_prise',{...session,debut:z.number().optional(),fin:z.number()},'Transcrire le fichier avec Albert.',async a=>{
     const p=trouver(a)
     if(!p.taille||!p.blocs||p.envoi||a.fin<p.debut)throw Error('Prise non disponible.')
+    if(a.debut!==undefined){
+      if(a.debut<p.debut||a.debut>a.fin)throw Error('Horloge incohérente.')
+      p.debut=a.debut
+    }
     p.envoi=true
     p.fin=a.fin
+    p.evenements=p.evenements.filter(e=>e.instant<=p.fin).sort((a,b)=>a.instant-b.instant)
+      .map(e=>({...e,ms:Math.round(e.instant-p.debut)}))
     try{
       p.transcription=await transcrire(Buffer.concat(p.blocs),p.type,options.cle)
       return p.transcription

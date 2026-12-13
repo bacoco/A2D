@@ -1,0 +1,48 @@
+Micro · ecran
+
+Enregistrement 0 s
+
+Arrêter et envoyer
+Abandonner
+
+À l’arrêt, le serveur envoie le son à Albert pour transcription.
+Amplitude 108
+Micro simulé par fichier, Albert réel Renomme ce titre.Déplace ce bouton.
+[
+  'pointerdown', 'pointerup',
+  'click',       'selection',
+  'pointermove', 'scroll',
+  'pointerdown', 'pointerup',
+  'click',       'selection'
+] [
+  {
+    instant: 1797154119606.9001,
+    type: 'click',
+    version: 1,
+    fenetre: 'e31541fb-9a71-4050-95d8-6f8bb9cd608d',
+    largeur: 1015,
+    hauteur: 1204,
+    gauche: 0,
+    haut: 169.71875,
+    zoom: 1,
+    x: 507,
+    y: 123.28125,
+    cible: { id: 'titre', chemin: 'dom/0' },
+    ms: 1149
+  },
+  {
+    instant: 1797154121846.5,
+    type: 'click',
+    version: 1,
+    fenetre: 'e31541fb-9a71-4050-95d8-6f8bb9cd608d',
+    largeur: 1015,
+    hauteur: 1204,
+    gauche: 0,
+    haut: -229.28125,
+    zoom: 1,
+    x: 67,
+    y: 517.28125,
+    cible: { id: 'b_valider' },
+    ms: 3389
+  }
+]

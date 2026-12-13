@@ -1,0 +1,78 @@
+import {useEffect,useRef} from 'react'
+import {localiser} from './cibles'
+import {appeler} from '../rendu/direct'
+
+const canal='atelier-prise'
+export function ecouter(surfaceId:string,prise:string,debut:number){
+  const bus=new BroadcastChannel(canal)
+  const evenements:any[]=[]
+  const annoncer=()=>bus.postMessage({surfaceId,prise,debut})
+  bus.onmessage=({data})=>{
+    if(data.surfaceId!==surfaceId)return
+    if(data.demande)annoncer()
+    else if(data.prise===prise&&data.geste)evenements.push(data.geste)
+  }
+  annoncer()
+  return async(fin:number,annuler:boolean)=>{
+    bus.postMessage({surfaceId,fin})
+    await new Promise(r=>setTimeout(r,100))
+    bus.close()
+    if(annuler)return
+    const liste=evenements.filter(e=>e.instant>=debut&&e.instant<=fin).sort((a,b)=>a.instant-b.instant)
+    for(let i=0;i<liste.length;i+=8)
+      await appeler('ajouter_gestes',{surfaceId,prise,evenements:liste.slice(i,i+8)})
+  }
+}
+export function useChronologie(surfaceId:string,version:number|undefined){
+  const zone=useRef<HTMLDivElement>(null)
+  const envoyer=useRef<(type:string,detail:object)=>void>(()=>{})
+  const courant=useRef(version)
+  courant.current=version
+  useEffect(()=>{
+    const scene=zone.current!
+    const bus=new BroadcastChannel(canal)
+    let prise:string|undefined
+    const fenetre=crypto.randomUUID()
+    bus.onmessage=({data})=>{
+      if(data.surfaceId===surfaceId&&!data.demande)prise=data.prise
+    }
+    bus.postMessage({surfaceId,demande:true})
+    envoyer.current=(type,detail)=>{
+      if(!prise||!courant.current)return
+      const cadre=scene.getBoundingClientRect()
+      bus.postMessage({surfaceId,prise,geste:{fenetre,type,version:courant.current,instant:performance.timeOrigin+performance.now(),
+        largeur:cadre.width,hauteur:cadre.height,gauche:cadre.left,haut:cadre.top,zoom:devicePixelRatio*(visualViewport?.scale??1),...detail}})
+    }
+    let dernier=0
+    const geste=(e:Event)=>{
+      if(!prise)return
+      if(e.type==='pointermove'){
+        if(e.timeStamp-dernier<80)return
+        dernier=e.timeStamp
+      }
+      const cadre=scene.getBoundingClientRect()
+      if(e instanceof MouseEvent){
+        if(!(e.target instanceof Element) || !scene.contains(e.target))return
+        const cible=localiser(e.target as Element)
+        envoyer.current(e.type,{x:e.clientX-cadre.left,y:e.clientY-cadre.top,cible})
+      }else if(e.type==='scroll'){
+        const el=e.target===document?document.scrollingElement:e.target
+        if(!(el instanceof Element)||(!scene.contains(el)&&!el.contains(scene)))return
+        envoyer.current('scroll',{x:el.scrollLeft,y:el.scrollTop,cible:localiser(el)})
+      }else envoyer.current(e.type,{})
+    }
+    const types=['pointermove','pointerdown','click','dragstart','drop','pointerup']
+    types.forEach(t=>window.addEventListener(t,geste,true))
+    window.addEventListener('scroll',geste,true)
+    window.addEventListener('resize',geste)
+    visualViewport?.addEventListener('resize',geste)
+    return ()=>{
+      types.forEach(t=>window.removeEventListener(t,geste,true))
+      window.removeEventListener('scroll',geste,true)
+      window.removeEventListener('resize',geste)
+      visualViewport?.removeEventListener('resize',geste)
+      bus.close()
+    }
+  },[surfaceId])
+  return {zone,envoyer}
+}

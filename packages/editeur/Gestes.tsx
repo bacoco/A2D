@@ -1,7 +1,8 @@
+import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
 import {Calque,formes,type Note} from './Calque'
 import {localiser,type Cible} from './cibles'
-import {useCallback,useState,useRef,useEffect} from 'react'
+import {useCallback,useState,useEffect} from 'react'
 import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
 
@@ -15,7 +16,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const {etat:{selection,dessins,remarques:notes},modifier:partager}=usePartage(surfaceId,bilan?.numero,principal,afficher)
   const dessiner=(dessins:Note[])=>partager({dessins})
   const [multiple,cumuler]=useState(false)
-  function choisir(selection:Cible[]){partager({selection})}
+  function choisir(selection:Cible[]){envoyer.current("selection",{selection});partager({selection})}
   function viser(id?:string){choisir(id?[{id}]:[])}
   const [mode,changer]=useState(modes[0])
   const [numeros,numeroter]=useState(false)
@@ -25,7 +26,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const [schema,decrire]=useState<any>({})
   const [glisse,glisser]=useState('')
   const [insertion,inserer]=useState('')
-  const zone=useRef<HTMLDivElement>(null)
+  const {zone,envoyer}=useChronologie(surfaceId,bilan?.numero)
   const choix=liste.find(c=>c.id===cible)
   const parent=(id:string)=>liste.find(c=>c.enfants?.includes(id))
   const actif=mode!=='Utiliser'
@@ -151,7 +152,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         onDragEnd={()=>{inserer('');glisser('')}}>
         <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
         {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
-          ajouter={n=>{partager({dessins:[...dessins,n],selection:n.cibles})}}/>}
+          ajouter={n=>{envoyer.current("dessin",{dessin:n});partager({dessins:[...dessins,n],selection:n.cibles})}}/>}
       </div>
       {actif&&<aside className="inspecteur">
         <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple (Maj + clic)</label>
