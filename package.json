@@ -5,7 +5,11 @@
   "type": "module",
   "description": "Éditeur local de surfaces A2UI",
   "scripts": {
-    "test": "node --test essais/produit/*.test.mjs"
+    "test": "node --test essais/produit/*.test.mjs",
+    "types": "tsc --noEmit",
+    "catalogue": "node --experimental-strip-types catalogues/dsfr/generer.mjs",
+    "build": "npm run catalogue && npm run types && vite build --assetsInlineLimit 0",
+    "preview": "vite preview --host 127.0.0.1 --port 5186 --strictPort"
   },
   "dependencies": {
     "@a2ui/agent": "0.4.0",

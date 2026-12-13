@@ -1,6 +1,6 @@
 # Catalogue DSFR
 
-Le DSFR publie une cinquantaine de composants (version courante 1.15). Le catalogue les reprend par lots. Aucun n'est encore écrit.
+Le premier lot utilise le DSFR 1.14.2 de react-dsfr. Les fiches courantes dans fiches.json documentent la version publiée sur le site du DSFR. Les contraintes de montage liées aux hôtes A2UI sont expliquées dans le [rapport de jonction](../../essais/etape-0/jonction/RAPPORT.md).
 
 ## Lot 1 — écrans de gestion (essai 0b)
 
@@ -23,7 +23,7 @@ Tuile, Mise en avant, Mise en exergue, Citation, Contenu médias, Bandeau d'info
 - **Mise en page** : Grille, Colonne, Pile, Conteneur, sur la grille du DSFR.
 - **En bêta au DSFR**, marqués comme tels : En-tête connectée, Menu déroulant, Liste déroulante riche, Navigation tertiaire.
 - **Écarté** : « Téléchargement de fichier », obsolète au DSFR.
-- **`Libre`** : un fragment HTML/CSS limité à lui-même et nettoyé, pour une demande que le catalogue ne couvre pas. L'interface s'affiche ; le fragment est signalé « hors catalogue ».
+- **`Libre`** : un fragment HTML nettoyé, sans CSS fourni par le modèle, pour une demande que le catalogue ne couvre pas. L'interface s'affiche ; le fragment est signalé « hors catalogue ».
 
 ## Pour chaque composant
 

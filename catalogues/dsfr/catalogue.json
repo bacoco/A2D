@@ -1,0 +1,1467 @@
+{
+  "protocolVersion": "1.0",
+  "title": "Catalogue DSFR 1.14.2",
+  "catalogId": "https://a2dsfr.example/catalogues/dsfr/v1/catalogue.json",
+  "instructions": "Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient.",
+  "components": {
+    "Page": {
+      "type": "object",
+      "description": "Racine de l’écran : conteneur centré de largeur fixe.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Page"
+            },
+            "enfants": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common_types.json#/$defs/ComponentId",
+                    "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                  },
+                  "description": "A static list of child component IDs."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "componentId": {
+                      "$ref": "common_types.json#/$defs/ComponentId",
+                      "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "The path to the list of component property objects in the data model."
+                    }
+                  },
+                  "required": [
+                    "componentId",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+                }
+              ],
+              "description": "Les composants de la page, de haut en bas."
+            }
+          },
+          "required": [
+            "component",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Surface"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-container",
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    },
+    "Grille": {
+      "type": "object",
+      "description": "Rangée de 12 unités de large, avec gouttières. Ne contient que des Colonne.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Grille"
+            },
+            "enfants": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common_types.json#/$defs/ComponentId",
+                    "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                  },
+                  "description": "A static list of child component IDs."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "componentId": {
+                      "$ref": "common_types.json#/$defs/ComponentId",
+                      "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "The path to the list of component property objects in the data model."
+                    }
+                  },
+                  "required": [
+                    "componentId",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+                }
+              ],
+              "description": "Des Colonne uniquement."
+            }
+          },
+          "required": [
+            "component",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedChildren": [
+        "Colonne"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-grid-row",
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    },
+    "Colonne": {
+      "type": "object",
+      "description": "Colonne d’une Grille.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Colonne"
+            },
+            "largeur": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "description": "Largeur en douzièmes de la rangée (1 à 12)."
+            },
+            "enfants": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common_types.json#/$defs/ComponentId",
+                    "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                  },
+                  "description": "A static list of child component IDs."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "componentId": {
+                      "$ref": "common_types.json#/$defs/ComponentId",
+                      "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "The path to the list of component property objects in the data model."
+                    }
+                  },
+                  "required": [
+                    "componentId",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+                }
+              ],
+              "description": "Le contenu de la colonne."
+            }
+          },
+          "required": [
+            "component",
+            "largeur",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Grille"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-col",
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    },
+    "Titre": {
+      "type": "object",
+      "description": "Titre de section.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Titre"
+            },
+            "texte": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Le texte du titre."
+            },
+            "niveau": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6,
+              "description": "Niveau du titre, de 1 (le plus haut) à 6."
+            }
+          },
+          "required": [
+            "component",
+            "texte",
+            "niveau"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-h1",
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    },
+    "Texte": {
+      "type": "object",
+      "description": "Paragraphe de texte.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Texte"
+            },
+            "texte": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Le texte du paragraphe."
+            },
+            "taille": {
+              "type": "string",
+              "enum": [
+                "chapeau",
+                "normal",
+                "petit"
+              ],
+              "description": "« chapeau » pour une phrase d’introduction."
+            }
+          },
+          "required": [
+            "component",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-text",
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    },
+    "Bouton": {
+      "type": "object",
+      "description": "Bouton d’action.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Bouton"
+            },
+            "libelle": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Le texte du bouton."
+            },
+            "action": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "event": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "The name of the action to be dispatched to the agent."
+                        },
+                        "userMessage": {
+                          "$ref": "common_types.json#/$defs/DynamicString",
+                          "description": "Represents a string"
+                        },
+                        "context": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "$ref": "common_types.json#/$defs/DynamicValue",
+                            "description": "A value that can be a literal, a path, or a function call returning any type."
+                          },
+                          "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The event to dispatch to the agent."
+                    }
+                  },
+                  "required": [
+                    "event"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Triggers an agent-side event."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "functionCall": {
+                      "$ref": "common_types.json#/$defs/FunctionCall",
+                      "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                    }
+                  },
+                  "required": [
+                    "functionCall"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Executes a renderer or agent-side function."
+                }
+              ],
+              "description": "L’événement envoyé à l’agent au clic."
+            },
+            "priorite": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "tertiaire"
+              ],
+              "description": "Un seul bouton « primaire » par écran."
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "action"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-btn",
+            "react": "Button",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/bouton",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "GroupeBoutons": {
+      "type": "object",
+      "description": "Boutons alignés côte à côte. Ne contient que des Bouton.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "GroupeBoutons"
+            },
+            "enfants": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common_types.json#/$defs/ComponentId",
+                    "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                  },
+                  "description": "A static list of child component IDs."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "componentId": {
+                      "$ref": "common_types.json#/$defs/ComponentId",
+                      "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "The path to the list of component property objects in the data model."
+                    }
+                  },
+                  "required": [
+                    "componentId",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+                }
+              ],
+              "description": "Des Bouton uniquement."
+            },
+            "alignement": {
+              "type": "string",
+              "enum": [
+                "gauche",
+                "centre",
+                "droite"
+              ]
+            }
+          },
+          "required": [
+            "component",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedChildren": [
+        "Bouton"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-btns-group",
+            "react": "ButtonsGroup",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/bouton",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "ChampSaisie": {
+      "type": "object",
+      "description": "Champ de saisie d’une ligne.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ChampSaisie"
+            },
+            "libelle": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "L’intitulé du champ."
+            },
+            "valeur": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Lier au modèle de données, par exemple {\"@path\": \"/nom\"}."
+            },
+            "aide": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Texte d’aide sous l’intitulé."
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "valeur"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-input",
+            "react": "Input",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/champ-de-saisie",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Onglets": {
+      "type": "object",
+      "description": "Groupe d’onglets. Ne contient que des Onglet.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Onglets"
+            },
+            "enfants": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common_types.json#/$defs/ComponentId",
+                    "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                  },
+                  "description": "A static list of child component IDs."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "componentId": {
+                      "$ref": "common_types.json#/$defs/ComponentId",
+                      "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "The path to the list of component property objects in the data model."
+                    }
+                  },
+                  "required": [
+                    "componentId",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+                }
+              ],
+              "description": "Des Onglet uniquement."
+            }
+          },
+          "required": [
+            "component",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedChildren": [
+        "Onglet"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-tabs",
+            "react": "Tabs",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/onglet",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Onglet": {
+      "type": "object",
+      "description": "Un onglet et son contenu. Toujours dans un composant Onglets.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Onglet"
+            },
+            "libelle": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Le texte de l’onglet."
+            },
+            "enfants": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common_types.json#/$defs/ComponentId",
+                    "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                  },
+                  "description": "A static list of child component IDs."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "componentId": {
+                      "$ref": "common_types.json#/$defs/ComponentId",
+                      "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "The path to the list of component property objects in the data model."
+                    }
+                  },
+                  "required": [
+                    "componentId",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+                }
+              ],
+              "description": "Le contenu affiché quand l’onglet est choisi."
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Onglets"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-tabs__panel",
+            "react": "Tabs",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/onglet",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Tableau": {
+      "type": "object",
+      "description": "Tableau de données en lecture seule.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Tableau"
+            },
+            "titre": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "La légende du tableau."
+            },
+            "entetes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Les intitulés de colonnes."
+            },
+            "lignes": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "common_types.json#/$defs/DynamicString",
+                  "description": "Represents a string"
+                }
+              },
+              "description": "Les lignes ; chaque ligne est la liste de ses cellules."
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "entetes",
+            "lignes"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-table",
+            "react": "Table",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/tableau",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Alerte": {
+      "type": "object",
+      "description": "Message mis en avant.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Alerte"
+            },
+            "severite": {
+              "type": "string",
+              "enum": [
+                "info",
+                "succes",
+                "avertissement",
+                "erreur"
+              ]
+            },
+            "titre": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "description": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            }
+          },
+          "required": [
+            "component",
+            "severite",
+            "titre"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-alert",
+            "react": "Alert",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/alerte",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Carte": {
+      "type": "object",
+      "description": "Carte de présentation d’un contenu.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Carte"
+            },
+            "titre": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "description": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "lien": {
+              "type": "string",
+              "description": "Adresse ouverte au clic sur le titre."
+            }
+          },
+          "required": [
+            "component",
+            "titre"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-card",
+            "react": "Card",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/carte",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "FilAriane": {
+      "type": "object",
+      "description": "Fil d’Ariane.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "FilAriane"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string"
+                  },
+                  "lien": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Les pages parentes, de la plus haute à la plus proche."
+            },
+            "pageCourante": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Le nom de la page affichée."
+            }
+          },
+          "required": [
+            "component",
+            "segments",
+            "pageCourante"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-breadcrumb",
+            "react": "Breadcrumb",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/fil-d-ariane",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Libre": {
+      "type": "object",
+      "description": "Dernier recours quand aucun composant du catalogue ne convient : un fragment HTML.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Libre"
+            },
+            "html": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              ],
+              "description": "Fragment HTML. Il est nettoyé avant affichage : scripts et attributs on… sont retirés."
+            }
+          },
+          "required": [
+            "component",
+            "html"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": null,
+            "react": null,
+            "fiche": null,
+            "etat": "hors catalogue"
+          }
+        }
+      }
+    },
+    "Lien": {
+      "type": "object",
+      "description": "Accès à une ressource.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Lien"
+            },
+            "libelle": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "lien": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "lien"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-link",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/lien",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "ListeDeroulante": {
+      "type": "object",
+      "description": "Choix unique dans une liste longue.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ListeDeroulante"
+            },
+            "libelle": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "options"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-select",
+            "react": "SelectNext",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/liste-deroulante",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "CaseACocher": {
+      "type": "object",
+      "description": "Choix multiples indépendants.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "CaseACocher"
+            },
+            "libelle": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "options"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-checkbox-group",
+            "react": "Checkbox",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/case-a-cocher",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "BoutonRadio": {
+      "type": "object",
+      "description": "Choix exclusif parmi quelques options.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "BoutonRadio"
+            },
+            "libelle": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "options"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-radio-group",
+            "react": "RadioButtons",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/bouton-radio",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Badge": {
+      "type": "object",
+      "description": "État non interactif.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Badge"
+            },
+            "texte": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            },
+            "severite": {
+              "type": "string",
+              "enum": [
+                "info",
+                "success",
+                "error",
+                "warning",
+                "new"
+              ]
+            }
+          },
+          "required": [
+            "component",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-badge",
+            "react": "Badge",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/badge",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Tag": {
+      "type": "object",
+      "description": "Mot clé court.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Tag"
+            },
+            "texte": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Represents a string"
+            }
+          },
+          "required": [
+            "component",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-tag",
+            "react": "Tag",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/tag",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Pagination": {
+      "type": "object",
+      "description": "Parcourir plusieurs pages.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Pagination"
+            },
+            "nombre": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "component",
+            "nombre",
+            "page"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-pagination",
+            "react": "Pagination",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/pagination",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Pile": {
+      "type": "object",
+      "description": "Éléments espacés verticalement.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Pile"
+            },
+            "enfants": {
+              "$ref": "common_types.json#/$defs/ChildList"
+            }
+          },
+          "required": [
+            "component",
+            "enfants"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": null,
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    },
+    "Conteneur": {
+      "type": "object",
+      "description": "Centrer une section.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Conteneur"
+            },
+            "enfants": {
+              "$ref": "common_types.json#/$defs/ChildList"
+            }
+          },
+          "required": [
+            "component",
+            "enfants"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-container",
+            "react": null,
+            "fiche": null,
+            "etat": "composition"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/Page"
+        },
+        {
+          "$ref": "#/components/Grille"
+        },
+        {
+          "$ref": "#/components/Colonne"
+        },
+        {
+          "$ref": "#/components/Titre"
+        },
+        {
+          "$ref": "#/components/Texte"
+        },
+        {
+          "$ref": "#/components/Bouton"
+        },
+        {
+          "$ref": "#/components/GroupeBoutons"
+        },
+        {
+          "$ref": "#/components/ChampSaisie"
+        },
+        {
+          "$ref": "#/components/Onglets"
+        },
+        {
+          "$ref": "#/components/Onglet"
+        },
+        {
+          "$ref": "#/components/Tableau"
+        },
+        {
+          "$ref": "#/components/Alerte"
+        },
+        {
+          "$ref": "#/components/Carte"
+        },
+        {
+          "$ref": "#/components/FilAriane"
+        },
+        {
+          "$ref": "#/components/Libre"
+        },
+        {
+          "$ref": "#/components/Lien"
+        },
+        {
+          "$ref": "#/components/ListeDeroulante"
+        },
+        {
+          "$ref": "#/components/CaseACocher"
+        },
+        {
+          "$ref": "#/components/BoutonRadio"
+        },
+        {
+          "$ref": "#/components/Badge"
+        },
+        {
+          "$ref": "#/components/Tag"
+        },
+        {
+          "$ref": "#/components/Pagination"
+        },
+        {
+          "$ref": "#/components/Pile"
+        },
+        {
+          "$ref": "#/components/Conteneur"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "not": {}
+    }
+  }
+}

@@ -1,0 +1,23 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,readdirSync} from 'node:fs'
+import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}
+import {exemples,DONNEES} from '../../catalogues/dsfr/exemples.mjs'
+import {controle} from '../../catalogues/dsfr/controle.mjs'
+import {Coeur} from '../../packages/coeur/index.mjs'
+
+test('Les exemples passent dans Node et chaque contrat figure sur la planche',()=>{
+  const coeur=new Coeur(doc,controle)
+  for(const [surfaceId,composants] of Object.entries(exemples)){
+    coeur.appliquer('creer_surface',{surfaceId,composants,donnees:DONNEES})
+    assert.equal(coeur.lire(surfaceId).components.length,composants.length)
+  }
+  assert.deepEqual(new Set(exemples.planche.map(c=>c.component)),new Set(Object.keys(doc.components)))
+  assert.throws(()=>coeur.appliquer('valider',{surfaceId:'s',composants:[{id:'root',component:'Texte',texte:'Essai'}]}),/racine/)
+})
+test('Le code partagé ne nomme aucun composant ni classe du catalogue',()=>{
+  const regle=new RegExp('(?:fr-[a-z]|@codegouvfr|\\b('+Object.keys(doc.components).join('|')+')\\b)')
+  for(const f of readdirSync('packages',{recursive:true}).filter(f=>/\.[mt]?jsx?$|\.tsx?$/.test(f))){
+    assert.doesNotMatch(readFileSync('packages/'+f,'utf8'),regle,f)
+  }
+})
