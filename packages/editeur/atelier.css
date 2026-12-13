@@ -33,3 +33,4 @@
 .micro h1{font-size:1.4rem}
 .scene [data-enfant].choisi{outline:2px dashed #000091}.selection{overflow-wrap:anywhere;font-size:.8rem}
 .inspecteur input[type=checkbox]{display:inline;width:auto}
+.scene .depot>*,.scene [data-enfant].depot{box-shadow:0 -4px 0 #000091}.scene [draggable=true]{cursor:grab}

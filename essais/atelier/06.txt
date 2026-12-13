@@ -1,0 +1,8 @@
+Repère vu, ordre après dépôt [
+  'fil',    'chapeau',
+  'titre',  'alerte',
+  'grille', 'groupe',
+  'seul',   'onglets',
+  'libre'
+]
+Ordre initial retrouvé au clavier.

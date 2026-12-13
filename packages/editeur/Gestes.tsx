@@ -52,9 +52,16 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   useEffect(()=>{
     for(const el of zone.current?.querySelectorAll<HTMLElement>('[data-noeud],[data-enfant]')??[]){
       el.classList.toggle('choisi',actif&&selection.some(c=>c.id===(el.dataset.enfant??el.dataset.noeud)))
-      el.draggable=mode==='Montrer'&&el.dataset.noeud!=='root'
+      const id=el.dataset.enfant??el.dataset.noeud
+      el.classList.toggle('depot',!!insertion&&id===insertion)
+      const mobile=mode==='Montrer'&&id!=='root'
+      if(el.dataset.enfant)el.draggable=mobile
+      else for(const enfant of el.children)if(enfant instanceof HTMLElement&&!enfant.dataset.noeud){
+        if(mobile)enfant.draggable=true
+        else enfant.removeAttribute('draggable')
+      }
     }
-  },[liste,selection,mode])
+  },[liste,selection,mode,insertion])
   async function faire(op:string,args:object){
     try{
       const r=await appeler(op,{surfaceId,...args})
@@ -85,7 +92,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
             e.preventDefault();bouger(id,e.key==='ArrowUp'?-1:1)
           }
         }} onDragStart={e=>{e.dataTransfer.setData('text/plain',id);glisser(id)}}
-        onDragOver={e=>{e.preventDefault();inserer(id)}} onDrop={e=>{e.preventDefault();deposer(id)}}
+        onDragOver={e=>{e.preventDefault();inserer(id!==glisse&&parent(id)?id:'')}} onDrop={e=>{e.preventDefault();deposer(id)}}
         onDragEnd={()=>{inserer('');glisser('')}}>{c.component} · {id}</button>
       {c.enfants&&<ul>{c.enfants.map(arbre)}</ul>}
     </li>
@@ -120,6 +127,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
       {modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{changer(m);viser(undefined)}}>{m}</button>)}
       <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
+      {insertion&&<output>Avant · {insertion}</output>}
       {bilan&&<><span>v{bilan.numero} · {bilan.touches.join(', ')}</span>
         <button disabled={bilan.numero<2} onClick={()=>faire('annuler',{})}>Annuler</button></>}
     </nav>
@@ -135,8 +143,8 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         const reste=selection.filter(c=>c.id!==point.id||c.chemin!==point.chemin)
         choisir(multiple||e.shiftKey||e.metaKey||e.ctrlKey?(reste.length===selection.length?[...reste,point]:reste):[point])
       }} onDoubleClickCapture={editer}
-        onDragStart={e=>{const id=identifiant(e);if(id){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
-        onDragOver={e=>{if(glisse){e.preventDefault();inserer(identifiant(e)??'')}}}
+        onDragStart={e=>{const id=identifiant(e);if(id&&id!=='root'&&mode==='Montrer'){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
+        onDragOver={e=>{if(glisse){e.preventDefault();const id=identifiant(e);inserer(id&&id!==glisse&&parent(id)?id:'')}}}
         onDrop={e=>{if(glisse){e.preventDefault();deposer(identifiant(e)??'')}}}
         onDragEnd={()=>{inserer('');glisser('')}}>
         <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
