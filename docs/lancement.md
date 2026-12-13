@@ -19,14 +19,14 @@ The film uses a connected Claude Code session and an empty local server. To repr
 
 ```sh
 npm run build
-A2UI_PORT=5927 npm start
+A2UI_PORT=5943 npm start
 ```
 
-Leave this server running. Follow [Connect an agent](../README.md#connect-an-agent) with `http://127.0.0.1:5927/mcp` as the endpoint. Use a distinct registration name if you already have A2D connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
+Leave this server running. Follow [Connect an agent](../README.md#connect-an-agent) with `http://127.0.0.1:5943/mcp` as the endpoint. Use a distinct registration name if you already have A2D connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
 
-When the agent has created the project, check `lire_projet` for the start page ID. Open the [preview](http://127.0.0.1:5927/?editeur&duo&surface=ateliers&lang=en) and [remote](http://127.0.0.1:5927/?voix&duo&surface=ateliers&lang=en) side by side. These example URLs use the recorded ID `ateliers`. Change the port and ID if yours differ. The recording used a browser driver to open the two views. The MCP tool `piloter_page` sets the active page and mode in the project.
+When the agent has created the project, check `lire_projet` for the start page ID. Open the [preview](http://127.0.0.1:5943/?editeur&duo&surface=home&lang=en) and [remote](http://127.0.0.1:5943/?voix&duo&surface=home&lang=en) side by side. These example URLs use the recorded ID `home`. Change the port and ID if yours differ. The recording used a browser driver to open the two views. The MCP tool `piloter_page` sets the active page and mode in the project.
 
-To reproduce the exact structure without a new generation, use the [Ink Club export](../examples/ink-club.json) as the arguments to `valider_plan` on an empty revision-zero project. Call `piloter_page` with `{"active":"ateliers","mode":"Utiliser"}` and check the six destinations with `lire_parcours`. The remote’s voice and vision features require [model configuration](technique.md#model-configuration).
+To reproduce the exact structure without a new generation, use the [Ink Club export](../examples/ink-club.json) as the arguments to `valider_plan` on an empty revision-zero project. Call `piloter_page` with `{"active":"home","mode":"Utiliser"}` and check the six destinations with `lire_parcours`. Apply [the film’s theme](../examples/ink-club-theme.json) with `modifier_theme`. The remote’s voice and vision features require [model configuration](technique.md#model-configuration).
 
 ## Optional terminal launcher
 

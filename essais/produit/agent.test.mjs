@@ -31,9 +31,22 @@ test('Le README donne directement la consigne filmée dans Claude Code',async()=
   const doc=await readFile('README.md','utf8')
   const intro=doc.split('## Start a session')[0]
   const exemple=intro.match(/## Exact prompt from the video[\s\S]*?```text\n([^\n]+)\n```/)
-  assert.equal(exemple?.[1],'Use A2D MCP to build Ink Club, a printmaking app. Link four screens: workshops, date picker, sign-up form and confirmation. Show /assets/wave.jpg and /assets/wheat.jpg side by side on the first screen. Open in Run mode.')
+  assert.equal(exemple?.[1],"Use A2D MCP to build Ink Club, a printmaking workshop app. Read the design guide. Give the four linked screens an editorial layout with ivory paper, forest ink and orange accents. Use the Wave and Wheat artwork. Include a session picker, sign-up form and confirmation. Open in Run mode.")
   assert.doesNotMatch(intro,/npm run -s (claude|codex)|```sh/)
   assert.ok(intro.includes('(examples/ink-club.json)'))
+})
+
+test('Le client MCP reçoit le guide de design et peut le lire',async t=>{
+  const client=await clientLocal({doc:catalogue,coeur:new Coeur(catalogue),exemples:{},navigable,nouvellePage})
+  t.after(()=>client.close())
+  assert.match(client.getInstructions(),/lire_guide_design/)
+  const response=await client.callTool({name:'lire_guide_design',arguments:{}})
+  assert.equal(!!response.isError,false)
+  const {guidance,sources}=JSON.parse(response.content[0].text)
+  assert.match(guidance,/typographic hierarchy/)
+  assert.match(guidance,/rendered pages/)
+  assert.match(sources.Impeccable,/github\.com\/pbakaus\/impeccable/)
+  assert.match(sources.Taste,/github\.com\/Leonxlnx\/taste-skill/)
 })
 
 test('Le plan exporté de la vidéo recrée les quatre pages et leurs six liens via MCP',async t=>{
@@ -47,7 +60,7 @@ test('Le plan exporté de la vidéo recrée les quatre pages et leurs six liens 
   }
   await appel('valider_plan',plan)
   const {pages,liens}=await appel('lire_projet')
-  assert.deepEqual(pages.map(p=>p.id),['ateliers','dates','inscription','confirmation'])
+  assert.deepEqual(pages.map(p=>p.id),['home','sessions','signup','confirmation'])
   assert.equal(liens.length,6)
   assert.deepEqual(liens,plan.liens)
   for(const p of plan.pages){
@@ -55,9 +68,18 @@ test('Le plan exporté de la vidéo recrée les quatre pages et leurs six liens 
     assert.deepEqual(surface.components,p.composants)
     assert.deepEqual(surface.dataModel,p.donnees)
   }
+  const theme=JSON.parse(await readFile('examples/ink-club-theme.json','utf8'))
+  await appel('modifier_theme',theme)
+  const {styles,mode}=await appel('lire_theme')
+  assert.equal(mode,'libre')
+  assert.deepEqual(styles['*'],{light:theme.light,dark:theme.dark})
   const parcours=await appel('lire_parcours')
   assert.deepEqual(parcours.map(l=>[l.source,l.nom,l.destination]),[
-    ['ateliers','Choose a date','dates'],['dates','Back','ateliers'],['dates','Continue','inscription'],
-    ['inscription','Back','dates'],['inscription','Confirm sign-up','confirmation'],['confirmation','Back to workshops','ateliers']
+    ['home', 'Choose a session', 'sessions'],
+    ['sessions', 'Continue to sign-up', 'signup'],
+    ['sessions', 'Back', 'home'],
+    ['signup', 'Confirm booking', 'confirmation'],
+    ['signup', 'Change session', 'sessions'],
+    ['confirmation', 'Back to Ink Club', 'home']
   ])
 })

@@ -4,16 +4,16 @@
 
 Connect your agent to A2D over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
 
-[![Ink Club in A2D. Voice moves a column, Claude Code builds four linked screens, then two visual references restyle a button.](docs/media/a2d.webp)](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4)
+[![Ink Club in A2D. Voice switches the theme, Claude Code builds four linked screens, then two visual references restyle a button.](docs/media/a2d.webp)](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4)
 
-[Watch with sound · 48 seconds · 3.3 MB](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [See the actual screens](docs/media/ink-pages.webp) · [Inspect all four component trees and six links](examples/ink-club.json)
+[Watch with sound · 43 seconds](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [See the actual screens](docs/media/ink-pages.webp) · [Inspect all four component trees and six links](examples/ink-club.json)
 
 ## Exact prompt from the video
 
 Paste this into **Claude Code** with A2D already connected. The recording starts with an empty project. You can give the same brief to **Codex**.
 
 ```text
-Use A2D MCP to build Ink Club, a printmaking app. Link four screens: workshops, date picker, sign-up form and confirmation. Show /assets/wave.jpg and /assets/wheat.jpg side by side on the first screen. Open in Run mode.
+Use A2D MCP to build Ink Club, a printmaking workshop app. Read the design guide. Give the four linked screens an editorial layout with ivory paper, forest ink and orange accents. Use the Wave and Wheat artwork. Include a session picker, sign-up form and confirmation. Open in Run mode.
 ```
 
 [Set up an empty project](docs/lancement.md#start-with-an-empty-project) to follow the recording. If you have an existing project, ask your agent to preserve its pages and links before adding a new flow.
@@ -30,20 +30,20 @@ You need a desktop, Git, Node.js 24 and npm. Approve local installation or MCP p
 
 | Time | Watch for |
 | --- | --- |
-| 0:00 | Speak into the remote to switch to dark mode and move the right column to the left. |
-| 0:10 | Type the prompt above in Claude Code. Claude inspects the catalog, creates the screens through MCP and switches to Run. |
-| 0:18 | Open Pages to see the four destinations. Choose a session, fill in the form and return from confirmation. |
-| 0:29 | Select **Choose a date** in Edit. Open Chat and attach two numbered references. |
-| 0:40 | Click the restyled button. It still opens the session picker. |
+| 0:00 | Speak into the remote to switch the editorial prototype to its dark palette. |
+| 0:04 | Type the prompt above in Claude Code. Claude reads the design guide and inspects the catalog, creates the screens through MCP and switches to Run. |
+| 0:12 | Open Pages to see the four destinations. Choose a session, fill in the form and return from confirmation. |
+| 0:23 | Select **Choose a session** in Edit. Open Chat and attach two numbered references. |
+| 0:35 | Click the restyled button. It still opens the session picker. |
 
-The film uses one Claude Code session and its A2D project. The terminal and browser recordings are cropped, with click markers and shortened waits. The opening shows two later edits. We undid the column move and restored light mode before walking through the original flow.
+The film uses one Claude Code session and its A2D project. The terminal and browser recordings are cropped, with click markers and shortened waits. The opening shows a later voice edit. We paired the generated light palette with a dark palette for the recording, then switched back to light before walking through the flow.
 
 The French voice commands were synthesized locally and played into the remote’s recorder. Albert transcribed them. The captions translate them into English. The visual edit used Gemma through Albert. The session options and form illustrate a prototype. They do not reserve a place or send an email.
 
 <details>
 <summary>Compare the project before and after the reference edit</summary>
 
-![Ink Club with the original blue button and the Pages tab](docs/media/ink-pages.webp)
+![Ink Club with the original forest-green button and the Pages tab](docs/media/ink-pages.webp)
 
 ![Ink Club with the raised terracotta button and the same four destinations](docs/media/ink-finish.webp)
 
@@ -103,11 +103,11 @@ This [MCP client](examples/from-prompt.mjs) asks `preparer_plan` for titles, tex
 
 ## Use reference images
 
-In Ink Club, select **Edit**, then click **Choose a date** in the preview. Switch to **Chat → + Add → Reference images** and attach [Image 1](docs/media/shape.png) followed by [Image 2](docs/media/depth.png). Check their numbers in the [recorded chat](docs/media/ink-chat.png). Press Enter to send this instruction.
+In Ink Club, select **Edit**, then click **Choose a session** in the preview. Switch to **Chat → + Add → Reference images** and attach [Image 1](docs/media/shape.png) followed by [Image 2](docs/media/depth.png). Check their numbers in the [recorded chat](docs/media/ink-chat.png). Press Enter to send this instruction.
 
-> Style only “Choose a date”. Use Image 1 for the shape and color, Image 2 for the raised shadow. Keep its link.
+> Use Image 1 for the shape and color of “Choose a session” and Image 2 for its shadow. Keep the link. Match them with #B23B1B, a 50px radius and a 0 4px 0 #7D2A13 shadow.
 
-In this run the model scoped the change to `ateliers/b_dates`. The button acquired a terracotta fill, a 50 px corner radius and a 4 px shadow. Switching back to Run and clicking it opened the session picker. [Compare the result](docs/media/ink-finish.webp).
+The first style request was refused. The filmed retry names the values as well as the references. The model scoped the change to `home/action_0`. The button acquired a terracotta fill, a 50 px corner radius and a 4 px shadow. Switching back to Run and clicking it opened the session picker. [Compare the result](docs/media/ink-finish.webp).
 
 The remote sends the actual images with their numbers to the configured vision model. Choose up to four PNG, JPEG or WebP files, each up to 5 MiB. Use **History** to reopen them before reloading. Reattach files for later turns. Check [model settings and data handling](docs/technique.md#image-attachments) before sending sensitive material.
 
@@ -115,7 +115,9 @@ The remote sends the actual images with their numbers to the configured vision m
 
 The planning model chooses sections, artwork and links. The template renders editable components and adapts the layout to the viewport. The gallery uses two built-in public-domain works from The Met, [Hokusai’s Great Wave](https://www.metmuseum.org/art/collection/search/45434) and [Van Gogh’s Wheat Field with Cypresses](https://www.metmuseum.org/art/collection/search/436535). Chat references guide the model separately from those page assets.
 
-A2D does not load Impeccable or Taste Skill at runtime. To use a design skill installed in your agent, ask the agent to apply it when composing component trees, inspect the rendered page with `capturer` and refine the result.
+A2D advertises `lire_guide_design` in its MCP server instructions. That tool gives the agent a short design guide adapted from [Impeccable](https://github.com/pbakaus/impeccable) and [Taste](https://github.com/Leonxlnx/taste-skill). It covers composition, hierarchy, visual identity, contrast and reviewing the rendered flow. An agent with either full skill installed can also load it in its own session.
+
+Ink Club uses the catalog's editorial composition and a [custom palette](examples/ink-club-theme.json). The component catalog still supplies the interactive controls.
 
 ## Work from the remote
 

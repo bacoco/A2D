@@ -30,8 +30,10 @@
               "type": "string",
               "enum": [
                 "revue",
-                "guide"
-              ]
+                "guide",
+                "editorial"
+              ],
+              "description": "Editorial uses a two-panel layout, with artwork and an area for content and actions."
             },
             "enfants": {
               "oneOf": [

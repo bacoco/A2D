@@ -1,3 +1,4 @@
+import {designGuidance,designSources} from './design.mjs'
 import {themes} from '../themes/theme.mjs'
 import {pages} from './pages.mjs'
 import {telecommande} from './telecommande.mjs'
@@ -32,7 +33,9 @@ const ressource=(uri,messages)=>({uri,mimeType:'application/a2ui+json',text:JSON
 export function serveurMcp(options){
   const {coeur,doc,exemples,images,capturer,retour}=options
   options.contextes??=new Map()
-  const m=new McpServer({name:'a2d',version:'0.0.0'})
+  const m=new McpServer({name:'a2d',version:'0.0.0'},{
+    instructions:'Before generating or redesigning pages, call lire_guide_design. Use the requested design system and inspect the rendered result.'
+  })
   m.server.registerCapabilities({extensions:{'org.a2ui/ui':{}}})
   function outil(nom,inputSchema,description,fn,interne=false){
     m.registerTool(nom,{inputSchema,description,...(interne?{_meta:{ui:{visibility:['app']}}}:{})},async args=>{
@@ -59,6 +62,9 @@ export function serveurMcp(options){
   partage(outil,options,chaine)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>coeur.appliquer(nom,a))
+  outil('lire_guide_design',{},'Design guidance for generating or redesigning pages, adapted from Impeccable and Taste.',()=>({
+    guidance:designGuidance,sources:designSources
+  }))
   outil('lister_composants',{},'Consulter les usages.',()=>Object.entries(doc.components).map(([nom,c])=>({nom,usage:c.description})))
   outil('decrire_composant',{nom:chaine},'Lire les propriétés, contraintes et un exemple.',({nom})=>{
     if(!Object.hasOwn(doc.components,nom))throw Error('Composant inconnu')

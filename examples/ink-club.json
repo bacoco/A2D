@@ -2,215 +2,290 @@
   "revision": 0,
   "pages": [
     {
-      "id": "ateliers",
-      "nom": "Workshops",
+      "id": "home",
+      "nom": "Ink Club",
       "composants": [
         {
           "id": "root",
           "component": "Page",
+          "composition": "editorial",
           "enfants": [
+            "visuel_0",
+            "rubrique",
             "titre",
             "intro",
-            "grille",
-            "b_dates"
+            "corps",
+            "action_0"
           ]
+        },
+        {
+          "id": "rubrique",
+          "component": "Texte",
+          "taille": "petit",
+          "texte": "INK CLUB · PRINTMAKING WORKSHOP"
         },
         {
           "id": "titre",
           "component": "Titre",
-          "texte": "Ink Club — Printmaking workshops",
-          "niveau": 1
+          "niveau": 1,
+          "texte": "Carve it, ink it, pull the print."
         },
         {
           "id": "intro",
           "component": "Texte",
-          "texte": "Learn woodblock and relief printing in small hands-on sessions.",
-          "taille": "chapeau"
+          "taille": "chapeau",
+          "texte": "Small evening and weekend sessions in relief printing, from your first linocut to multi-colour editions."
         },
         {
-          "id": "grille",
-          "component": "Grille",
-          "enfants": [
-            "col_wave",
-            "col_wheat"
-          ]
-        },
-        {
-          "id": "col_wave",
-          "component": "Colonne",
-          "largeur": 6,
-          "enfants": [
-            "img_wave"
-          ]
-        },
-        {
-          "id": "col_wheat",
-          "component": "Colonne",
-          "largeur": 6,
-          "enfants": [
-            "img_wheat"
-          ]
-        },
-        {
-          "id": "img_wave",
+          "id": "visuel_0",
           "component": "ContenuMedias",
           "source": "/assets/wave.jpg",
-          "alternative": "Woodblock print of a large wave curling over boats, with a mountain behind",
-          "legende": "Wave"
+          "alternative": "Under the Wave off Kanagawa, woodblock print",
+          "legende": "Katsushika Hokusai  ·  ca. 1830–32"
         },
         {
-          "id": "img_wheat",
-          "component": "ContenuMedias",
-          "source": "/assets/wheat.jpg",
-          "alternative": "Painting of a golden wheat field with dark cypress trees under a swirling sky",
-          "legende": "Wheat"
-        },
-        {
-          "id": "b_dates",
+          "id": "action_0",
           "component": "Bouton",
-          "libelle": "Choose a date",
           "priorite": "primaire",
+          "libelle": "Choose a session",
           "action": {
             "event": {
-              "name": "choisir_date"
+              "name": "action_0"
             }
           }
+        },
+        {
+          "id": "corps",
+          "component": "Texte",
+          "texte": "Every session includes tools, inks, paper and time on the press. Bring an idea; leave with a small edition."
         }
       ],
       "donnees": {}
     },
     {
-      "id": "dates",
-      "nom": "Date picker",
+      "id": "sessions",
+      "nom": "Sessions",
       "composants": [
         {
           "id": "root",
           "component": "Page",
+          "composition": "editorial",
           "enfants": [
+            "visuel_0",
+            "rubrique",
+            "etapes",
             "titre",
-            "choix",
-            "boutons"
+            "intro",
+            "picker",
+            "note",
+            "actions"
           ]
+        },
+        {
+          "id": "rubrique",
+          "component": "Texte",
+          "taille": "petit",
+          "texte": "INK CLUB · BOOKING"
         },
         {
           "id": "titre",
           "component": "Titre",
-          "texte": "Pick a session date",
-          "niveau": 1
+          "niveau": 1,
+          "texte": "Pick your session"
         },
         {
-          "id": "choix",
+          "id": "intro",
+          "component": "Texte",
+          "taille": "chapeau",
+          "texte": "Groups of eight at most, so everyone gets time on the press."
+        },
+        {
+          "id": "visuel_0",
+          "component": "ContenuMedias",
+          "source": "/assets/wheat.jpg",
+          "alternative": "Wheat Field with Cypresses",
+          "legende": "Vincent van Gogh  ·  1889"
+        },
+        {
+          "id": "etapes",
+          "component": "IndicateurEtapes",
+          "titre": "Choose a session",
+          "etape": 1,
+          "total": 3
+        },
+        {
+          "id": "picker",
           "component": "BoutonRadio",
-          "libelle": "Available sessions",
+          "libelle": "Session",
           "options": [
-            "Saturday morning",
-            "Saturday afternoon",
-            "Sunday morning"
+            "Linocut basics · Thursday 18:30–21:30 · Beginner",
+            "Woodcut motifs · Saturday 10:00–13:00 · Beginner",
+            "Reduction print · Saturday 14:00–18:00 · Intermediate",
+            "Multi-block colour · Sunday 10:00–16:00 · Experienced"
           ]
         },
         {
-          "id": "boutons",
+          "id": "note",
+          "component": "Texte",
+          "taille": "petit",
+          "texte": "Tools, inks, paper and aprons are provided."
+        },
+        {
+          "id": "actions",
           "component": "GroupeBoutons",
           "enfants": [
-            "b_retour",
-            "b_suivant"
+            "action_0",
+            "retour"
           ]
         },
         {
-          "id": "b_retour",
+          "id": "action_0",
           "component": "Bouton",
+          "priorite": "primaire",
+          "libelle": "Continue to sign-up",
+          "action": {
+            "event": {
+              "name": "action_0"
+            }
+          }
+        },
+        {
+          "id": "retour",
+          "component": "Bouton",
+          "priorite": "tertiaire",
           "libelle": "Back",
-          "priorite": "secondaire",
           "action": {
             "event": {
               "name": "retour"
             }
           }
-        },
-        {
-          "id": "b_suivant",
-          "component": "Bouton",
-          "libelle": "Continue",
-          "priorite": "primaire",
-          "action": {
-            "event": {
-              "name": "continuer"
-            }
-          }
         }
       ],
       "donnees": {}
     },
     {
-      "id": "inscription",
-      "nom": "Sign-up form",
+      "id": "signup",
+      "nom": "Sign up",
       "composants": [
         {
           "id": "root",
           "component": "Page",
+          "composition": "editorial",
           "enfants": [
+            "visuel_0",
+            "rubrique",
+            "etapes",
             "titre",
-            "nom",
-            "courriel",
-            "boutons"
+            "intro",
+            "formulaire"
           ]
+        },
+        {
+          "id": "rubrique",
+          "component": "Texte",
+          "taille": "petit",
+          "texte": "INK CLUB · BOOKING"
         },
         {
           "id": "titre",
           "component": "Titre",
-          "texte": "Sign up",
-          "niveau": 1
+          "niveau": 1,
+          "texte": "Save your place"
+        },
+        {
+          "id": "intro",
+          "component": "Texte",
+          "taille": "chapeau",
+          "texte": "We'll email the studio address and a short preparation guide."
+        },
+        {
+          "id": "visuel_0",
+          "component": "ContenuMedias",
+          "source": "/assets/wave.jpg",
+          "alternative": "Under the Wave off Kanagawa, woodblock print",
+          "legende": "Katsushika Hokusai  ·  ca. 1830–32"
+        },
+        {
+          "id": "action_0",
+          "component": "Bouton",
+          "priorite": "primaire",
+          "libelle": "Confirm booking",
+          "action": {
+            "event": {
+              "name": "action_0"
+            }
+          }
+        },
+        {
+          "id": "etapes",
+          "component": "IndicateurEtapes",
+          "titre": "Your details",
+          "etape": 2,
+          "total": 3
+        },
+        {
+          "id": "formulaire",
+          "component": "Formulaire",
+          "titre": "Your details",
+          "enfants": [
+            "nom",
+            "email",
+            "niveau",
+            "accord",
+            "action_0",
+            "retour"
+          ]
         },
         {
           "id": "nom",
           "component": "ChampSaisie",
           "libelle": "Full name",
           "valeur": {
-            "@path": "/nom"
+            "@path": "/name"
           }
         },
         {
-          "id": "courriel",
+          "id": "email",
           "component": "ChampSaisie",
           "libelle": "Email",
+          "aide": "Format: name@example.com",
           "valeur": {
-            "@path": "/courriel"
+            "@path": "/email"
           }
         },
         {
-          "id": "boutons",
-          "component": "GroupeBoutons",
-          "enfants": [
-            "b_retour",
-            "b_envoyer"
+          "id": "niveau",
+          "component": "BoutonRadio",
+          "libelle": "Printmaking experience",
+          "options": [
+            "First time",
+            "Some experience",
+            "Regular printmaker"
           ]
         },
         {
-          "id": "b_retour",
+          "id": "accord",
+          "component": "CaseACocher",
+          "libelle": "Studio rules",
+          "options": [
+            "I agree to the studio safety guidelines"
+          ]
+        },
+        {
+          "id": "retour",
           "component": "Bouton",
-          "libelle": "Back",
-          "priorite": "secondaire",
+          "priorite": "tertiaire",
+          "libelle": "Change session",
           "action": {
             "event": {
               "name": "retour"
             }
           }
-        },
-        {
-          "id": "b_envoyer",
-          "component": "Bouton",
-          "libelle": "Confirm sign-up",
-          "priorite": "primaire",
-          "action": {
-            "event": {
-              "name": "envoyer"
-            }
-          }
         }
       ],
       "donnees": {
-        "nom": "",
-        "courriel": ""
+        "name": "",
+        "email": ""
       }
     },
     {
@@ -220,33 +295,72 @@
         {
           "id": "root",
           "component": "Page",
+          "composition": "editorial",
           "enfants": [
+            "visuel_0",
+            "rubrique",
+            "etapes",
             "titre",
-            "texte",
-            "b_accueil"
+            "intro",
+            "conseil",
+            "note",
+            "action_0"
           ]
+        },
+        {
+          "id": "rubrique",
+          "component": "Texte",
+          "taille": "petit",
+          "texte": "INK CLUB · BOOKING"
         },
         {
           "id": "titre",
           "component": "Titre",
-          "texte": "You're signed up!",
-          "niveau": 1
+          "niveau": 1,
+          "texte": "You're on the press list."
         },
         {
-          "id": "texte",
+          "id": "intro",
           "component": "Texte",
-          "texte": "See you at the print studio. Bring an apron."
+          "taille": "chapeau",
+          "texte": "Your place is reserved. A confirmation email is on its way."
         },
         {
-          "id": "b_accueil",
+          "id": "visuel_0",
+          "component": "ContenuMedias",
+          "source": "/assets/wheat.jpg",
+          "alternative": "Wheat Field with Cypresses",
+          "legende": "Vincent van Gogh  ·  1889"
+        },
+        {
+          "id": "action_0",
           "component": "Bouton",
-          "libelle": "Back to workshops",
           "priorite": "secondaire",
+          "libelle": "Back to Ink Club",
           "action": {
             "event": {
-              "name": "accueil"
+              "name": "action_0"
             }
           }
+        },
+        {
+          "id": "etapes",
+          "component": "IndicateurEtapes",
+          "titre": "Booking confirmed",
+          "etape": 3,
+          "total": 3
+        },
+        {
+          "id": "conseil",
+          "component": "MiseEnAvant",
+          "titre": "Before you come",
+          "texte": "Wear clothes that can meet a little ink, and bring a sketch or photo you'd like to carve."
+        },
+        {
+          "id": "note",
+          "component": "Texte",
+          "taille": "petit",
+          "texte": "Need to change your session? Reply to the confirmation email."
         }
       ],
       "donnees": {}
@@ -254,34 +368,34 @@
   ],
   "liens": [
     {
-      "source": "ateliers",
-      "element": "b_dates",
-      "destination": "dates"
+      "source": "home",
+      "element": "action_0",
+      "destination": "sessions"
     },
     {
-      "source": "dates",
-      "element": "b_retour",
-      "destination": "ateliers"
+      "source": "sessions",
+      "element": "action_0",
+      "destination": "signup"
     },
     {
-      "source": "dates",
-      "element": "b_suivant",
-      "destination": "inscription"
+      "source": "sessions",
+      "element": "retour",
+      "destination": "home"
     },
     {
-      "source": "inscription",
-      "element": "b_retour",
-      "destination": "dates"
-    },
-    {
-      "source": "inscription",
-      "element": "b_envoyer",
+      "source": "signup",
+      "element": "action_0",
       "destination": "confirmation"
     },
     {
+      "source": "signup",
+      "element": "retour",
+      "destination": "sessions"
+    },
+    {
       "source": "confirmation",
-      "element": "b_accueil",
-      "destination": "ateliers"
+      "element": "action_0",
+      "destination": "home"
     }
   ]
 }

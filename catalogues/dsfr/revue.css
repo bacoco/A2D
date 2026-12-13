@@ -52,3 +52,68 @@ main.fr-container[data-composition=revue] .notice-oeuvre .fr-btn{padding:12px 18
   main.fr-container[data-composition=revue] .gravures figure img,main.fr-container[data-composition=revue] .gravures:has([data-noeud=visuel_1]) figure img{height:40svh}
   main.fr-container[data-composition=revue] .gravures figcaption{font-size:12px;padding:24px 12px 12px}
 }
+
+main.fr-container[data-composition=editorial] {
+  width: min(100%, 88rem);
+  max-width: none;
+  padding: clamp(24px, 4vw, 64px);
+  gap: clamp(28px, 5vw, 76px);
+  align-items: center;
+}
+main[data-composition=editorial]:has(.gravures) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+}
+main[data-composition=editorial] .gravures {
+  grid-auto-flow: row;
+  gap: 12px;
+}
+main[data-composition=editorial] .gravures figure {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+main[data-composition=editorial] .gravures figure:before {
+  display: none;
+}
+main[data-composition=editorial] .gravures figure div {
+  padding: 0;
+  aspect-ratio: auto;
+}
+main[data-composition=editorial] .gravures figure img {
+  position: static;
+  object-fit: cover;
+  height: clamp(135px, 29vh, 360px);
+}
+main[data-composition=editorial] .gravures figcaption {
+  font-size: .82rem;
+  margin-top: 6px;
+}
+main[data-composition=editorial] .notice-oeuvre {
+  max-width: 40rem;
+}
+main[data-composition=editorial] .notice-oeuvre h1 {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(44px, 6.1vw, 94px);
+  line-height: .96;
+  letter-spacing: -.055em;
+  font-weight: 400;
+  margin-block: 0 24px;
+}
+main[data-composition=editorial] .fr-btn {
+  padding: 12px 20px;
+}
+main[data-composition=editorial] .fr-btn--secondary {
+  box-shadow: inset 0 0 0 1px var(--border-default-grey);
+}
+main[data-composition=editorial] .fr-input {
+  background: var(--secondary, var(--background-alt-grey));
+  box-shadow: 0 0 0 1px var(--border-default-grey);
+}
+@media (max-width: 760px) {
+  main[data-composition=editorial]:has(.gravures) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main[data-composition=editorial] .notice-oeuvre {
+    grid-row: 1;
+  }
+}
