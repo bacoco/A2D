@@ -1,0 +1,85 @@
+// Les composants React du mini-catalogue DSFR : les contrats de ../contrats.ts rendus par les vrais composants
+// @codegouvfr/react-dsfr 1.36.2. Parades retenues pour l'élément hôte de @a2ui/react :
+//   - Grille : elle rend ELLE-MÊME le <div class="fr-col-N"> autour de chaque Colonne (la largeur est lue chez l'enfant) ;
+//   - GroupeBoutons, Onglets : les enfants du catalogue deviennent le tableau de propriétés du composant react-dsfr.
+import {Catalog} from '@a2ui/web_core';
+import {createComponentImplementation} from '@a2ui/react';
+import {fr} from '@codegouvfr/react-dsfr';
+import {Button} from '@codegouvfr/react-dsfr/Button';
+import {ButtonsGroup} from '@codegouvfr/react-dsfr/ButtonsGroup';
+import {Input} from '@codegouvfr/react-dsfr/Input';
+import {Tabs} from '@codegouvfr/react-dsfr/Tabs';
+import {Table} from '@codegouvfr/react-dsfr/Table';
+import {Alert} from '@codegouvfr/react-dsfr/Alert';
+import {Card} from '@codegouvfr/react-dsfr/Card';
+import {Breadcrumb} from '@codegouvfr/react-dsfr/Breadcrumb';
+import * as C from '../contrats';
+import {creerComposantParent} from '../enfants';
+import {Libre} from '../libre';
+import {versAlerte, versBouton, versChampSaisie, versFilAriane, versGroupeBoutons, versOnglets, versTableau} from './adaptateur';
+
+const jetons = (enfants: unknown): string[] => (Array.isArray(enfants) ? (enfants as string[]) : []);
+const TAILLE = {chapeau: 'fr-text--lead', normal: undefined, petit: 'fr-text--sm'} as const;
+
+export const Page = createComponentImplementation(C.PageApi, ({props, buildChild}) => (
+  <main className={fr.cx('fr-container', 'fr-my-4w')}>{jetons(props.enfants).map(e => buildChild(e))}</main>
+));
+
+// Parade (i) : la Grille pose le <div class="fr-col-N"> ; la Colonne ne rend que son contenu.
+export const Grille = creerComposantParent(C.GrilleApi, ({enfants, buildChild}) => (
+  <div className={fr.cx('fr-grid-row', 'fr-grid-row--gutters')}>
+    {enfants.map(e => (
+      <div key={e.jeton} className={`fr-col-${e.props.largeur}`}>{buildChild(e.jeton)}</div>
+    ))}
+  </div>
+));
+export const Colonne = createComponentImplementation(C.ColonneApi, ({props, buildChild}) => (
+  <>{jetons(props.enfants).map(e => buildChild(e))}</>
+));
+
+export const Titre = createComponentImplementation(C.TitreApi, ({props}) => {
+  const Balise = `h${props.niveau}` as 'h1';
+  return <Balise className={`fr-h${props.niveau}`}>{props.texte}</Balise>;
+});
+
+export const Texte = createComponentImplementation(C.TexteApi, ({props}) => (
+  <p className={TAILLE[props.taille ?? 'normal']}>{props.texte}</p>
+));
+
+export const Bouton = createComponentImplementation(C.BoutonApi, ({props}) => <Button {...versBouton(props)} />);
+
+// Parade (ii) : les Bouton enfants ne sont pas rendus par buildChild ; leurs propriétés deviennent `buttons`.
+export const GroupeBoutons = creerComposantParent(C.GroupeBoutonsApi, ({props, enfants}) =>
+  enfants.length ? <ButtonsGroup {...versGroupeBoutons(props, enfants)} /> : null,
+);
+
+export const ChampSaisie = createComponentImplementation(C.ChampSaisieApi, ({props, accessibilityRef}) => (
+  <Input {...versChampSaisie(props, accessibilityRef)} />
+));
+
+// Parade (ii) : le libellé vient de chaque Onglet enfant ; son contenu est rendu par le moteur dans le panneau.
+export const Onglets = creerComposantParent(C.OngletsApi, ({enfants, buildChild}) =>
+  enfants.length ? <Tabs {...versOnglets(enfants, jeton => buildChild(jeton))} /> : null,
+);
+export const Onglet = createComponentImplementation(C.OngletApi, ({props, buildChild}) => (
+  <>{jetons(props.enfants).map(e => buildChild(e))}</>
+));
+
+export const Tableau = createComponentImplementation(C.TableauApi, ({props}) => <Table {...versTableau(props)} />);
+export const Alerte = createComponentImplementation(C.AlerteApi, ({props}) => <Alert {...versAlerte(props)} />);
+
+export const Carte = createComponentImplementation(C.CarteApi, ({props}) =>
+  props.lien ? (
+    <Card title={props.titre} desc={props.description} linkProps={{href: props.lien}} enlargeLink />
+  ) : (
+    <Card title={props.titre} desc={props.description} />
+  ),
+);
+
+export const FilAriane = createComponentImplementation(C.FilArianeApi, ({props}) => <Breadcrumb {...versFilAriane(props)} />);
+
+export const COMPOSANTS_DSFR = [
+  Page, Grille, Colonne, Titre, Texte, Bouton, GroupeBoutons, ChampSaisie, Onglets, Onglet, Tableau, Alerte, Carte, FilAriane, Libre,
+];
+
+export const catalogueDsfr = new Catalog(C.ID_CATALOGUE, '1.0', COMPOSANTS_DSFR, [], C.OPTIONS_CATALOGUE);

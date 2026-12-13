@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A2DSFR — essai de jonction (étape 0, projet non officiel)</title>
+    <!-- Chargement du DSFR établi par le chantier « dsfr » : Vite lit la feuille dans node_modules et suit ses url().
+         Rien n'est recopié dans le dépôt ; pas de favicon ni de bloc-marque (projet non officiel). -->
+    <link rel="stylesheet" href="./node_modules/@codegouvfr/react-dsfr/main.css" />
+    <style>
+      /* Habillage de l'essai seulement (bandeau de choix de vue) : aucune règle ne vise un composant du DSFR. */
+      #bandeau { font: 13px system-ui, sans-serif; padding: 6px 12px; background: #eee; border-bottom: 1px solid #999; }
+      #bandeau a { margin-right: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+agent-browser 0.28.0
+✓ Done
+✓ A2DSFR — essai de jonction (étape 0, projet non officiel)
+  http://localhost:5185/?vue=a2ui
+✓ Done
+http://localhost:5185/?vue=a2ui
+✓ Done
+
+### 0. État initial (écran rendu par @a2ui/react à partir de 3 messages A2UI 1.0)
+"{\"onglets\":[\"Pièces\",\"Historique\"],\"ongletChoisi\":[\"Pièces\"],\"panneauVisible\":[\"Pièces reçues à ce jour.Pièces du dossierNºPi\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"champs\":[\"Ada\",\"\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Enregistrer le brouillon\",\"Annuler\"],\"alerte\":\"Pièce attendue / fr-alert fr-alert--info\",\"celluleLiee\":\"Ada\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 3a. Question 3 — saisie réelle « Grace » dans le champ DSFR lié à /nom, puis clic sur « Valider » (bouton du GroupeBoutons)
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+modèle de données /nom :
+"Grace"
+enveloppes sorties du moteur (outboundListener) :
+"[{\"version\":\"1.0\",\"action\":{\"name\":\"valider\",\"surfaceId\":\"ecran\",\"sourceComponentId\":\"b_valider\",\"timestamp\":\"2026-12-13T08:20:12.154Z\",\"context\":{\"nom\":\"Grace\",\"fixe\":7}}}]"
+
+### 3b. Clic sur « Bouton seul »
+✓ Done
+✓ Done
+"[{\"version\":\"1.0\",\"action\":{\"name\":\"valider\",\"surfaceId\":\"ecran\",\"sourceComponentId\":\"b_valider\",\"timestamp\":\"2026-12-13T08:20:12.154Z\",\"context\":{\"nom\":\"Grace\",\"fixe\":7}}},{\"version\":\"1.0\",\"action\":{\"name\":\"seul\",\"surfaceId\":\"ecran\",\"sourceComponentId\":\"seul\",\"timestamp\":\"2026-12-13T08:20:12.403Z\",\"context\":{\"nom\":\"Grace\"}}}]"
+
+### 4a. Question 4 — clic réel sur l'onglet « Historique », saisie d'une note, focus laissé dans la note
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\"],\"ongletChoisi\":[\"Historique\"],\"panneauVisible\":[\"Dossier créé le 2 décembre 2026.Note\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Enregistrer le brouillon\",\"Annuler\"],\"alerte\":\"Pièce attendue / fr-alert fr-alert--info\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 4b. updateComponents du SEUL composant « alerte » : onglet choisi, saisies et focus doivent rester
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\"],\"ongletChoisi\":[\"Historique\"],\"panneauVisible\":[\"Dossier créé le 2 décembre 2026.Note\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Enregistrer le brouillon\",\"Annuler\"],\"alerte\":\"Pièce reçue / fr-alert fr-alert--success\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 4c. updateComponents du SEUL Bouton « b_brouillon » (enfant du groupe, rendu par le tableau buttons)
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\"],\"ongletChoisi\":[\"Historique\"],\"panneauVisible\":[\"Dossier créé le 2 décembre 2026.Note\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Brouillon enregistré\",\"Annuler\"],\"alerte\":\"Pièce reçue / fr-alert fr-alert--success\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 4d. updateComponents du SEUL Texte « o2_texte », dans l'onglet affiché
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\"],\"ongletChoisi\":[\"Historique\"],\"panneauVisible\":[\"Texte de l’onglet 2 remplacé seul.Note\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Brouillon enregistré\",\"Annuler\"],\"alerte\":\"Pièce reçue / fr-alert fr-alert--success\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 4e. Ajout d'un onglet par message (Onglets + nouvel Onglet + son Texte)
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\",\"Échanges\"],\"ongletChoisi\":[\"Historique\"],\"panneauVisible\":[\"Texte de l’onglet 2 remplacé seul.Note\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Brouillon enregistré\",\"Annuler\"],\"alerte\":\"Pièce reçue / fr-alert fr-alert--success\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 4f. Clic réel sur l'onglet ajouté « Échanges » : il doit être choisi et son contenu visible
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\",\"Échanges\"],\"ongletChoisi\":[\"Échanges\"],\"panneauVisible\":[\"Contenu de l’onglet ajouté par message.\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Brouillon enregistré\",\"Annuler\"],\"alerte\":\"Pièce reçue / fr-alert fr-alert--success\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+
+### 4g. Retour sur « Historique » : la note saisie est-elle toujours là ?
+✓ Done
+✓ Done
+"{\"onglets\":[\"Pièces\",\"Historique\",\"Échanges\"],\"ongletChoisi\":[\"Historique\"],\"panneauVisible\":[\"Texte de l’onglet 2 remplacé seul.Note\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"champs\":[\"Grace\",\"note en cours\"],\"champAvecLeFocus\":-1,\"memesNoeuds\":{\"onglets\":true,\"champs\":true,\"boutonsDuGroupe\":true},\"boutonsDuGroupe\":[\"Valider\",\"Brouillon enregistré\",\"Annuler\"],\"alerte\":\"Pièce reçue / fr-alert fr-alert--success\",\"celluleLiee\":\"Grace\",\"accordeons\":[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]}"
+✓ Screenshot saved to <dépôt>/essais/etape-0/jonction/sorties/capture-a2ui-apres-mises-a-jour.png
+
+### 4h. Message invalide (composant inconnu) : enveloppe d'erreur, écran inchangé
+✓ Done
+✓ Done
+"[{\"version\":\"1.0\",\"error\":{\"code\":\"VALIDATION_FAILED\",\"surfaceId\":\"ecran\",\"path\":\"/components/0/component\",\"message\":\"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/essai-jonction/v1/catalogue.json'.\"}}]"
+"Suivi du dossier"
+
+### 7a. Question 7 — accordéon écrit en HTML brut dans le Libre initial : avant puis après un clic réel
+"[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}]"
+✓ Done
+✓ Done
+"[{\"titre\":\"Accordéon écrit en HTML brut\",\"ariaExpanded\":\"true\",\"ouvert\":true,\"hauteurContenu\":88,\"prisEnChargeParLeJsDsfr\":true}]"
+
+### 7b. Libre ajouté APRÈS coup par message, avec script, onclick, onerror et lien javascript: injectés
+✓ Done
+✓ Done
+"{\"nbLibre\":2,\"htmlDuSecond\":\"<p class=\\\"fr-text--sm\\\">Fragment ajouté après coup.</p><img src=\\\"x\\\" alt=\\\"\\\"><a class=\\\"fr-link\\\">lien piégé</a><section class=\\\"fr-accordion\\\" data-fr-js-accordion=\\\"true\\\"><h3 class=\\\"fr-accordion__title\\\"><button type=\\\"button\\\" class=\\\"fr-accordion__btn\\\" aria-expanded=\\\"\",\"scripts\":0,\"attributsOn\":[],\"hrefDuLien\":null}"
+
+### 7c. Clics réels sur le paragraphe (qui portait onclick) et sur le lien (qui portait javascript:), puis lecture du témoin
+✓ Done
+✓ Done
+✓ Done
+"{\"temoinInjection\":\"undefined\"}"
+
+### 7d. Accordéon du Libre ajouté après coup : avant puis après un clic réel
+"{\"titre\":\"Accordéon ajouté après coup\",\"ariaExpanded\":\"false\",\"ouvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}"
+✓ Done
+✓ Done
+"{\"titre\":\"Accordéon ajouté après coup\",\"ariaExpanded\":\"true\",\"ouvert\":true,\"hauteurContenu\":88,\"prisEnChargeParLeJsDsfr\":true}"
+✓ Screenshot saved to <dépôt>/essais/etape-0/jonction/sorties/capture-libre-1440.png
+
+### 8. Console du navigateur depuis le rechargement
+[debug] [vite] connecting...
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warning] Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+[log] %cdsfr : version 1.14.2  font-family:Marianne;line-height: 1.5;color:#00ed70
+[log] %cdsfr : mode set to react  font-family:Marianne;line-height: 1.5;color:#00ed70
+[debug] [vite] connected.
+
+### 9. Erreurs de page depuis le rechargement (rien en dessous = aucune)
+
+### 10. Requêtes en échec (statut >= 400)
+"[]"

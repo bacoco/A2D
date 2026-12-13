@@ -1,0 +1,19 @@
+Node v22.16.0 ; typeof document = undefined
+catalogue relu : https://a2dsfr.example/catalogues/essai-jonction/v1/catalogue.json ; version 1.0 ; 15 composants
+[accepté] écran affiché (sorties/ecran-messages.json)
+[refusé ] composant inconnu (titre → Carrousel)
+          code = VALIDATION_FAILED ; chemin = /components/2/component
+          Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/essai-jonction/v1/catalogue.json'.
+[refusé ] valeur hors énumération (alerte.severite = grave)
+          code = VALIDATION_FAILED ; chemin = /components/4/severite
+          Validation failed for component 'Alerte' (alerte): severite: Invalid enum value. Expected info | succes | avertissement | erreur, received 'grave'
+[refusé ] nombre hors bornes (col1.largeur = 13)
+          code = VALIDATION_FAILED ; chemin = /components/6/largeur
+          Validation failed for component 'Colonne' (col1): largeur: Number must be less than or equal to 12
+[refusé ] parent non permis (Colonne col1 posée dans la Page)
+          code = UNALLOWED_PARENT ; chemin = /components/6
+          Component 'col1' (Colonne) cannot be placed under parent 'root' (Page). Allowed parents: ["Grille"].
+[refusé ] enfant non permis (Texte dans la Grille)
+          code = UNALLOWED_CHILD ; chemin = /components/5/enfants/2
+          Container 'grille' (Grille) cannot contain child 'chapeau' (Texte). Allowed children: ["Colonne"].
+RendererState : surface « ecran » tenue dans Node, 23 composants, /nom = "Ada"

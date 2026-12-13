@@ -1,0 +1,33 @@
+### npm audit
+# npm audit report
+
+zod  <4.6.6
+Severity: high
+Zod can exhaust memory while validating oversized constrained collections - https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+No fix available
+node_modules/zod
+  @a2ui/react  *
+  Depends on vulnerable versions of @a2ui/markdown-it
+  Depends on vulnerable versions of @a2ui/web_core
+  Depends on vulnerable versions of zod
+  node_modules/@a2ui/react
+  @a2ui/web_core  *
+  Depends on vulnerable versions of zod
+  node_modules/@a2ui/web_core
+    @a2ui/agent  *
+    Depends on vulnerable versions of @a2ui/web_core
+    node_modules/@a2ui/agent
+    @a2ui/markdown-it  *
+    Depends on vulnerable versions of @a2ui/web_core
+    node_modules/@a2ui/markdown-it
+
+5 high severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.

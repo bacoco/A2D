@@ -1,0 +1,49 @@
+
+=== « a2ui » comparée à « direct » : 50 éléments mesurés, 0 avec écart de taille ou de style, 0 seulement décalés ===
+    fenêtre 1440x900 ; <main> 1248 × 1076 px (direct) contre 1248 × 1076 px
+    éléments hôtes dans <main> : 19 (a2ui-react-alerte, a2ui-react-bouton, a2ui-react-carte, a2ui-react-champsaisie, a2ui-react-colonne, a2ui-react-filariane, a2ui-react-grille, a2ui-react-groupeboutons, a2ui-react-libre, a2ui-react-onglet, a2ui-react-onglets, a2ui-react-tableau, a2ui-react-texte, a2ui-react-titre) ; 14 éléments mesurés ont un hôte pour parent direct
+  aucun écart
+
+=== « variantes » comparée à « direct » : 50 éléments mesurés, 9 avec écart de taille ou de style, 33 seulement décalés ===
+    fenêtre 1440x900 ; <main> 1248 × 1076 px (direct) contre 1248 × 1052 px
+    éléments hôtes dans <main> : 22 (a2ui-react-alerte, a2ui-react-bouton, a2ui-react-carte, a2ui-react-champsaisie, a2ui-react-colonne, a2ui-react-filariane, a2ui-react-grille, a2ui-react-groupeboutons, a2ui-react-libre, a2ui-react-onglet, a2ui-react-onglets, a2ui-react-tableau, a2ui-react-texte, a2ui-react-titre) ; 19 éléments mesurés ont un hôte pour parent direct
+  - Page <main> (parent direct : <div> → <a2ui-react-page>)
+      hauteur 1076 → 1052 (-24 px)
+  - Grille <div> (parent direct : <main> → <a2ui-react-grille>)
+      hauteur 206 → 182 (-24 px)
+  - Colonne [1/2] <div> (parent direct : <div> → <a2ui-react-colonne>)
+      hauteur 206 → 182 (-24 px)
+      paddingTop « 12px » → « 0px »
+      paddingRight « 12px » → « 0px »
+      paddingBottom « 12px » → « 0px »
+      paddingLeft « 12px » → « 0px »
+  - Colonne [2/2] <div> (parent direct : <div> → <a2ui-react-colonne>)
+      hauteur 206 → 182 (-24 px)
+      paddingTop « 12px » → « 0px »
+      paddingRight « 12px » → « 0px »
+      paddingBottom « 12px » → « 0px »
+      paddingLeft « 12px » → « 0px »
+  - ChampSaisie <div> (parent direct : <div> → <a2ui-react-champsaisie>)
+      x 24 → 12 (-12 px)
+      y 284 → 272 (-12 px)
+      largeur 384 → 408 (+24 px)
+  - ChampSaisie · libellé <label> (parent direct : <div> → <div>)
+      x 24 → 12 (-12 px)
+      y 284 → 272 (-12 px)
+      largeur 384 → 408 (+24 px)
+  - ChampSaisie · champ <input> (parent direct : <div> → <div>)
+      x 24 → 12 (-12 px)
+      y 340 → 328 (-12 px)
+      largeur 384 → 408 (+24 px)
+  - Carte <div> (parent direct : <div> → <a2ui-react-carte>)
+      x 432 → 420 (-12 px)
+      y 284 → 272 (-12 px)
+      largeur 792 → 816 (+24 px)
+  - Carte · titre <h3> (parent direct : <div> → <div>)
+      x 465 → 453 (-12 px)
+      y 321 → 309 (-12 px)
+      largeur 726 → 750 (+24 px)
+  · seulement décalés (même taille, mêmes styles) : GroupeBoutons (y 466 → 442 (-24 px)) ; GroupeBoutons · li [1/3] (y 466 → 442 (-24 px)) ; GroupeBoutons · li [2/3] (y 466 → 442 (-24 px)) ; GroupeBoutons · li [3/3] (y 466 → 442 (-24 px)) ; GroupeBoutons · bouton [1/3] (y 466 → 442 (-24 px)) ; GroupeBoutons · bouton [2/3] (y 466 → 442 (-24 px)) ; GroupeBoutons · bouton [3/3] (y 466 → 442 (-24 px)) ; Bouton seul (y 522 → 498 (-24 px)) ; Onglets (y 558 → 534 (-24 px)) ; Onglets · liste (y 558 → 534 (-24 px)) ; Onglets · onglet [1/2] (y 562 → 538 (-24 px)) ; Onglets · onglet [2/2] (y 562 → 538 (-24 px)) ; Onglets · panneau [1/2] (y 602 → 578 (-24 px)) ; Onglets · panneau [2/2] (y 602 → 578 (-24 px)) ; Texte (dans l’onglet) (y 634 → 610 (-24 px)) ; Tableau (y 682 → 658 (-24 px)) ; Tableau · table (y 730 → 706 (-24 px)) ; Tableau · légende (y 682 → 658 (-24 px)) ; Tableau · en-tête [1/3] (y 730 → 706 (-24 px)) ; Tableau · en-tête [2/3] (y 730 → 706 (-24 px)) ; Tableau · en-tête [3/3] (y 730 → 706 (-24 px)) ; Tableau · cellule [1/9] (y 788 → 764 (-24 px)) ; Tableau · cellule [2/9] (y 788 → 764 (-24 px)) ; Tableau · cellule [3/9] (y 788 → 764 (-24 px)) ; Tableau · cellule [4/9] (y 844 → 820 (-24 px)) ; Tableau · cellule [5/9] (y 844 → 820 (-24 px)) ; Tableau · cellule [6/9] (y 844 → 820 (-24 px)) ; Tableau · cellule [7/9] (y 900 → 876 (-24 px)) ; Tableau · cellule [8/9] (y 900 → 876 (-24 px)) ; Tableau · cellule [9/9] (y 900 → 876 (-24 px)) ; Libre (y 1028 → 1004 (-24 px)) ; Libre · accordéon (y 1028 → 1004 (-24 px)) ; Libre · bouton (y 1028 → 1004 (-24 px))
+
+=== Parade « CSS seule » essayée sur « variantes » (règle de gouttière recopiée, visant l'élément hôte) ===
+    "a2ui-react-colonne > fr-col-4 : padding 12px, hauteur 206 px ; a2ui-react-colonne > fr-col-8 : padding 12px, hauteur 206 px"

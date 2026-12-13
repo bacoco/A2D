@@ -74,7 +74,9 @@ Aucun modèle d'IA n'a été appelé pendant l'étape 0.
 
 ## 4. Jonction : `react-dsfr` dans `@a2ui/react`
 
-À compléter par le résultat de l'essai (`essais/etape-0/jonction/`).
+**Observé** à 1440 × 900. L’hôte entre rangée et colonne supprime les 12 px de gouttière. Grille pose elle-même les colonnes. GroupeBoutons et Onglets construisent les tableaux de propriétés à partir des nœuds enfants résolus. Sur 50 éléments comparés au rendu direct, aucun écart mesuré après adaptation. Libre ajouté en cours de route garde un accordéon fonctionnel après nettoyage HTML par DOMPurify. Isolation CSS non établie.
+
+**Test**. 34 tests passés. Contrats Zod sérialisés par toJson et relus dans Node, même décision sur l’écran et les sept erreurs comparées au moteur strict. Pour imposer Page à la racine, ajouter un contrôle explicite. Voir le [rapport](../essais/etape-0/jonction/RAPPORT.md).
 
 ## 5. Albert
 
