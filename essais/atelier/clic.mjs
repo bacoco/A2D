@@ -1,0 +1,35 @@
+import {essai} from './local.mjs'
+import assert from 'node:assert/strict'
+await essai(async({creer,ab,url,trace,appel})=>{
+  await creer()
+  await ab('open',url+'/?voix&duo')
+  await ab('wait','.prise')
+  await ab('eval',`navigator.mediaDevices.getUserMedia=async()=>{
+    const ctx=new AudioContext(),dest=ctx.createMediaStreamDestination()
+    const src=ctx.createOscillator();src.connect(dest);src.start();window.src=src
+    return dest.stream
+  };true`)
+  await ab('click','.veille')
+  await ab('wait','.veille[aria-pressed=true]')
+  const centre=await ab('eval','(()=>{const r=document.querySelector(".prise").getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()')
+  await ab('mouse','move',...JSON.parse(centre).map(String))
+  await ab('mouse','down')
+  await ab('mouse','up')
+  await ab('wait','600')
+  const resultat=()=>ab('get','text','.micro > output')
+  console.log('Clic bref sur signal simulé',await resultat())
+  assert.match(await resultat(),/Maintenez/)
+  await ab('eval','src.stop();true')
+  await ab('focus','.prise')
+  await ab('keydown',' ')
+  await ab('wait','1100')
+  await ab('keyup',' ')
+  await ab('wait','650')
+  console.log('Silence simulé',await resultat())
+  assert.match(await resultat(),/Aucun son/)
+  assert.match(trace.join(''),/abandonner_prise/)
+  assert.doesNotMatch(trace.join(''),/ajouter_audio|terminer_prise|interpreter_prise/)
+  assert.equal((await appel('lire_prise')).active,false)
+  assert.equal((await appel('versions')).length,1)
+  console.log('Aucun audio transmis, aucune interprétation, version inchangée.')
+},{A2UI_TRACE:'1'},true)

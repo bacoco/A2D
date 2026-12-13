@@ -2,6 +2,7 @@ export async function transcrire(audio,type,cle){
   if(!cle)throw Error('Accès à Albert indisponible.')
   const f=new FormData()
   f.set('model','whisper-large-v3')
+  f.set('language','fr')
   f.set('file',new Blob([audio],{type}),'prise.'+type.split('/')[1])
   f.set('response_format','diarized_json')
   const r=await fetch('https://albert.api.etalab.gouv.fr/v1/audio/transcriptions',{

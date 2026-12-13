@@ -2,6 +2,15 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Micro préparé et appuis brefs · 13 décembre 2026
+
+**Observé sur une entrée physique.** L’ouverture du périphérique pouvait prendre plusieurs secondes. Préparer garde le flux local ouvert pendant la session. Couper, changer de micro ou fermer la fenêtre le libère. Deux démarrages de l’enregistreur local ont pris moins de trois millisecondes après préparation. Cette mesure ne porte ni sur le premier échantillon de voix ni sur le temps de réponse d’Albert.
+
+**Incident observé avant le filtrage.** Pendant un contrôle de démarrage avec abandon prévu, une prise de 164 ms a été transcrite. Le geste à l’origine de cet envoi reste inconnu. Une prise ultérieure de 136 ms a produit une réponse sans rapport avec la demande et a prolongé une question. Le mode Maintenir abandonne désormais les prises de moins de 250 ms et celles sans signal détecté par le vumètre. Le seuil est un choix de l’atelier. Un bruit assez fort peut encore être pris pour de la parole. La transcription demande le français.
+
+- **Tests avec micro simulé.** [Clic court et silence](../essais/atelier/clic.txt), [préparation, abandons, coupure et rechargement](../essais/atelier/instant.txt), [dimensions des deux fenêtres](../essais/atelier/dimensions.txt).
+- **Voix synthétique et Albert réel.** [Ajout au relâchement](../essais/atelier/composition.txt) et [réponse après un clic bref](../essais/atelier/reponse.txt). Le clic ne remplace plus la question initiale. La correction reste à confirmer avec une phrase prononcée sur le poste.
+
 ## Propriétés repliées · 13 décembre 2026
 
 **Observé avec agent-browser en mode duo.** Le bouton en haut à droite rend la largeur à la maquette. La sélection, Option + clic et deux annotations successives fonctionnent panneau fermé. Les deux textes ont été relus via le MCP et insérés dans la discussion. Voir [le contrôle](../essais/atelier/objets.txt). Sur une fenêtre étroite, le panneau ouvert passe devant la page.

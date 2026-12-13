@@ -33,13 +33,15 @@ Un clic précise la cible si le pointeur traverse plusieurs objets. Pendant la d
 
 ## Choisir son micro et sa disposition
 
-Sélectionnez votre micro en haut de la télécommande. Pendant la prise, le centre du micro pulse même dans le silence. Votre voix fait courir une vague autour du cercle. En pause, le mouvement s’arrête.
+Sélectionnez votre micro en haut de la télécommande. Cliquez sur **Préparer** pour le garder ouvert entre deux demandes. Le voyant système reste allumé. En mode **Maintenir**, appuyez pendant toute la phrase puis relâchez pour envoyer. **Couper** libère le micro. Pendant la prise, le centre du micro pulse même dans le silence. Votre voix fait courir une vague autour du cercle. En pause, le mouvement s’arrête.
 
 | Micro central | Console | Bandeau |
 | --- | --- | --- |
 | ![Micro au centre de la télécommande](docs/captures/pret.png) | ![État de la prise à gauche du micro](docs/captures/console.png) | ![Modes, état et micro côte à côte](docs/captures/ligne.png) |
 
 ## Annoter, déplacer, modifier
+
+Le panneau **Propriétés** est replié au départ. Son icône en haut à droite permet de consulter les réglages et la structure. Vous pouvez annoter panneau fermé.
 
 **Option + clic** sur Mac ou **Alt + clic** sélectionne directement un objet à annoter. Cliquez ensuite sur le suivant. Chaque remarque garde son numéro et sa cible. Demandez à Claude de lire les annotations ou insérez-les dans la discussion.
 

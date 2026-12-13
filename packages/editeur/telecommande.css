@@ -94,7 +94,10 @@ body:has(.micro){background:var(--p-bg)}
   content:"";position:absolute;right:12px;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);
   border:solid currentColor;border-width:0 1.5px 1.5px 0;pointer-events:none
 }
-.micro .source{width:fit-content;margin:10px auto 0}
+.micro .entrees{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 0}
+.micro .source{width:fit-content}
+.micro .veille{flex:none;padding:6px 10px;font-size:13px;color:var(--accent);background:white}
+.micro .veille[aria-pressed=true]{background:var(--p-ink);color:white}
 .micro .source svg{position:absolute;left:8px;pointer-events:none;color:var(--accent)}
 .micro .source select{padding-left:32px;field-sizing:content}
 .micro select{
@@ -146,3 +149,22 @@ body:has(.micro){background:var(--p-bg)}
 .micro .precision small{display:block;color:var(--doux);margin-top:5px;font-size:13px}
 .micro .precision .nouvelle{color:var(--accent);background:transparent}
 .micro .precision button:disabled{opacity:.55}
+
+.micro :is(.choix,select,.signal){min-width:0}
+@media(max-width:350px){
+  .micro>header span{display:none}
+  .micro header .choix{flex:1;justify-content:flex-end}
+  .micro .signal strong{font-size:15px}
+}
+@media(max-height:500px){
+  .micro{padding:8px 12px}
+  .micro .entrees,.micro .modes{margin:4px auto}
+  .micro[data-disposition=centre] .commande{margin:0;flex-direction:row;justify-content:center;gap:12px}
+  .micro .commande .prise{max-width:clamp(88px,100vh - 270px,148px)}
+  .micro .signal strong{font-size:16px}
+  .micro>p{margin:4px auto 8px;max-width:100%}
+}
+@media(max-height:350px) and (min-width:480px){
+  .micro:not(:has(.precision)) .entrees{margin-top:-34px;max-width:43%}
+  .micro>header span{visibility:hidden}
+}

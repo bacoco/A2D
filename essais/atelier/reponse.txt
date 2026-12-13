@@ -1,8 +1,9 @@
-Voix synthétique et Albert réel  Change la couleur de cet élément. {"question":"Quelle couleur souhaitez‑vous appliquer ?","operations":[],"version":1,"consigne":"","tour":1}
-Réponse abandonnée  Change la couleur de cet élément. {"question":"Quelle couleur souhaitez‑vous appliquer ?","operations":[],"version":1,"consigne":"","tour":1}
+Voix synthétique et Albert réel  Change la couleur de cet élément. {"question":"Quelle couleur souhaitez‑vous appliquer à ce titre ?","operations":[],"version":1,"consigne":"","tour":1}
+Clic bref ignoré, question et prise initiale conservées.
+Réponse abandonnée  Change la couleur de cet élément. {"question":"Quelle couleur souhaitez‑vous appliquer à ce titre ?","operations":[],"version":1,"consigne":"","tour":1}
 Voix synthétique et Albert réel  bleu, s'il te plaît. {"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"couleur":"bleu"}}],"version":1,"consigne":"","tour":1}
 Voix synthétique et Albert réel  Ajoute un composant en haut à droite dans le header. {"question":"Quel résultat voulez-vous voir sur la page ? Vous pouvez montrer l’emplacement en parlant.","operations":[],"version":2,"consigne":"","tour":1}
-Voix synthétique et Albert réel  logo cliquable pour mettre toute la page en mode nuit ou jour. {"question":"","operations":[{"operation":"ajouter_composant","component":"ParametresAffichage","parent":"root","position":0,"proprietes":{"mode":"jourNuit"}}],"version":2,"consigne":"","tour":1}
+Voix synthétique et Albert réel  un logo cliquable pour mettre toute la page en mode nuit ou jour. {"question":"","operations":[{"operation":"ajouter_composant","component":"ParametresAffichage","parent":"root","position":0,"proprietes":{"mode":"jourNuit"}}],"version":2,"consigne":"","tour":1}
 Jour puis nuit [
   'Passer en mode nuit',
   'light',

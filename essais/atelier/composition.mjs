@@ -19,7 +19,7 @@ try{
     await ab('eval',`navigator.mediaDevices.getUserMedia=async()=>{
       const ctx=new AudioContext(),src=ctx.createBufferSource(),dest=ctx.createMediaStreamDestination()
       src.buffer=await ctx.decodeAudioData(Uint8Array.from(atob(window.son),c=>c.charCodeAt(0)).buffer)
-      window.duree=src.buffer.duration;src.connect(dest);src.start();return dest.stream
+      window.duree=src.buffer.duration;src.connect(dest);window.parler=()=>src.start();return dest.stream
     };true`)
     await ab('tab','new',url+'/?editeur&duo')
     await ab('set','viewport','1280','900')
@@ -27,10 +27,14 @@ try{
     await ab('tab','t1')
     assert.equal(await ab('get','attr','.prise','aria-label'),'Maintenir pour parler')
     assert.equal(await ab('get','count','.direct input'),'0')
+    await ab('click','.veille')
+    await ab('wait','.veille[aria-pressed=true]')
+    assert.equal((await appel('lire_prise')).active,false)
     const centre=JSON.parse(await ab('eval','(()=>{const r=document.querySelector(".prise").getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()'))
     await ab('mouse','move',...centre.map(String))
     await ab('mouse','down')
     await ab('wait','meter')
+    await ab('eval','window.parler();true')
     const avant=await appel('lire_prise')
     assert.ok(avant.active)
     await ab('wait',String(Math.ceil(1000*Number(await ab('eval','window.duree'))+300)))
@@ -39,7 +43,7 @@ try{
     await ab('mouse','up')
     for(let i=0;i<160&&await ab('get','text','.commande strong')!=='Prêt';i++)await ab('wait','1000')
     const p=await appel('lire_prise')
-    console.log('Micro simulé, Albert réel, envoi au relâchement',p.transcription.texte,JSON.stringify(p.interpretation))
+    console.log('Micro simulé préparé, Albert réel, envoi au relâchement',p.transcription.texte,JSON.stringify(p.interpretation))
     assert.equal((await appel('versions')).length,2)
     const {components}=await appel('lire_surface')
     const ajout=components.find(c=>c.component==='Accordeon'&&/information[s]? pratique[s]?/i.test(c.titre))

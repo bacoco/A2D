@@ -1,0 +1,3 @@
+Clic bref sur signal simulé Appui trop court. Maintenez le micro pendant toute la phrase, puis relâchez.
+Silence simulé Aucun son détecté. Vérifiez le micro sélectionné et réessayez.
+Aucun audio transmis, aucune interprétation, version inchangée.

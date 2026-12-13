@@ -1,0 +1,5 @@
+Micro simulé, appui 1 délai local en ms 4.5 enregistreur arrêté, flux prêt.
+Micro simulé, appui 2 délai local en ms 1.5999999642372131 enregistreur arrêté, flux prêt.
+Deux appuis, une ouverture, aucun audio transmis après abandon. Coupure vérifiée.
+Discussion ouverte, deux appuis clavier simulés puis abandon local, aucun audio transmis.
+Rechargement en pleine prise, abandon reçu par le MCP.
