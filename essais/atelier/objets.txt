@@ -1,3 +1,4 @@
+Panneau fermé au départ, sélection conservée et largeur rendue 1258
 Styles identiques dans la page seule et la maquette [
   [
     "Marianne, arial, sans-serif",

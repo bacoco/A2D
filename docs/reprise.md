@@ -2,6 +2,10 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Propriétés repliées · 13 décembre 2026
+
+**Observé avec agent-browser en mode duo.** Le bouton en haut à droite rend la largeur à la maquette. La sélection, Option + clic et deux annotations successives fonctionnent panneau fermé. Les deux textes ont été relus via le MCP et insérés dans la discussion. Voir [le contrôle](../essais/atelier/objets.txt). Sur une fenêtre étroite, le panneau ouvert passe devant la page.
+
 ## Installation par Claude Code · 13 décembre 2026
 
 **Essai réel sur macOS depuis un dossier vide.** La phrase du README a suffi à Claude Code pour récupérer e6b1c2d et lancer l’atelier sur un port libre. Git, Node 24, npm et Claude Code étaient déjà disponibles. Claude Code a signalé une coupure de connexion au premier lancement puis a relancé la commande sans intervention. La cause reste inconnue. [Contrôle indépendant après lancement](../essais/atelier/installation.txt) avec agent-browser et le MCP, deux fenêtres, titre visible et télécommande prête en mode maintien. Cette installation a été testée sans clé Albert.

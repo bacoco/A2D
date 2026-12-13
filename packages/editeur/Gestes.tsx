@@ -15,6 +15,10 @@ type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
 const modes=['Utiliser','Montrer','Annoter'] as const
 export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
+  const [panneau,deplier]=useState(!duo)
+  const [editionNote,noter]=useState<number>()
+  const [brouillons,saisir]=useState<Record<number,string>>({})
+  useEffect(()=>{noter(undefined);saisir({})},[surfaceId])
   const option=useRef(false)
   useEffect(()=>{
     const touche=(e:KeyboardEvent)=>{if(e.key==='Alt')option.current=e.type==='keydown'}
@@ -35,6 +39,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   function ajouter(n:Note){
     envoyer.current('dessin',{dessin:n})
     partager({dessins:[...dessins,n],selection:n.cibles})
+    noter(dessins.length)
     requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.note:last-of-type input')?.focus({preventScroll:true}))
   }
   const [multiple,cumuler]=useState(false)
@@ -149,6 +154,15 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       if(texte!==initial)modifier(champ,texte,id)
     }
   }
+  function commentaire(n:Note,i:number){
+    return <form onSubmit={e=>{
+            e.preventDefault()
+            const champ=e.currentTarget.elements.namedItem('texte') as HTMLInputElement
+            if(!champ.value.trim())return
+            dessiner(dessins.map(d=>d===n?{...d,fil:[...d.fil,champ.value]}:d))
+            saisir(b=>({...b,[i]:''}));noter(undefined)
+          }}><input value={brouillons[i]??''} onChange={e=>saisir({...brouillons,[i]:e.target.value})} placeholder="Votre annotation…" name="texte" aria-label={'Annotation '+(i+1)}/><button aria-label="Commenter" title="Commenter"><Icone nom="Envoyer"/></button></form>
+  }
   const variantes=Object.entries<any>(schema).filter(([,v])=>v.enum)
   return <>
     <nav className="outils" aria-label="Modes">
@@ -164,13 +178,15 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       {insertion&&<output>Avant · {insertion}</output>}
       {bilan&&<><span>v{bilan.numero} · {bilan.touches.length>4?bilan.touches.length+' éléments':bilan.touches.join(', ')}</span>
         <button disabled={dictee||bilan.numero<2} onClick={()=>faire('annuler',{})}><Icone nom="Annuler"/>Annuler</button></>}
+      {duo&&actif&&<button className="volet" aria-label="Propriétés" title={panneau?'Fermer les propriétés':'Ouvrir les propriétés'}
+        aria-expanded={panneau} onClick={()=>{if(panneau)cumuler(false);deplier(!panneau)}}><Icone nom="Propriétés"/></button>}
     </nav>
     {bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
     <Decisions surfaceId={surfaceId}/>
     {ecarts.map(({id,version})=><div key={id+version}>Écart v{version} · {id}
       <button onClick={()=>signaler(es=>es.filter(e=>e.id!==id||e.version!==version))}>Garder</button>
       <button onClick={()=>faire('annuler',{id,version})}>Annuler {id}</button></div>)}
-    <div className={actif?'edition':''}>
+    <div className={actif?(duo?'edition duo':'edition'):''}>
       <div key={surfaceId} ref={zone} className="scene" onClickCapture={e=>{
         if(!actif&&!e.altKey&&!option.current)return
         const direct=e.altKey||option.current||mode==='Annoter'&&forme==='Objet'&&!multiple&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey
@@ -195,7 +211,12 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
           ajouter={ajouter}/>}
       </div>
-      {actif&&<aside className="inspecteur">
+      {mode==='Annoter'&&!panneau&&editionNote!==undefined&&dessins[editionNote]&&
+        <div className="outils note rapide" key={editionNote} onKeyDown={e=>{if(e.key==='Escape')noter(undefined)}}>
+          <span className="indice">{editionNote+1}</span>{commentaire(dessins[editionNote],editionNote)}
+          <button aria-label="Fermer la saisie" onClick={()=>noter(undefined)}>×</button>
+        </div>}
+      {actif&&panneau&&<aside className="inspecteur">
         {duo&&<h2>{mode==='Annoter'?'Annotations':'Propriétés'}</h2>}
         {duo&&<div className="raccourci"><kbd>Option</kbd> + clic pour annoter</div>}
         <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple · Maj + clic</label>
@@ -228,12 +249,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         {mode==='Annoter'&&dessins.map((n,i)=><section className="note" key={i}>
           <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}><span className="indice">{i+1}</span> {n.forme==='Objet'?n.cibles[0]?.id:n.forme} <small>v{n.version}</small></button>
           {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}
-          <form onSubmit={e=>{
-            e.preventDefault()
-            const champ=e.currentTarget.elements.namedItem('texte') as HTMLInputElement
-            if(champ.value.trim())dessiner(dessins.map(d=>d===n?{...d,fil:[...d.fil,champ.value]}:d))
-            champ.value=''
-          }}><input placeholder="Votre annotation…" name="texte" aria-label={'Annotation '+(i+1)}/><button aria-label="Commenter" title="Commenter"><Icone nom="Envoyer"/></button></form>
+          {commentaire(n,i)}
         </section>)}
         <h3><Icone nom="Structure"/>Structure</h3><small>{glissable?'Glisser avant la cible ou Alt + ↑ / ↓':'Cliquez pour sélectionner'}</small>
         <ul>{arbre('root')}</ul>

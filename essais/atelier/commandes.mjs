@@ -5,6 +5,7 @@ await essai(async({creer,ab,url,appel,trace})=>{
   await ab('open',url+'/?editeur&duo')
   await ab('wait','main h1')
   await ab('click','main h1')
+  await ab('click','[aria-label=Propriétés]')
   await ab('wait','[data-structure=titre]')
   await ab("wait","500")
   await ab('eval','document.querySelector("[data-noeud=tableau] tbody tr:nth-of-type(2) td:nth-child(2)").scrollIntoView({block:"center",behavior:"instant"})')

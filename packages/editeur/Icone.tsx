@@ -6,6 +6,7 @@ const traits={
   Repères:'M4 9h16M4 15h16M10 4L8 20M16 4l-2 16',
   Annuler:'M8 5L3 10l5 5M3 10h11a6 6 0 016 6v3',
   Fenêtre:'M13 4h7v7M20 4l-9 9M9 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-4',
+  Propriétés:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2zM15 4v16',
   Structure:'M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5',
   Discussion:'M3 4h18v13H9l-6 4zM8 10h.2M12 10h.2M16 10h.2',
   Pause:'M9 5v14M15 5v14',
