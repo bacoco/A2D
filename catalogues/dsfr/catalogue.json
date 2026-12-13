@@ -2552,7 +2552,7 @@
     },
     "ParametresAffichage": {
       "type": "object",
-      "description": "Paramètres du thème. Pour une icône ou un logo cliquable jour/nuit en haut à droite de l’en-tête, ajouter à la racine avec mode jourNuit. Emplacement automatique même sans en-tête.",
+      "description": "Paramètres du thème. Pour une icône ou un logo cliquable jour/nuit en haut à droite de l’en-tête, ajouter à la racine avec mode jourNuit. Emplacement automatique même sans en-tête. Pour aligner le bouton sur la ligne d’un élément du contenu principal, renseigner alignerAvec avec son identifiant (enfant direct de root). Pour un bouton existant, retoucher uniquement alignerAvec sans changer les enfants. Une chaîne vide rétablit la position automatique.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -2562,6 +2562,9 @@
           "properties": {
             "component": {
               "const": "ParametresAffichage"
+            },
+            "alignerAvec": {
+              "type": "string"
             },
             "mode": {
               "type": "string",

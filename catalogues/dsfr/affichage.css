@@ -1,2 +1,6 @@
 /* Une modale en train de disparaître ne doit plus intercepter les clics. */
 dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
+
+.ligne-outils { display: flex; align-items: center; gap: 1rem; }
+.ligne-outils .fr-breadcrumb { margin-block: 0; }
+.ligne-outils .fr-breadcrumb__link { vertical-align: baseline; }

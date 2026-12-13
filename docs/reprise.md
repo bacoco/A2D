@@ -2,6 +2,14 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Capture de la maquette et choix du modèle · 13 décembre 2026
+
+Le chat et la dictée utilisent Gemma 4 sur Albert par défaut. Voir le [choix du modèle et du mode visuel](technique.md#choisir-le-modèle). La racine sélectionnée désigne la page entière. Le catalogue accepte `alignerAvec` pour placer le bouton jour/nuit à droite d’un enfant direct du contenu principal.
+
+**Observé avec agent-browser et Albert réel** sur la page de suivi avec le bouton initialement en haut. L’écart vertical entre les centres du lien Accueil et du bouton passe de 62 à 0 pixel à 1 280 pixels de large dans le chat avec et sans image et en dictée avec image. Voir [avant](../essais/atelier/avant-alignement.png), [après](../essais/atelier/apres-alignement.png) et [sorties](../essais/atelier/vision.txt). Rejouer `node essais/atelier/vision.mjs`, puis avec `--texte` ou `--voix`. Le parcours vocal sur macOS simule le micro avec une voix synthétique. Le maintien puis le relâchement, la transcription et l’interprétation sont exécutés. Ajout et ouverture d’un accordéon également observés. Le micro physique reste à vérifier.
+
+**Tests et simulation**. [Tests Node](../essais/produit/tests-vision.txt) avec une API locale simulée pour le changement d’adresse, la séparation des clés, les annotations et le refus explicite d’image. [Simulation dans le navigateur](../essais/produit/simulation-vision.txt) avec planche et contrôle après modification. Aucun autre fournisseur distant essayé.
+
 ## Maintien uniquement · 13 décembre 2026
 
 La télécommande enregistre uniquement pendant un appui. Préparer garde le périphérique ouvert sans enregistrer. La perte de focus annule la prise. Sélectionner les objets avant de parler. L’assistant vocal est reporté.

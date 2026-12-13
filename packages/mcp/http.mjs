@@ -24,7 +24,7 @@ export function http(options,client,conversation){
     const {pathname}=new URL(req.url,origine)
     try{
       if(req.method==='GET'&&pathname==='/atelier')
-        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!options.cle}))
+        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!options.cle,modele:options.modele?.modele,vision:options.modele?.vision}))
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,new URL(req.url,origine))
       if(req.method==='GET'&&pathname==='/flux'){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})

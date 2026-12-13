@@ -28,8 +28,9 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
   const estOutil=(e:typeof enfants[number])=>e.type==='ParametresAffichage'&&e.props.mode==='jourNuit'
   const outils=enfants.filter(estOutil)
   const entete=enfants.find(e=>e.type==='Entete'||e.type==='EnteteConnectee')
-  const actions=outils.length?<div style={{display:'flex',justifyContent:'flex-end',marginInlineStart:'auto'}}>
-    {outils.map(e=>buildChild(e.jeton))}
+  const automatiques=outils.filter(e=>!e.props.alignerAvec)
+  const actions=automatiques.length?<div style={{display:'flex',justifyContent:'flex-end',marginInlineStart:'auto'}}>
+    {automatiques.map(e=>buildChild(e.jeton))}
   </div>:null
   const afficher=(type:string)=>enfants.filter(e=>e.type===type).map(e=>buildChild(e.jeton))
   return <Ancre.Provider value={id}>
@@ -37,7 +38,14 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
     {debut.map(type=>enfants.filter(e=>e.type===type).map(e=>
       <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}
     <main id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
-      {enfants.filter(e=>!estOutil(e)&&!debut.includes(e.type)&&e.type!=='PiedPage').map(e=>buildChild(e.jeton))}
+      {enfants.filter(e=>!estOutil(e)&&!debut.includes(e.type)&&e.type!=='PiedPage').map(e=>{
+        const alignes=outils.filter(o=>o.props.alignerAvec===e.id)
+        if(!alignes.length)return buildChild(e.jeton)
+        return <div key={e.id} className="ligne-outils">
+          <div style={{flex:1,minWidth:0}}>{buildChild(e.jeton)}</div>
+          {alignes.map(o=>buildChild(o.jeton))}
+        </div>
+      })}
     </main>
     {afficher('PiedPage')}
   </Ancre.Provider>

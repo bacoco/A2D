@@ -7,6 +7,12 @@ export function controle({components}){
     if(c.id==='root') verifier(c.component==='Page','Page attendue à la racine')
     if(c.component==='ParametresAffichage'&&c.mode==='jourNuit')
       verifier(table.get('root').enfants.includes(c.id),'Le bouton jour/nuit se place à la racine de la page.')
+    if(c.component==='ParametresAffichage'&&c.alignerAvec){
+      const cible=table.get(c.alignerAvec)
+      verifier(c.mode==='jourNuit'&&table.get('root').enfants.includes(c.alignerAvec)&&
+        !['LiensEvitement','Entete','EnteteConnectee','NavigationPrincipale','PiedPage','ParametresAffichage'].includes(cible?.component),
+        'Choisissez un élément du contenu principal directement sous la page.')
+    }
     if(c.component==='Grille') verifier(c.enfants.reduce((s,id)=>s+table.get(id).largeur,0)===12,'La grille attend 12 unités')
     if(c.component==='Pagination') verifier(c.page<=c.nombre,'Page hors limites')
     if(c.component==='Curseur')verifier(c.min<c.max,'Bornes inversées')

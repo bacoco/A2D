@@ -18,7 +18,7 @@ Ouvrir [l’atelier local](http://127.0.0.1:5187/), [la planche](http://127.0.0.
 
 - Demander « Crée un écran avec un titre et un paragraphe », puis « Remplace uniquement le titre ». Le numéro de version indique les modifications appliquées.
 - En mode Montrer, sélectionner un composant, modifier ses propriétés ou double-cliquer sur du texte simple. Dans Structure, glisser avant une cible ou utiliser Alt + flèche verticale. En mode Annoter, regrouper les remarques, les relire puis les envoyer.
-- Le serveur utilise Albert avec gpt-oss-120b pour le texte. ALBERT_MODEL et ALBERT_BASE_URL (adresse de confiance terminée par /v1) sont réglables au lancement. La case de planche nécessite un modèle qui accepte les images. Pour la simulation isolée sans clé, après construction, lancer `node essais/produit/simulation.mjs`.
+- Le chat et la dictée partagent le [modèle configuré](#choisir-le-modèle). Pour la simulation isolée sans clé, après construction, lancer `node essais/produit/simulation.mjs`.
 
 ## Utiliser les fenêtres indépendantes
 
@@ -29,7 +29,7 @@ Ouvrir [l’atelier local](http://127.0.0.1:5187/), [la planche](http://127.0.0.
 - Un autre client MCP peut appeler `terminer_prise` puis `interpreter_prise` avec la prise et la consigne. Si une question revient, transmettre la précision écrite avec la question dans la consigne, ou démarrer une prise avec `reponseA` égal à l’identifiant de la prise précédente. Le serveur rattache la réponse à la demande initiale avec ses sélections, gestes et questions. Un abandon de la réponse restaure la prise précédente. Un changement de version invalide la réponse. Passer la prise, la version et le tour retournés à `appliquer_dictee`. Une question, une interprétation remplacée ou une version périmée bloque la modification. Les outils de proposition manuelle restent disponibles.
 - Les commandes npm conservent les écrans, versions et annotations sous `.atelier/<port>`, ignoré par Git. Une instance par dossier. A2UI_DOSSIER permet de choisir le dossier, une valeur vide désactive la sauvegarde. Le son reste en mémoire pendant le traitement. La dernière transcription et les gestes restent accessibles aux clients locaux jusqu’à remplacement, abandon ou arrêt du serveur.
 
-Le processus partage ses surfaces et leur historique entre clients locaux. Il n’authentifie pas les utilisateurs. Ne pas l’exposer sur le réseau. Les demandes et le contenu de la surface sont transmis au modèle lors d’un envoi, avec la planche si elle est cochée. Utiliser uniquement des exemples sans données personnelles.
+Le processus partage ses surfaces et leur historique entre clients locaux. Il n’authentifie pas les utilisateurs. Ne pas l’exposer sur le réseau. La demande, la surface, la sélection et les annotations sont transmises au modèle, avec les images autorisées par la configuration. Utiliser uniquement des exemples sans données personnelles.
 
 **Projet non officiel.** Il n'émane ni du Service d'information du Gouvernement ni de l'équipe du DSFR, et n'a pas été validé par eux.
 
@@ -84,3 +84,20 @@ Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'
 
 
 Pour ajouter un composant, `proposer_modifications` et la dictée acceptent l’opération `ajouter_composant` avec `component`, `proprietes`, un parent (par défaut `root`) et une position facultative. Le serveur attribue l’identifiant puis vérifie la composition. Le mode `jourNuit` de `ParametresAffichage` se place à la racine. Il rejoint l’en-tête du service ou crée une rangée en haut de page. Le thème DSFR est une préférence du navigateur, distincte du contenu enregistré de la maquette.
+
+## Choisir le modèle
+
+Au démarrage du serveur, le chat et l’interprétation des dictées utilisent par défaut `gemma-4-31b-it` sur Albert. La transcription audio reste sur Albert avec `whisper-large-v3` et nécessite `ALBERT_API_KEY`. Le serveur lit ces variables dans son environnement. Changer de configuration nécessite un nouveau démarrage.
+
+| Variable | Rôle |
+| --- | --- |
+| `A2UI_BASE_URL` | Base de confiance de l’API compatible OpenAI, par exemple `http://127.0.0.1:8000/v1`. Le serveur ajoute `/chat/completions`. HTTPS obligatoire hors boucle locale. |
+| `A2UI_MODEL` | Nom exact du modèle, obligatoire pour une autre API. Le chat utilise les appels d’outils et la dictée demande une réponse JSON. |
+| `A2UI_API_KEY` | Clé dédiée à l’autre API. Omettre pour un serveur local sans authentification. La clé Albert ne lui est jamais envoyée. |
+| `A2UI_VISION` | `auto` par défaut, activé seulement pour Gemma 4 sur Albert. `0` interdit toute image, planche comprise. `1` active les images pour un modèle compatible. |
+
+Les anciens noms `ALBERT_MODEL` et `ALBERT_BASE_URL` restent acceptés en second choix. Une autre adresse doit avoir sa propre clé si elle exige une authentification.
+
+En mode visuel, le serveur rend la surface dans un navigateur séparé de 1 440 pixels de large et joint un PNG pleine page. Le bureau, la télécommande et les autres fenêtres restent hors champ. Les états locaux comme le défilement et les panneaux ouverts ne sont pas reproduits. La planche facultative sert de référence distincte. Après une modification par outil, le chat joint le nouveau rendu au tour suivant pour demander un contrôle. La dictée envoie le rendu avant la modification et applique directement le lot validé par le MCP.
+
+Sans capture disponible, la structure des composants reste utilisable. Si le service refuse explicitement les images avec une erreur HTTP 400, 415 ou 422 reconnue, le serveur répète la requête une seule fois sans image et poursuit ce tour de conversation en texte. Le modèle peut se tromper sur le résultat visuel.

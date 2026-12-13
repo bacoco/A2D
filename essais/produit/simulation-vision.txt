@@ -1,0 +1,30 @@
+Simulation 1 user
+Simulation 2 tool
+Simulation 3 user
+Simulation · Version 1 · Planche · Capture après modification Réponse du modèle ou du serveur · Modification appliquée.
+Titre affiché Demandes
+Simulation 4 user
+Simulation 5 user
+Simulation · Version 2 · Capture de la maquette · Capture après modification Réponse du modèle ou du serveur · Modification appliquée.
+Titre affiché Mes demandes
+Simulation 6 user
+{
+  texte: 'Réponse A2UI analysée.',
+  bilan: [
+    {
+      name: 'creer_surface',
+      refus: false,
+      operation: 'creer_surface',
+      touches: [Array],
+      horsCible: [],
+      numero: 1
+    }
+  ],
+  simulation: true,
+  modele: 'simulation',
+  vision: false,
+  planche: false,
+  controleVisuel: false,
+  version: 1,
+  modifie: true
+}

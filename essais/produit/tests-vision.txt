@@ -1,0 +1,99 @@
+
+> a2dsfr@0.0.0 test
+> node --test essais/produit/*.test.mjs
+
+TAP version 13
+# Subtest: Les exemples passent dans Node et chaque contrat figure sur la planche
+ok 1 - Les exemples passent dans Node et chaque contrat figure sur la planche
+  ---
+  duration_ms: 45.682958
+  type: 'test'
+  ...
+# Subtest: Le code partagé ne nomme aucun composant ni classe du catalogue
+ok 2 - Le code partagé ne nomme aucun composant ni classe du catalogue
+  ---
+  duration_ms: 5.227917
+  type: 'test'
+  ...
+# Subtest: Les règles des lots et leurs exemples sont vérifiés dans le cœur
+ok 3 - Les règles des lots et leurs exemples sont vérifiés dans le cœur
+  ---
+  duration_ms: 17.837375
+  type: 'test'
+  ...
+# Subtest: Sans accès, aucun appel. Simulation de neuf appels, aucune mutation partielle.
+ok 4 - Sans accès, aucun appel. Simulation de neuf appels, aucune mutation partielle.
+  ---
+  duration_ms: 29.127917
+  type: 'test'
+  ...
+# [{"operation":"creer_surface","touches":["root","a","b","g","c"],"horsCible":[],"numero":1},{"operation":"retoucher","touches":["a"],"horsCible":[],"numero":2},{"operation":"deplacer_composant","touches":["root","c"],"horsCible":[],"numero":3},{"operation":"retirer_composant","touches":["root","b","g","c"],"horsCible":[],"numero":4},{"operation":"annuler","touches":["root","b","g","c"],"horsCible":[],"numero":5},{"operation":"modifier_donnees","touches":[],"horsCible":[],"numero":6},{"operation":"annuler","touches":[],"horsCible":[],"numero":7},{"operation":"modifier_composants","touches":["a","b"],"horsCible":["b"],"numero":8},{"operation":"annuler","touches":["b"],"horsCible":[],"numero":9}]
+# Subtest: Démonstration du cœur, refus atomique, déplacement, retrait et retour
+ok 5 - Démonstration du cœur, refus atomique, déplacement, retrait et retour
+  ---
+  duration_ms: 35.140125
+  type: 'test'
+  ...
+# Subtest: Référence cassée et entrées démesurées
+ok 6 - Référence cassée et entrées démesurées
+  ---
+  duration_ms: 3.726333
+  type: 'test'
+  ...
+# Subtest: Deux annulations consécutives et aucune version fictive
+ok 7 - Deux annulations consécutives et aucune version fictive
+  ---
+  duration_ms: 10.457875
+  type: 'test'
+  ...
+# Subtest: Le modèle inconnu reste sans image et la clé Albert reste chez Albert
+ok 8 - Le modèle inconnu reste sans image et la clé Albert reste chez Albert
+  ---
+  duration_ms: 0.607834
+  type: 'test'
+  ...
+# Subtest: Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explicite
+ok 9 - Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explicite
+  ---
+  duration_ms: 95.154
+  type: 'test'
+  ...
+# Subtest: Une erreur de révision ne provoque aucune seconde requête
+ok 10 - Une erreur de révision ne provoque aucune seconde requête
+  ---
+  duration_ms: 1.699
+  type: 'test'
+  ...
+# Subtest: Une opération sans question explicite reste soumise à la validation MCP
+ok 11 - Une opération sans question explicite reste soumise à la validation MCP
+  ---
+  duration_ms: 18.605833
+  type: 'test'
+  ...
+# Subtest: Le niveau réagit immédiatement, décroît puis revient au silence
+ok 12 - Le niveau réagit immédiatement, décroît puis revient au silence
+  ---
+  duration_ms: 3.455666
+  type: 'test'
+  ...
+# Subtest: La crête se déplace dans le sens horaire et s’atténue en fin de tour
+ok 13 - La crête se déplace dans le sens horaire et s’atténue en fin de tour
+  ---
+  duration_ms: 0.271084
+  type: 'test'
+  ...
+# Subtest: Un pointeur posé reste une indication, un clic prime et une sortie invalide le survol
+ok 14 - Un pointeur posé reste une indication, un clic prime et une sortie invalide le survol
+  ---
+  duration_ms: 1.991917
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 443.148042

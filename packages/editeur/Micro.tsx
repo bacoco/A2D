@@ -116,13 +116,13 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       indiquer('Mise à jour')
       const lot=await appeler('appliquer_dictee',{surfaceId,prise,version:r.version,tour:r.tour})
       demanderSuite('')
-      resumer(lot.inchange?'La page correspond déjà à la demande.':'Maquette mise à jour. Vous pouvez annuler dans la maquette.')
+      resumer(lot.inchange?'Aucun changement appliqué.':'Maquette mise à jour. Vous pouvez annuler dans la maquette.')
     }catch(e){
       if(/modifi|périm|introuvable/i.test(String(e))){
         demanderSuite('')
         resumer('La page ou la prise a changé. Refaites la demande.')
       }else if(/refusée|timeout|fetch|indisponible|sauvegarde|connexion|outil inconnu/i.test(String(e))){
-        resumer('Service indisponible. Vérifiez la maquette et la connexion à Albert avant de réessayer.')
+        resumer('Service indisponible. Vérifiez la maquette et la connexion au modèle avant de réessayer.')
       }else{
         deplier(false)
         demanderSuite('Je n’ai pas pu appliquer cette demande. Quel changement précis souhaitez-vous ?')

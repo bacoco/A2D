@@ -1,3 +1,4 @@
+import {configuration} from './packages/modele.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
@@ -32,7 +33,7 @@ async function capturer({surfaceId,reperes}){
     await rm(dir,{recursive:true,force:true})
   }
 }
-const options={cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+const options={modele:configuration(process.env),cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
@@ -42,9 +43,6 @@ const client=await clientLocal(options)
 let conversation
 if(!process.argv.includes('--mcp')){
   const {agent}=await import('./packages/chatbot/agent.mjs')
-  const simulation=process.env.A2UI_SIMULATION==='1'
-  conversation=await agent(client,simulation?
-    {simulation,adresse:'http://127.0.0.1:5188/v1',modele:'simulation'}:
-    {adresse:process.env.ALBERT_BASE_URL,modele:process.env.ALBERT_MODEL,cle:process.env.ALBERT_API_KEY})
+  conversation=await agent(client,options.modele)
 }
 http(options,client,conversation).listen(port,'127.0.0.1',()=>console.log(origine))

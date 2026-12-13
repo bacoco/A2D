@@ -44,8 +44,8 @@ export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,co
     saisir('')
     try{
       const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande,surfaceId,cible,image,historique:dialogue.slice(-6)})})
-      const {texte,bilan,simulation,modele,modifie,version}=await rep.json()
-      const details=bilan.map((b:any)=>b.name+(b.refus?' (refusé) '+(b.detail??''):'')).join(' · ')
+      const {texte,vision,planche,controleVisuel,simulation,modele,modifie,version}=await rep.json()
+      const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'
       ecrire([...suite,{role:'assistant',content:(simulation?'Simulation':modele)+' · '+(modifie?'Version '+version:'Aucun changement appliqué')+' · '+details+'\nRéponse du modèle ou du serveur · '+texte}])
     }catch{afficher('Conversation indisponible.')}
     finally{patienter(false)}

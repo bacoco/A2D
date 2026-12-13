@@ -25,18 +25,21 @@ const faux=createServer(async(req,res)=>{
     assert.equal(tool_choice,'auto')
     assert.ok(!tools.some(t=>t.function.name.startsWith('a2ui_')))
     if(tour===1){
-      assert.ok(dernier.content[1].image_url.url.startsWith('data:image/png;base64,iVBOR'))
+      assert.ok(dernier.content.find(c=>c.type==='image_url').image_url.url.startsWith('data:image/png;base64,iVBOR'))
       message=outil('creer_surface',{composants:composants.map(c=>c.id==='titre'?{...c,niveau:12}:c)})
     }else if(tour===2){
       assert.match(dernier.content,/VALIDATION_FAILED/)
       message=outil('creer_surface',{composants})
+    }else if(tour===3||tour===5){
+      assert.ok(dernier.content.find(c=>c.type==='image_url').image_url.url.startsWith('data:image/png;base64,iVBOR'))
+      message={role:'assistant',content:'Modification appliquée.'}
     }else if(dernier.role==='user')message=outil('retoucher',{id:'titre',proprietes:{texte:'Mes demandes'}})
     else message={role:'assistant',content:'Modification appliquée.'}
   }
   res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({choices:[{message}]}))
 })
 await new Promise(r=>faux.listen(5188,'127.0.0.1',r))
-const enfant=spawn(process.execPath,['serveur.mjs'],{env:{PATH:process.env.PATH,A2UI_SIMULATION:'1',A2UI_PORT:'5190'}})
+const enfant=spawn(process.execPath,['serveur.mjs'],{env:{PATH:process.env.PATH,A2UI_SIMULATION:'1',A2UI_VISION:'1',A2UI_PORT:'5190'}})
 const ab=async(...args)=>(await promisify(execFile)('agent-browser',['--session','a2dsfr-produit',...args])).stdout.trim()
 try{
   const pret=await Promise.race([once(enfant.stdout,'data'),once(enfant,'exit')])
@@ -54,7 +57,7 @@ try{
     console.log('Titre affiché',titre)
     if(titre==='Demandes')await ab('click','.conversation input')
   }
-  await ab('screenshot',process.cwd()+'/essais/produit/simulation.png')
+  if(process.env.A2UI_CAPTURES)await ab('screenshot',process.cwd()+'/essais/produit/simulation.png')
   const r=await fetch(url+'/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({surfaceId:'autre',mode:'texte',demande:'Un écran'})})
   console.log(await r.json())
   await ab('wait','250'); await ab('select','select[aria-label="Écran"]','autre')

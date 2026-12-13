@@ -1,7 +1,8 @@
 import {z} from 'zod'
 import {borner} from '../bornes.mjs'
 
-export function partage(outil,{coeur,contextes=new Map()},chaine){
+export function partage(outil,options,chaine){
+  const {coeur,contextes}=options
   const surface={surfaceId:chaine}
   const version=z.number().int().positive()
   const cibles=z.array(z.object({id:chaine,chemin:z.string().optional()}))
@@ -15,6 +16,7 @@ export function partage(outil,{coeur,contextes=new Map()},chaine){
     const selection=(ancien?.selection??[]).filter(c=>ids.has(c.id)&&(ancien.version===v||!c.chemin))
     return {version:v,revision:ancien?.revision??0,selection,remarques:ancien?.remarques??{},dessins:ancien?.dessins??[]}
   }
+  options.lireContexte=lire
   outil('lire_contexte',surface,'Lire la sélection et les annotations.',a=>lire(a.surfaceId))
   outil('enregistrer_contexte',{...surface,version,revision:z.number().int(),remarques:z.record(chaine,z.string()).optional(),selection:cibles.optional(),dessins:z.array(note).optional()},
     'Enregistrer la sélection ou les annotations après lecture de la révision.',a=>{

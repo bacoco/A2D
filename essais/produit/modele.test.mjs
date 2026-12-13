@@ -1,0 +1,110 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import {configuration} from '../../packages/modele.mjs'
+import {agent} from '../../packages/chatbot/agent.mjs'
+import {clientLocal} from '../../packages/mcp/http.mjs'
+import {Coeur} from '../../packages/coeur/index.mjs'
+import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}
+import {controle} from '../../catalogues/dsfr/controle.mjs'
+import {suivi} from '../../catalogues/dsfr/exemples.mjs'
+import {readFile} from 'node:fs/promises'
+
+test('Le modèle inconnu reste sans image et la clé Albert reste chez Albert',()=>{
+  const env={ALBERT_API_KEY:randomUUID()}
+  assert.equal(configuration(env).vision,true)
+  assert.equal(configuration({...env,A2UI_VISION:'0'}).vision,false)
+  assert.equal(configuration({...env,ALBERT_MODEL:'autre'}).vision,false)
+  const externe={...env,A2UI_BASE_URL:'https://exemple.invalid/v1/',A2UI_MODEL:'autre'}
+  assert.equal(configuration(externe).cle,undefined)
+  assert.equal(configuration(externe).vision,false)
+  assert.throws(()=>configuration({...externe,A2UI_BASE_URL:'http://exemple.invalid/v1'}))
+  assert.throws(()=>configuration({...externe,A2UI_VISION:'oui'}))
+})
+
+test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explicite',async t=>{
+  const recus=[]
+  const cle=randomUUID()
+  const serveur=createServer(async(req,res)=>{
+    let corps=''
+    for await(const b of req)corps+=b
+    const {messages,model,tools}=JSON.parse(corps)
+    recus.push({adresse:req.url,autorise:req.headers.authorization==='Bearer '+cle,model,messages,outils:!!tools})
+    if(messages.some(m=>Array.isArray(m.content)))return res.writeHead(400).end('Image input is not supported')
+    const message=!tools?{content:JSON.stringify({question:'Quelle couleur ?',operations:[]})}:
+      messages.at(-1).role==='tool'?{content:'Titre changé.'}:{tool_calls:[{id:'essai',type:'function',
+        function:{name:'retoucher',arguments:JSON.stringify({id:'titre',proprietes:{texte:'Mon dossier'}})}}]}
+    res.setHeader('Content-Type','application/json')
+    res.end(JSON.stringify({choices:[{message}]}))
+  })
+  serveur.listen(0,'127.0.0.1')
+  await once(serveur,'listening')
+  t.after(()=>serveur.close())
+  for(const choix of ['0','1']){
+    recus.length=0
+    const modele=configuration({A2UI_BASE_URL:'http://127.0.0.1:'+serveur.address().port+'/api/v1/',
+      A2UI_MODEL:'local',A2UI_VISION:choix,A2UI_API_KEY:cle,ALBERT_API_KEY:randomUUID()})
+    const coeur=new Coeur(doc,controle)
+    const surfaceId='ecran'
+    coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
+    let captures=0
+    const capturer=async()=>{
+      captures++
+      return {data:await readFile('docs/captures/edition.png','base64'),correspondance:{}}
+    }
+    const prise=randomUUID()
+    const prises=new Map([[surfaceId,{prise,version:2,evenements:[],transcription:{texte:'Quelle couleur',segments:[]}}]])
+    const client=await clientLocal({doc,coeur,modele,prises,exemples:{},capturer})
+    t.after(()=>client.close())
+    const note={forme:'Objet',cibles:[{id:'titre'}],points:[],version:1,fil:['Repère initial']}
+    const contexte=await client.callTool({name:'enregistrer_contexte',arguments:{surfaceId,version:1,revision:0,dessins:[note]}})
+    assert.ok(!contexte.isError)
+    const chat=await agent(client,modele)
+    const resultat=await chat({demande:'Renomme le titre Mon dossier',image:choix==='0'})
+    assert.equal(resultat.vision,false)
+    assert.equal(resultat.modifie,true)
+    assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mon dossier')
+    const r=await client.callTool({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
+    assert.equal(JSON.parse(r.content[0].text).question,'Quelle couleur ?')
+    assert.equal(captures,choix==='0'?0:2)
+    assert.equal(recus.length,3+captures)
+    assert.equal(recus.filter(r=>r.messages.some(m=>Array.isArray(m.content))).length,captures)
+    for(const r of recus){
+      assert.ok(r.autorise)
+      assert.equal(r.model,'local')
+      assert.equal(r.adresse,'/api/v1/chat/completions')
+      assert.match(JSON.stringify(r.messages),/Mes démarches/)
+      assert.equal(JSON.stringify(r.messages).includes('Repère initial'),r.outils)
+    }
+  }
+})
+
+test('Une erreur de révision ne provoque aucune seconde requête',async t=>{
+  const {demander,joindre}=await import('../../packages/modele.mjs')
+  const demande={role:'user',content:'Déplacer'}
+  joindre(demande,await readFile('docs/captures/edition.png','base64'),'Maquette')
+  const appels=t.mock.method(global,'fetch',async()=>new Response('Invalid model revision',{status:400}))
+  const rep=await demander(configuration({}),[demande],{})
+  assert.equal(rep.status,400)
+  assert.equal(appels.mock.calls.length,1)
+})
+
+test('Une opération sans question explicite reste soumise à la validation MCP',async t=>{
+  const coeur=new Coeur(doc,controle)
+  const surfaceId='ecran',prise=randomUUID()
+  coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
+  const prises=new Map([[surfaceId,{prise,version:1,evenements:[],transcription:{texte:'Renomme',segments:[]}}]])
+  const client=await clientLocal({doc,coeur,prises,exemples:{},modele:configuration({A2UI_SIMULATION:'1'})})
+  t.after(()=>client.close())
+  const operations=[{operation:'retoucher',id:'titre',proprietes:{texte:'Mon dossier'}}]
+  t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{content:JSON.stringify({operations})}}]}))
+  const r=await client.callTool({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
+  const resultat=JSON.parse(r.content[0].text)
+  assert.equal(resultat.question,'')
+  assert.deepEqual(resultat.operations,operations)
+  assert.equal(coeur.versions(surfaceId).length,1)
+  await client.callTool({name:'appliquer_dictee',arguments:{surfaceId,prise,tour:resultat.tour,version:1}})
+  assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mon dossier')
+})
