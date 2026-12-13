@@ -1,3 +1,4 @@
+import {Calque,formes,type Note} from './Calque'
 import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useRef,useEffect} from 'react'
 import {Direct,appeler} from '../rendu/direct'
@@ -8,6 +9,10 @@ type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
 const modes=['Utiliser','Montrer','Annoter']
 export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
+  const [forme,outil]=useState(formes[0])
+  const [parEcran,memoriser]=useState(new Map<string,Note[]>())
+  const dessins=parEcran.get(surfaceId)??[]
+  const dessiner=(liste:Note[])=>memoriser(new Map(parEcran).set(surfaceId,liste))
   const [multiple,cumuler]=useState(false)
   const [selection,selectionner]=useState<Cible[]>([])
   function choisir(liste:Cible[]){
@@ -126,6 +131,8 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         viser(undefined);lister([]);resumer(undefined);annoter({});signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
       {modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{changer(m);viser(undefined)}}>{m}</button>)}
+      {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
+        {formes.map(f=><option key={f}>{f}</option>)}</select>}
       <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
       {insertion&&<output>Avant · {insertion}</output>}
       {bilan&&<><span>v{bilan.numero} · {bilan.touches.join(', ')}</span>
@@ -148,6 +155,8 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         onDrop={e=>{if(glisse){e.preventDefault();deposer(identifiant(e)??'')}}}
         onDragEnd={()=>{inserer('');glisser('')}}>
         <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
+        {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
+          ajouter={n=>{dessiner([...dessins,n]);choisir(n.cibles)}}/>}
       </div>
       {actif&&<aside className="inspecteur">
         <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple (Maj + clic)</label>
@@ -173,6 +182,16 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
             onChange={e=>annoter({...notes,[choix.id]:e.target.value})}/>}
         </>}
         {mode==='Annoter'&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
+        {mode==='Annoter'&&dessins.map((n,i)=><section className="note" key={i}>
+          <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}>{i+1} · {n.forme} · v{n.version}</button>
+          {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}
+          <form onSubmit={e=>{
+            e.preventDefault()
+            const champ=e.currentTarget.elements.namedItem('texte') as HTMLInputElement
+            if(champ.value.trim())dessiner(dessins.map(d=>d===n?{...d,fil:[...d.fil,champ.value]}:d))
+            champ.value=''
+          }}><input name="texte" aria-label={'Annotation '+(i+1)}/><button>Commenter</button></form>
+        </section>)}
         <h3>Structure</h3><small>Glisser avant la cible ou Alt + ↑ / ↓</small>
         <ul>{arbre('root')}</ul>
       </aside>}

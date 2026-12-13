@@ -1,0 +1,31 @@
+import {essai} from './local.mjs'
+import assert from 'node:assert/strict'
+await essai(async({creer,ab,url})=>{
+  await creer()
+  await ab('open',url)
+  await ab('wait','nav.outils select')
+  await ab('wait','300')
+  await ab('click','nav.outils button:nth-of-type(3)')
+  const [x,y]=JSON.parse(await ab('eval','(()=>{const r=document.querySelector("main h1").getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]})()'))
+  for(const forme of ['Cercle','Rectangle','Lasso','Flèche','Dessin']){
+    await ab('select','[aria-label=Tracé]',forme)
+    const aller=(i,j)=>ab('mouse','move',String(x+i),String(y+j))
+    await aller(-90,-25)
+    await ab('mouse','down')
+    await aller(90,-25)
+    if(forme==='Flèche'||forme==='Dessin')await aller(0,0)
+    else await aller(90,25)
+    if(forme==='Lasso')await aller(-90,25)
+    await ab('mouse','up')
+    const s=await ab('get','text','.selection')
+    console.log(forme,s)
+    assert.match(s,/titre/)
+  }
+  assert.equal(await ab('get','count','[data-note]'),'5')
+  const hauteur=()=>ab('eval','document.querySelector(".calque").getBoundingClientRect().height')
+  const initiale=await hauteur()
+  await ab('fill','[aria-label="Annotation 1"]','Revoir ce titre')
+  await ab('press','Enter')
+  assert.equal(await hauteur(),initiale)
+  assert.equal(await ab('get','text','.note p'),'Revoir ce titre')
+})
