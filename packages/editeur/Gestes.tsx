@@ -1,4 +1,4 @@
-import {Dimensions} from './Dimensions'
+import {Dimensions,cadre} from './Dimensions'
 import {Icone} from './Icone'
 import {ouvrir,duo} from './Fenetres'
 import {Variantes} from './Variantes'
@@ -128,35 +128,42 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
     if(position>=0&&position<p.enfants.length)faire('deplacer_composant',{id,parent:p.id,position})
   }
   function composer(operation:object){
-    if(glissable&&bilan)return faire('composer',{version:bilan.numero,operations:[operation]})
+    if(glissable&&bilan)return faire('composer',{version:bilan.numero,operations:Array.isArray(operation)?operation:[operation]})
   }
   function position(e:React.DragEvent){
     const cible=e.target as HTMLElement
     const boite=cible.closest<HTMLElement>('[data-case]')
+    const id=identifiant(e)??''
+    // Dans le vide d’une colonne, viser le contenu de cette colonne.
+    const conteneur=boite===cible?boite.dataset.case:id||'root'
+    const voisins=liste.find(c=>c.id===conteneur)?.enfants
+    if(voisins&&zone.current){
+      let distance=Infinity,proche
+      for(const voisin of voisins){
+        if(voisin===glisse)continue
+        const rect=cadre(zone.current,voisin)?.getBoundingClientRect()
+        if(!rect?.width)continue
+        if(e.clientY>rect.top&&e.clientY<rect.bottom){proche=undefined;break}
+        const ecart=Math.min(Math.abs(e.clientY-rect.top),Math.abs(e.clientY-rect.bottom))
+        if(ecart<distance){
+          distance=ecart
+          proche={id:voisin,sens:e.clientY<=rect.top?'avant':'apres'}
+        }
+      }
+      if(proche)return proche
+    }
     if(boite){
       const r=boite.getBoundingClientRect()
       if(e.clientX-r.left<14||r.right-e.clientX<14)
         return {id:boite.dataset.case!,sens:e.clientX-r.left<14?'gauche':'droite'}
     }
-    const id=identifiant(e)??''
-    if(id==='root'||!id){
-      const voisins=liste.find(c=>c.id==='root')?.enfants??[]
-      let distance=Infinity,proche
-      for(const voisin of voisins){
-        if(voisin===glisse)continue
-        const rect=zone.current?.querySelector('[data-noeud="'+CSS.escape(voisin)+'"] > [draggable=true]')?.getBoundingClientRect()
-        if(!rect||!rect.width||e.clientX<rect.left||e.clientX>rect.right)continue
-        const ecart=Math.min(Math.abs(e.clientY-rect.top),Math.abs(e.clientY-rect.bottom))
-        if(ecart<distance){
-          distance=ecart
-          proche={id:voisin,sens:e.clientY<rect.top+rect.height/2?'avant':'apres'}
-        }
-      }
-      if(proche)return proche
-    }
+    if(cible.hasAttribute('data-dimensionne')&&cible.lastElementChild&&
+      e.clientY>=cible.lastElementChild.getBoundingClientRect().bottom)return {id,sens:'apres'}
     const r=(cible.closest('[draggable=true]')??cible).getBoundingClientRect()
     const bord=Math.min(72,r.width/4)
-    const sens=e.clientX-r.left<bord?'gauche':r.right-e.clientX<bord?'droite':
+    const vertical=Math.min(10,r.height/4)
+    const sens=e.clientY>=r.bottom-vertical?'apres':e.clientY<=r.top+vertical?'avant':
+      e.clientX-r.left<bord?'gauche':r.right-e.clientX<bord?'droite':
       e.clientY<r.top+r.height/2?'avant':'apres'
     return {id,sens}
   }

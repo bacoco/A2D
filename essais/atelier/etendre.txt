@@ -1,0 +1,8 @@
+Sous le paragraphe bloc_4 [ 'piece', 'intro' ]
+Dépôt sous le paragraphe au bord de la colonne.
+Colonne centrale, aperçu et rendu 345.984375 588 346 588
+Extension de la première colonne [ 8, 2, 2 ] largeur du titre 792
+Extension depuis la gauche de la dernière colonne 6
+Sous toute la ligne 1200
+Annulation du déplacement et de la taille en une fois.
+Dépôt dans le vide sous le texte avec hauteur minimale conservée.

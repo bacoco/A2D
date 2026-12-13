@@ -24,7 +24,11 @@ Ouvrir [l’atelier local](http://127.0.0.1:5187/), [la planche](http://127.0.0.
 
 Dans la maquette, activez **Montrer** puis **Déplacer**. Glissez sur le bord gauche ou droit d’un élément pour partager sa ligne. Pour en intercaler un troisième, visez le bord commun. Pour empiler, déposez au centre de la moitié supérieure ou inférieure.
 
+Pour déposer un bloc sous un autre dans sa colonne, visez le bas du bloc ou le vide juste en dessous. **Sous la ligne, pleine largeur** sort le bloc de sa colonne et le place après la grille. Une seule annulation restaure la position et la taille.
+
 Après le dépôt, la sélection reste sur le bloc déplacé. Tirez la poignée bleue ou saisissez sa largeur en pourcentage du parent et sa hauteur minimale en pixels. Le contenu peut dépasser cette hauteur pour rester lisible. **Taille auto** rétablit les dimensions naturelles. Pour un conteneur difficile à viser, choisissez-le dans **Propriétés → Structure**.
+
+Quand la poignée dépasse la colonne, le cadre indique la nouvelle part sur 12 et les voisins se réajustent au relâchement. Utilisez la poignée gauche pour élargir le dernier bloc vers la gauche. La colonne entière change de largeur, y compris les éléments empilés qu’elle contient. Une hauteur minimale déjà saisie reste active pendant un déplacement. Si un grand vide subsiste, choisissez **Taille auto**.
 
 **Part de ligne** règle la place de la colonne sur 12 unités. **Ajuster la ligne** distribue le reste entre ses voisines. **Équilibrer** partage les 12 unités au plus près de l’égalité. Un changement d’ordre sans ajout ni retrait de colonne conserve les parts. Les boutons groupés et les onglets gardent leur structure propre.
 

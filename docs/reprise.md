@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Dépôt sous un bloc et extension de colonne · 13 décembre 2026
+
+**Observé sur eeac89b**. Six pixels sous le paragraphe, le dépôt laissait le bloc dans sa colonne. Tirer de 405 px gardait la répartition 4/4/4.
+
+**Test exécuté avec agent-browser et le MCP autonome**. Après construction, lancer [le scénario](../essais/atelier/etendre.mjs) avec `node essais/atelier/etendre.mjs`. Le [dépôt sous le texte](../essais/atelier/dessous.png) fonctionne aussi en bordure. Le [titre élargi](../essais/atelier/etendu.png) occupe 8 unités et ses voisins 2 chacun. La mesure de l’aperçu central correspond au rendu à un pixel près. Le test vérifie aussi la poignée gauche, la pleine largeur, l’annulation et le dépôt dans un bloc de hauteur minimale imposée. Voir les [mesures](../essais/atelier/etendre.txt). La largeur se partage à l’échelle de la colonne. Les autres blocs empilés dans cette colonne suivent sa largeur.
+
 ## Déplacement et dimensions · 13 décembre 2026
 
 Sur 6ffdb04, le MCP refusait l’opération `placer`. Le [guide](technique.md#déplacer-et-redimensionner) décrit les nouveaux gestes, accessibles dans Montrer puis Déplacer. Les 60 contrats exposent la largeur et la hauteur minimale. Le rendu peut dépendre de la taille naturelle du contenu.

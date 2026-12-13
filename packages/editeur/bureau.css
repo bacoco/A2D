@@ -200,8 +200,8 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 .apercu .dimensions form button:first-of-type{background:var(--accent);color:white}
 .cadre-taille{position:absolute;z-index:5;pointer-events:none;outline:2px solid var(--p-action)}
 .apercu .scene .cadre-taille button.poignee{
-  position:absolute;bottom:-12px;right:-12px;pointer-events:auto;touch-action:none;cursor:nwse-resize;
-  width:44px;height:44px;border-radius:50%;background:var(--p-action);color:white;font-size:23px;border:2px solid white
+  position:absolute;bottom:-22px;right:-22px;pointer-events:auto;touch-action:none;cursor:nwse-resize;
+  width:44px;height:44px;border-radius:50%;background:var(--p-action);color:white;font-size:18px;border:8px solid transparent;background-clip:padding-box;padding:0;box-sizing:border-box
 }
 .cadre-taille output{position:absolute;right:32px;bottom:0;background:var(--p-ink);color:white;padding:6px 12px;border-radius:18px;white-space:nowrap}
 .apercu .scene :is(.depot>*,[data-enfant].depot){box-shadow:var(--trait-depot,0 -4px 0) var(--p-accent)}
@@ -209,3 +209,6 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 .apercu .scene[data-glisse] .cadre-taille button.poignee{pointer-events:none}
 .apercu .scene:has(.cadre-taille) .choisi>*{outline:none}
 .apercu .indication-depot{position:fixed;bottom:16px;left:16px;z-index:100;background:var(--p-ink);color:white;padding:8px 16px;border-radius:24px;pointer-events:none}
+
+.apercu .scene .cadre-taille button.poignee.gauche{left:-22px;right:auto;cursor:nesw-resize}
+.apercu .scene[data-glisse] .cadre-taille{visibility:hidden}
