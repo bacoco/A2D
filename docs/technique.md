@@ -4,10 +4,11 @@ Pour les deux fenêtres, voir le [lancement par Claude Code](lancement.md). Les 
 
 ## Démarrer en local
 
-Avec Node 22.16 et agent-browser disponible pour les captures, depuis la racine du dépôt, exécuter les commandes suivantes. Le serveur lit ALBERT_API_KEY dans son environnement. Sans clé, les outils et gestes restent utilisables. Ne jamais placer la clé dans le code ou dans une variable destinée au navigateur.
+Avec Node 24 et npm, depuis la racine du dépôt, exécuter les commandes suivantes. Le serveur lit ALBERT_API_KEY dans son environnement. Sans clé, les outils et gestes restent utilisables. Ne jamais placer la clé dans le code ou dans une variable destinée au navigateur.
 
 ```sh
 npm install --ignore-scripts --save-exact
+npm run preparer
 npm test
 npm run build
 npm start

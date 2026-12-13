@@ -1,0 +1,57 @@
+editeur t1 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 1200, 820, 143, false ]
+v24.24.0
+11.21.3
+
+added 223 packages, and audited 224 packages in 3s
+
+64 packages are looking for funding
+  run `npm fund` for details
+
+5 high severity vulnerabilities
+
+✓ Chrome 159.0.8154.59 installed successfully
+editeur t1 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 1200, 820, 32, false ]
+voix t2 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 400, 740, 32, true ]
+Capture PNG par MCP avec le navigateur local.
+editeur t1 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 1200, 820, 32, false ]
+voix t2 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 400, 740, 32, true ]
+editeur t1 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 1200, 820, 32, false ]
+voix t3 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 400, 740, 32, true ]
+editeur t4 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 1100, 820, 32, true ]
+voix t3 largeur, hauteur, hauteur hors contenu, fenêtre fille [ 400, 740, 32, false ]
+Relance sans doublon et réouverture de chaque fenêtre vérifiées.
+
+> a2dsfr@0.0.0 atelier
+> node atelier.mjs
+
+Maquette ouverte http://127.0.0.1:5374/?editeur&duo&surface=maquette
+Télécommande ouverte http://127.0.0.1:5374/?voix&duo&surface=maquette {
+  connectee: true,
+  invitation: false,
+  mode: 'maintien',
+  statut: 'Prêt',
+  chat: false,
+  discussionDisponible: true
+}
+Sans clé Albert. Transcription et réponses du chat indisponibles.
+MCP http://127.0.0.1:5374/mcp · Pour piloter ici, npm run piloter liste les outils puis npm run piloter -- nom_outil '{}' appelle le MCP sur maquette par défaut.
+
+> a2dsfr@0.0.0 piloter
+> node atelier.mjs --piloter etat_telecommande
+
+{
+  "connectee": true,
+  "invitation": false,
+  "mode": "maintien",
+  "statut": "Prêt",
+  "chat": false,
+  "discussionDisponible": true
+}
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 303.226125

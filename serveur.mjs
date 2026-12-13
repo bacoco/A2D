@@ -1,3 +1,4 @@
+import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
 import {readFile,mkdtemp,rm} from 'node:fs/promises'
@@ -16,7 +17,7 @@ const coeur=new Coeur(doc,controle)
 async function capturer({surfaceId,reperes}){
   const dir=await mkdtemp(tmpdir()+'/a2dsfr-')
   const fichier=dir+'/surface.png'
-  const ab=(...args)=>promisify(execFile)('agent-browser',['--session',dir.split('/').pop(),...args],{env:{PATH:process.env.PATH,HOME:process.env.HOME},timeout:15000})
+  const ab=(...args)=>promisify(execFile)(process.execPath,[commande,'--session',dir.split('/').pop(),...args],{env:environnement(),timeout:15000})
   try{
     await ab('set','viewport','1440','900')
     await ab('open',origine+'/?capture='+surfaceId+(reperes?'&reperes=1':''))

@@ -10,9 +10,9 @@ Créez une page DSFR avec Claude Code, puis affinez-la à la souris ou à la voi
 
 Copiez cette phrase dans Claude Code sur votre ordinateur, depuis le dossier où vous voulez travailler.
 
-> Récupère https://github.com/bacoco/A2DSFR dans ce dossier si nécessaire, suis son guide docs/lancement.md pour ouvrir la maquette et la télécommande, vérifie les deux fenêtres et garde la main sur la page via MCP pour mes prochaines demandes.
+> Récupère https://github.com/bacoco/A2DSFR dans ce dossier si nécessaire, suis docs/lancement.md pour installer localement tout ce qui manque, ouvre la maquette et la télécommande en deux fenêtres sans barre d’adresse, vérifie leur connexion et garde la main via MCP pour mes prochaines demandes.
 
-L’atelier fonctionne en local. Il faut Git, Node.js, npm et agent-browser avec Chromium. Claude peut modifier la page sans passer par le chat intégré. Pour la voix et le chat, configurez l’accès à Albert côté serveur avant le lancement. [Préparer son poste et connecter un agent](docs/lancement.md).
+L’atelier tourne sur votre ordinateur. Claude Code prépare le navigateur de l’atelier et peut modifier la page directement. La voix et la discussion intégrée nécessitent un accès serveur à Albert. [Préparer son poste et connecter un agent](docs/lancement.md).
 
 ## Une seule prise pour plusieurs retouches
 

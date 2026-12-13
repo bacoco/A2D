@@ -1,3 +1,4 @@
+import {commande as navigateur,environnement} from './navigateur.mjs'
 import {spawn,execFileSync} from 'node:child_process'
 import {profil} from './profil.mjs'
 import {existsSync,mkdirSync,rmdirSync} from 'node:fs'
@@ -8,8 +9,8 @@ if(!Number.isInteger(port)||port<1||port>65535)throw Error('Port incorrect.')
 const origine='http://127.0.0.1:'+port
 const surfaceId='maquette'
 const piloter=process.argv[2]==='--piloter'
-const {ALBERT_API_KEY,PATH,HOME}=process.env
-const env={PATH,HOME}
+const {ALBERT_API_KEY}=process.env
+const env=environnement()
 const {A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL}=process.env
 const dossier=A2UI_DOSSIER??'.atelier/'+port
 if(!piloter){
@@ -19,6 +20,10 @@ if(!piloter){
   process.on('exit',()=>rmdirSync(verrou))
 }
 const executer=(cmd,args)=>execFileSync(cmd,args,{env,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:120000,maxBuffer:8000000}).trim()
+function npm(...args){
+  if(process.env.npm_execpath)return executer(process.execPath,[process.env.npm_execpath,...args])
+  return executer('npm',args)
+}
 async function sonder(){
   const rep=await fetch(origine+'/atelier',{redirect:'error',signal:AbortSignal.timeout(2000)}).catch(e=>{
     if(e.cause?.code!=='ECONNREFUSED')throw Error('Port indisponible. Choisissez un autre A2UI_PORT.')
@@ -31,10 +36,9 @@ async function sonder(){
 let info=await sonder()
 if(!info){
   if(piloter)throw Error('Démarrez npm run atelier sur ce port.')
-  executer('agent-browser',['--version'])
-  const prerequis=['.bin/vite','@fontsource-variable/instrument-sans','@fontsource/dm-mono']
-  if(prerequis.some(nom=>!existsSync('node_modules/'+nom)))executer('npm',['install','--ignore-scripts','--save-exact'])
-  executer('npm',['run','build'])
+  const prerequis=['agent-browser/bin/agent-browser.js','vite','@fontsource-variable/instrument-sans','@fontsource/dm-mono']
+  if(prerequis.some(nom=>!existsSync('node_modules/'+nom)))npm('install','--ignore-scripts','--save-exact')
+  npm('run','build')
   const serveur=spawn(process.execPath,['serveur.mjs','--conserver'],{
     detached:true,stdio:'ignore',env:{...env,A2UI_PORT:String(port),ALBERT_API_KEY,A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL}
   })
@@ -61,14 +65,25 @@ async function appel(name,args={}){
 async function ouvrir(){
   const {suivi}=await import("./catalogues/dsfr/exemples.mjs")
   if(!(await appel('versions')).length)await appel('creer_surface',{composants:suivi,donnees:{}})
-  const ab=(...args)=>executer('agent-browser',['--session','a2dsfr-duo-'+port,...args])
+  const ab=(...args)=>executer(process.execPath,[navigateur,'--session','a2dsfr-duo-'+port,...args])
   const liste=()=>JSON.parse(ab('tab','list','--json')).data.tabs
   const page=origine+'/?editeur&duo&surface='+surfaceId
   const micro=origine+'/?voix&duo&surface='+surfaceId
-  const onglets=JSON.parse(ab('--headed','tab','list','--json')).data.tabs
+  const onglets=JSON.parse(ab('--headed','--args','--app='+page+',--disable-infobars','tab','list','--json')).data.tabs
   const principal=onglets.find(t=>t.url===page)
+  const commande=onglets.find(t=>t.url===micro||t.url===micro+'&discussion')
   if(principal)ab('tab',principal.tabId)
-  else if(onglets.length===1&&onglets[0].url==='about:blank')ab('open',page)
+  else if(commande){
+    ab('tab',commande.tabId)
+    ab('eval',`!!window.open(${JSON.stringify(page)},'_blank','popup=yes,resizable=yes,width=1100,height=820,left=10,top=30')`)
+    let retour
+    for(let i=0;i<20&&!retour;i++){
+      retour=liste().find(t=>t.url===page)
+      if(!retour)await attendre(100)
+    }
+    if(!retour)throw Error('Réouverture de la maquette impossible.')
+    ab('tab',retour.tabId)
+  }else if(onglets.length===1&&onglets[0].url==='about:blank')ab('open',page)
   else ab('tab','new',page)
   ab('wait','nav.outils span')
   if(!liste().some(t=>t.url===micro||t.url===micro+'&discussion'))ab('click','.fenetres button')

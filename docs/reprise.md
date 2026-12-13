@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Fenêtres en mode application · 13 décembre 2026
+
+Le [guide de lancement](lancement.md) indique comment préparer une installation locale depuis le dépôt. Le navigateur est téléchargé séparément par la commande du projet. Aucune installation globale d’agent-browser requise. L’accès à Albert reste facultatif et séparé.
+
+**Observé sur macOS avec une session graphique.** La première ligne de la [trace](../essais/atelier/application.txt) donne la hauteur hors contenu avant modification sur acf4328, soit 143 pixels pour la maquette. Avec Node 24, un dossier utilisateur temporaire et un chemin de commandes sans agent-browser global, les deux fenêtres ont chacune 32 pixels hors contenu en mode application. Ce contrôle mesure le cadre. Les captures de contenu ne montrent pas les barres du navigateur. Les deux réouvertures, la relance sans doublon et une capture PNG par MCP ont réussi. Les dix tests passent. Linux et Windows restent à essayer. L’audit npm signale cinq dépendances de gravité élevée dans les chaînes A2UI et Zod. Aucune mise à niveau automatique.
+
 ## Maintien et compositions · 13 décembre 2026
 
 - **Observé avec agent-browser, son synthétique et Albert réel.** Le micro démarre en mode Maintenir. Au relâchement, le titre est devenu bleu dans [un essai](../essais/atelier/dictee.txt). Dans [un autre](../essais/atelier/composition.txt), un accordéon ajouté en fin de page a révélé le texte demandé au clic. Le modèle a aussi produit un nom accentué rejeté lors d’un essai. Le MCP accepte désormais cette variante si un seul nom du catalogue correspond. L’interprétation reste variable. Un parcours à deux retouches a demandé une précision avant de réussir lors d’un autre essai.

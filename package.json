@@ -13,7 +13,8 @@
     "build": "npm run catalogue && npm run types && vite build --assetsInlineLimit 0",
     "preview": "vite preview --host 127.0.0.1 --port 5186 --strictPort",
     "mcp": "node serveur.mjs --mcp --conserver",
-    "start": "node serveur.mjs --conserver"
+    "start": "node serveur.mjs --conserver",
+    "preparer": "agent-browser install"
   },
   "dependencies": {
     "@a2ui/agent": "0.4.0",
@@ -36,6 +37,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "agent-browser": "0.28.0",
     "jsdom": "29.1.1",
     "typescript": "7.0.2",
     "vite": "8.4.2",
