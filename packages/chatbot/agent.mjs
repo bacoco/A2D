@@ -1,11 +1,14 @@
 import {A2uiGenerator,CatalogConfig,DirectJsonFormatFactory,readRendererCapabilities} from '@a2ui/agent'
-import {borner} from '../coeur/index.mjs'
+import {Catalog} from '@a2ui/web_core'
+import {borner} from '../bornes.mjs'
 
 const officiel='https://albert.api.etalab.gouv.fr/v1'
 const interdits=new Set(['a2ui_action','a2ui_error','a2ui_call_function','a2ui_function_response','capturer'])
-export async function agent(client,{coeur,doc,images},{adresse=officiel,modele='gpt-oss-120b',cle,simulation=false}={}){
+export async function agent(client,{adresse=officiel,modele='gpt-oss-120b',cle,simulation=false}={}){
   const outils=(await client.listTools()).tools.filter(t=>!interdits.has(t.name))
-  const config=new CatalogConfig(coeur.catalogue)
+  const ressource=async uri=>(await client.readResource({uri})).contents[0]
+  const doc=JSON.parse((await ressource('a2ui://catalogue')).text)
+  const config=new CatalogConfig(Catalog.fromJson(doc))
   const capacites=readRendererCapabilities({a2uiRendererCapabilities:{'1.0':{supportedCatalogIds:[doc.catalogId]}}})
   const direct=new A2uiGenerator([config]).createProcessor(capacites,new DirectJsonFormatFactory())
   const contrats=Object.fromEntries(Object.entries(doc.components).map(([k,v])=>[k,v.allOf.at(-1).properties]))
@@ -13,16 +16,21 @@ export async function agent(client,{coeur,doc,images},{adresse=officiel,modele='
   if(origine.protocol!=='https:'&&origine.hostname!=='127.0.0.1')throw Error('Adresse non sécurisée')
   return async ({demande,cible,image,mode='outils',surfaceId='ecran',historique=[]})=>{
     const bilan=[]
-    const numero=()=>coeur.versions(surfaceId).at(-1)?.numero??0
-    const depart=numero()
-    const reponse=texte=>({texte,bilan,simulation,modele,version:numero(),modifie:bilan.some(b=>b.numero>depart)})
+    async function lire(name){
+      const r=await client.callTool({name,arguments:{surfaceId}})
+      if(r.isError)throw Error('Lecture MCP impossible')
+      return JSON.parse(r.content[0].text)
+    }
+    const numero=async()=>(await lire('versions')).at(-1)?.numero??0
+    const depart=await numero()
+    const reponse=async texte=>({texte,bilan,simulation,modele,version:await numero(),modifie:bilan.some(b=>b.numero>depart)})
     if(!simulation&&!cle)return reponse('Accès au modèle non configuré sur le serveur.')
     if(typeof demande!=='string'||!demande.trim()||demande.length>6000)return reponse('Demande vide ou trop longue.')
-    const existant=coeur.versions(surfaceId).length>0
-    const etat=existant?coeur.lire(surfaceId):null
+    const existant=depart>0
+    const etat=existant?await lire('lire_surface'):null
     const selection=cible?etat?.components.find(c=>c.id===cible):null
     if(cible&&!selection)return reponse('Sélection périmée.')
-    const liste=outils.filter(t=>cible?t.name==='retoucher':existant?t.name!=='creer_surface':
+    const liste=structuredClone(outils).filter(t=>cible?t.name==='retoucher':existant?t.name!=='creer_surface':
       ['creer_surface','decrire_composant','valider','lister_composants'].includes(t.name))
     for(const t of liste){
       delete t.inputSchema.properties.surfaceId
@@ -36,7 +44,7 @@ export async function agent(client,{coeur,doc,images},{adresse=officiel,modele='
     const messages=[{role:'system',content:consigne+' Surface '+surfaceId+'. État actuel '+JSON.stringify(selection??etat)}]
     if(!cible)for(const h of historique.slice(-6))messages.push({role:h.role==='user'?'user':'assistant',content:String(h.content).slice(0,6000)})
     const contenu=[{type:'text',text:demande}]
-    if(image&&!cible)contenu.push({type:'image_url',image_url:{url:'data:image/png;base64,'+await images('planche')}})
+    if(image&&!cible)contenu.push({type:'image_url',image_url:{url:'data:image/png;base64,'+(await ressource('a2ui://images/planche')).blob}})
     messages.push({role:'user',content:contenu.length===1?demande:contenu})
     async function appliquer(name,args){
       if(!liste.some(t=>t.name===name)||cible&&args.id!==cible)

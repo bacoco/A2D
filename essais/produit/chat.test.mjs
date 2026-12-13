@@ -11,10 +11,10 @@ test('Sans accès, aucun appel. Simulation de neuf appels, aucune mutation parti
   const client=await clientLocal(options)
   const appel={id:'a',function:{name:'creer_surface',arguments:JSON.stringify({composants:COMPOSANTS})}}
   const requete=t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{tool_calls:Array(9).fill(appel)}}]}))
-  const sans=await agent(client,options)
+  const sans=await agent(client)
   assert.equal((await sans({demande:'Créer'})).modifie,false)
   assert.equal(requete.mock.calls.length,0)
-  const simule=await agent(client,options,{simulation:true,adresse:'http://127.0.0.1:5188/v1'})
+  const simule=await agent(client,{simulation:true,adresse:'http://127.0.0.1:5188/v1'})
   assert.match((await simule({demande:'Créer'})).texte,/huit appels/)
   assert.equal(coeur.instantane().length,0)
   await client.close()

@@ -8,9 +8,6 @@ import {mapErrorToRendererMessage} from '@a2ui/web_core/processing'
 const schema = nom => JSON.parse(readFileSync(new URL('v1_0/schemas/'+nom+'.json',import.meta.resolve('@a2ui/web_core'))))
 const commun = schema('common_types')
 const valide = new Ajv({strict:false,validateFormats:false}).addSchema(commun).compile(schema('catalog_definition'))
-function exige(ok,message,composantId){
-  if(!ok) throw Object.assign(new Error(message),{erreur:{code:'INTEGRITY_ERROR',message,composantId}})
-}
 export function verifierCatalogue(doc){
   exige(valide(doc) && doc.protocolVersion==='1.0' && doc.components,'Catalogue invalide '+JSON.stringify(valide.errors))
   function visiter(v){
@@ -29,15 +26,8 @@ export function verifierCatalogue(doc){
       exige(nom==='Surface'||Object.hasOwn(doc.components,nom),'Type inconnu '+nom)
   }
 }
-export function borner(obj,n=0){
-  if(!n) exige(Buffer.byteLength(JSON.stringify(obj))<=262144,'Limite de 256 Kio')
-  if(!obj||typeof obj!=='object') return
-  exige(n<32 && Object.keys(obj).length<=512,'Structure trop grande')
-  for(const [k,v] of Object.entries(obj)){
-    exige(!['__proto__','constructor','prototype'].includes(k),'Clé interdite')
-    borner(v,n+1)
-  }
-}
+import {borner,exige} from '../bornes.mjs'
+export {borner}
 const indexer = s => new Map(s?.components.map(c=>[c.id,c]))
 const enveloppe = createSurface => ({version:'1.0',createSurface})
 function branche(table,id){

@@ -37,7 +37,7 @@ let conversation
 if(!process.argv.includes('--mcp')){
   const {agent}=await import('./packages/chatbot/agent.mjs')
   const simulation=process.env.A2UI_SIMULATION==='1'
-  conversation=await agent(client,options,simulation?
+  conversation=await agent(client,simulation?
     {simulation,adresse:'http://127.0.0.1:5188/v1',modele:'simulation'}:
     {adresse:process.env.ALBERT_BASE_URL,modele:process.env.ALBERT_MODEL,cle:process.env.ALBERT_API_KEY})
 }
