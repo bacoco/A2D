@@ -1,0 +1,9 @@
+Parole synthétique, durée et silences de plus de 1 s en ms 4049.0625 [ [ 1081.1875, 2882.75 ] ]
+Albert réel {
+  texte: ' Renomme ce titre.Déplace ce bouton.',
+  segments: [
+    { texte: 'Renomme ce titre.', debut: 252, fin: 3028 },
+    { texte: 'Déplace ce bouton.', debut: 3068, fin: 3953 }
+  ]
+}
+Écart entre segments en ms 40 Fin du premier au-delà du début du silence en ms 1946.8125
