@@ -25,7 +25,7 @@ try{
     await ab('wait','500')
     console.log(await ab('get','text','.micro'))
     assert.equal((await appel('lire_prise')).active,true)
-    await ab('click','.micro button:last-of-type')
+    await ab('click','.micro > .abandon')
     await ab('wait','300')
     assert.deepEqual(await appel('lire_prise'),{active:false})
     await ab('click','.prise')

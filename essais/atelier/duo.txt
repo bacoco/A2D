@@ -1,0 +1,17 @@
+Micro simulé, Albert réel {
+  texte: ' Renomme ce titre.Déplace ce bouton.',
+  segments: [
+    { texte: 'Renomme ce titre.', debut: 233, fin: 2874 },
+    { texte: 'Déplace ce bouton.', debut: 2894, fin: 3822 }
+  ]
+} [ [ 1797156010989.5999, 1797156012886.5 ] ] 6639
+Clics conservés [ [ 'titre', 307 ], [ 'b_valider', 1699 ] ]
+Pendant le maintien Enregistrement
+Maintien puis relâchement 2013  Renomme ce titre.
+Renomme le titre « Mes démarches ».
+
+gpt-oss-120b · Version 2 · retoucher Réponse du modèle ou du serveur · Le texte du titre a bien été mis à jour en « Mes démarches ».
+
+ Joindre la planche
+Envoyer
+Brouillon retrouvé, demande envoyée, titre modifié dans la maquette.

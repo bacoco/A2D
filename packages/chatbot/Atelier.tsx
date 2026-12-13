@@ -1,14 +1,14 @@
 import {appeler} from '../rendu/direct'
 import {Fenetres} from '../editeur/Fenetres'
-import {useState,useCallback} from 'react'
+import {useState,useCallback,useEffect} from 'react'
 import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
 import '../editeur/atelier.css'
 
-export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
+export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,compact?:boolean}){
   const [dialogue,ecrire]=useState<{role:string,content:string}[]>([])
   const params=new URLSearchParams(location.search)
-  const seul=params.has('chat')
+  const seul=compact||params.has('chat')
   const [surfaceId,surface]=useState(params.get('surface')||'ecran')
   const [cible,viser]=useState<string>()
   const [attente,patienter]=useState(false)
@@ -16,6 +16,17 @@ export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
   const [image,illustrer]=useState(false)
   const [etat,afficher]=useState('')
   const action=useCallback((m:any)=>afficher(m.action?'Action reçue · '+m.action.name:'Erreur de rendu'),[])
+  const [selection,selectionner]=useState<string[]>([])
+  useEffect(()=>{
+    if(!compact)return
+    let actif=true
+    const lire=()=>appeler('lire_contexte',{surfaceId}).then(r=>{
+      if(actif)selectionner(r.selection.map((c:any)=>c.id))
+    }).catch(()=>{})
+    lire()
+    const timer=setInterval(lire,900)
+    return ()=>{actif=false;clearInterval(timer)}
+  },[surfaceId,compact])
   async function reprendre(voix:boolean){
     try{
       const r=await appeler(voix?'lire_prise':'lire_contexte',{surfaceId})
@@ -40,21 +51,22 @@ export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
     finally{patienter(false)}
   }
   return <div className={seul?"atelier seule":"atelier"}>
-    {seul&&<div><Fenetres surface={surfaceId}/>
+    {seul&&<div>{!compact&&<Fenetres surface={surfaceId}/>}
       <div className="outils">
         <button disabled={attente} onClick={()=>reprendre(true)}>Insérer la dictée</button>
         <button disabled={attente} onClick={()=>reprendre(false)}>Insérer les remarques</button>
         <output>{etat}</output>
       </div></div>}
     <aside className="conversation">
-      <header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>
+      {!compact&&<header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>}
       <section aria-live="polite">
-        {!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
+        {!compact&&!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
         {dialogue.map((m,i)=><p key={i} className={m.role}>{m.content}</p>)}
         {attente&&<p>Réponse en cours…</p>}
       </section>
       <form onSubmit={e=>{e.preventDefault();envoyer()}}>
-        <label><input type="checkbox" checked={image} onChange={e=>illustrer(e.target.checked)}/> Joindre la planche {cible&&' · Cible '+cible}</label>
+        {compact&&!!selection.length&&<small> Sélection · {selection.join(', ')}</small>}
+        <label><input type="checkbox"  checked={image} onChange={e=>illustrer(e.target.checked)}/> Joindre la planche {cible&&' · Cible '+cible}</label>
         <textarea required aria-label="Demande" placeholder="Décrire un écran ou une retouche…" value={demande} onChange={e=>saisir(e.target.value)}/>
         <button disabled={attente}>Envoyer</button>
       </form>

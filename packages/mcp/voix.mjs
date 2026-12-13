@@ -41,17 +41,25 @@ export function voix(outil,options,chaine){
     prises.delete(a.surfaceId)
     return {supprime:true}
   })
-  outil('terminer_prise',{...session,debut:z.number().optional(),fin:z.number()},'Transcrire le fichier avec Albert.',async a=>{
+  outil('terminer_prise',{...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.tuple([z.number(),z.number()])).default([])},'Transcrire le fichier avec Albert.',async a=>{
     const p=trouver(a)
     if(!p.taille||!p.blocs||p.envoi||a.fin<p.debut)throw Error('Prise non disponible.')
     if(a.debut!==undefined){
       if(a.debut<p.debut||a.debut>a.fin)throw Error('Horloge incohérente.')
       p.debut=a.debut
     }
+    let borne=p.debut
+    for(const [de,vers] of a.pauses){
+      if(de<borne||vers<de||vers>a.fin)throw Error('Pause incohérente.')
+      borne=vers
+    }
+    p.pauses=a.pauses
+    const temps=t=>Math.round(t-p.debut-a.pauses.reduce((n,[x,y])=>n+(y<=t?y-x:0),0))
+    p.duree=temps(a.fin)
     p.envoi=true
     p.fin=a.fin
-    p.evenements=p.evenements.filter(e=>e.instant<=p.fin).sort((a,b)=>a.instant-b.instant)
-      .map(e=>({...e,ms:Math.round(e.instant-p.debut)}))
+    p.evenements=p.evenements.filter(e=>e.instant>=p.debut&&e.instant<=p.fin&&!a.pauses.some(([x,y])=>x<=e.instant&&e.instant<y)).sort((a,b)=>a.instant-b.instant)
+      .map(e=>({...e,ms:temps(e.instant)}))
     try{
       p.transcription=await transcrire(Buffer.concat(p.blocs),p.type,options.cle)
       p.associations=associer(p)

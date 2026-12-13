@@ -1,4 +1,4 @@
-import {useEffect,useRef} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {localiser} from './cibles'
 import {appeler} from '../rendu/direct'
 
@@ -6,14 +6,17 @@ const canal='atelier-prise'
 export function ecouter(surfaceId:string,prise:string,debut:number){
   const bus=new BroadcastChannel(canal)
   const evenements:any[]=[]
-  const annoncer=()=>bus.postMessage({surfaceId,prise,debut})
+  let termine=false
+  let suspendue=false
+  const annoncer=()=>bus.postMessage({surfaceId,prise,debut,suspendue})
   bus.onmessage=({data})=>{
     if(data.surfaceId!==surfaceId)return
-    if(data.demande)annoncer()
+    if(data.demande&&!termine)annoncer()
     else if(data.prise===prise&&data.geste)evenements.push(data.geste)
   }
   annoncer()
-  return async(fin:number,annuler:boolean)=>{
+  return {pause:(valeur:boolean)=>{suspendue=valeur;annoncer()},terminer:async(fin:number,annuler:boolean)=>{
+    termine=true
     bus.postMessage({surfaceId,fin})
     await new Promise(r=>setTimeout(r,100))
     bus.close()
@@ -21,9 +24,10 @@ export function ecouter(surfaceId:string,prise:string,debut:number){
     const liste=evenements.filter(e=>e.instant>=debut&&e.instant<=fin).sort((a,b)=>a.instant-b.instant)
     for(let i=0;i<liste.length;i+=8)
       await appeler('ajouter_gestes',{surfaceId,prise,evenements:liste.slice(i,i+8)})
-  }
+  }}
 }
 export function useChronologie(surfaceId:string,version:number|undefined){
+  const [dictee,signaler]=useState(false)
   const zone=useRef<HTMLDivElement>(null)
   const envoyer=useRef<(type:string,detail:object)=>void>(()=>{})
   const courant=useRef(version)
@@ -31,10 +35,14 @@ export function useChronologie(surfaceId:string,version:number|undefined){
   useEffect(()=>{
     const scene=zone.current!
     const bus=new BroadcastChannel(canal)
+    signaler(false)
     let prise:string|undefined
     const fenetre=crypto.randomUUID()
     bus.onmessage=({data})=>{
-      if(data.surfaceId===surfaceId&&!data.demande)prise=data.prise
+      if(data.surfaceId===surfaceId&&!data.demande){
+        prise=data.suspendue?undefined:data.prise
+        signaler(!!data.prise)
+      }
     }
     bus.postMessage({surfaceId,demande:true})
     envoyer.current=(type,detail)=>{
@@ -74,5 +82,5 @@ export function useChronologie(surfaceId:string,version:number|undefined){
       bus.close()
     }
   },[surfaceId])
-  return {zone,envoyer}
+  return {zone,envoyer,dictee}
 }

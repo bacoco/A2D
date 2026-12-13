@@ -1,3 +1,4 @@
+import {connecter} from './telecommande.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -22,6 +23,9 @@ export function http(options,client,conversation){
       return res.writeHead(403).end()
     const {pathname}=new URL(req.url,origine)
     try{
+      if(req.method==='GET'&&pathname==='/atelier')
+        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',conversation:!!conversation,albert:!!options.cle}))
+      if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,new URL(req.url,origine))
       if(req.method==='GET'&&pathname==='/flux'){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
         const envoyer=messages=>res.write('data: '+JSON.stringify(messages)+'\n\n')

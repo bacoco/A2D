@@ -14,8 +14,9 @@ const params=new URLSearchParams(location.search)
 const racine=createRoot(document.getElementById('root')!)
 import {Editeur} from './packages/editeur/Editeur'
 import {Atelier} from './packages/chatbot/Atelier'
+if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · A2DSFR'
 if(params.has('voix')){
-  racine.render(<Micro/>)
+  racine.render(<Micro catalogue={catalogueDsfr}/>)
 }else if(params.has('direct')||params.has('capture')){
   racine.render(<><Display/><Direct catalogue={catalogueDsfr} capture={params.get('capture')} reperes={params.has('reperes')}/></>)
 }else if(params.has('editeur')||(!params.has('vue')&&document.documentElement.hasAttribute('data-autonome'))){

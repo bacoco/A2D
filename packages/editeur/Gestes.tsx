@@ -1,4 +1,4 @@
-import {ouvrir} from './Fenetres'
+import {ouvrir,duo} from './Fenetres'
 import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import {useChronologie} from './chronologie'
@@ -21,7 +21,8 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const [multiple,cumuler]=useState(false)
   function choisir(selection:Cible[]){envoyer.current("selection",{selection});partager({selection})}
   function viser(id?:string){choisir(id?[{id}]:[])}
-  const [mode,changer]=useState(modes[0])
+  const [choisi,changer]=useState(duo?'Montrer':modes[0])
+  const [deplacement,autoriser]=useState(!duo)
   const [numeros,numeroter]=useState(false)
   const [liste,lister]=useState<ElementUI[]>([])
   const [surfaces,recenser]=useState<string[]>([])
@@ -29,7 +30,10 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const [schema,decrire]=useState<any>({})
   const [glisse,glisser]=useState('')
   const [insertion,inserer]=useState('')
-  const {zone,envoyer}=useChronologie(surfaceId,bilan?.numero)
+  const {zone,envoyer,dictee}=useChronologie(surfaceId,bilan?.numero)
+  const mode=dictee&&choisi==='Utiliser'?'Montrer':choisi
+  const glissable=!dictee&&deplacement&&mode==='Montrer'
+  useEffect(()=>{if(dictee){glisser('');inserer('')}},[dictee])
   const choix=liste.find(c=>c.id===cible)
   const parent=(id:string)=>liste.find(c=>c.enfants?.includes(id))
   const actif=mode!=='Utiliser'
@@ -58,15 +62,16 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       el.classList.toggle('choisi',actif&&selection.some(c=>c.id===(el.dataset.enfant??el.dataset.noeud)))
       const id=el.dataset.enfant??el.dataset.noeud
       el.classList.toggle('depot',!!insertion&&id===insertion)
-      const mobile=mode==='Montrer'&&id!=='root'
+      const mobile=glissable&&id!=='root'
       if(el.dataset.enfant)el.draggable=mobile
       else for(const enfant of el.children)if(enfant instanceof HTMLElement&&!enfant.dataset.noeud){
         if(mobile)enfant.draggable=true
         else enfant.removeAttribute('draggable')
       }
     }
-  },[liste,selection,mode,insertion])
+  },[liste,selection,mode,insertion,glissable])
   async function faire(op:string,args:object){
+    if(dictee)return
     try{
       const r=await appeler(op,{surfaceId,...args})
       afficher('Version '+r.numero+' · '+r.touches.join(', '))
@@ -76,6 +81,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   }
   const modifier=(cle:string,valeur:any,id=cible)=>faire('retoucher',{id,proprietes:{[cle]:valeur}})
   function bouger(id:string,sens:number){
+    if(!glissable)return
     const p=parent(id)
     if(!p?.enfants)return
     const position=p.enfants.indexOf(id)+sens
@@ -83,14 +89,14 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   }
   function deposer(id:string){
     const p=parent(id)
-    if(glisse&&glisse!==id&&p?.enfants)faire('deplacer_composant',{id:glisse,parent:p.id,position:p.enfants.filter(i=>i!==glisse).indexOf(id)})
+    if(glissable&&glisse&&glisse!==id&&p?.enfants)faire('deplacer_composant',{id:glisse,parent:p.id,position:p.enfants.filter(i=>i!==glisse).indexOf(id)})
     glisser('');inserer('')
   }
   const identifiant=(e:React.SyntheticEvent)=>localiser(e.target as Element)?.id
   function arbre(id:string):React.ReactNode{
     const c=liste.find(n=>n.id===id)
     return c&&<li key={id} className={insertion===id?'insertion':''}>
-      <button draggable={mode==='Montrer'&&id!=='root'} aria-pressed={id===cible} data-structure={id}
+      <button draggable={glissable&&id!=='root'} aria-pressed={id===cible} data-structure={id}
         onClick={()=>viser(id)} onKeyDown={e=>{
           if(mode==='Montrer'&&e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){
             e.preventDefault();bouger(id,e.key==='ArrowUp'?-1:1)
@@ -102,7 +108,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
     </li>
   }
   function editer(e:React.MouseEvent){
-    if(mode!=='Montrer')return
+    if(mode!=='Montrer'||dictee)return
     const id=identifiant(e)
     const c=liste.find(n=>n.id===id)
     const el=e.target as HTMLElement
@@ -126,16 +132,18 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const variantes=Object.entries<any>(schema).filter(([,v])=>v.enum)
   return <>
     <nav className="outils" aria-label="Modes">
-      {surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
+      {!duo&&surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
         principal();lister([]);resumer(undefined);signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
-      {modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}>{m}</button>)}
+      {modes.map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}>{m}</button>)}
+      {duo&&mode==='Montrer'&&<button disabled={dictee} aria-pressed={glissable} onClick={()=>autoriser(!deplacement)}>Déplacer</button>}
+      {dictee&&<strong>Dictée · désignez les éléments</strong>}
       {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
         {formes.map(f=><option key={f}>{f}</option>)}</select>}
       <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
       {insertion&&<output>Avant · {insertion}</output>}
-      {bilan&&<><span>v{bilan.numero} · {bilan.touches.join(', ')}</span>
-        <button disabled={bilan.numero<2} onClick={()=>faire('annuler',{})}>Annuler</button></>}
+      {bilan&&<><span>v{bilan.numero} · {bilan.touches.length>4?bilan.touches.length+' éléments':bilan.touches.join(', ')}</span>
+        <button disabled={dictee||bilan.numero<2} onClick={()=>faire('annuler',{})}>Annuler</button></>}
     </nav>
     {bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
     <Decisions surfaceId={surfaceId}/>
@@ -151,7 +159,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         const reste=selection.filter(c=>c.id!==point.id||c.chemin!==point.chemin)
         choisir(multiple||e.shiftKey||e.metaKey||e.ctrlKey?(reste.length===selection.length?[...reste,point]:reste):[point])
       }} onDoubleClickCapture={editer}
-        onDragStart={e=>{const id=identifiant(e);if(id&&id!=='root'&&mode==='Montrer'){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
+        onDragStart={e=>{const id=identifiant(e);if(id&&id!=='root'&&glissable){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
         onDragOver={e=>{if(glisse){e.preventDefault();const id=identifiant(e);inserer(id&&id!==glisse&&parent(id)?id:'')}}}
         onDrop={e=>{if(glisse){e.preventDefault();deposer(identifiant(e)??'')}}}
         onDragEnd={()=>{inserer('');glisser('')}}>
@@ -164,7 +172,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         <ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>
         {cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>Parent · {parent(cible)?.id}</button>}
         {choix&&<><b>{choix.component} · {choix.id}</b>
-          {mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
+          {mode==='Montrer'&&dictee?<p>La sélection accompagne la dictée.</p>:mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
             <div className="outils">
               {!document.documentElement.hasAttribute('data-autonome')&&<button onClick={()=>{
                 const champ=document.querySelector<HTMLTextAreaElement>('.conversation textarea')
@@ -172,7 +180,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
                 else if(!ouvrir('chat',surfaceId))afficher('Autorisez les fenêtres pour cet atelier.')
               }}>Demander…</button>}
               {parent(choix.id)&&<>
-                <button onClick={()=>bouger(choix.id,-1)}>Monter</button><button onClick={()=>bouger(choix.id,1)}>Descendre</button>
+                <button disabled={!glissable} onClick={()=>bouger(choix.id,-1)}>Monter</button><button disabled={!glissable} onClick={()=>bouger(choix.id,1)}>Descendre</button>
                 <button onClick={()=>faire('retirer_composant',{id:cible})}>Supprimer</button></>}
             </div>
             {variantes.map(([k,v])=><label key={k}>{k}
@@ -197,7 +205,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
             champ.value=''
           }}><input name="texte" aria-label={'Annotation '+(i+1)}/><button>Commenter</button></form>
         </section>)}
-        <h3>Structure</h3><small>Glisser avant la cible ou Alt + ↑ / ↓</small>
+        <h3>Structure</h3><small>{glissable?'Glisser avant la cible ou Alt + ↑ / ↓':'Cliquez pour sélectionner'}</small>
         <ul>{arbre('root')}</ul>
       </aside>}
     </div>

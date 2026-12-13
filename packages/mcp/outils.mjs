@@ -1,3 +1,4 @@
+import {telecommande} from './telecommande.mjs'
 import {variantes} from './variantes.mjs'
 import {propositions} from './propositions.mjs'
 import {voix} from './voix.mjs'
@@ -46,6 +47,7 @@ export function serveurMcp(options){
       }
     })
   }
+  telecommande(outil,options,chaine)
   variantes(outil,options,chaine)
   propositions(outil,options,chaine)
   voix(outil,options,chaine)

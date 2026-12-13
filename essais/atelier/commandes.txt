@@ -1,0 +1,5 @@
+Déplacement au clavier bloqué puis accepté après activation.
+Discussion ouverte et repliée, invitation sans démarrage du micro.
+Enregistrement
+Enregistrement
+Micro simulé. Espace, abandon, continu, pause et abandon vérifiés.
