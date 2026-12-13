@@ -3,9 +3,9 @@ import {Catalog} from '@a2ui/web_core'
 import {borner} from '../bornes.mjs'
 
 const officiel='https://albert.api.etalab.gouv.fr/v1'
-const interdits=new Set(['a2ui_action','a2ui_error','a2ui_call_function','a2ui_function_response','capturer'])
+const permis=new Set('lister_composants decrire_composant valider creer_surface lire_surface retoucher modifier_composants deplacer_composant modifier_donnees retirer_composant annuler versions lire_contexte'.split(' '))
 export async function agent(client,{adresse=officiel,modele='gpt-oss-120b',cle,simulation=false}={}){
-  const outils=(await client.listTools()).tools.filter(t=>!interdits.has(t.name))
+  const outils=(await client.listTools()).tools.filter(t=>permis.has(t.name))
   const ressource=async uri=>(await client.readResource({uri})).contents[0]
   const doc=JSON.parse((await ressource('a2ui://catalogue')).text)
   const config=new CatalogConfig(Catalog.fromJson(doc))
@@ -28,6 +28,8 @@ export async function agent(client,{adresse=officiel,modele='gpt-oss-120b',cle,s
     if(typeof demande!=='string'||!demande.trim()||demande.length>6000)return reponse('Demande vide ou trop longue.')
     const existant=depart>0
     const etat=existant?await lire('lire_surface'):null
+    const contexte=existant?await lire('lire_contexte'):null
+    if(!cible&&contexte?.selection.length===1)cible=contexte.selection[0].id
     const selection=cible?etat?.components.find(c=>c.id===cible):null
     if(cible&&!selection)return reponse('Sélection périmée.')
     const liste=structuredClone(outils).filter(t=>cible?t.name==='retoucher':existant?t.name!=='creer_surface':
@@ -41,7 +43,9 @@ export async function agent(client,{adresse=officiel,modele='gpt-oss-120b',cle,s
       'Utilise les outils pour réaliser la demande. Les composants sont à plat avec id, component et propriétés, enfants par id. '+
       'La surface est gérée par le serveur. Pour créer, appelle obligatoirement creer_surface avec composants, un tableau JSON. Pour corriger une propriété utilise retoucher. Réponds brièvement en français. '+
       doc.instructions+' Contrats '+JSON.stringify(contrats)
-    const messages=[{role:'system',content:consigne+' Surface '+surfaceId+'. État actuel '+JSON.stringify(selection??etat)}]
+    const messages=[{role:'system',content:consigne+' Surface '+surfaceId+'. État actuel '+JSON.stringify(selection??etat)+' Contexte utilisateur '+JSON.stringify(contexte&&{
+      selection:contexte.selection,remarques:contexte.remarques,annotations:contexte.dessins.map(({cibles,fil,version})=>({cibles,fil,version}))
+    })}]
     if(!cible)for(const h of historique.slice(-6))messages.push({role:h.role==='user'?'user':'assistant',content:String(h.content).slice(0,6000)})
     const contenu=[{type:'text',text:demande}]
     if(image&&!cible)contenu.push({type:'image_url',image_url:{url:'data:image/png;base64,'+(await ressource('a2ui://images/planche')).blob}})

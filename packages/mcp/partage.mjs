@@ -1,0 +1,30 @@
+import {z} from 'zod'
+import {borner} from '../bornes.mjs'
+
+export function partage(outil,{coeur,contextes=new Map()},chaine){
+  const surface={surfaceId:chaine}
+  const version=z.number().int().positive()
+  const cibles=z.array(z.object({id:chaine,chemin:z.string().optional()}))
+  const note=z.object({forme:z.enum(['Cercle','Rectangle','Lasso','Flèche','Dessin','Sélection']),
+    points:z.array(z.tuple([z.number(),z.number()])),cibles,fil:z.array(z.string()),version})
+  function lire(surfaceId){
+    const v=coeur.versions(surfaceId).at(-1)?.numero
+    if(!v)throw Error('Écran absent')
+    const ancien=contextes.get(surfaceId)
+    return {version:v,revision:ancien?.revision??0,selection:ancien?.version===v?ancien.selection:[],remarques:ancien?.remarques??{},dessins:ancien?.dessins??[]}
+  }
+  outil('lire_contexte',surface,'Lire la sélection et les annotations.',a=>lire(a.surfaceId))
+  outil('enregistrer_contexte',{...surface,version,revision:z.number().int(),remarques:z.record(chaine,z.string()).optional(),selection:cibles.optional(),dessins:z.array(note).optional()},
+    'Enregistrer la sélection ou les annotations après lecture de la révision.',a=>{
+      const actuel=lire(a.surfaceId)
+      if(a.version!==actuel.version||a.revision!==actuel.revision)throw Error('Contexte périmé, relire avant de modifier.')
+      const suite=structuredClone({...actuel,...a,revision:a.revision+1})
+      const ids=new Set(coeur.lire(a.surfaceId).components.map(c=>c.id))
+      for(const c of [...suite.selection,...suite.dessins.filter(n=>n.version===a.version).flatMap(n=>n.cibles)])
+        if(!ids.has(c.id))throw Error('Cible absente')
+      for(const id of Object.keys(suite.remarques))if(!ids.has(id))delete suite.remarques[id]
+      borner(suite)
+      contextes.set(a.surfaceId,suite)
+      return suite
+    })
+}

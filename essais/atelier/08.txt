@@ -1,0 +1,7 @@
+Cercle titre dom/0
+Rectangle titre dom/0
+Lasso titre dom/0
+Flèche titre dom/0
+Dessin titre dom/0
+Relu après réouverture Revoir ce titre
+Remarque conservée sur son écran.

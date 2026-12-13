@@ -1,3 +1,4 @@
+import {usePartage} from './partage'
 import {Calque,formes,type Note} from './Calque'
 import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useRef,useEffect} from 'react'
@@ -10,15 +11,11 @@ type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:
 const modes=['Utiliser','Montrer','Annoter']
 export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
   const [forme,outil]=useState(formes[0])
-  const [parEcran,memoriser]=useState(new Map<string,Note[]>())
-  const dessins=parEcran.get(surfaceId)??[]
-  const dessiner=(liste:Note[])=>memoriser(new Map(parEcran).set(surfaceId,liste))
+  const [bilan,resumer]=useState<any>()
+  const {etat:{selection,dessins,remarques:notes},modifier:partager}=usePartage(surfaceId,bilan?.numero,principal,afficher)
+  const dessiner=(dessins:Note[])=>partager({dessins})
   const [multiple,cumuler]=useState(false)
-  const [selection,selectionner]=useState<Cible[]>([])
-  function choisir(liste:Cible[]){
-    selectionner(liste)
-    principal(liste.at(-1)?.id)
-  }
+  function choisir(selection:Cible[]){partager({selection})}
   function viser(id?:string){choisir(id?[{id}]:[])}
   const [mode,changer]=useState(modes[0])
   const [numeros,numeroter]=useState(false)
@@ -26,8 +23,6 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const [surfaces,recenser]=useState<string[]>([])
   const [ecarts,signaler]=useState<{id:string,version:number}[]>([])
   const [schema,decrire]=useState<any>({})
-  const [bilan,resumer]=useState<any>()
-  const [notes,annoter]=useState<Record<string,string>>({})
   const [glisse,glisser]=useState('')
   const [insertion,inserer]=useState('')
   const zone=useRef<HTMLDivElement>(null)
@@ -128,9 +123,9 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   return <>
     <nav className="outils" aria-label="Modes">
       {surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
-        viser(undefined);lister([]);resumer(undefined);annoter({});signaler([]);surface(e.target.value)
+        principal();lister([]);resumer(undefined);signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
-      {modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{changer(m);viser(undefined)}}>{m}</button>)}
+      {modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}>{m}</button>)}
       {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
         {formes.map(f=><option key={f}>{f}</option>)}</select>}
       <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
@@ -156,7 +151,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         onDragEnd={()=>{inserer('');glisser('')}}>
         <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
         {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
-          ajouter={n=>{dessiner([...dessins,n]);choisir(n.cibles)}}/>}
+          ajouter={n=>{partager({dessins:[...dessins,n],selection:n.cibles})}}/>}
       </div>
       {actif&&<aside className="inspecteur">
         <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple (Maj + clic)</label>
@@ -179,7 +174,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
                 onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
                 onBlur={e=>{if(e.target.value!==String(choix[k]))modifier(k,typeof choix[k]==='number'?Number(e.target.value):e.target.value)}}/></label>)}
           </div>:<textarea aria-label="Remarque" placeholder="Remarque sur la sélection" value={notes[choix.id]??''}
-            onChange={e=>annoter({...notes,[choix.id]:e.target.value})}/>}
+            onChange={e=>partager({remarques:{...notes,[choix.id]:e.target.value}})}/>}
         </>}
         {mode==='Annoter'&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
         {mode==='Annoter'&&dessins.map((n,i)=><section className="note" key={i}>

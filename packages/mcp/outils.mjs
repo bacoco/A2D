@@ -1,3 +1,4 @@
+import {partage} from './partage.mjs'
 import {z} from 'zod'
 import {McpServer,ResourceTemplate} from '@modelcontextprotocol/sdk/server/mcp.js'
 import {borner} from '../coeur/index.mjs'
@@ -22,7 +23,9 @@ const schemas={
 const texte=o=>({type:'text',text:JSON.stringify(o)})
 const uri=id=>'a2ui://surfaces/'+id
 const ressource=(uri,messages)=>({uri,mimeType:'application/a2ui+json',text:JSON.stringify(messages)})
-export function serveurMcp({coeur,doc,exemples,images,capturer,retour}){
+export function serveurMcp(options){
+  const {coeur,doc,exemples,images,capturer,retour}=options
+  options.contextes??=new Map()
   const m=new McpServer({name:'a2dsfr',version:'0.0.0'})
   m.server.registerCapabilities({extensions:{'org.a2ui/ui':{}}})
   function outil(nom,inputSchema,description,fn,interne=false){
@@ -39,6 +42,7 @@ export function serveurMcp({coeur,doc,exemples,images,capturer,retour}){
       }
     })
   }
+  partage(outil,options,chaine)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>coeur.appliquer(nom,a))
   outil('lister_composants',{},'Consulter les usages.',()=>Object.entries(doc.components).map(([nom,c])=>({nom,usage:c.description})))
