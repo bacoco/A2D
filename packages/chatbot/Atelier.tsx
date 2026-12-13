@@ -1,7 +1,7 @@
 import {useState,useCallback} from 'react'
-import {Gestes} from './Gestes'
+import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
-import './atelier.css'
+import '../editeur/atelier.css'
 
 export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
   const [dialogue,ecrire]=useState<{role:string,content:string}[]>([])

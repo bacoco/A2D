@@ -32,7 +32,8 @@ export function http(options,client,conversation){
       }
       if(req.method==='GET'&&(pathname==='/'||pathname==='/illustration.svg'||/^\/assets\/[\w.-]+$/.test(pathname))){
         const f=pathname==='/'?'index.html':pathname.slice(1)
-        const donnees=await readFile('dist/'+f)
+        let donnees=await readFile('dist/'+f)
+        if(f==='index.html'&&!conversation)donnees=donnees.toString().replace('<html','<html data-autonome')
         return res.writeHead(200,{'Content-Type':types[f.split('.').pop()]??'application/octet-stream'}).end(donnees)
       }
       if(req.method!=='POST')return res.writeHead(404).end()
