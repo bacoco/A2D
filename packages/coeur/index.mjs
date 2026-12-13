@@ -45,6 +45,14 @@ function branche(table,id){
   return vus
 }
 
+// Les modèles écrivent souvent un nombre entre guillemets : le convertir quand le catalogue attend un nombre.
+function nombres(document,component,proprietes={}){
+  const schema=document.components[component]
+  const champs=Object.assign({},...(schema?.allOf??[schema]).map(s=>s?.properties??{}))
+  return Object.fromEntries(Object.entries(proprietes).map(([k,v])=>
+    [k,['number','integer'].includes(champs[k]?.type)&&typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v))?Number(v):v]))
+}
+
 export class Coeur {
   #journal=new Map()
   #retours=new Map()
@@ -53,6 +61,7 @@ export class Coeur {
   #abonnements=new Set()
   constructor(document,controle=()=>{},reorganiser){
     verifierCatalogue(document)
+    this.document=document
     this.catalogue=Catalog.fromJson(document)
     this.controle=controle
     this.reorganiser=reorganiser
@@ -117,9 +126,10 @@ export class Coeur {
       const liste=table.get(parent)?.enfants
       const rang=position??liste?.length
       exige(Array.isArray(liste)&&Number.isInteger(rang)&&rang>=0&&rang<=liste.length,'Emplacement invalide',parent)
+      const doc=this.document
       function ajouter({id,component,proprietes}){
         exige(!table.has(id)&&typeof id==='string','Identifiant déjà utilisé',id)
-        const c={...proprietes,id,component}
+        const c={...nombres(doc,component,proprietes),id,component}
         table.set(id,c)
         if(Array.isArray(c.enfants))c.enfants=c.enfants.map(ajouter)
         return id
@@ -135,7 +145,7 @@ export class Coeur {
     }else if(operation==='retoucher'){
       const c=table.get(id)
       exige(c && !('id' in args.proprietes || 'component' in args.proprietes),'Identité immuable',id)
-      Object.assign(c,args.proprietes)
+      Object.assign(c,nombres(this.document,c.component,args.proprietes))
     }else if(['deplacer_composant','retirer_composant'].includes(operation)){
       const origine=s.components.find(c=>c.enfants?.includes(id))
       exige(origine,'Impossible de détacher ce composant',id)

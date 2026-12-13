@@ -3,10 +3,33 @@ export const designSources = {
   Taste: 'https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill'
 }
 
+// Guide envoyé au modèle à chaque génération ou retouche, adapté des règles d'Impeccable (principes, craft floor) et de Taste (checklist).
 export const designGuidance = [
-  'Design for the person, the task and the requested visual identity. Use the existing identity for refinements and choose a new direction for a redesign.',
-  'Choose a clear typographic hierarchy, deliberate alignment and spacing, and a restrained palette with readable contrast and visible focus.',
-  'Let the subject and primary action lead. Choose available imagery that belongs to the project, compose each screen for its role, and keep continuity across the flow.',
-  'Build with the available component contracts. Apply a custom theme when the brief calls for a visual identity outside the default example. Use motion for feedback or orientation and respect reduced motion.',
-  'After creating the flow, inspect the rendered pages at a useful size and verify their destinations. Fix visible issues in hierarchy, clipping and contrast before reporting completion.'
+  'Design guide, applied to every request.',
+  'The brief wins: follow the user’s explicit instruction exactly, including named colors, sizes, fonts and wording, even against your own taste.',
+  'Refinement preserves: when the page or theme already exists, keep its identity, palette, fonts, radius, copy, layout and everything outside the request; change only what was asked. Replace the look only when the user asks for a redesign.',
+  'Without an existing design, commit to one deliberate direction suited to the subject: pick a fitting palette and font pairing through the theme instead of leaving the default look.',
+  'Match ambition to the screen: a task or reading screen favors precision, scanability and restraint; a landing or showcase screen may be bolder, with the real subject or imagery leading.',
+  'One system: one primary and one secondary button style, one radius scale, one card style, at most two boxes deep, never cards inside cards. Sibling actions in a group share width and alignment. Equal left and right content edges.',
+  'Hierarchy: one level-1 title naming the screen, clear steps between heading levels, more space above a heading than below it, tight groups and generous separation, readable line length.',
+  'Color and contrast: a restrained palette applied through the theme rather than one-off colors, body text contrast at least 4.5:1 and large text 3:1, visible focus. No gradient text, decorative glow or side bars on boxes.',
+  'Copy: use the product’s own language, headings name things, buttons name their action with a verb and an object, at most two main actions per screen. Never invent facts, figures, reviews or claims; ask before replacing factual copy.',
+  'Use only the available catalog components and assets, and give every image a meaningful alternative text.',
+  'Check the rendered result before reporting: fix clipping, overlap, crowding, misalignment and weak contrast.'
 ].join(' ')
+
+const reperes=['background','foreground','primary','primary-foreground','secondary','accent','muted','border','radius','font-sans','font-serif','spacing']
+const extraire=v=>v&&Object.fromEntries(reperes.filter(k=>v[k]).map(k=>[k,v[k]]))
+
+/** Le design en place, à rappeler au modèle avec chaque demande : thème du projet, exceptions de la page et éléments stylés. */
+export function designActuel(theme,surfaceId){
+  const styles=theme?.styles??{}
+  const page=extraire(styles[surfaceId]?.light)
+  const elements=Object.keys(styles).filter(k=>k.startsWith(surfaceId+'/')).map(k=>k.slice(surfaceId.length+1))
+  return 'Current design to keep unless the user asks otherwise: '+JSON.stringify({
+    mode:theme?.mode??'officiel',
+    projet:extraire(styles['*']?.light)??'default catalog theme',
+    ...(page?{page}:{}),
+    ...(elements.length?{elementsStyles:elements}:{})
+  })
+}
