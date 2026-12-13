@@ -147,7 +147,7 @@ export const BASE: ComponentApi[] = [
 export const INSTRUCTIONS =
   'Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, ' +
   'dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. ' +
-  'N’emploie Libre que si aucun autre composant ne convient.';
+  'N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{"id":"root","component":"Page","enfants":["entete","intro"]},{"id":"entete","component":"Titre","niveau":1,"texte":"Accueil"},{"id":"intro","component":"Texte","texte":"Bienvenue"}].';
 
 export const ID_CATALOGUE = 'https://a2dsfr.example/catalogues/dsfr/v1/catalogue.json';
 

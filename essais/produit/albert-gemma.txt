@@ -1,0 +1,7 @@
+✓ A2DSFR · Atelier non officiel
+  http://127.0.0.1:5187/
+✓ Done
+Crée un écran avec un titre de niveau 1 « Mes démarches » et un paragraphe « Retrouvez vos dossiers. » uniquement.
+✓ Done
+✓ Done
+gemma-4-31b-it · Aucun changement appliqué · creer_surface (refusé) {"erreur":{"code":"VALIDATION_FAILED","surfaceId":"ecran","path":"/components/1/niveau","message":"Validation failed for component 'Titre' (titre_demarches): niveau: Expected number, received string","composantId":"titre_demarches"}} · creer_surface (refusé) {"erreur":{"code":"VALIDATION_FAILED","surfaceId":"ecran","path":"/components/1/niveau","message":"Validation failed for component 'Titre' (titre_demarches): niveau: Expected number, received string","composantId":"titre_demarches"}} Réponse du modèle ou du serveur · Correction non aboutie.

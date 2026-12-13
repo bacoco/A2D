@@ -1,0 +1,27 @@
+Simulation 1 user
+Simulation 2 tool
+Simulation 3 tool
+Simulation · Version 1 · creer_surface (refusé) {"erreur":{"code":"VALIDATION_FAILED","surfaceId":"ecran","path":"/components/1/niveau","message":"Validation failed for component 'Titre' (titre): niveau: Number must be less than or equal to 6","composantId":"titre"}} · creer_surface Réponse du modèle ou du serveur · Modification appliquée.
+Titre affiché Demandes
+Simulation 4 user
+Simulation 5 tool
+Simulation · Version 2 · retoucher Réponse du modèle ou du serveur · Modification appliquée.
+Titre affiché Mes demandes
+Simulation 6 user
+{
+  texte: 'Réponse A2UI analysée.',
+  bilan: [
+    {
+      name: 'creer_surface',
+      refus: false,
+      operation: 'creer_surface',
+      touches: [Array],
+      horsCible: [],
+      numero: 1
+    }
+  ],
+  simulation: true,
+  modele: 'simulation',
+  version: 1,
+  modifie: true
+}

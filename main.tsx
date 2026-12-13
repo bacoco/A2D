@@ -10,8 +10,11 @@ import {Direct} from './packages/rendu/direct'
 import './packages/rendu/reperes.css'
 const params=new URLSearchParams(location.search)
 const racine=createRoot(document.getElementById('root')!)
+import {Atelier} from './packages/chatbot/Atelier'
 if(params.has('direct')||params.has('capture')){
   racine.render(<Direct catalogue={catalogueDsfr} capture={params.get('capture')} reperes={params.has('reperes')}/>)
+}else if(!params.has('vue')){
+  racine.render(<Atelier catalogue={catalogueDsfr}/>)
 }else{
 const moteur=creerMoteur([catalogueDsfr],m=>console.log(JSON.stringify(m)))
 const vue=new URLSearchParams(location.search).get('vue')??'planche'

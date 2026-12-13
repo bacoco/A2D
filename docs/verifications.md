@@ -128,3 +128,11 @@ Lu aussi, sur GitHub : `alexandra-guiderdoni/dsfr-agentic-kit` (Licence Ouverte 
 ## 9. Versions figées par les essais
 
 Node 22.16 · `@a2ui/react` 0.17.1 · `@a2ui/web_core` 0.18.0 · `@a2ui/agent` 0.4.0 · `@modelcontextprotocol/sdk` 1.32.2 · `@codegouvfr/react-dsfr` 1.36.2 (DSFR 1.14.2) · React 19.3.1 · zod 3.25.76 · Vite 8.4.2 · TypeScript 7.0.2 · vitest 5.1.2 · jsdom 29.1.1 (les versions suivantes demandent un Node plus récent).
+
+## 10. Complément du 13 décembre après l’étape 0
+
+**Observé sur Albert** avec la sonde de la section 5. Dix modèles listés. Les appels simples d’outil et leur retour ont satisfait le critère de la sonde sur deepseek-v4-flash-0731, gemma-4-31b-it, gpt-oss-120b, ministral-3-8b-instruct-2512 et mistral-medium-3-5. Les trois modèles Gemma, Ministral et Mistral Medium ont répondu « rouge » au test de l’image. Ce test ne mesure pas leur capacité à comprendre une maquette. Les réponses et limites du compte restent dans les sorties locales ignorées.
+
+**Chatbot réel**. [Parcours exécuté](../essais/produit/albert.txt) avec gpt-oss-120b, retenu comme valeur initiale pour le texte. Création et retouche ciblée observées dans Chromium. Sur la même demande de création, [Gemma](../essais/produit/albert-gemma.txt) a fourni une chaîne au lieu du nombre attendu, y compris après correction demandée. Deux essais antérieurs avec des consignes différentes sont conservés. Une affirmation de réussite du modèle ne garantit aucune mutation. L’interface indique séparément la version appliquée. Il ne s’agit pas de la campagne comparative de l’essai 0a.
+
+**Simulé**. [Faux serveur](../essais/produit/simulation.txt) sur un port séparé, sans clé. Vérification du transport de la planche, d’un refus corrigé, d’une création avec Libre, d’une retouche et du mode texte JSON. Ce dernier s’active en passant mode « texte » au serveur. Les mises à jour de données y remplacent la racine.

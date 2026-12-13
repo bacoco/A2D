@@ -33,4 +33,9 @@ const options={coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.p
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const client=await clientLocal(options)
-http(options,client).listen(port,'127.0.0.1',()=>console.log(origine))
+import {agent} from './packages/chatbot/agent.mjs'
+const simulation=process.env.A2UI_SIMULATION==='1'
+const conversation=await agent(client,options,simulation?
+  {simulation,adresse:'http://127.0.0.1:5188/v1',modele:'simulation'}:
+  {adresse:process.env.ALBERT_BASE_URL,modele:process.env.ALBERT_MODEL,cle:process.env.ALBERT_API_KEY})
+http(options,client,conversation).listen(port,'127.0.0.1',()=>console.log(origine))
