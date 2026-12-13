@@ -35,7 +35,7 @@ export function serveurMcp(options){
     m.registerTool(nom,{inputSchema,description,...(interne?{_meta:{ui:{visibility:['app']}}}:{})},async args=>{
       try{
         borner(args)
-        const r=await fn(args)
+        const r=await (options.executer?options.executer(nom,()=>fn(args)):fn(args))
         if(r.content)return r
         if(!r.messages)return {content:[texte(r)]}
         const {messages,...bilan}=r

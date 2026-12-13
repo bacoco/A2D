@@ -54,6 +54,33 @@ export class Coeur {
     this.catalogue=Catalog.fromJson(document)
     this.controle=controle
   }
+  exporter(){return {journal:[...this.#journal],retours:[...this.#retours]}}
+  restaurer({journal,retours}){
+    for(const [surfaceId,liste] of journal)for(const {etat} of liste){
+      exige(etat.surfaceId===surfaceId,'Écran incohérent')
+      this.appliquer('valider',{surfaceId,composants:etat.components,donnees:etat.dataModel})
+    }
+    this.#journal=new Map(journal)
+    this.#retours=new Map(retours)
+  }
+  transaction(fn,enregistrer){
+    const avant=structuredClone(this.exporter())
+    const abonnements=this.#abonnements
+    const file=[]
+    this.#abonnements=new Set([messages=>file.push(messages)])
+    let r
+    try{
+      r=fn()
+      exige(!r?.then,'Mutation asynchrone interdite')
+      enregistrer()
+    }catch(e){
+      this.#journal=new Map(avant.journal)
+      this.#retours=new Map(avant.retours)
+      throw e
+    }finally{this.#abonnements=abonnements}
+    for(const messages of file)for(const abonne of abonnements)abonne(structuredClone(messages))
+    return r
+  }
   ecouter(fn){this.#abonnements.add(fn);return ()=>this.#abonnements.delete(fn)}
   instantane(){return [...this.#journal.keys()].map(id=>enveloppe(this.lire(id)))}
   lire(surfaceId,id){

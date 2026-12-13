@@ -6,3 +6,4 @@ dist/
 *.log
 .DS_Store
 essais/etape-0/albert/sorties/reel/
+.atelier/

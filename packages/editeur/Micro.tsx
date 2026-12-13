@@ -67,7 +67,7 @@ export function Micro(){
       quitter.current=annuler=>{
         quitter.current=()=>{}
         const fin=maintenant()
-        indiquer(annuler?'Abandon':'Transcription')
+        indiquer(annuler?'Abandon':'En cours de transcription')
         const gestes=terminer(fin,annuler).then(()=>true,()=>false)
         const abandon=annuler?abandonner():undefined
         rec.onstop=async()=>{

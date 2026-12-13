@@ -31,7 +31,7 @@ export function Variantes({surfaceId,surfaces,version,cible}:{surfaceId:string,s
       </select>
       {autre&&<><button onClick={()=>ouvrir('editeur',autre)}>Comparer ↗</button>
         {cible&&cible!=='root'&&<>
-          <label>Conteneur cible <input value={parent} onChange={e=>placer(e.target.value)}/></label>
+          <label>Parent de destination <input value={parent} onChange={e=>placer(e.target.value)}/></label>
           <button onClick={copier}>Copier {cible} dans {autre}</button>
           <small>La copie utilise les données de destination.</small>
         </>}</>}

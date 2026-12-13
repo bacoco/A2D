@@ -14,7 +14,7 @@ export const changement=z.discriminatedUnion('operation',[
 ])
 export async function interpreter({cle,coeur,prises,propositions},{surfaceId,prise,consigne}){
   const p=prises.get(surfaceId)
-  if(!p?.transcription||p.prise!==prise)throw Error('Transcription absente.')
+  if(!p?.transcription||p.prise!==prise)throw Error('La transcription absente.')
   if(propositions?.get(surfaceId)?.prise===prise)propositions.delete(surfaceId)
   delete p.interpretation
   const tour=p.tour=(p.tour??0)+1

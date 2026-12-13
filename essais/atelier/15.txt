@@ -1,0 +1,12 @@
+Après redémarrage, titre et remarque conservés, annulation visible.
+{
+  erreur: {
+    code: 'VALIDATION_FAILED',
+    surfaceId: 'ecran',
+    path: '/components/2/niveau',
+    message: "Validation failed for component 'Titre' (titre): niveau: Number must be less than or equal to 6",
+    composantId: 'titre'
+  }
+}
+Conflit de sauvegarde refusé sans nouvelle version.
+Troisième démarrage, annulation conservée.

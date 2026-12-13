@@ -1,3 +1,4 @@
+import {persister} from './packages/mcp/persistance.mjs'
 import {readFile,mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {execFile} from 'node:child_process'
@@ -32,6 +33,8 @@ async function capturer({surfaceId,reperes}){
 const options={cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
+const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
+if(dossier)persister(options,dossier)
 const client=await clientLocal(options)
 let conversation
 if(!process.argv.includes('--mcp')){
