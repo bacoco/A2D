@@ -49,6 +49,19 @@ test('Le client MCP reçoit le guide de design et peut le lire',async t=>{
   assert.match(sources.Taste,/github\.com\/Leonxlnx\/taste-skill/)
 })
 
+test('Le DESIGN.md du projet se lit, se remplace et part avec chaque référence de design',async t=>{
+  const client=await clientLocal({doc:catalogue,coeur:new Coeur(catalogue),exemples:{},navigable,nouvellePage})
+  t.after(()=>client.close())
+  const lire=async()=>JSON.parse((await client.callTool({name:'lire_design',arguments:{}})).content[0].text)
+  assert.equal((await lire()).personnalise,false)
+  const design='# DESIGN.md\n\n## Direction\nMusée calme, bleu de Prusse.'
+  assert.ok(!(await client.callTool({name:'modifier_design',arguments:{design}})).isError)
+  assert.deepEqual(await lire(),{design,personnalise:true})
+  const {referenceDesign}=await import('../../packages/mcp/design.mjs')
+  assert.match(referenceDesign(design,undefined,'ecran'),/Musée calme, bleu de Prusse/)
+  assert.match(referenceDesign(undefined,undefined,'ecran'),/No project design reference yet/)
+})
+
 test('Le plan exporté de la vidéo recrée les quatre pages et leurs six liens via MCP',async t=>{
   const plan=JSON.parse(await readFile('examples/ink-club.json','utf8'))
   const client=await clientLocal({doc:catalogue,coeur:new Coeur(catalogue),exemples:{},navigable,nouvellePage})

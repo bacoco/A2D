@@ -15,8 +15,16 @@ export const designGuidance = [
   'Color and contrast: a restrained palette applied through the theme rather than one-off colors, body text contrast at least 4.5:1 and large text 3:1, visible focus. No gradient text, decorative glow or side bars on boxes.',
   'Copy: use the product’s own language, headings name things, buttons name their action with a verb and an object, at most two main actions per screen. Never invent facts, figures, reviews or claims; ask before replacing factual copy.',
   'Use only the available catalog components and assets, and give every image a meaningful alternative text.',
-  'Check the rendered result before reporting: fix clipping, overlap, crowding, misalignment and weak contrast.'
+  'Check the rendered result before reporting: fix clipping, overlap, crowding, misalignment and weak contrast.',
+  'Follow the project DESIGN.md. When the user sets or changes the visual direction, rewrite it with modifier_design: direction, palette, typography, shapes, components and voice.'
 ].join(' ')
+
+export const designParDefaut='# DESIGN.md\n\nNo project design reference yet. Follow the live theme and the design guide. At the first visual direction, record it here: direction, palette, typography, shapes, components and voice.'
+
+/** Ce qui accompagne chaque appel du modèle : le DESIGN.md du projet, puis le thème en place. */
+export function referenceDesign(design,theme,surfaceId){
+  return 'Project DESIGN.md, the design reference for every change:\n'+(design||designParDefaut)+'\n'+designActuel(theme,surfaceId)
+}
 
 const reperes=['background','foreground','primary','primary-foreground','secondary','accent','muted','border','radius','font-sans','font-serif','spacing']
 const extraire=v=>v&&Object.fromEntries(reperes.filter(k=>v[k]).map(k=>[k,v[k]]))

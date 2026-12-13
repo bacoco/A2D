@@ -23,7 +23,7 @@ export function persister(options,dossier){
     options.theme=sauvegarde.theme
     generation=sauvegarde.generation
   }
-  const mutations=new Set(['modifier_theme','restaurer_theme','importer_theme','placer_page','valider_plan','historique_plan','reinitialiser_projet','retablir','creer_surface','composer','modifier_composants','retoucher','deplacer_composant',
+  const mutations=new Set(['modifier_design','modifier_theme','restaurer_theme','importer_theme','placer_page','valider_plan','historique_plan','reinitialiser_projet','retablir','creer_surface','composer','modifier_composants','retoucher','deplacer_composant',
     'retirer_composant','modifier_donnees','annuler','enregistrer_contexte','proposer_modifications',
     'appliquer_dictee','appliquer_modifications','rejeter_modifications','annuler_modifications','dupliquer_surface','copier_branche'])
   options.executer=(nom,fn)=>{

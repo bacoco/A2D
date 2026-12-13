@@ -1,11 +1,11 @@
-import {designGuidance,designActuel} from '../mcp/design.mjs'
+import {designGuidance,referenceDesign} from '../mcp/design.mjs'
 import {A2uiGenerator,CatalogConfig,DirectJsonFormatFactory,readRendererCapabilities} from '@a2ui/agent'
 import {Catalog} from '@a2ui/web_core'
 import {referencesValides,joindreReferences} from './piece.mjs'
 import {borner} from '../bornes.mjs'
 
 import {configuration,demander,joindre,annotations} from '../modele.mjs'
-const permis=new Set('modifier_theme lister_composants decrire_composant valider creer_surface lire_surface composer retoucher modifier_composants deplacer_composant modifier_donnees retirer_composant annuler versions lire_contexte'.split(' '))
+const permis=new Set('modifier_design modifier_theme lister_composants decrire_composant valider creer_surface lire_surface composer retoucher modifier_composants deplacer_composant modifier_donnees retirer_composant annuler versions lire_contexte'.split(' '))
 export async function agent(client,parametres=configuration({}),commandeCatalogue=undefined){
   const {modele,cle,simulation=false,albert}=parametres
   const outils=(await client.listTools()).tools.filter(t=>permis.has(t.name))
@@ -68,7 +68,8 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     const texte=mode==='texte'&&!cible
     const theme=await client.callTool({name:'lire_theme',arguments:{}}).then(r=>r.isError?undefined:JSON.parse(r.content[0].text)).catch(()=>undefined)
     // Le guide et le design en place accompagnent chaque demande, page neuve ou existante.
-    const design=' '+designGuidance+' '+designActuel(theme,surfaceId)+' '
+    const projetDesign=await client.callTool({name:'lire_design',arguments:{}}).then(r=>r.isError?undefined:JSON.parse(r.content[0].text)).catch(()=>undefined)
+    const design=' '+designGuidance+' '+referenceDesign(projetDesign?.personnalise&&projetDesign.design,theme,surfaceId)+' '
     const consigne=texte?direct.promptSnippet+design:
       'Utilise les outils pour réaliser la demande. Les composants sont à plat avec id, component et propriétés, enfants par id. '+
       'La surface est gérée par le serveur. Pour créer, appelle obligatoirement creer_surface avec composants, un tableau JSON. Pour corriger une propriété utilise retoucher. Réponds brièvement dans la langue de la demande utilisateur. '+

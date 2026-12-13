@@ -85,6 +85,7 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
       // Chat sur une page existante comme interprétation vocale : guide de design et design en place à chaque requête.
       assert.match(JSON.stringify(r.messages),/Design guide, applied to every request/)
       assert.match(JSON.stringify(r.messages),/Current design to keep unless the user asks otherwise/)
+      assert.match(JSON.stringify(r.messages),/Project DESIGN.md, the design reference for every change/)
       assert.equal(JSON.stringify(r.messages).includes('Repère initial'),r.outils)
     }
     if(choix==='1'){
