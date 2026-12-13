@@ -111,7 +111,7 @@ export class Coeur {
     }else if(operation==='modifier_donnees'){
       s.dataModel=donnees
     }else if(operation==='annuler'){
-      const precedent=retours.at(-1)
+      const precedent=args.version&&id?journal.find(v=>v.numero===args.version-1)?.etat:retours.at(-1)
       exige(precedent,'Aucune version précédente')
       const restau=indexer(precedent)
       if(id){

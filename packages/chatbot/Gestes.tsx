@@ -1,0 +1,159 @@
+import {useCallback,useState,useRef,useEffect} from 'react'
+import {Direct,appeler} from '../rendu/direct'
+import type {Catalog} from '@a2ui/web_core'
+
+type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
+type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
+  surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
+const modes=['Utiliser','Montrer','Annoter']
+export function Gestes({catalogue,afficher,action,cible,viser,surfaceId,surface,demander}:Parametres){
+  const [mode,changer]=useState(modes[0])
+  const [numeros,numeroter]=useState(false)
+  const [liste,lister]=useState<ElementUI[]>([])
+  const [surfaces,recenser]=useState<string[]>([])
+  const [ecarts,signaler]=useState<{id:string,version:number}[]>([])
+  const [schema,decrire]=useState<any>({})
+  const [bilan,resumer]=useState<any>()
+  const [notes,annoter]=useState<Record<string,string>>({})
+  const [glisse,glisser]=useState('')
+  const [insertion,inserer]=useState('')
+  const zone=useRef<HTMLDivElement>(null)
+  const choix=liste.find(c=>c.id===cible)
+  const parent=(id:string)=>liste.find(c=>c.enfants?.includes(id))
+  const actif=mode!=='Utiliser'
+  const actualiser=useCallback(async()=>{
+    const ids=Array.from(zone.current?.querySelectorAll<HTMLElement>('[data-surface]')??[],el=>el.dataset.surface!)
+    zone.current?.querySelectorAll<HTMLElement>('[data-surface]').forEach(el=>{el.hidden=el.dataset.surface!==surfaceId})
+    recenser(ids)
+    if(!ids.includes(surfaceId))return
+    const {components}=await appeler('lire_surface',{surfaceId})
+    lister(components)
+    const v=(await appeler('versions',{surfaceId})).at(-1)
+    resumer(v)
+    if(v?.horsCible.length)signaler(anciens=>[...anciens.filter(e=>e.version!==v.numero),...v.horsCible.map((id:string)=>({id,version:v.numero}))])
+  },[surfaceId])
+  const maj=useCallback(()=>{setTimeout(()=>actualiser().catch(e=>afficher(e.message)),50)},[actualiser,afficher])
+  useEffect(()=>{
+    let actif=true
+    decrire({})
+    if(choix)appeler('decrire_composant',{nom:choix.component}).then(r=>{
+      if(actif)decrire(r.contrat.allOf.at(-1).properties)
+    }).catch(e=>afficher(e.message))
+    return ()=>{actif=false}
+  },[choix?.component,afficher])
+  useEffect(()=>{
+    for(const el of zone.current?.querySelectorAll<HTMLElement>('[data-noeud]')??[]){
+      el.classList.toggle('choisi',actif&&el.dataset.noeud===cible)
+      el.draggable=mode==='Montrer'&&el.dataset.noeud!=='root'
+    }
+  },[liste,cible,mode])
+  async function faire(op:string,args:object){
+    try{
+      const r=await appeler(op,{surfaceId,...args})
+      afficher('Version '+r.numero+' · '+r.touches.join(', '))
+      if(op==='retirer_composant')viser(undefined)
+      if(args&&'version' in args&&'id' in args)signaler(es=>es.filter(e=>e.id!==args.id||e.version!==args.version))
+    }catch(e){afficher(String(e))}
+  }
+  const modifier=(cle:string,valeur:any,id=cible)=>faire('retoucher',{id,proprietes:{[cle]:valeur}})
+  function bouger(id:string,sens:number){
+    const p=parent(id)
+    if(!p?.enfants)return
+    const position=p.enfants.indexOf(id)+sens
+    if(position>=0&&position<p.enfants.length)faire('deplacer_composant',{id,parent:p.id,position})
+  }
+  function deposer(id:string){
+    const p=parent(id)
+    if(glisse&&glisse!==id&&p?.enfants)faire('deplacer_composant',{id:glisse,parent:p.id,position:p.enfants.filter(i=>i!==glisse).indexOf(id)})
+    glisser('');inserer('')
+  }
+  const identifiant=(e:React.SyntheticEvent)=>(e.target as HTMLElement).closest<HTMLElement>('[data-noeud]')?.dataset.noeud
+  function arbre(id:string):React.ReactNode{
+    const c=liste.find(n=>n.id===id)
+    return c&&<li key={id} className={insertion===id?'insertion':''}>
+      <button draggable={mode==='Montrer'&&id!=='root'} aria-pressed={id===cible} data-structure={id}
+        onClick={()=>viser(id)} onKeyDown={e=>{
+          if(mode==='Montrer'&&e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+            e.preventDefault();bouger(id,e.key==='ArrowUp'?-1:1)
+          }
+        }} onDragStart={e=>{e.dataTransfer.setData('text/plain',id);glisser(id)}}
+        onDragOver={e=>{e.preventDefault();inserer(id)}} onDrop={e=>{e.preventDefault();deposer(id)}}
+        onDragEnd={()=>{inserer('');glisser('')}}>{c.component} · {id}</button>
+      {c.enfants&&<ul>{c.enfants.map(arbre)}</ul>}
+    </li>
+  }
+  function editer(e:React.MouseEvent){
+    if(mode!=='Montrer')return
+    const id=identifiant(e)
+    const c=liste.find(n=>n.id===id)
+    const el=e.target as HTMLElement
+    if(!c||el.children.length||el.isContentEditable)return
+    const champ=Object.keys(c).find(k=>!['component','id'].includes(k)&&c[k]===el.textContent)
+    if(!champ)return
+    const initial=el.textContent!
+    el.contentEditable='plaintext-only'
+    el.focus()
+    window.getSelection()?.selectAllChildren(el)
+    el.onkeydown=ev=>{
+      if(ev.key==='Escape')el.textContent=initial
+      if(['Escape','Enter'].includes(ev.key)){ev.preventDefault();el.blur()}
+    }
+    el.onblur=()=>{
+      const texte=el.textContent
+      el.contentEditable='false';el.onkeydown=null;el.onblur=null;el.textContent=initial
+      if(texte!==initial)modifier(champ,texte,id)
+    }
+  }
+  const variantes=Object.entries<any>(schema).filter(([,v])=>v.enum)
+  return <>
+    <nav className="outils" aria-label="Modes">
+      {surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
+        viser(undefined);lister([]);resumer(undefined);annoter({});signaler([]);surface(e.target.value)
+      }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
+      {modes.map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{changer(m);viser(undefined)}}>{m}</button>)}
+      <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
+      {bilan&&<><span>v{bilan.numero} · {bilan.touches.join(', ')}</span>
+        <button disabled={bilan.numero<2} onClick={()=>faire('annuler',{})}>Annuler</button></>}
+    </nav>
+    {ecarts.map(({id,version})=><div key={id+version}>Écart v{version} · {id}
+      <button onClick={()=>signaler(es=>es.filter(e=>e.id!==id||e.version!==version))}>Garder</button>
+      <button onClick={()=>faire('annuler',{id,version})}>Annuler {id}</button></div>)}
+    <div className={actif?'edition':''}>
+      <div key={surfaceId} ref={zone} className="scene" onClickCapture={e=>{
+        if(!actif)return
+        const id=identifiant(e)
+        if(id){e.preventDefault();e.stopPropagation();viser(id)}
+      }} onDoubleClickCapture={editer}
+        onDragStart={e=>{const id=identifiant(e);if(id){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
+        onDragOver={e=>{if(glisse){e.preventDefault();inserer(identifiant(e)??'')}}}
+        onDrop={e=>{if(glisse){e.preventDefault();deposer(identifiant(e)??'')}}}
+        onDragEnd={()=>{inserer('');glisser('')}}>
+        <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
+      </div>
+      {actif&&<aside className="inspecteur">
+        {choix&&<><b>{choix.component} · {choix.id}</b>
+          {mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
+            <div className="outils">
+              <button onClick={()=>document.querySelector<HTMLTextAreaElement>('.conversation textarea')?.focus()}>Demander…</button>
+              {parent(choix.id)&&<>
+                <button onClick={()=>bouger(choix.id,-1)}>Monter</button><button onClick={()=>bouger(choix.id,1)}>Descendre</button>
+                <button onClick={()=>faire('retirer_composant',{id:cible})}>Supprimer</button></>}
+            </div>
+            {variantes.map(([k,v])=><label key={k}>{k}
+              <select aria-label={k} value={choix[k]??''} onChange={e=>modifier(k,e.target.value)}>
+                <option disabled value="">Choisir</option>{v.enum.map((x:string)=><option key={x}>{x}</option>)}
+              </select></label>)}
+            {Object.keys(schema).filter(k=>k!=='component'&&['number','string'].includes(typeof choix[k])&&!schema[k].enum).map(k=>
+              <label key={k}>{k}<input aria-label={k} defaultValue={choix[k]} type={typeof choix[k]==='number'?'number':'text'}
+                onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+                onBlur={e=>{if(e.target.value!==String(choix[k]))modifier(k,typeof choix[k]==='number'?Number(e.target.value):e.target.value)}}/></label>)}
+          </div>:<textarea aria-label="Remarque" placeholder="Remarque sur la sélection" value={notes[choix.id]??''}
+            onChange={e=>annoter({...notes,[choix.id]:e.target.value})}/>}
+        </>}
+        {mode==='Annoter'&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
+        <h3>Structure</h3><small>Glisser avant la cible ou Alt + ↑ / ↓</small>
+        <ul>{arbre('root')}</ul>
+      </aside>}
+    </div>
+  </>
+}

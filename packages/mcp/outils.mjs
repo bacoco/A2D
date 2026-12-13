@@ -17,7 +17,7 @@ const schemas={
   deplacer_composant:[{...cible,parent:chaine,position:z.number().int().min(0)},'Déplacer à un rang final compté depuis zéro.'],
   retirer_composant:[cible,'Retirer un sous-arbre.'],
   modifier_donnees:[{...surface,donnees:objet},'Remplacer le modèle de données.'],
-  annuler:[lecture,'Revenir à la version précédente, éventuellement pour un seul identifiant.']
+  annuler:[{...lecture,version:z.number().int().positive().optional()},'Revenir à la version précédente, éventuellement pour un seul identifiant.']
 }
 const texte=o=>({type:'text',text:JSON.stringify(o)})
 const uri=id=>'a2ui://surfaces/'+id

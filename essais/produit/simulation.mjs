@@ -57,6 +57,7 @@ try{
   await ab('screenshot',process.cwd()+'/essais/produit/simulation.png')
   const r=await fetch(url+'/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({surfaceId:'autre',mode:'texte',demande:'Un écran'})})
   console.log(await r.json())
+  await ab('wait','250'); await ab('select','select[aria-label="Écran"]','autre')
   await ab('wait','[data-surface=autre] h1')
   assert.equal(tour,6)
   assert.equal(await ab('errors'),'')
