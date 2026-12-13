@@ -1,0 +1,7 @@
+HTTP/2 200 
+server: nginx
+date: Sun, 13 Dec 2026 07:54:44 GMT
+content-type: application/json
+content-length: 15
+x-request-id: a65fd5ba042349a78f287f4faff129b5
+

@@ -1,0 +1,11 @@
+$ npx tsc --version
+Version 7.0.2
+$ npx tsc --noEmit   (tsconfig.json : strict, skipLibCheck: true ; src/types-requis.tsx contient 16 @ts-expect-error qui doivent tous être nécessaires)
+code de sortie: 0
+
+$ grep -c '@ts-expect-error' src/types-requis.tsx
+16
+
+$ npx tsc --noEmit --skipLibCheck false   (les types du paquet passent-ils tels quels avec @types/react 19 ?)
+node_modules/@codegouvfr/react-dsfr/SelectNext.d.ts(50,142): error TS2503: Cannot find namespace 'JSX'.
+code de sortie: 1

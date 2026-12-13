@@ -1,0 +1,3 @@
+tsc exit=0
+tsc exit=0 (après ajout de CopilotKit et des tests)
+tsc exit=0 (état final)

@@ -1,0 +1,58 @@
+# Lectures dans node_modules (niveau de preuve : « lu »), faites après « npm ci --ignore-scripts » puis « npm run build » (dsfr.css y est donc la version allégée à 17 composants)
+
+## Modules de composants à la racine du paquet (fichiers .js dont le nom commence par une majuscule, et dossiers)
+Accordion AgentConnectButton Alert Badge Breadcrumb Button ButtonsGroup CallOut Card Checkbox ContentMedia Download Follow Footer FranceConnectButton Highlight Input LanguageSelect MonCompteProButton Notice Pagination ProConnectButton Quote RadioButtons Range SegmentedControl Select SelectNext Share SideMenu SkipLinks Stepper Summary Table Tabs Tag TagsGroup Tile ToggleSwitch ToggleSwitchGroup Tooltip Upload 
+Chart Display Header MainNavigation Modal SearchBar 
+
+## Y a-t-il un composant de mise en page (Grid, Container, Row, Col, Stack, Layout, Link, Title, Text) ?
+link.d.ts link.js link.js.map (link.js = registre du composant de lien, pas un composant « Lien » stylé)
+
+## Imports externes des 16 modules du lot 1 (tout ce qui n'est pas un chemin relatif)
+Button           from "react" from "tsafe/assert" from "tsafe/symToStr" 
+ButtonsGroup     from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Input            from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Select           from "react" from "tsafe/assert" from "tsafe/symToStr" 
+SelectNext       from "react" from "tsafe/assert" from "tsafe/exclude" from "tsafe/symToStr" 
+Checkbox         from "react" from "tsafe/symToStr" 
+RadioButtons     from "react" from "tsafe/symToStr" 
+shared/Fieldset  from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Table            from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Badge            from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Tag              from "react" from "tsafe/assert" from "tsafe/symToStr" 
+TagsGroup        from "react" from "tsafe" from "tsafe/symToStr" 
+Alert            from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Tabs             from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Card             from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Breadcrumb       from "react" from "tsafe/assert" from "tsafe/symToStr" 
+Pagination       from "react" from "tsafe/assert" from "tsafe/symToStr" 
+
+## Modules du paquet qui importent MUI, Emotion ou tss-react
+tss.js mui/mui.js 
+
+## API de React 18 employées (useId, useSyncExternalStore, useTransition…) dans les modules du lot 1
+Input.js Select.js SelectNext.js Tabs.js Breadcrumb.js shared/Fieldset.js tools/useAnalyticsId.js 
+
+## Version du DSFR embarqué (en-tête de dsfr.module.js) et devDependencies de react-dsfr
+DSFR v1.14.2 | SPDX-License-Identifier: MIT | License-Filename: LICENSE.md | restricted use (see terms and conditions) 
+{"@gouvfr/dsfr":"1.14.2","react":"18.2.0","react-dom":"18.2.0","@types/react":"18.0.21","@mui/material":"^5.14.18","tss-react":"^4.9.1","next":"13.5.1"}
+
+## Fichiers de licence dans le paquet react-dsfr (hors node_modules imbriqués)
+LICENSE
+(aucun LICENSE.md ni doc/legal dans node_modules/@codegouvfr/react-dsfr/dsfr/ : la copie embarquée du DSFR est livrée sans son fichier de licence)
+Marianne-Bold.woff Marianne-Bold.woff2 Marianne-Bold_Italic.woff Marianne-Bold_Italic.woff2 Marianne-Light.woff Marianne-Light.woff2 Marianne-Light_Italic.woff Marianne-Light_Italic.woff2 Marianne-Medium.woff Marianne-Medium.woff2 Marianne-Medium_Italic.woff Marianne-Medium_Italic.woff2 Marianne-Regular.woff Marianne-Regular.woff2 Marianne-Regular_Italic.woff Marianne-Regular_Italic.woff2 Spectral-ExtraBold.woff Spectral-ExtraBold.woff2 Spectral-Regular.woff Spectral-Regular.woff2 index.css 
+
+## Structure du tableau : classes fr-table__* présentes dans la feuille du DSFR 1.14.2, et celles qu'émet Table.js
+fr-table__caption fr-table__container fr-table__content fr-table__detail fr-table__footer fr-table__footer--end fr-table__footer--middle fr-table__footer--start fr-table__header fr-table__shadow fr-table__shadow--left fr-table__shadow--right fr-table__wrapper 
+Table.js :
+fr-table fr-table-- fr-table--bordered fr-table--caption-bottom fr-table--layout-fixed fr-table--no-caption fr-table--no-scroll 
+
+## Classes d'espacement et de grille dans la feuille principale dsfr.css (pas dans utility.css)
+fr-container:22  fr-container--fluid:1  fr-grid-row:60  fr-grid-row--gutters:8  fr-col-6:1  fr-col-md-4:1  fr-col-offset-2:2  fr-mb-6w:1  fr-p-2w:1  fr-mt-3v:1  
+
+## Extensions de fichiers que lisent les scripts d'optimisation pour trouver icônes et composants
+197:                    ["tsx", "jsx", "js", "ts", "mdx", "html", "htm"].find(ext =>
+396:                ["tsx", "jsx", "js", "ts", "mdx", "html", "htm", "svelte", "vue"].find(ext =>
+75:                candidate = eval(part);
+
+## Le paquet react-dsfr a-t-il des scripts de cycle de vie npm (postinstall…) ?
+scripts: undefined

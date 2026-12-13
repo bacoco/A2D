@@ -1,0 +1,50 @@
+SUPPORTED_PROTOCOL_VERSIONS (@a2ui/web_core/processing) = ["0.8","0.9","0.9.1","1.0"]
+dossiers de schémas dans le paquet : v0_8, v0_9, v1_0
+
+== Catalogue de base v1.0 : node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json
+  clés de premier niveau : $schema, $id, protocolVersion, title, description, catalogId, instructions, components, functions, $defs
+  $schema = https://json-schema.org/draft/2020-12/schema | catalogId = https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json | protocolVersion = 1.0
+  18 composants : Text, Image, Icon, Video, AudioPlayer, Row, Column, List, Card, Tabs, Modal, Divider, Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+  14 fonctions : required, regex, length, numeric, email, formatString, formatNumber, formatCurrency, formatDate, pluralize, openUrl, and, or, not
+  composants déclarant allowedParents : aucun | allowedChildren : aucun | metadata : aucun
+  composants « Checkable » (@checks / checks) : Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+
+== Catalogue de base v0.9 : node_modules/@a2ui/web_core/src/v0_9/schemas/catalogs/basic/catalog.json
+  clés de premier niveau : $schema, $id, title, description, catalogId, components, functions, $defs
+  $schema = https://json-schema.org/draft/2020-12/schema | catalogId = https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json | protocolVersion = undefined
+  18 composants : Text, Image, Icon, Video, AudioPlayer, Row, Column, List, Card, Tabs, Modal, Divider, Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+  14 fonctions : required, regex, length, numeric, email, formatString, formatNumber, formatCurrency, formatDate, pluralize, openUrl, and, or, not
+  composants déclarant allowedParents : aucun | allowedChildren : aucun | metadata : aucun
+  composants « Checkable » (@checks / checks) : Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+
+== Format de catalogue v1.0 : node_modules/@a2ui/web_core/src/v1_0/schemas/catalog_definition.json
+  propriétés de premier niveau : $schema, $id, protocolVersion, $defs, title, description, catalogId, metadata, instructions, components, functions | obligatoires : catalogId | additionalProperties : false
+  propriétés propres à un composant : allowedParents, allowedChildren, metadata
+  metadata (catalogue)  : {"extensions":{"$ref":"common_types.json#/$defs/Extensions"}} additionalProperties: false
+  enveloppe d’un composant (ComponentCommon) : id, @catalogId, @accessibility, @metadata
+  Checkable : @checks | clé v0.9 : checks
+  y a-t-il un catalog_definition.json en v0.9 ? false
+
+== Le catalogue de base exporté en objet (import {basicCatalog} from "@a2ui/web_core/catalogs/basic/v1")
+  id = https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json | protocolVersion = 1.0 | toJson() identique au fichier catalog.json : true
+
+== Messages v1.0 (schéma agent_to_renderer.json)
+  createSurface : version={"const":"1.0"} ; champs=surfaceId, catalogId, sendDataModel, components, dataModel, metadata ; obligatoires=surfaceId
+  updateComponents : version={"const":"1.0"} ; champs=surfaceId, components ; obligatoires=surfaceId, components
+  updateDataModel : version={"const":"1.0"} ; champs=surfaceId, path, value ; obligatoires=surfaceId, value
+  deleteSurface : version={"const":"1.0"} ; champs=surfaceId ; obligatoires=surfaceId
+  callRendererFunction : version={"const":"1.0"} ; champs=surfaceId, functionCallId, callFunction ; obligatoires=functionCallId, callFunction
+  agentFunctionResponse : version={"const":"1.0"} ; champs= ; obligatoires=
+  messages moteur → agent : action, callAgentFunction, rendererFunctionResponse, error
+  messages v0.9 serveur → client : CreateSurfaceMessage, UpdateComponentsMessage, UpdateDataModelMessage, DeleteSurfaceMessage | version = {"const":"v0.9"}
+
+== Essais exécutés : quelles formes sont acceptées ?
+  [1.0 : version "1.0", createSurface avec components en ligne] ACCEPTÉ
+  [1.0 : version "v1.0"] REFUS A2uiValidationError :: Message 0 states version 'v1.0', but the catalogs target 1.0, whose messages state '1.0'.
+  [1.0 : createSurface sans catalogId (un seul catalogue actif)] REFUS A2uiValidationError :: Component 'root' names no catalogId and surface 's' has no default catalogId.
+  [1.0 : createSurface puis updateComponents] ACCEPTÉ
+  [0.9 : version "v0.9", createSurface puis updateComponents] ACCEPTÉ
+  [0.9 : createSurface avec components en ligne] REFUS A2uiValidationError :: Validation failed: Unrecognized key(s) in object: 'components' at 'createSurface'
+  [0.9 : version "0.9" (sans v)] REFUS A2uiValidationError :: Message 0 states version '0.9', but the catalogs target v0.9, whose messages state 'v0.9' or 'v0.9.1'.
+  [0.9 : version "v0.9.1"] ACCEPTÉ
+  [catalogues 0.9 et 1.0 ensemble] REFUS A2uiCatalogError :: The catalogs target incompatible protocol versions: 1.0, v0.9.

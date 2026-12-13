@@ -1,0 +1,162 @@
+
+ RUN  v5.1.2 <dépôt>/essais/etape-0/rendu
+
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+### composant inconnu (SANS config) | opts={}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+surface.onError -> [{"code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s","details":[{"path":"/components/0","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","path":"/components/0","details":[{"path":"/components/0","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### propriete invalide (SANS config) | opts={}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}] 
+surface.onError -> [{"code":"VALIDATION_FAILED","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","surfaceId":"s","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","path":"/components/0","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### parent non permis (SANS config) | opts={}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/enfants/1","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/enfants/1","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+surface.onError -> [{"code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s","details":[{"path":"/components/0/enfants/1","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","path":"/components/0/enfants/1","details":[{"path":"/components/0/enfants/1","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### reference pendante (SANS config) | opts={}
+processMessagesWithErrors -> [] 
+errorHandler -> [] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> null 
+composants apres -> [["root","Page",{"enfants":["t1","absent"]}],["t1","Texte",{"texte":"a"}]]
+
+### composant inconnu (STRICT) | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/component","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/component","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'."}}] 
+surface.onError -> [{"code":"VALIDATION_FAILED","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'.","surfaceId":"s","details":[{"path":"/component","code":"invalid_value","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'.","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'.","path":"/components/0/component","details":[{"path":"/component","code":"invalid_value","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'.","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### propriete invalide (STRICT) | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}] 
+surface.onError -> [{"code":"VALIDATION_FAILED","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","surfaceId":"s","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","path":"/components/0","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### parent non permis (STRICT) | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/enfants/1","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/enfants/1","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+surface.onError -> [{"code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s","details":[{"path":"/components/0/enfants/1","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","path":"/components/0/enfants/1","details":[{"path":"/components/0/enfants/1","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### reference pendante (STRICT) | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","message":"Component 'root' references non-existent component 'absent' in field 'enfants[1]' (Dangling reference 'absent' in component 'root')"}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","message":"Component 'root' references non-existent component 'absent' in field 'enfants[1]' (Dangling reference 'absent' in component 'root')"}}] 
+surface.onError -> [{"code":"INTEGRITY_ERROR","message":"Component 'root' references non-existent component 'absent' in field 'enfants[1]' (Dangling reference 'absent' in component 'root')","surfaceId":"s"}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiIntegrityError","code":"INTEGRITY_ERROR","message":"Component 'root' references non-existent component 'absent' in field 'enfants[1]' (Dangling reference 'absent' in component 'root')"} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### composant inconnu (RELAXED) | opts={"validationConfig":{"allowOrphanComponents":true,"allowDanglingReferences":true,"allowMissingRoot":true,"allowUnknownElements":true}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+surface.onError -> [{"code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s","details":[{"path":"/components/0","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","path":"/components/0","details":[{"path":"/components/0","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't1' (Carrousel). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### propriete invalide (RELAXED) | opts={"validationConfig":{"allowOrphanComponents":true,"allowDanglingReferences":true,"allowMissingRoot":true,"allowUnknownElements":true}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}] 
+surface.onError -> [{"code":"VALIDATION_FAILED","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","surfaceId":"s","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","path":"/components/0","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### parent non permis (RELAXED) | opts={"validationConfig":{"allowOrphanComponents":true,"allowDanglingReferences":true,"allowMissingRoot":true,"allowUnknownElements":true}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/enfants/1","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/enfants/1","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"]."}}] 
+surface.onError -> [{"code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s","details":[{"path":"/components/0/enfants/1","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","path":"/components/0/enfants/1","details":[{"path":"/components/0/enfants/1","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\",\"Bouton\",\"ChampSaisie\"].","surfaceId":"s"}]} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### reference pendante (RELAXED) | opts={"validationConfig":{"allowOrphanComponents":true,"allowDanglingReferences":true,"allowMissingRoot":true,"allowUnknownElements":true}}
+processMessagesWithErrors -> [] 
+errorHandler -> [] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> null 
+composants apres -> [["root","Page",{"enfants":["t1","absent"]}],["t1","Texte",{"texte":"a"}]]
+
+### version absente | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"v0.9","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/","message":"[VersionAdapterFactory] Message payload is missing a valid 'version' string."}}] 
+errorHandler -> [{"version":"v0.9","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/","message":"[VersionAdapterFactory] Message payload is missing a valid 'version' string."}}] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"[VersionAdapterFactory] Message payload is missing a valid 'version' string."} 
+composants apres -> []
+
+### version v0.9 sur catalogue 1.0 | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"v0.9","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/","message":"Surface 'z' catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json' specification version (1.0) does not match message protocol version (v0.9)."}}] 
+errorHandler -> [{"version":"v0.9","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/","message":"Surface 'z' catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json' specification version (1.0) does not match message protocol version (v0.9)."}}] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Surface 'z' catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json' specification version (1.0) does not match message protocol version (v0.9)."} 
+composants apres -> []
+
+### version v0.9.1 | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"v0.9.1","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/","message":"Surface 'z' catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json' specification version (1.0) does not match message protocol version (v0.9.1)."}}] 
+errorHandler -> [{"version":"v0.9.1","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/","message":"Surface 'z' catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json' specification version (1.0) does not match message protocol version (v0.9.1)."}}] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Surface 'z' catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json' specification version (1.0) does not match message protocol version (v0.9.1)."} 
+composants apres -> []
+
+### version "v1.0" | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/version","message":"Invalid 1.0 message: version: Invalid literal value, expected \"1.0\""}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"z","path":"/version","message":"Invalid 1.0 message: version: Invalid literal value, expected \"1.0\""}}] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiValidationError","code":"VALIDATION_ERROR","message":"Invalid 1.0 message: version: Invalid literal value, expected \"1.0\"","path":"/version","details":{"issues":[{"received":"v1.0","code":"invalid_literal","expected":"1.0","path":["version"],"message":"Invalid literal value, expected \"1.0\""}],"name":"ZodError"}} 
+composants apres -> []
+
+### catalogId inconnu | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"CATALOG_NOT_FOUND","surfaceId":"z","message":"Catalog not found: https://x/inconnu.json"}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"CATALOG_NOT_FOUND","surfaceId":"z","message":"Catalog not found: https://x/inconnu.json"}}] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiCatalogError","code":"CATALOG_ERROR","message":"Catalog not found: https://x/inconnu.json"} 
+composants apres -> []
+
+### createSurface en double | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","message":"Surface s already exists."}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","message":"Surface s already exists."}}] 
+surface.onError -> [{"code":"INTEGRITY_ERROR","message":"Surface s already exists.","surfaceId":"s"}] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiIntegrityError","code":"INTEGRITY_ERROR","message":"Surface s already exists."} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+### surface inconnue | opts={"validationConfig":{"allowOrphanComponents":false,"allowDanglingReferences":false,"allowMissingRoot":false,"allowUnknownElements":false}}
+processMessagesWithErrors -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"nope","message":"Surface not found for message: nope"}}] 
+errorHandler -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"nope","message":"Surface not found for message: nope"}}] 
+surface.onError -> [] 
+exception WithErrors -> null 
+processMessages lance -> {"classe":"A2uiIntegrityError","code":"INTEGRITY_ERROR","message":"Surface not found for message: nope"} 
+composants apres -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}]]
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:49:07
+   Duration  524ms (environment 75%, import 16%, transform 5%, tests 3%)
+

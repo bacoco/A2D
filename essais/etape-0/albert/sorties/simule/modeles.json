@@ -1,0 +1,48 @@
+{
+  "statut": 200,
+  "ms": 8,
+  "entetes": {
+    "x-request-id": "simule"
+  },
+  "reponse": {
+    "object": "list",
+    "data": [
+      {
+        "object": "model",
+        "created": 0,
+        "owned_by": "faux-albert",
+        "aliases": [],
+        "id": "simule-complet",
+        "type": "text-generation",
+        "max_context_length": 8192
+      },
+      {
+        "object": "model",
+        "created": 0,
+        "owned_by": "faux-albert",
+        "aliases": [],
+        "id": "simule-texte-seul",
+        "type": "text-generation",
+        "max_context_length": 4096
+      },
+      {
+        "object": "model",
+        "created": 0,
+        "owned_by": "faux-albert",
+        "aliases": [],
+        "id": "simule-limite",
+        "type": "text-generation",
+        "max_context_length": 4096
+      },
+      {
+        "object": "model",
+        "created": 0,
+        "owned_by": "faux-albert",
+        "aliases": [],
+        "id": "simule-embeddings",
+        "type": "text-embeddings-inference",
+        "max_context_length": 512
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "a2dsfr-essai-etape-0-agent-mcp",
+  "version": "0.0.0",
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/*.test.mjs",
+    "serveur": "node src/serveur.mjs",
+    "explorations": "for q in q1-agent q2-validation q2b-limites q3-etat q4-protocole; do node explorations/$q.mjs > sorties/$q.txt 2>&1 || exit 1; done"
+  },
+  "description": "Étape 0, chantier « Agent et MCP » : vérifications par l’exécution",
+  "dependencies": {
+    "@a2ui/agent": "0.4.0",
+    "@a2ui/web_core": "0.18.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  },
+  "private": true,
+  "type": "module"
+}

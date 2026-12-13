@@ -1,0 +1,65 @@
+== @a2ui/catalog-mcp
+{
+  "version": "0.3.0",
+  "description": "A2UI MCP catalog: calls MCP tools and applies the A2UI messages found in their results and UI resources.",
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "zod": "^3.25.76",
+    "jmespath": "^0.16.0",
+    "@a2ui/sandbox": "^0.1.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/ext-apps": "^1.7.4"
+  },
+  "peerDependencies": {
+    "lit": "^3.3.3",
+    "@a2ui/web_core": "^0.18.0"
+  }
+}
+== @a2ui/mcp
+npm error code E404
+npm error 404 Not Found - GET https://registry.npmjs.org/@a2ui%2fmcp - Not found
+npm error 404
+npm error 404  '@a2ui/mcp@*' is not in this registry.
+npm error 404
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+{
+  "error": {
+    "code": "E404",
+    "summary": "Not Found - GET https://registry.npmjs.org/@a2ui%2fmcp - Not found",
+    "detail": "'@a2ui/mcp@*' is not in this registry.\n\nNote that you can also install from a\ntarball, folder, http url, or git url."
+  }
+}
+npm error A complete log of this run can be found in: ~/.npm/_logs/2026-12-13T07_52_12_801Z-debug-0.log
+== @a2ui/a2ui_core
+npm error code E404
+npm error 404 Not Found - GET https://registry.npmjs.org/@a2ui%2fa2ui_core - Not found
+npm error 404
+npm error 404  '@a2ui/a2ui_core@*' is not in this registry.
+npm error 404
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+{
+  "error": {
+    "code": "E404",
+    "summary": "Not Found - GET https://registry.npmjs.org/@a2ui%2fa2ui_core - Not found",
+    "detail": "'@a2ui/a2ui_core@*' is not in this registry.\n\nNote that you can also install from a\ntarball, folder, http url, or git url."
+  }
+}
+npm error A complete log of this run can be found in: ~/.npm/_logs/2026-12-13T07_52_13_211Z-debug-0.log
+== @modelcontextprotocol/ext-apps
+{
+  "version": "2.0.4",
+  "description": "MCP Apps SDK — Enable MCP servers to display interactive user interfaces in conversational clients.",
+  "dependencies": {
+    "@standard-schema/spec": "^1.1.0"
+  },
+  "peerDependencies": {
+    "zod": "^4.2.0",
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "@modelcontextprotocol/core": "^2.0.0",
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0"
+  }
+}

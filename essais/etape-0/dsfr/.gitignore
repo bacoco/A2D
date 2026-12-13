@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# copié depuis node_modules/@codegouvfr/react-dsfr/dsfr (polices Marianne comprises) : ne pas versionner
+public/dsfr/

@@ -1,0 +1,48 @@
+# Mesure complémentaire : toute la feuille du DSFR et toutes les icônes, sans optimize-css,
+# pour un moteur dont les composants et les icônes sont choisis à l'exécution (non détectables dans le code source).
+
+$ npm ci --ignore-scripts   (remet node_modules dans l'état du paquet publié)
+  run `npm fund` for details
+
+found 0 vulnerabilities
+599679 node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.min.css
+213545 node_modules/@codegouvfr/react-dsfr/dsfr/utility/icons/icons.min.css
+
+$ npx vite build --assetsInlineLimit 0 --outDir <dossier temporaire>   (icônes gardées en fichiers SVG séparés, chargés à la demande)
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 85 modules transformed.
+rendering chunks...
+computing gzip size...
+<temp>/dist-complet/index.html                                           0.76 kB │ gzip:   0.48 kB
+<temp>/dist-complet/assets/Marianne-Regular-CaCqrnJM.woff2              41.32 kB
+<temp>/dist-complet/assets/Marianne-Light-DsZfzyg9.woff2                41.36 kB
+<temp>/dist-complet/assets/Marianne-Medium-DptVAR1p.woff2               41.94 kB
+<temp>/dist-complet/assets/Marianne-Bold-CYjThbH0.woff2                 42.09 kB
+<temp>/dist-complet/assets/Marianne-Light_Italic-Yne2G_jl.woff2         43.91 kB
+<temp>/dist-complet/assets/Marianne-Regular_Italic-DdH8FtNo.woff2       44.28 kB
+<temp>/dist-complet/assets/Marianne-Medium_Italic-WqZFT7wM.woff2        44.57 kB
+<temp>/dist-complet/assets/Marianne-Bold_Italic-BqW9V1Nh.woff2          45.30 kB
+<temp>/dist-complet/assets/Marianne-Light-DqWaxKdz.woff                 50.44 kB
+<temp>/dist-complet/assets/Marianne-Regular-DxIeSxmB.woff               51.14 kB
+<temp>/dist-complet/assets/Marianne-Medium-CmsIrdJJ.woff                51.29 kB
+<temp>/dist-complet/assets/Marianne-Bold-u6yfe4-h.woff                  52.21 kB
+<temp>/dist-complet/assets/Marianne-Regular_Italic-BQJsTSNr.woff        54.32 kB
+<temp>/dist-complet/assets/Marianne-Light_Italic-BJOCXSxu.woff          54.49 kB
+<temp>/dist-complet/assets/Marianne-Medium_Italic-BP8MGzkr.woff         54.68 kB
+<temp>/dist-complet/assets/Marianne-Bold_Italic-BWnPOpjP.woff           56.43 kB
+<temp>/dist-complet/assets/Spectral-Regular-PmBQicsR.woff2              79.47 kB
+<temp>/dist-complet/assets/Spectral-ExtraBold-CCzfBm-A.woff2            80.36 kB
+<temp>/dist-complet/assets/Spectral-Regular-D0Iocl0n.woff              114.01 kB
+<temp>/dist-complet/assets/Spectral-ExtraBold-U325s3c2.woff            114.50 kB
+<temp>/dist-complet/assets/index-oq7-TKd5.css                          784.15 kB │ gzip: 101.49 kB
+<temp>/dist-complet/assets/dsfr.module-q5YqBXFW.js                     109.28 kB │ gzip:  28.20 kB
+<temp>/dist-complet/assets/index-B-dR1MoB.js                           371.84 kB │ gzip:  96.07 kB
+
+✓ built in 903ms
+
+# Nombre de fichiers SVG émis et leur poids total :
+    1025
+422036 octets
+# Poids total du dossier :
+6.4M

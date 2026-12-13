@@ -1,0 +1,517 @@
+{
+  "en mémoire": {
+    "versionMcp": "2025-11-25",
+    "listTools": [
+      {
+        "name": "creer_surface",
+        "description": "Crée un écran à partir de toute la liste de composants, en un appel. Le composant racine a l’id « root ».",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "surfaceId": {
+              "type": "string"
+            },
+            "composants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "component"
+                ],
+                "additionalProperties": true
+              },
+              "minItems": 1,
+              "description": "Liste à plat de composants A2UI : {id, component, …propriétés}. Les enfants sont désignés par leur id."
+            },
+            "donnees": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "required": [
+            "surfaceId",
+            "composants"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "modifier_composants",
+        "description": "Remplace un ou plusieurs composants d’une surface, désignés par leur id. Chaque composant est donné en entier.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "surfaceId": {
+              "type": "string"
+            },
+            "composants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "component"
+                ],
+                "additionalProperties": true
+              },
+              "minItems": 1,
+              "description": "Liste à plat de composants A2UI : {id, component, …propriétés}. Les enfants sont désignés par leur id."
+            }
+          },
+          "required": [
+            "surfaceId",
+            "composants"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "lire_surface",
+        "description": "Rend l’état courant d’une surface : composants et données.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "surfaceId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "surfaceId"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "valider",
+        "description": "Contrôle une description complète contre le catalogue, sans l’appliquer.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "composants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "component"
+                ],
+                "additionalProperties": true
+              },
+              "minItems": 1,
+              "description": "Liste à plat de composants A2UI : {id, component, …propriétés}. Les enfants sont désignés par leur id."
+            }
+          },
+          "required": [
+            "composants"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      }
+    ],
+    "creer_surface": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Surface « ecran » créée : 4 composants."
+        },
+        {
+          "type": "resource",
+          "resource": {
+            "uri": "a2ui://surfaces/ecran",
+            "mimeType": "application/a2ui+json",
+            "text": "[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"ecran\",\"catalogId\":\"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json\",\"components\":[{\"id\":\"root\",\"component\":\"Column\",\"children\":[\"titre\",\"bouton\"]},{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonjour\"},{\"id\":\"bouton\",\"component\":\"Button\",\"child\":\"libelle\",\"variant\":\"primary\",\"action\":{\"event\":{\"name\":\"valider\"}}},{\"id\":\"libelle\",\"component\":\"Text\",\"text\":\"Valider\"}],\"dataModel\":{\"nom\":\"Ada\"}}}]"
+          },
+          "annotations": {
+            "audience": [
+              "user"
+            ]
+          }
+        }
+      ]
+    },
+    "modifier_composants": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Surface « ecran » : titre modifié(s)."
+        },
+        {
+          "type": "resource",
+          "resource": {
+            "uri": "a2ui://surfaces/ecran",
+            "mimeType": "application/a2ui+json",
+            "text": "[{\"version\":\"1.0\",\"updateComponents\":{\"surfaceId\":\"ecran\",\"components\":[{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonsoir\",\"variant\":\"caption\"}]}}]"
+          },
+          "annotations": {
+            "audience": [
+              "user"
+            ]
+          }
+        }
+      ]
+    },
+    "lire_surface": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"surfaceId\":\"ecran\",\"catalogId\":\"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json\",\"composants\":[{\"id\":\"root\",\"component\":\"Column\",\"children\":[\"titre\",\"bouton\"]},{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonsoir\",\"variant\":\"caption\"},{\"id\":\"bouton\",\"component\":\"Button\",\"child\":\"libelle\",\"variant\":\"primary\",\"action\":{\"event\":{\"name\":\"valider\"}}},{\"id\":\"libelle\",\"component\":\"Text\",\"text\":\"Valider\"}],\"donnees\":{\"nom\":\"Ada\"}}"
+        }
+      ]
+    },
+    "erreur_de_validation": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"erreur\":{\"code\":\"VALIDATION_FAILED\",\"surfaceId\":\"ecran\",\"path\":\"/components/0/variant\",\"message\":\"Validation failed for component 'Text' (titre): variant: Invalid enum value. Expected caption | body, received 'geant'\",\"composantId\":\"titre\"}}"
+        }
+      ],
+      "isError": true
+    },
+    "valider": {
+      "composant inconnu": {
+        "valide": false,
+        "erreur": {
+          "code": "VALIDATION_FAILED",
+          "surfaceId": "validation",
+          "path": "/components/0/component",
+          "message": "Unknown component type 'Carrousel' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.",
+          "composantId": "root"
+        }
+      },
+      "propriété inconnue": {
+        "valide": false,
+        "erreur": {
+          "code": "VALIDATION_FAILED",
+          "surfaceId": "validation",
+          "path": "/components/0/couleur",
+          "message": "Validation failed for component 'Text' (root): root: Unrecognized key(s) in object: 'couleur'",
+          "composantId": "root"
+        }
+      },
+      "propriété obligatoire absente": {
+        "valide": false,
+        "erreur": {
+          "code": "VALIDATION_FAILED",
+          "surfaceId": "validation",
+          "path": "/components/0/text",
+          "message": "Validation failed for component 'Text' (root): text: Expected string, received undefined; text: Expected object, received undefined; text: Expected object, received undefined",
+          "composantId": "root"
+        }
+      },
+      "enfant inexistant": {
+        "valide": false,
+        "erreur": {
+          "code": "INTEGRITY_ERROR",
+          "surfaceId": "validation",
+          "message": "Component 'root' references non-existent component 'fantome' in field 'children[0]' (Dangling reference 'fantome' in component 'root')"
+        }
+      },
+      "pas de racine": {
+        "valide": false,
+        "erreur": {
+          "code": "INTEGRITY_ERROR",
+          "surfaceId": "validation",
+          "message": "Missing root component: No component has id='root'"
+        }
+      }
+    },
+    "arguments_hors_schema": {
+      "content": [
+        {
+          "type": "text",
+          "text": "MCP error -32602: Input validation error: Invalid arguments for tool creer_surface: Expected array, received string at composants"
+        }
+      ],
+      "isError": true
+    },
+    "listResources": [
+      {
+        "name": "catalogue",
+        "title": "Catalogue de composants",
+        "uri": "a2dsfr://catalogue",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "ecran",
+        "title": "État d’une surface, en messages A2UI",
+        "uri": "a2ui://surfaces/ecran",
+        "mimeType": "application/a2ui+json"
+      }
+    ],
+    "listResourceTemplates": [
+      {
+        "name": "surface",
+        "title": "État d’une surface, en messages A2UI",
+        "uriTemplate": "a2ui://surfaces/{surfaceId}",
+        "mimeType": "application/a2ui+json"
+      }
+    ],
+    "readResource_surface": {
+      "uri": "a2ui://surfaces/ecran",
+      "mimeType": "application/a2ui+json",
+      "text": "[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"ecran\",\"catalogId\":\"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json\",\"components\":[{\"id\":\"root\",\"component\":\"Column\",\"children\":[\"titre\",\"bouton\"]},{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonsoir\",\"variant\":\"caption\"},{\"id\":\"bouton\",\"component\":\"Button\",\"child\":\"libelle\",\"variant\":\"primary\",\"action\":{\"event\":{\"name\":\"valider\"}}},{\"id\":\"libelle\",\"component\":\"Text\",\"text\":\"Valider\"}],\"dataModel\":{\"nom\":\"Ada\"}}}]"
+    },
+    "notifications": [
+      "a2ui://surfaces/ecran"
+    ],
+    "capacites_client_vues_par_le_serveur": {
+      "extensions": {
+        "org.a2ui/ui": {
+          "rendererCapabilities": {
+            "1.0": {
+              "supportedCatalogIds": [
+                "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "catalogue sur mesure": {
+    "parent": {
+      "code": "UNALLOWED_PARENT",
+      "surfaceId": "s",
+      "path": "/components/0",
+      "message": "Component 'root' (Section) cannot be placed under parent 'Surface' (Surface). Allowed parents: [\"Page\"].",
+      "composantId": "root"
+    },
+    "enfant": {
+      "code": "UNALLOWED_CHILD",
+      "surfaceId": "s",
+      "path": "/components/0/children/0",
+      "message": "Container 'root' (Page) cannot contain child 't' (Titre). Allowed children: [\"Section\"].",
+      "composantId": "root"
+    }
+  },
+  "processus réel": {
+    "pid": 56151,
+    "creer_surface": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Surface « ecran » créée : 4 composants."
+        },
+        {
+          "type": "resource",
+          "resource": {
+            "uri": "a2ui://surfaces/ecran",
+            "mimeType": "application/a2ui+json",
+            "text": "[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"ecran\",\"catalogId\":\"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json\",\"components\":[{\"id\":\"root\",\"component\":\"Column\",\"children\":[\"titre\",\"bouton\"]},{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonjour\"},{\"id\":\"bouton\",\"component\":\"Button\",\"child\":\"libelle\",\"variant\":\"primary\",\"action\":{\"event\":{\"name\":\"valider\"}}},{\"id\":\"libelle\",\"component\":\"Text\",\"text\":\"Valider\"}],\"dataModel\":{\"nom\":\"Ada\"}}}]"
+          },
+          "annotations": {
+            "audience": [
+              "user"
+            ]
+          }
+        }
+      ]
+    },
+    "modifier_composants": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Surface « ecran » : titre modifié(s)."
+        },
+        {
+          "type": "resource",
+          "resource": {
+            "uri": "a2ui://surfaces/ecran",
+            "mimeType": "application/a2ui+json",
+            "text": "[{\"version\":\"1.0\",\"updateComponents\":{\"surfaceId\":\"ecran\",\"components\":[{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonsoir\",\"variant\":\"caption\"}]}}]"
+          },
+          "annotations": {
+            "audience": [
+              "user"
+            ]
+          }
+        }
+      ]
+    },
+    "lire_surface": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"surfaceId\":\"ecran\",\"catalogId\":\"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json\",\"composants\":[{\"id\":\"root\",\"component\":\"Column\",\"children\":[\"titre\",\"bouton\"]},{\"id\":\"titre\",\"component\":\"Text\",\"text\":\"Bonsoir\",\"variant\":\"caption\"},{\"id\":\"bouton\",\"component\":\"Button\",\"child\":\"libelle\",\"variant\":\"primary\",\"action\":{\"event\":{\"name\":\"valider\"}}},{\"id\":\"libelle\",\"component\":\"Text\",\"text\":\"Valider\"}],\"donnees\":{\"nom\":\"Ada\"}}"
+        }
+      ]
+    },
+    "erreur_de_validation": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"erreur\":{\"code\":\"VALIDATION_FAILED\",\"surfaceId\":\"ecran\",\"path\":\"/components/0/variant\",\"message\":\"Validation failed for component 'Text' (titre): variant: Invalid enum value. Expected caption | body, received 'geant'\",\"composantId\":\"titre\"}}"
+        }
+      ],
+      "isError": true
+    },
+    "sse_recus": [
+      [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "ecran",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "components": [
+              {
+                "id": "root",
+                "component": "Column",
+                "children": [
+                  "titre",
+                  "bouton"
+                ]
+              },
+              {
+                "id": "titre",
+                "component": "Text",
+                "text": "Bonjour"
+              },
+              {
+                "id": "bouton",
+                "component": "Button",
+                "child": "libelle",
+                "variant": "primary",
+                "action": {
+                  "event": {
+                    "name": "valider"
+                  }
+                }
+              },
+              {
+                "id": "libelle",
+                "component": "Text",
+                "text": "Valider"
+              }
+            ],
+            "dataModel": {
+              "nom": "Ada"
+            }
+          }
+        }
+      ],
+      [
+        {
+          "version": "1.0",
+          "updateComponents": {
+            "surfaceId": "ecran",
+            "components": [
+              {
+                "id": "titre",
+                "component": "Text",
+                "text": "Bonsoir",
+                "variant": "caption"
+              }
+            ]
+          }
+        }
+      ],
+      [
+        {
+          "version": "1.0",
+          "updateComponents": {
+            "surfaceId": "ecran",
+            "components": [
+              {
+                "id": "titre",
+                "component": "Text",
+                "text": "Par HTTP"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "sse_instantane": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "ecran",
+          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "titre",
+                "bouton"
+              ]
+            },
+            {
+              "id": "titre",
+              "component": "Text",
+              "text": "Bonsoir",
+              "variant": "caption"
+            },
+            {
+              "id": "bouton",
+              "component": "Button",
+              "child": "libelle",
+              "variant": "primary",
+              "action": {
+                "event": {
+                  "name": "valider"
+                }
+              }
+            },
+            {
+              "id": "libelle",
+              "component": "Text",
+              "text": "Valider"
+            }
+          ],
+          "dataModel": {
+            "nom": "Ada"
+          }
+        }
+      }
+    ],
+    "journal_stderr": "[a2dsfr-essai] pid 56151 — SSE http://127.0.0.1:5182/a2ui/flux — MCP http://127.0.0.1:5182/mcp et stdio\n"
+  }
+}

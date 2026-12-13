@@ -1,0 +1,3 @@
+Arrêt : la variable d'environnement ALBERT_API_KEY est absente.
+Aucune requête n'a été envoyée. Voir LISEZMOI.md pour lancer l'essai réel.
+code de sortie sans clé : 2

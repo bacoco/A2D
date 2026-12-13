@@ -1,0 +1,21 @@
+### npm audit (résumé) — 2026-12-13
+{"info":0,"low":0,"moderate":0,"high":6,"critical":0,"total":6}
+@a2ui/markdown-it | high | via: @a2ui/web_core | chemins: node_modules/@a2ui/markdown-it
+@a2ui/react | high | via: @a2ui/markdown-it ; @a2ui/web_core ; zod | chemins: node_modules/@a2ui/react
+@a2ui/web_core | high | via: zod | chemins: node_modules/@a2ui/web_core, node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core
+@copilotkit/a2ui-renderer | high | via: @a2ui/web_core ; @copilotkit/shared ; zod | chemins: node_modules/@copilotkit/a2ui-renderer
+@copilotkit/shared | high | via: zod | chemins: node_modules/@copilotkit/shared
+zod | high | via: Zod can exhaust memory while validating oversized constrained collections | chemins: node_modules/zod
+
+### Qui amène ces paquets
+a2dsfr-essai-rendu@0.0.0 <dépôt>/essais/etape-0/rendu
+`-- @copilotkit/a2ui-renderer@1.92.1
+  `-- @copilotkit/shared@1.92.1
+    +-- @ag-ui/a2ui-middleware@0.0.16
+    | `-- rxjs@7.8.1 deduped
+    +-- @ag-ui/client@1.0.5
+    | `-- rxjs@7.8.1 deduped
+    +-- @segment/analytics-node@2.3.0
+    +-- graphql@16.15.0
+    `-- rxjs@7.8.1
+

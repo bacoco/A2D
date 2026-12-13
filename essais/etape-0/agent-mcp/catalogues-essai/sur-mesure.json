@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2dsfr.example/catalogues/essai/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Catalogue d'essai sur mesure",
+  "description": "Quatre composants inventés pour essayer la validation. Aucun design réel.",
+  "catalogId": "https://a2dsfr.example/catalogues/essai/catalog.json",
+  "metadata": {"extensions": {"a2dsfr_design": "essai"}},
+  "instructions": "Une Page contient des Sections. Une Section contient des Titres et des Boutons.",
+  "components": {
+    "Page": {
+      "type": "object",
+      "description": "La racine d'un écran.",
+      "allowedParents": ["Surface"],
+      "allowedChildren": ["Section"],
+      "metadata": {"extensions": {"a2dsfr_role": "racine"}},
+      "properties": {
+        "component": {"const": "Page"},
+        "children": {"$ref": "common_types.json#/$defs/ChildList"}
+      },
+      "required": ["component", "children"]
+    },
+    "Section": {
+      "type": "object",
+      "allowedParents": ["Page"],
+      "allowedChildren": ["Titre", "Bouton"],
+      "properties": {
+        "component": {"const": "Section"},
+        "children": {"$ref": "common_types.json#/$defs/ChildList"}
+      },
+      "required": ["component", "children"]
+    },
+    "Titre": {
+      "type": "object",
+      "properties": {
+        "component": {"const": "Titre"},
+        "texte": {"$ref": "common_types.json#/$defs/DynamicString"},
+        "niveau": {"type": "integer", "enum": [1, 2, 3], "default": 1}
+      },
+      "required": ["component", "texte"]
+    },
+    "Bouton": {
+      "type": "object",
+      "properties": {
+        "component": {"const": "Bouton"},
+        "libelle": {"$ref": "common_types.json#/$defs/DynamicString"},
+        "variante": {"type": "string", "enum": ["primaire", "secondaire"], "default": "primaire"},
+        "action": {"$ref": "common_types.json#/$defs/Action"}
+      },
+      "required": ["component", "libelle", "action"]
+    }
+  }
+}

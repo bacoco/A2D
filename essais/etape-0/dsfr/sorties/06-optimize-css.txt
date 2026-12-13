@@ -1,0 +1,69 @@
+# Avant
+690059 node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.css
+599679 node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.min.css
+213545 node_modules/@codegouvfr/react-dsfr/dsfr/utility/icons/icons.min.css
+
+$ npx react-dsfr optimize-css
+Found fr-icon-arrow-right-line in src/Planche.tsx
+Found fr-icon-file-line in src/Planche.tsx
+Found fr-icon-map-pin-2-line in src/Planche.tsx
+Found fr-icon-checkbox-circle-line in src/Planche.tsx
+Found fr-icon-search-line in src/Planche.tsx
+Found fr-icon-search-line in src/types-requis.tsx
+Found fr-icon-translate-2 in node_modules/@codegouvfr/react-dsfr/LanguageSelect.js
+Found fr-icon-question-line in node_modules/@codegouvfr/react-dsfr/Tooltip.js
+Found fr-icon-translate-2 in node_modules/@codegouvfr/react-dsfr/src/LanguageSelect.tsx
+Found fr-icon-question-line in node_modules/@codegouvfr/react-dsfr/src/Tooltip.tsx
+Found fr-icon-arrow-right-line in node_modules/@codegouvfr/react-dsfr/src/MainNavigation/MegaMenu.tsx
+Found fr-icon-arrow-go-back-fill in node_modules/@codegouvfr/react-dsfr/src/Chart/BarChart.tsx
+Found fr-icon-theme-fill in node_modules/@codegouvfr/react-dsfr/src/Display/Display.tsx
+Found usage of 9 different icons.
+Found import of Button in src/Dynamique.tsx
+Found import of Tabs in src/Dynamique.tsx
+Found import of Accordion in src/Dynamique.tsx
+Found import of Button in src/types-requis.tsx
+Found import of ButtonsGroup in src/types-requis.tsx
+Found import of Input in src/types-requis.tsx
+Found import of Select in src/types-requis.tsx
+Found import of SelectNext in src/types-requis.tsx
+Found import of Checkbox in src/types-requis.tsx
+Found import of RadioButtons in src/types-requis.tsx
+Found import of Table in src/types-requis.tsx
+Found import of Badge in src/types-requis.tsx
+Found import of Tag in src/types-requis.tsx
+Found import of Alert in src/types-requis.tsx
+Found import of Tabs in src/types-requis.tsx
+Found import of Card in src/types-requis.tsx
+Found import of Breadcrumb in src/types-requis.tsx
+Found import of Pagination in src/types-requis.tsx
+Found import of Button in src/Planche.tsx
+Found import of ButtonsGroup in src/Planche.tsx
+Found import of Input in src/Planche.tsx
+Found import of Select in src/Planche.tsx
+Found import of SelectNext in src/Planche.tsx
+Found import of Checkbox in src/Planche.tsx
+Found import of RadioButtons in src/Planche.tsx
+Found import of Table in src/Planche.tsx
+Found import of Badge in src/Planche.tsx
+Found import of Tag in src/Planche.tsx
+Found import of TagsGroup in src/Planche.tsx
+Found import of Alert in src/Planche.tsx
+Found import of Tabs in src/Planche.tsx
+Found import of Card in src/Planche.tsx
+Found import of Breadcrumb in src/Planche.tsx
+Found import of Pagination in src/Planche.tsx
+Including the CSS of 17 DSFR components (out of 45).
+code de sortie: 0
+
+# Après
+476224 node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.css
+404135 node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.min.css
+3277 node_modules/@codegouvfr/react-dsfr/dsfr/utility/icons/icons.min.css
+
+# Fichiers de node_modules/@codegouvfr/react-dsfr/dsfr modifiés ou créés par le script (comparaison des empreintes SHA-1 avant/après) :
+modifié  node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.min.css
+modifié  node_modules/@codegouvfr/react-dsfr/dsfr/dsfr.css
+modifié  node_modules/@codegouvfr/react-dsfr/dsfr/utility/icons/icons.min.css
+
+# Contenu du dossier après le script (index.html intact, pas de dossier public/ créé) :
+.gitignore dist index.html node_modules package-lock.json package.json sorties src tsconfig.json vite.config.ts

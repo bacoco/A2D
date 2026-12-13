@@ -1,0 +1,6 @@
+GET / -> 404 application/json 22o
+GET /health -> 200 application/json 15o
+GET /v1/models -> 401 application/json 30o
+GET /openapi.json -> 200 application/json 107210o
+GET /docs -> 200 text/html; charset=utf-8 1010o
+GET /documentation -> 404 application/json 22o

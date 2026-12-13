@@ -1,0 +1,257 @@
+# Scénario joué contre le build de production servi par « vite preview » (http://localhost:5183/)
+agent-browser 0.28.0
+✓ Done
+✓ Essai étape 0 — planche DSFR, lot 1 (projet non officiel)
+  http://localhost:5183/
+✓ Done
+http://localhost:5183/
+✓ Done
+
+### 1. Planche : les 18 composants, les polices, les icônes, la grille (verif-planche.js ; « echecs » doit être vide)
+{
+  "colonnes": [
+    306,
+    306,
+    612
+  ],
+  "composants": [
+    {
+      "nom": "Page",
+      "ok": true,
+      "selecteur": "main.fr-container",
+      "valeurCalculee": "1248px"
+    },
+    {
+      "nom": "Titre",
+      "ok": true,
+      "selecteur": "h1.fr-h1",
+      "valeurCalculee": "700 40px"
+    },
+    {
+      "nom": "Texte",
+      "ok": true,
+      "selecteur": "p.fr-text--lead",
+      "valeurCalculee": "20px"
+    },
+    {
+      "nom": "Bouton",
+      "ok": true,
+      "selecteur": "button.fr-btn",
+      "valeurCalculee": "rgb(0, 0, 145)"
+    },
+    {
+      "nom": "Groupe de boutons",
+      "ok": true,
+      "selecteur": "ul.fr-btns-group.fr-btns-group--inline",
+      "valeurCalculee": 3
+    },
+    {
+      "nom": "Lien",
+      "ok": true,
+      "selecteur": "a.fr-link",
+      "valeurCalculee": "rgb(0, 0, 145)"
+    },
+    {
+      "nom": "Champ de saisie",
+      "ok": true,
+      "selecteur": ".fr-input-group input.fr-input",
+      "valeurCalculee": "rgb(58, 58, 58) 0px -2px 0px 0px inset"
+    },
+    {
+      "nom": "Liste déroulante",
+      "ok": true,
+      "selecteur": ".fr-select-group select.fr-select",
+      "valeurCalculee": "none"
+    },
+    {
+      "nom": "Case à cocher",
+      "ok": true,
+      "selecteur": ".fr-checkbox-group input[type=checkbox]",
+      "valeurCalculee": "0"
+    },
+    {
+      "nom": "Bouton radio",
+      "ok": true,
+      "selecteur": ".fr-radio-group input[type=radio]",
+      "valeurCalculee": "0"
+    },
+    {
+      "nom": "Tableau",
+      "ok": true,
+      "selecteur": ".fr-table table",
+      "valeurCalculee": "700"
+    },
+    {
+      "nom": "Badge",
+      "ok": true,
+      "selecteur": ".fr-badge.fr-badge--success",
+      "valeurCalculee": "uppercase"
+    },
+    {
+      "nom": "Tag",
+      "ok": true,
+      "selecteur": ".fr-tag",
+      "valeurCalculee": "16px"
+    },
+    {
+      "nom": "Alerte",
+      "ok": true,
+      "selecteur": ".fr-alert.fr-alert--error",
+      "valeurCalculee": "rgb(255, 255, 255)"
+    },
+    {
+      "nom": "Onglet",
+      "ok": true,
+      "selecteur": ".fr-tabs .fr-tabs__tab[aria-selected=true]",
+      "valeurCalculee": "rgb(255, 255, 255)"
+    },
+    {
+      "nom": "Carte",
+      "ok": true,
+      "selecteur": ".fr-card .fr-card__title",
+      "valeurCalculee": "700"
+    },
+    {
+      "nom": "Fil d'Ariane",
+      "ok": true,
+      "selecteur": "nav.fr-breadcrumb .fr-breadcrumb__link[aria-current=page]",
+      "valeurCalculee": "12px"
+    },
+    {
+      "nom": "Pagination",
+      "ok": true,
+      "selecteur": "nav.fr-pagination .fr-pagination__link[aria-current=true]",
+      "valeurCalculee": "rgb(0, 0, 145)"
+    }
+  ],
+  "dsfrJs": {
+    "demarre": "true",
+    "theme": "light",
+    "version": "1.14.2"
+  },
+  "echecs": [],
+  "fenetre": "1440x900",
+  "fichiersPolices": [
+    "/assets/Marianne-Regular-CaCqrnJM.woff2",
+    "/assets/Marianne-Medium-DptVAR1p.woff2",
+    "/assets/Marianne-Bold-CYjThbH0.woff2",
+    "/assets/Spectral-Regular-PmBQicsR.woff2"
+  ],
+  "icone": {
+    "largeur": "24px",
+    "masque": "url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0",
+    "statut": 200,
+    "type": "image/svg+xml"
+  },
+  "largeurConteneur": 1248,
+  "policeDuCorps": "Marianne, arial, sans-serif",
+  "policeTexteAlt": "Spectral, georgia, serif",
+  "policesChargees": [
+    "Marianne 400 normal : loaded",
+    "Marianne 500 normal : loaded",
+    "Marianne 700 normal : loaded",
+    "Spectral 400 normal : loaded"
+  ],
+  "policesDeclareesNonChargees": 6,
+  "sections": 18,
+  "url": "http://localhost:5183/"
+}
+✓ Screenshot saved to <dépôt>/essais/etape-0/dsfr/sorties/planche-1440.png
+
+### 2. Question 4 — groupe A (onglets non contrôlés, bascule par le JS du DSFR). État au premier rendu
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A1\"],\"panneauxVisibles\":[\"Contenu A1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 2a. Clic sur A2 (présent dès le premier rendu) : A2 doit être sélectionné et son contenu visible
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A2\"],\"panneauxVisibles\":[\"Contenu A2\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 2b. Ajout d'un onglet APRÈS le premier rendu (clic sur « Ajouter un onglet au groupe A »)
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\",\"A3\"],\"selectionne\":[\"A2\"],\"panneauxVisibles\":[\"Contenu A2\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"racinePriseEnCharge\":true}"
+
+### 2c. Clic sur le nouvel onglet A3 : il doit être sélectionné et son contenu visible
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\",\"A3\"],\"selectionne\":[\"A3\"],\"panneauxVisibles\":[\"Contenu A3\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"racinePriseEnCharge\":true}"
+
+### 2d. Retrait de l'onglet A3 alors qu'il est sélectionné : que reste-t-il de sélectionné et de visible ?
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A1\"],\"panneauxVisibles\":[\"Contenu A1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 2e. Clic sur A1 après ce retrait
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A1\"],\"panneauxVisibles\":[\"Contenu A1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 3. Groupe B et accordéon MONTÉS après le premier rendu
+"{\"groupe\":\"groupe-b\",\"present\":false}"
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":true,\"onglets\":[\"B1\",\"B2\"],\"selectionne\":[\"B1\"],\"panneauxVisibles\":[\"Contenu B1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 3a. Clic sur B2
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":true,\"onglets\":[\"B1\",\"B2\"],\"selectionne\":[\"B2\"],\"panneauxVisibles\":[\"Contenu B2\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 3b. Accordéon monté après coup : avant puis après un clic sur son bouton
+"{\"ariaExpanded\":\"false\",\"repliOuvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}"
+✓ Done
+✓ Done
+"{\"ariaExpanded\":\"true\",\"repliOuvert\":true,\"hauteurContenu\":88,\"prisEnChargeParLeJsDsfr\":true}"
+✓ Screenshot saved to <dépôt>/essais/etape-0/dsfr/sorties/dynamique-1440.png
+
+### 3c. Démontage du groupe B et de l'accordéon, puis remontage et nouveau clic sur B2
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":false}"
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":true,\"onglets\":[\"B1\",\"B2\"],\"selectionne\":[\"B2\"],\"panneauxVisibles\":[\"Contenu B2\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 4. Groupe C (onglets contrôlés, bascule par React) : ajout de C3 puis clic sur C3
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+"{\"selectionne\":[\"C3\"],\"contenu\":\"Contenu de c3\"}"
+
+### 5. Autres interactions de la planche
+- Pagination : clic sur la page 4 (getPageLinkProps → onClick → état React → defaultPage)
+✓ Done
+✓ Done
+"{\"etatReact\":\"Page courante (état React) : 4\",\"pageMarqueeCourante\":\"4\"}"
+- Alerte refermable : nombre d'alertes avant et après un clic sur la croix
+5
+✓ Done
+✓ Done
+4
+- Case à cocher : clic sur le libellé « téléphone » (nativeInputProps.onChange → état React)
+✓ Done
+✓ Done
+"[\"courriel=true\",\"téléphone=true\",\"courrier=false\"]"
+- Liste déroulante (SelectNext) : choix de « Occitanie »
+✓ Done
+✓ Done
+"occ"
+- Tag supprimable : nombre de tags avant et après un clic (en mode « react », le JS du DSFR ne retire PAS le tag : il émet dsfr.dismiss et un avertissement)
+8
+✓ Done
+✓ Done
+8
+
+### 6. Console du navigateur depuis le rechargement (messages)
+[log] %cdsfr : version 1.14.2  font-family:Marianne;line-height: 1.5;color:#00ed70
+[log] %cdsfr : mode set to react  font-family:Marianne;line-height: 1.5;color:#00ed70
+[warning] %cdsfr : TagDismissible #fr-tag-_r_19_ -  a TagDismissible has just been dismissed and should be removed from the dom. In react mode, the api doesn't handle dom modification. An event dsfr.dismiss is dispatched by the element to trigger the removal  font-family:Marianne;line-height: 1.5;color:#fa5c00
+
+### 7. Erreurs de page depuis le rechargement (rien en dessous = aucune)
+
+### 8. Requêtes en échec (statut >= 400) parmi les ressources chargées
+"[]"
+"/assets/index-INTHsr8D.js 200 0 octets\n/assets/index-DTcamq_m.css 200 0 octets\n/assets/Marianne-Regular-CaCqrnJM.woff2 200 41328 octets\n/assets/dsfr.module-q5YqBXFW.js 200 0 octets\n/assets/Marianne-Medium-DptVAR1p.woff2 200 41940 octets\n/assets/Marianne-Bold-CYjThbH0.woff2 200 42092 octets\n/assets/Spectral-Regular-PmBQicsR.woff2 200 79472 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='M12%2022C6.477%2022%202%2017.523%202%2012S6.477%202%2012%202s10%204.477%2010%2010-4.477%2010-10%2010zm0-2a8%208%200%201%200%200-16%208%208%200%200%200%200%2016zm-.997-4L6.76%2011.757l1.414-1.414%202.829%202.829%205.656-5.657%201.415%201.414L11.003%2016z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m18.031%2016.617%204.283%204.282-1.415%201.415-4.282-4.283A8.96%208.96%200%200%201%2011%2020c-4.968%200-9-4.032-9-9s4.032-9%209-9%209%204.032%209%209a8.96%208.96%200%200%201-1.969%205.617Zm-2.006-.742A6.977%206.977%200%200%200%2018%2011c0-3.868-3.133-7-7-7-3.868%200-7%203.132-7%207%200%203.867%203.132%207%207%207a6.977%206.977%200%200%200%204.875-1.975l.15-.15Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m16.172%2011-5.364-5.364%201.414-1.414L20%2012l-7.778%207.778-1.414-1.414L16.172%2013H4v-2h12.172Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3e%3cpath%20d='M17.5,2.5h-11L1,12l5.5,9.5h11L23,12L17.5,2.5z%20M16.2,14.8l-1.4,1.4L12,13.4l-2.8,2.8l-1.4-1.4l2.8-2.8L7.8,9.2l1.4-1.4l2.8,2.8l2.8-2.8l1.4,1.4L13.4,12L16.2,14.8z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3e%3cpath%20d='M12%2022C6.477%2022%202%2017.523%202%2012S6.477%202%2012%202s10%204.477%2010%2010-4.477%2010-10%2010zm-.997-6l7.07-7.071-1.414-1.414-5.656%205.657-2.829-2.829-1.414%201.414L11.003%2016z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3e%3cpath%20d='m12.866%203%209.526%2016.5a1%201%200%200%201-.866%201.5H2.474a1%201%200%200%201-.866-1.5L11.134%203a1%201%200%200%201%201.732%200ZM11%2016v2h2v-2h-2Zm0-7v5h2V9h-2Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3e%3cpath%20d='M19.5,2.5h-15c-1.1,0-2,0.9-2,2v15c0,1.1,0.9,2,2,2h15c1.1,0,2-0.9,2-2v-15C21.5,3.4,20.6,2.5,19.5,2.5z%20M13,17h-2v-6h2V17z%20M13,9h-2V7h2V9z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='M13%2010h7l-9%2013v-9H4l9-13v9Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='M18.364%203.636a9%209%200%200%201%200%2012.728L12%2022.728l-6.364-6.364A9%209%200%200%201%2018.364%203.636ZM7.05%205.051a7%207%200%200%200%200%209.899L12%2019.9l4.95-4.95a7%207%200%200%200-9.9-9.9ZM12%208a2%202%200%201%201%200%204%202%202%200%200%201%200-4Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m12%2010.6%204.95-4.96%201.4%201.4L13.42%2012l4.96%204.95-1.4%201.4L12%2013.42l-4.95%204.96-1.4-1.4L10.58%2012%205.63%207.05l1.4-1.4z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m3%208%206.003-6h10.995C20.55%202%2021%202.455%2021%202.992v18.016a.993.993%200%200%201-.993.992H3.993A1%201%200%200%201%203%2020.993V8Zm7-4v5H5v11h14V4h-9Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m13.172%2012-4.95-4.95%201.414-1.414L16%2012l-6.364%206.364-1.414-1.414%204.95-4.95Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m12.828%2012.364%204.95%204.95-1.414%201.414L10%2012.364%2016.364%206l1.414%201.414-4.95%204.95ZM6%206h2v12.73H6V6Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m10.828%2012%204.95%204.95-1.414%201.414L8%2012l6.364-6.364%201.414%201.414-4.95%204.95Z'/%3e%3c/svg%3e 200 0 octets\ndata:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20width='24'%20height='24'%3e%3cpath%20d='m11.17%2012.364-4.95%204.95%201.414%201.414%206.364-6.364L7.634%206%206.22%207.414l4.95%204.95ZM17.998%206h-2v12.73h2V6Z'/%3e%3c/svg%3e 200 0 octets"

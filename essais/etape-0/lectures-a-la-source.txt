@@ -1,0 +1,46 @@
+Lectures à la source du 13 décembre 2026 (pages téléchargées par curl, texte extrait, lignes relevées par grep).
+Niveau de preuve : « lu ». Les pages entières ne sont pas recopiées ici.
+
+== https://a2ui.org/specification/v1.0-a2ui/ — statut de la version
+Version: 1.0 · Status: Current · Created: Nov 20, 2025 · Last Updated: Jun 8, 2026
+
+== https://a2ui.org/guides/renderer-development/ — la page citée par l'étude n'existe plus
+Redirecting to: /concepts/sdks/#renderer-sdk Redirecting from /guides/renderer-development/ to /concepts/sdks/#renderer-sdk
+
+== https://a2ui.org/concepts/sdks/ — versions prises en charge (le mot « candidate » y figure : 0 fois)
+21:TypeScript
+24:typescript/core/web_core
+57:TypeScript
+95:React
+96:@a2ui/react
+98:typescript/renderers/react
+102:typescript/renderers/lit
+106:typescript/renderers/angular
+
+== https://a2ui.org/specification/v1.0-mcp-extension-specification/ — identifiants
+Extension identifierorg.a2ui/uiIdentifies this extension in MCP extensions capability maps, following MCP 2026-07-28 _meta prefix rules.
+Vendor _meta keysorg.a2ui/ui, org.a2ui/rendererDataModelCarries A2UI tool-to-resource metadata, UI-only message lists, and synchronized renderer data models in MCP _meta objects.
+Media typeapplication/a2ui+jsonIdentifies UTF-8 JSON-serialized A2UI message payloads in MCP resources, resource links, and embedded tool results.
+URI schemea2ui://Identifies logical A2UI layout resources, resource templates, and inline data resources.
+
+-- outils réservés (nombre de mentions)
+  14 a2ui_action
+  11 a2ui_call_function
+  17 a2ui_error
+  12 a2ui_function_response
+
+-- résultat d'outil (ligne 9 du texte extrait)
+Per-call data updates (tools/call): Tool executions return updateDataModel (or other A2UI v1.0) messages via an MCP EmbeddedResource (mimeType: "application/a2ui+json"), UI-only CallToolResult._meta["org.a2ui/ui"].messages, or root CallToolResult.structuredContent binding, paired with a plain TextContent fallback for hosts without an A2UI renderer.
+
+-- visibilité des outils réservés
+Reserved A2UI transport tools (a2ui_action, a2ui_error, a2ui_call_function, a2ui_function_response) MUST set _meta["org.
+
+== https://a2ui.org/guides/a2ui-over-mcp/ — forme du résultat d'outil
+53:Tool execution (tools/call) computes the values for the current request and returns an EmbeddedResource (mimeType: "application/a2ui+json") containing an updateDataModel message, paired with a plain TextContent summary for text-only MCP hosts.
+206:Attach _meta.ui to the get_recipe_a2ui tool and return an EmbeddedResource (mimeType: "application/a2ui+json") carrying an updateDataModel message for "surfaceId": "recipe-card". Include a TextContent item in the same content array so MCP clients without an A2UI renderer still receive a readable
+207:Here is the updateDataModel payload encoded inside the tool’s EmbeddedResource.resource.text:
+342: types.TextContent(
+346: types.EmbeddedResource(
+362: list[types.Tool]: return [ types.Tool( name="get_recipe_a2ui", title="Get Recipe A2UI", description="Returns recipe data and links to the recipe-card template.", inputSchema={ "type": "object", "properties": { "cookingStyle": {"type": "array", "items": {"type": "string"}}, "protein": 
+462:When an LLM host orchestrates your MCP tool calls, attach MCP resource annotations (audience) to the EmbeddedResource to control whether the raw A2UI JSON enters the model’s conversation context on subsequent turns:
+474: audience: ['user' as const],

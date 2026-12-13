@@ -1,0 +1,28 @@
+
+> a2dsfr-essai-etape-0-agent-mcp@0.0.0 test
+> node --test --test-reporter=spec test/*.test.mjs
+
+▶ en mémoire : outils, erreurs, ressources, abonnement
+  ✔ la liste des outils porte un schéma JSON (4.340417ms)
+  ✔ créer, modifier, lire, refuser (13.191833ms)
+  ✔ valider sans appliquer (3.173458ms)
+  ✔ des arguments hors du schéma de l’outil sont refusés par le SDK avant le cœur (0.241917ms)
+  ✔ ressources : catalogue et état de la surface (8.864667ms)
+  ✔ abonnement : une modification notifie la ressource (102.58475ms)
+  ✔ capacités A2UI du client : ce que le serveur en voit (0.203917ms)
+✔ en mémoire : outils, erreurs, ressources, abonnement (141.091875ms)
+ℹ capacités vues par le serveur : {"extensions":{"org.a2ui/ui":{"rendererCapabilities":{"1.0":{"supportedCatalogIds":["https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"]}}}}}
+✔ cœur : catalogue sur mesure (parents et enfants permis) et clés d’enveloppe (6.197625ms)
+▶ processus réel : MCP par stdio et par HTTP, messages A2UI reçus en SSE sur le port 5182
+  ✔ un écouteur arrivé en retard reçoit l’état courant (31.248916ms)
+  ✔ le même processus répond aussi en MCP « streamable HTTP » sur le même état (58.372667ms)
+✔ processus réel : MCP par stdio et par HTTP, messages A2UI reçus en SSE sur le port 5182 (455.096167ms)
+✔ après les essais, le port est libéré (1.459625ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 776.796166

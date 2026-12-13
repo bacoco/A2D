@@ -1,0 +1,80 @@
+{
+  "statut": 200,
+  "ms": 1,
+  "entetes": {
+    "x-request-id": "simule"
+  },
+  "reponse": {
+    "object": "list",
+    "data": [
+      {
+        "object": "model_limits",
+        "router_id": 0,
+        "model": "simule-complet",
+        "limits": [
+          {
+            "type": "rpm",
+            "value": 60,
+            "remaining": 59
+          },
+          {
+            "type": "tpm",
+            "value": null,
+            "remaining": 0
+          }
+        ]
+      },
+      {
+        "object": "model_limits",
+        "router_id": 1,
+        "model": "simule-texte-seul",
+        "limits": [
+          {
+            "type": "rpm",
+            "value": 60,
+            "remaining": 59
+          },
+          {
+            "type": "tpm",
+            "value": null,
+            "remaining": 0
+          }
+        ]
+      },
+      {
+        "object": "model_limits",
+        "router_id": 2,
+        "model": "simule-limite",
+        "limits": [
+          {
+            "type": "rpm",
+            "value": 60,
+            "remaining": 59
+          },
+          {
+            "type": "tpm",
+            "value": null,
+            "remaining": 0
+          }
+        ]
+      },
+      {
+        "object": "model_limits",
+        "router_id": 3,
+        "model": "simule-embeddings",
+        "limits": [
+          {
+            "type": "rpm",
+            "value": 60,
+            "remaining": 59
+          },
+          {
+            "type": "tpm",
+            "value": null,
+            "remaining": 0
+          }
+        ]
+      }
+    ]
+  }
+}

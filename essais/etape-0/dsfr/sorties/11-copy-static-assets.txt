@@ -1,0 +1,32 @@
+# Essai de la voie « copie dans public/ » (celle de Create React App ; la doc de react-dsfr ne la demande PAS pour Vite).
+# Lancé après optimize-css : le script copie donc la feuille déjà allégée.
+
+## 1er essai, sans dossier public/
+$ npx react-dsfr copy-static-assets
+Can't locate your public directory.
+code de sortie: 255
+
+## 2e essai, après mkdir public
+$ mkdir public && npx react-dsfr copy-static-assets
+code de sortie: 0
+
+$ du -sh public/dsfr ; find public/dsfr -type f | wc -l
+1.7M	public/dsfr
+      51
+
+$ ls -a public/dsfr ; cat public/dsfr/.gitignore ; cat public/dsfr/version.txt
+. .. .gitignore dsfr.min.css favicon fonts icons utility version.txt 
+*
+1.14.2
+
+$ ls public/dsfr/fonts | wc -l   (les polices sont-elles recopiées ?)
+      20
+
+$ shasum -c (index.html modifié par le script ?)
+index.html: OK
+
+$ git check-ignore -v public/dsfr/dsfr.min.css   (ignoré par quel fichier ?)
+essais/etape-0/dsfr/.gitignore:4:public/dsfr/	public/dsfr/dsfr.min.css
+
+# Nettoyage : rm -r public (dossier créé par cet essai, non utilisé par l'application)
+dist index.html node_modules package-lock.json package.json sorties src tsconfig.json verif-etat-onglets.js verif-navigateur.sh verif-planche.js vite.config.ts 

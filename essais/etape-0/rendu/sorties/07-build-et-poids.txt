@@ -1,0 +1,55 @@
+### vite build (page @a2ui/react)
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 248 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  1.19 kB │ gzip:   0.65 kB
+dist/assets/index-DAPs8t8R.js  626.49 kB │ gzip: 175.63 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 344ms
+
+### CIBLE=copilotkit vite build (page @copilotkit/a2ui-renderer)
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 810 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-copilotkit/copilotkit.html                  0.31 kB │ gzip:   0.23 kB
+dist-copilotkit/assets/copilotkit-BzjvUZsA.js  690.99 kB │ gzip: 199.53 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 124ms
+
+### Poids installé (du -sh)
+1.0M	node_modules/@a2ui/react
+ 14M	node_modules/@a2ui/web_core
+196K	node_modules/@a2ui/markdown-it
+ 12M	node_modules/@copilotkit/a2ui-renderer
+ 11M	node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core
+7.2M	node_modules/@copilotkit/shared
+
+### Dépendances déclarées
+@a2ui/react@0.17.1 {"dependencies":{"@a2ui/markdown-it":"^0.2.6","@a2ui/web_core":"^0.18.0","clsx":"^2.1.1","markdown-it":"^14.2.0","zod":"^3.25.76"},"peerDependencies":{"react":"^17.0.0 || ^18.0.0 || ^19.0.0","react-dom":"^17.0.0 || ^18.0.0 || ^19.0.0","zod":"^3.25.76"},"license":"Apache-2.0"}
+@a2ui/web_core@0.18.0 {"dependencies":{"@lit/context":"^1.1.6","@preact/signals-core":"^1.14.2","lit":"^3.3.3","validate-color":"^2.2.4","zod":"^3.25.76","zod-to-json-schema":"^3.25.2"},"license":"Apache-2.0"}
+@copilotkit/a2ui-renderer@1.92.1 {"dependencies":{"@a2ui/web_core":"0.15.0","clsx":"^2.1.1","marked":"12.0.2","zod":"^3.25.75","zod-to-json-schema":"^3.24.1","@copilotkit/shared":"1.92.1"},"peerDependencies":{"react":"^18 || ^19 || ^19.0.0-rc","react-dom":"^18 || ^19 || ^19.0.0-rc"},"peerDependenciesMeta":{"react":{"optional":true},"react-dom":{"optional":true}},"license":"MIT"}
+@copilotkit/shared@1.92.1 {"dependencies":{"@ag-ui/a2ui-middleware":"0.0.16","@ag-ui/client":"1.0.5","@copilotkit/license-verifier":"~0.5.0","@segment/analytics-node":"^2.1.2","@standard-schema/spec":"^1.0.0","clarinet":"^0.12.4","graphql":"^16.8.1","partial-json":"^0.1.7","rxjs":"7.8.1","uuid":"^11.1.0","zod":"^3.23.3","zod-to-json-schema":"^3.23.5"},"peerDependencies":{"@ag-ui/core":">=0.0.48"},"license":"MIT"}
+### Recherche de marqueurs dans les paquets empaquetés
+dist/assets/index-DAPs8t8R.js : lit-html=0 segment=3 graphql=0 telemetry=0 license=0
+dist-copilotkit/assets/copilotkit-BzjvUZsA.js : lit-html=0 segment=5 graphql=0 telemetry=0 license=0
+
+### Ce que @copilotkit/a2ui-renderer importe de @copilotkit/shared
+18:let _copilotkit_shared = require("@copilotkit/shared");
+2:  typeof exports === 'object' && typeof module !== 'undefined' ?  factory(exports, require('react'), require('@a2ui/web_core/v0_9'), require('@a2ui/web_core/a
+3:  typeof define === 'function' && define.amd ? define(['exports', 'react', '@a2ui/web_core/v0_9', '@a2ui/web_core/adapters', 'react/jsx-runtime', '@a2ui/web_c
+1:{"version":3,"file":"index.umd.js","names":["ComponentContext","React","GenericBinder","mapJustify","mapAlign","Lexer","React","Text","TextApi","React","Image
+4:let _copilotkit_shared = require("@copilotkit/shared");
