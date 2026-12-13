@@ -1,0 +1,33 @@
+
+> a2dsfr@0.0.0 test
+> node --test essais/produit/*.test.mjs
+
+TAP version 13
+# [{"operation":"creer_surface","touches":["root","a","b","g","c"],"horsCible":[],"numero":1},{"operation":"retoucher","touches":["a"],"horsCible":[],"numero":2},{"operation":"deplacer_composant","touches":["root","c"],"horsCible":[],"numero":3},{"operation":"retirer_composant","touches":["root","b","g","c"],"horsCible":[],"numero":4},{"operation":"annuler","touches":["root","b","g","c"],"horsCible":[],"numero":5},{"operation":"modifier_donnees","touches":[],"horsCible":[],"numero":6},{"operation":"annuler","touches":[],"horsCible":[],"numero":7},{"operation":"modifier_composants","touches":["a","b"],"horsCible":["b"],"numero":8},{"operation":"annuler","touches":["b"],"horsCible":[],"numero":9}]
+# Subtest: Démonstration du cœur, refus atomique, déplacement, retrait et retour
+ok 1 - Démonstration du cœur, refus atomique, déplacement, retrait et retour
+  ---
+  duration_ms: 21.671917
+  type: 'test'
+  ...
+# Subtest: Référence cassée et entrées démesurées
+ok 2 - Référence cassée et entrées démesurées
+  ---
+  duration_ms: 2.35675
+  type: 'test'
+  ...
+# Subtest: Deux annulations consécutives et aucune version fictive
+ok 3 - Deux annulations consécutives et aucune version fictive
+  ---
+  duration_ms: 9.322875
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 241.187375

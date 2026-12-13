@@ -1,0 +1,155 @@
+import {readFileSync} from 'node:fs'
+import {isDeepStrictEqual as egal} from 'node:util'
+import Ajv from 'ajv/dist/2020.js'
+import {RendererState} from '@a2ui/agent'
+import {Catalog} from '@a2ui/web_core'
+import {mapErrorToRendererMessage} from '@a2ui/web_core/processing'
+
+const schema = nom => JSON.parse(readFileSync(new URL('v1_0/schemas/'+nom+'.json',import.meta.resolve('@a2ui/web_core'))))
+const commun = schema('common_types')
+const valide = new Ajv({strict:false,validateFormats:false}).addSchema(commun).compile(schema('catalog_definition'))
+function exige(ok,message,composantId){
+  if(!ok) throw Object.assign(new Error(message),{erreur:{code:'INTEGRITY_ERROR',message,composantId}})
+}
+export function verifierCatalogue(doc){
+  exige(valide(doc) && doc.protocolVersion==='1.0' && doc.components,'Catalogue invalide '+JSON.stringify(valide.errors))
+  function visiter(v){
+    if(!v || typeof v!=='object') return
+    if(typeof v.$ref==='string'){
+      const [fichier,chemin]=v.$ref.split('#')
+      let cible=fichier==='common_types.json'?commun:fichier?null:doc
+      for(const cle of (chemin??'').split('/').slice(1)) cible=cible && Object.hasOwn(cible,cle)?cible[cle]:undefined
+      exige(cible!=null,'Référence inconnue '+v.$ref)
+    }
+    Object.values(v).forEach(visiter)
+  }
+  visiter(doc)
+  for(const c of Object.values(doc.components)){
+    for(const nom of [...c.allowedParents??[],...c.allowedChildren??[]])
+      exige(nom==='Surface'||Object.hasOwn(doc.components,nom),'Type inconnu '+nom)
+  }
+}
+export function borner(obj,n=0){
+  if(!n) exige(Buffer.byteLength(JSON.stringify(obj))<=262144,'Limite de 256 Kio')
+  if(!obj||typeof obj!=='object') return
+  exige(n<32 && Object.keys(obj).length<=512,'Structure trop grande')
+  for(const [k,v] of Object.entries(obj)){
+    exige(!['__proto__','constructor','prototype'].includes(k),'Clé interdite')
+    borner(v,n+1)
+  }
+}
+const indexer = s => new Map(s?.components.map(c=>[c.id,c]))
+const enveloppe = createSurface => ({version:'1.0',createSurface})
+function branche(table,id){
+  const vus=new Set()
+  function lire(i,n){
+    const c=table.get(i)
+    exige(c&&!vus.has(i)&&n<=48,'Référence absente, répétée ou trop profonde',i)
+    vus.add(i)
+    if(Object.hasOwn(c,'enfants')){
+      exige(Array.isArray(c.enfants),'Liste statique attendue',i)
+      for(const enfant of c.enfants) lire(enfant,n+1)
+    }
+  }
+  lire(id,0)
+  return vus
+}
+
+export class Coeur {
+  #journal=new Map()
+  #retours=new Map()
+  #abonnements=new Set()
+  constructor(document,controle=()=>{}){
+    verifierCatalogue(document)
+    this.catalogue=Catalog.fromJson(document)
+    this.controle=controle
+  }
+  ecouter(fn){this.#abonnements.add(fn);return ()=>this.#abonnements.delete(fn)}
+  instantane(){return [...this.#journal.keys()].map(id=>enveloppe(this.lire(id)))}
+  lire(surfaceId,id){
+    const s=structuredClone(this.#journal.get(surfaceId)?.at(-1)?.etat)
+    exige(s,'Surface absente')
+    if(id){
+      const ids=branche(indexer(s),id)
+      const table=indexer(s)
+      s.components=[...ids].map(i=>table.get(i))
+    }
+    return s
+  }
+  versions(surfaceId){
+    return structuredClone((this.#journal.get(surfaceId)??[]).map(({etat,...v})=>v))
+  }
+  appliquer(operation,args){
+    borner(args)
+    const {surfaceId,id,parent,position,composants,donnees,cible}=structuredClone(args)
+    const journal=this.#journal.get(surfaceId)??[]
+    const retours=this.#retours.get(surfaceId)??[]
+    const avant=journal.at(-1)?.etat
+    const initial=['creer_surface','valider'].includes(operation)
+    exige(operation==='valider'||(initial?!avant:avant),initial?'Surface déjà créée':'Surface absente')
+    const s=initial?{surfaceId,catalogId:this.catalogue.id,components:composants,dataModel:donnees??{}}:structuredClone(avant)
+    const table=indexer(s)
+    const ancien=indexer(avant)
+    if(operation==='modifier_composants'){
+      exige(composants.length && indexer({components:composants}).size===composants.length,'Liste vide ou doublon')
+      for(const c of composants) table.set(c.id,c)
+    }else if(operation==='retoucher'){
+      const c=table.get(id)
+      exige(c && !('id' in args.proprietes || 'component' in args.proprietes),'Identité immuable',id)
+      Object.assign(c,args.proprietes)
+    }else if(['deplacer_composant','retirer_composant'].includes(operation)){
+      const origine=s.components.find(c=>c.enfants?.includes(id))
+      exige(origine,'Impossible de détacher ce composant',id)
+      origine.enfants.splice(origine.enfants.indexOf(id),1)
+      if(operation==='retirer_composant'){
+        for(const enfant of branche(table,id)) table.delete(enfant)
+      }else{
+        const liste=table.get(parent)?.enfants
+        exige(liste&&Number.isInteger(position)&&position>=0&&position<=liste.length,'Position invalide',parent)
+        liste.splice(position,0,id)
+      }
+    }else if(operation==='modifier_donnees'){
+      s.dataModel=donnees
+    }else if(operation==='annuler'){
+      const precedent=retours.at(-1)
+      exige(precedent,'Aucune version précédente')
+      const restau=indexer(precedent)
+      if(id){
+        exige(restau.has(id)&&table.has(id),'Annuler la version entière pour un ajout ou retrait',id)
+        table.set(id,restau.get(id))
+      }else{
+        table.clear()
+        for(const [k,v] of restau) table.set(k,v)
+        s.dataModel=precedent.dataModel
+      }
+    }else exige(initial,'Opération inconnue')
+    if(!initial) s.components=[...table.values()]
+    borner(s)
+    exige(table.size===s.components.length && branche(table,'root').size===table.size,'Doublon ou composant isolé')
+    try{
+      new RendererState([this.catalogue]).commit([enveloppe(s)])
+    }catch(e){
+      const {error}=mapErrorToRendererMessage(e,{version:'1.0',surfaceId})
+      const indice=/^\/components\/(\d+)/.exec(error.path??'')?.[1]
+      throw Object.assign(e,{erreur:{...error,composantId:s.components[indice]?.id}})
+    }
+    this.controle(s)
+    if(operation==='valider') return {valide:true}
+    const modifies=s.components.filter(c=>!egal(c,ancien.get(c.id)))
+    const touches=[...modifies.map(c=>c.id),...[...ancien.keys()].filter(k=>!table.has(k))]
+    const messages=initial?[enveloppe(s)]:[]
+    if(!initial&&modifies.length) messages.push({version:'1.0',updateComponents:{surfaceId,components:modifies}})
+    if(!initial&&!egal(avant.dataModel,s.dataModel))
+      messages.push({version:'1.0',updateDataModel:{surfaceId,path:'/',value:s.dataModel}})
+    const bilan={operation,touches,horsCible:cible?touches.filter(k=>k!==cible):[],numero:(journal.at(-1)?.numero??0)+Number(messages.length>0)}
+    if(messages.length){
+      if(operation==='annuler'&&!id) retours.pop()
+      else if(avant) retours.push(avant)
+      this.#retours.set(surfaceId,retours.slice(-49))
+      journal.push({etat:s,...bilan})
+      this.#journal.set(surfaceId,journal.slice(-50))
+      for(const fn of this.#abonnements) fn(structuredClone(messages))
+    }
+    return structuredClone({messages,...bilan})
+  }
+}
