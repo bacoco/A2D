@@ -1,0 +1,47 @@
+import {suivi} from '../../catalogues/dsfr/exemples.mjs'
+import {essai} from './local.mjs'
+import assert from 'node:assert/strict'
+await essai(async({ab,url,appel:outil})=>{
+  const appel=(nom,args)=>outil(nom,{...args,surfaceId:'maquette'})
+  await appel('creer_surface',{composants:suivi,donnees:{}})
+  await ab('open',url+'/?editeur&duo&surface=maquette')
+  await ab('set','viewport','1290','780')
+  await ab('wait','main h1')
+  await ab('wait','450')
+  const capture=async nom=>{if(process.env.A2UI_CAPTURES)await ab('screenshot',process.cwd()+'/docs/captures/'+nom+'.png')}
+  await ab('click','main h1')
+  await ab('mouse','move','10','5')
+  await ab('wait','300')
+  await capture('edition')
+  assert.equal((await appel('lire_contexte')).dessins.length,0)
+  await ab('keydown','Alt')
+  await ab('click','main h1')
+  await ab('keyup','Alt')
+  await ab('wait','450');assert.equal(await ab('get','count','.ancre'),'1')
+  assert.equal(await ab('get','value','[aria-label=Tracé]'),'Objet')
+  async function commenter(i,texte){
+    await ab('fill','[aria-label="Annotation '+i+'"]',texte)
+    await ab('press','Enter')
+    await ab('wait','350')
+  }
+  await commenter(1,'Renommer en « Suivi de ma demande ».')
+  await ab('click','[data-noeud=alerte] p')
+  await commenter(2,'Rappeler que les quatre coins doivent être visibles.')
+  await ab('click','.apercu > header b')
+  await ab('mouse','move','10','5')
+  assert.equal(await ab('get','count','.ancre'),'2')
+  await capture('annotation')
+  const notes=(await appel('lire_contexte')).dessins
+  assert.deepEqual(notes.map(n=>n.cibles[0].id),['titre','alerte'])
+  assert.ok(notes.every(n=>n.fil.length===1))
+  console.log('Option + clic, puis sélection objet',notes)
+  await ab('click','.fenetres button')
+  await ab('tab','t2')
+  await ab('wait','.discussion')
+  await ab('click','.discussion')
+  await ab('find','text','Insérer les remarques','click')
+  await ab('wait','400')
+  const contenu=await ab('get','value','.conversation textarea')
+  console.log(contenu)
+  for(const n of notes)assert.ok(contenu.includes(n.fil[0]))
+},{},true)

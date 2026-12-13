@@ -1,3 +1,4 @@
+import {COMPOSANTS,DONNEES} from '../../catalogues/dsfr/exemples.mjs'
 import {essai} from './local.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -10,10 +11,11 @@ try{
   const son=(await readFile(w)).toString('base64')
   const {ALBERT_API_KEY}=process.env
   delete process.env.ALBERT_API_KEY
-  await essai(async({creer,ab,url,appel})=>{
+  await essai(async({ab,url,appel:outil})=>{
+    const appel=(nom,args)=>outil(nom,{...args,surfaceId:'maquette'})
     const capture=async nom=>{if(process.env.A2UI_CAPTURES)await ab('screenshot',process.cwd()+'/docs/captures/'+nom+'.png')}
-    await creer()
-    await ab('open',url+'/?editeur&duo')
+    await outil('creer_surface',{surfaceId:'maquette',composants:COMPOSANTS,donnees:DONNEES})
+    await ab('open',url+'/?editeur&duo&surface=maquette')
     await ab('wait','main h1')
     await ab('click','.fenetres button')
     await ab('tab','t2')
@@ -96,6 +98,7 @@ try{
     await ab('wait','--text','Sélection · titre')
     assert.match(await ab('get','value','.conversation textarea'),/Mes démarches/)
     await ab('set','viewport','400','800')
+    await ab('wait','300')
     await capture('discussion')
     await ab('click','.conversation button')
     for(let i=0;i<100&&await ab('get','count','.assistant')==='0';i++)await ab('wait','1000')

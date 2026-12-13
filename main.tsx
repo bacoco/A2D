@@ -30,3 +30,4 @@ const nom=Object.hasOwn(exemples,vue)?vue:'planche'
 moteur.processMessages(creation(nom,'ecran',catalogueDsfr.id))
 racine.render(<><Display/><Surfaces processor={moteur}/></>)
 }
+import './packages/editeur/bureau.css'

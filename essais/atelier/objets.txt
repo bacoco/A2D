@@ -1,0 +1,18 @@
+Option + clic, puis sélection objet [
+  {
+    forme: 'Objet',
+    points: [],
+    cibles: [ [Object] ],
+    fil: [ 'Renommer en « Suivi de ma demande ».' ],
+    version: 1
+  },
+  {
+    forme: 'Objet',
+    points: [],
+    cibles: [ [Object] ],
+    fil: [ 'Rappeler que les quatre coins doivent être visibles.' ],
+    version: 1
+  }
+]
+1 · titre · Renommer en « Suivi de ma demande ».
+2 · alerte · Rappeler que les quatre coins doivent être visibles.

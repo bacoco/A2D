@@ -5,7 +5,7 @@ export function partage(outil,{coeur,contextes=new Map()},chaine){
   const surface={surfaceId:chaine}
   const version=z.number().int().positive()
   const cibles=z.array(z.object({id:chaine,chemin:z.string().optional()}))
-  const note=z.object({forme:z.enum(['Cercle','Rectangle','Lasso','Flèche','Dessin','Sélection']),
+  const note=z.object({forme:z.enum(['Cercle','Rectangle','Lasso','Flèche','Dessin','Sélection','Objet']),
     points:z.array(z.tuple([z.number(),z.number()])),cibles,fil:z.array(z.string()),version})
   function lire(surfaceId){
     const v=coeur.versions(surfaceId).at(-1)?.numero

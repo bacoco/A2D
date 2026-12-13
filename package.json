@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Éditeur local de surfaces A2UI",
   "scripts": {
+    "atelier": "node atelier.mjs",
+    "piloter": "node atelier.mjs --piloter",
     "test": "node --test essais/produit/*.test.mjs",
     "types": "tsc --noEmit",
     "catalogue": "node --experimental-strip-types catalogues/dsfr/generer.mjs",

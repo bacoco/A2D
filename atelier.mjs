@@ -1,0 +1,94 @@
+import {spawn,execFileSync} from 'node:child_process'
+import {profil} from './profil.mjs'
+import {existsSync,mkdirSync,rmdirSync} from 'node:fs'
+import {setTimeout as attendre} from 'node:timers/promises'
+
+const port=Number(process.env.A2UI_PORT??5310)
+if(!Number.isInteger(port)||port<1||port>65535)throw Error('Port incorrect.')
+const origine='http://127.0.0.1:'+port
+const surfaceId='maquette'
+const piloter=process.argv[2]==='--piloter'
+const {ALBERT_API_KEY,PATH,HOME}=process.env
+const env={PATH,HOME}
+const {A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL}=process.env
+const dossier=A2UI_DOSSIER??'.atelier/'+port
+if(!piloter){
+  mkdirSync('.atelier',{recursive:true})
+  const verrou='.atelier/lancement-'+port
+  try{mkdirSync(verrou)}catch{throw Error('Lancement déjà en cours. Vérifiez '+verrou)}
+  process.on('exit',()=>rmdirSync(verrou))
+}
+const executer=(cmd,args)=>execFileSync(cmd,args,{env,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:120000,maxBuffer:8000000}).trim()
+async function sonder(){
+  const rep=await fetch(origine+'/atelier',{redirect:'error',signal:AbortSignal.timeout(2000)}).catch(e=>{
+    if(e.cause?.code!=='ECONNREFUSED')throw Error('Port indisponible. Choisissez un autre A2UI_PORT.')
+  })
+  if(!rep)return
+  const info=await rep.json().catch(()=>null)
+  if(info?.atelier!=='a2dsfr.duo'||!info.conversation||info.profil!==profil(dossier))throw Error('Service incompatible. Choisissez un autre A2UI_PORT.')
+  return info
+}
+let info=await sonder()
+if(!info){
+  if(piloter)throw Error('Démarrez npm run atelier sur ce port.')
+  executer('agent-browser',['--version'])
+  if(!existsSync('node_modules/.bin/vite'))executer('npm',['install','--ignore-scripts','--save-exact'])
+  executer('npm',['run','build'])
+  const serveur=spawn(process.execPath,['serveur.mjs','--conserver'],{
+    detached:true,stdio:'ignore',env:{...env,A2UI_PORT:String(port),ALBERT_API_KEY,A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL}
+  })
+  serveur.unref()
+  for(let i=0;i<100&&!info&&serveur.exitCode===null;i++){
+    await attendre(100)
+    info=await sonder()
+  }
+  if(!info||serveur.exitCode!==null)throw Error('Échec du démarrage sur '+origine)
+}
+
+const {Client}=await import('@modelcontextprotocol/sdk/client/index.js')
+const {StreamableHTTPClientTransport}=await import('@modelcontextprotocol/sdk/client/streamableHttp.js')
+const client=new Client({name:'atelier',version:'1'})
+await client.connect(new StreamableHTTPClientTransport(new URL(origine+'/mcp')))
+const outils=(await client.listTools()).tools
+async function appel(name,args={}){
+  const outil=outils.find(o=>o.name===name)
+  if(!outil)throw Error('Outil inconnu. Consultez npm run piloter.')
+  const r=await client.callTool({name,arguments:outil.inputSchema.properties?.surfaceId?{surfaceId,...args}:args},undefined,{timeout:130000})
+  if(r.isError)throw Error(r.content[0].text)
+  return r.content.length===1&&r.content[0].type==='text'?JSON.parse(r.content[0].text):r.content
+}
+async function ouvrir(){
+  const {suivi}=await import("./catalogues/dsfr/exemples.mjs")
+  if(!(await appel('versions')).length)await appel('creer_surface',{composants:suivi,donnees:{}})
+  const ab=(...args)=>executer('agent-browser',['--session','a2dsfr-duo-'+port,...args])
+  const liste=()=>JSON.parse(ab('tab','list','--json')).data.tabs
+  const page=origine+'/?editeur&duo&surface='+surfaceId
+  const micro=origine+'/?voix&duo&surface='+surfaceId
+  const onglets=JSON.parse(ab('--headed','tab','list','--json')).data.tabs
+  const principal=onglets.find(t=>t.url===page)
+  if(principal)ab('tab',principal.tabId)
+  else if(onglets.length===1&&onglets[0].url==='about:blank')ab('open',page)
+  else ab('tab','new',page)
+  ab('wait','nav.outils span')
+  if(!liste().some(t=>t.url===micro||t.url===micro+'&discussion'))ab('click','.fenetres button')
+  for(let i=0;i<50;i++){
+    const t=liste().find(t=>t.url===micro||t.url===micro+'&discussion')
+    if(t){
+      ab('tab',t.tabId)
+      ab('wait','.prise')
+      const etat=await appel('etat_telecommande')
+      if(etat.connectee&&etat.statut){
+        console.log('Maquette ouverte',page,'\nTélécommande ouverte',micro,etat)
+        console.log(A2UI_SIMULATION==='1'?'Simulation active.':info.albert?'Accès Albert configuré.':'Sans clé Albert. Transcription et réponses du chat indisponibles.')
+        console.log('MCP',origine+'/mcp','· Pour piloter ici, npm run piloter liste les outils puis npm run piloter -- nom_outil \'{}\' appelle le MCP sur maquette par défaut.')
+        return
+      }
+    }
+    await attendre(100)
+  }
+  throw Error('Télécommande introuvable. Autorisez les fenêtres et réessayez.')
+}
+try{
+  if(piloter)console.log(JSON.stringify(process.argv[3]?await appel(process.argv[3],JSON.parse(process.argv[4]??'{}')):outils,null,2))
+  else await ouvrir()
+}finally{await client.close()}

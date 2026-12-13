@@ -58,3 +58,24 @@ planche[0].enfants.push('parcours','demo_PiedPage')
 planche.push(...lots.map(l=>l.exemple),
   {id:'piece',component:'Texte',texte:'Pièce au format PDF.'},
   {id:'parcours',component:'Pile',enfants:elements.map(l=>l.exemple.id)})
+
+// Page d’ouverture de l’atelier. Les exemples de contrôle restent indépendants.
+export const suivi=[
+  {id:'root',component:'Page',enfants:['fil','titre','intro','colonnes']},
+  {id:'fil',component:'FilAriane',segments:[{libelle:'Accueil',lien:'#accueil'},{libelle:'Mes démarches',lien:'#demarches'}],pageCourante:'Dossier nº 2026-001'},
+  {id:'titre',component:'Titre',niveau:1,texte:'Compléter ma demande'},
+  {id:'intro',component:'Texte',taille:'chapeau',texte:'Il reste une pièce à joindre pour que votre dossier puisse être examiné.'},
+  {id:'colonnes',component:'Grille',enfants:['principal','aide']},
+  {id:'principal',component:'Colonne',largeur:7,enfants:['etapes','piece','depot']},
+  {id:'etapes',component:'IndicateurEtapes',etape:2,total:3,titre:'Justificatif de domicile'},
+  {id:'piece',component:'Texte',texte:'Choisissez une facture d’eau ou d’électricité à votre nom, datée de moins de trois mois.'},
+  {id:'depot',component:'Pile',enfants:['fichier','valider']},
+  {id:'fichier',component:'AjoutFichier',libelle:'Votre justificatif'},
+  {id:'valider',component:'Bouton',libelle:'Vérifier ma demande',priorite:'primaire',action:{event:{name:'verifier'}}},
+  {id:'aide',component:'Colonne',largeur:5,enfants:['guide']},
+  {id:'guide',component:'Pile',enfants:['alerte','question']},
+  {id:'alerte',component:'MiseEnAvant',titre:'Avant de continuer',texte:'Vérifiez que votre nom, votre adresse et la date sont lisibles sur le document.'},
+  {id:'question',component:'Accordeon',titre:'Et si je suis hébergé ?',enfants:['reponse']},
+  {id:'reponse',component:'Texte',texte:'Préparez une attestation d’hébergement signée par la personne qui vous héberge.'}
+]
+Object.assign(exemples,{suivi})

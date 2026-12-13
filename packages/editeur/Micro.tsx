@@ -179,7 +179,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   }
   const temps=[Math.floor(secondes/60),secondes%60].map(n=>String(n).padStart(2,'0')).join(':')
   return <section className="micro">
-    <header><h1>Télécommande</h1><span>{surfaceId}</span></header>
+    <header><h1><span className="marque">A2</span> Télécommande</h1><span>{surfaceId}</span></header>
     <div className="modes" aria-label="Mode du micro">
       <button disabled={!pret} aria-pressed={!maintien} onClick={()=>basculer(false)}>Continu</button>
       <button disabled={!pret} aria-pressed={maintien} onClick={()=>basculer(true)}>Maintenir</button>
@@ -219,7 +219,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     {bilan&&<div className="segments">
       <h2>Cibles à vérifier</h2>
       {bilan.associations.map((s:any,i:number)=><p key={i}>{s.debut}–{s.fin} ms · {s.texte}
-        {s.candidats.map((g:any,j:number)=><strong key={j}> · {g.ms} ms · {g.cible?.id??g.cibles?.map((c:any)=>c.id).join(', ')}</strong>)}
+        {s.candidats.map((g:any,j:number)=><strong key={j}> · {g.type==='pointermove'?'Survol · ':''}{g.ms} ms · {g.cible?.id??g.cibles?.map((c:any)=>c.id).join(', ')}</strong>)}
         <br/>{s.question}</p>)}
       <label>Précisions<textarea value={consigne} onChange={e=>preciser(e.target.value)}/></label>
       <button disabled={etat!=='Prêt'} onClick={interpreter}>Interpréter sans appliquer</button>

@@ -1,7 +1,7 @@
 .micro{padding:1rem 1.25rem;background:#fff;color:#161616;max-width:42rem;margin:auto;text-align:center}
 .micro>header,.micro .discussion{display:flex;align-items:center;justify-content:space-between}
 .micro>header h1{font-size:1.15rem;line-height:1.5;margin:0}
-.micro>header span{font-size:.85rem;color:#000091;background:#ececfe;padding:.1rem .5rem;overflow-wrap:anywhere}
+.micro>header span:not(.marque){font-size:.85rem;color:#000091;background:#ececfe;padding:.1rem .5rem;overflow-wrap:anywhere}
 .micro .modes{display:flex;margin:1rem 0;border:1px solid #000091}
 .micro .modes button{flex:1;padding:.45rem;color:#000091;font-weight:600}
 .micro .modes button[aria-pressed=true]{background:#000091;color:white}

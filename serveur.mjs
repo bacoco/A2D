@@ -1,3 +1,4 @@
+import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
 import {readFile,mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -34,6 +35,7 @@ const options={cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBER
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
+options.profil=profil(dossier)
 if(dossier)persister(options,dossier)
 const client=await clientLocal(options)
 let conversation

@@ -51,17 +51,21 @@ export function useChronologie(surfaceId:string,version:number|undefined){
       bus.postMessage({surfaceId,prise,geste:{fenetre,type,version:courant.current,instant:performance.timeOrigin+performance.now(),
         largeur:cadre.width,hauteur:cadre.height,gauche:cadre.left,haut:cadre.top,zoom:devicePixelRatio*(visualViewport?.scale??1),...detail}})
     }
+    const sortir=()=>envoyer.current('sortie',{})
+    scene.addEventListener('pointerleave',sortir)
     let dernier=0
+    let precedent:string|undefined
     const geste=(e:Event)=>{
       if(!prise)return
-      if(e.type==='pointermove'){
-        if(e.timeStamp-dernier<80)return
-        dernier=e.timeStamp
-      }
       const cadre=scene.getBoundingClientRect()
       if(e instanceof MouseEvent){
         if(!(e.target instanceof Element) || !scene.contains(e.target))return
         const cible=localiser(e.target as Element)
+        if(e.type==='pointermove'){
+          if(precedent===cible?.id&&e.timeStamp-dernier<80)return
+          precedent=cible?.id
+          dernier=e.timeStamp
+        }
         envoyer.current(e.type,{x:e.clientX-cadre.left,y:e.clientY-cadre.top,cible})
       }else if(e.type==='scroll'){
         const el=e.target===document?document.scrollingElement:e.target
@@ -75,6 +79,7 @@ export function useChronologie(surfaceId:string,version:number|undefined){
     window.addEventListener('resize',geste)
     visualViewport?.addEventListener('resize',geste)
     return ()=>{
+      scene.removeEventListener('pointerleave',sortir)
       types.forEach(t=>window.removeEventListener(t,geste,true))
       window.removeEventListener('scroll',geste,true)
       window.removeEventListener('resize',geste)

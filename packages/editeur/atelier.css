@@ -2,7 +2,7 @@
 .conversation{display:grid;grid-template-rows:auto 1fr auto;min-height:0;border-right:1px solid #ddd;background:#f6f6f6}
 .conversation>header,.apercu>header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:white;border-bottom:1px solid #ddd}
 .conversation>header{align-items:flex-start;flex-direction:column;color:#000091}
-.conversation small,.apercu small{color:#666}
+.conversation small,.apercu>header small{color:#666}
 .conversation section,.conversation form{padding:1.5rem;overflow:auto}
 .conversation h2{font-size:1.5rem;line-height:1.3}
 .conversation p{overflow-wrap:anywhere}

@@ -145,6 +145,9 @@ export const BASE: ComponentApi[] = [
 ];
 
 export const INSTRUCTIONS =
+  'Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. '+
+  'Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. '+
+  'Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. '+
   'Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, ' +
   'dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. ' +
   'N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{"id":"root","component":"Page","enfants":["entete","intro"]},{"id":"entete","component":"Titre","niveau":1,"texte":"Accueil"},{"id":"intro","component":"Texte","texte":"Bienvenue"}].';

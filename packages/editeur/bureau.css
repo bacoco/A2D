@@ -1,0 +1,83 @@
+/* L’habillage des commandes s’arrête au bord de la page. */
+:root{--fond:#16171e;--panneau:#21232e;--trait:#383a48;--encre:#f6f5ff;--doux:#bbbccc;--accent:#c2b4ff}
+body:has(.micro),.apercu,.atelier{background:var(--fond)}
+.apercu>header,.micro,.inspecteur,.outils,.variantes,.conversation,.decisions,.fenetres{
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--encre);background:var(--fond);border-color:var(--trait);color-scheme:dark
+}
+:is(.micro,.inspecteur,.outils,.fenetres,.variantes,.conversation,.decisions) :is(button,input,textarea,select,summary){
+  font:inherit;border:1px solid transparent;border-radius:9px;color:var(--encre);
+  background:transparent;padding:7px 11px;transition:background .15s
+}
+:is(.micro,.inspecteur,.outils,.fenetres,.variantes,.conversation,.decisions) :is(button,summary):hover{background:#353647}
+:is(.micro,.inspecteur,.outils,.fenetres,.variantes,.conversation,.decisions) :is(input:not([type=checkbox]),textarea,select){
+  background:#13141b;border-color:#494959;color:white;accent-color:var(--accent)
+}
+:is(.micro,.inspecteur,.outils,.conversation,.decisions) :is(button,input):disabled{opacity:.5}
+:is(.micro,.inspecteur,.outils,.conversation) :is(h1,h2,h3,b,strong){font-family:inherit;color:var(--encre)}
+.apercu>header{padding:9px 20px;border:0}
+.apercu>header b,.micro>header h1{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:-.3px;font-size:16px}
+.marque{display:inline-grid;place-items:center;background:linear-gradient(145deg,#e1daff,#a08df8);border-radius:10px;width:32px;height:32px;color:#271d4a;font-size:15px;font-weight:800;letter-spacing:-1px}
+.apercu>header small,.conversation small,.inspecteur small,.inspecteur label,.micro>p,.micro .outils button{color:var(--doux);font-size:13px}
+.fenetres button,.micro .pause,.note form button,.micro .discussion{background:var(--panneau);border:1px solid var(--trait);color:var(--accent)}
+.outils,.variantes{padding:7px 18px;gap:5px}
+nav.outils{border-block:1px solid var(--trait)}
+.outils span{color:var(--doux)}
+.outils button[aria-pressed=true],.inspecteur button[aria-pressed=true],.micro .modes button[aria-pressed=true],.conversation form button,.micro .segments button{
+  background:var(--accent);color:#21193d;font-weight:600
+}
+.variantes summary{display:list-item;padding:2px 6px;font-size:13px;color:var(--doux)}
+.edition{grid-template-columns:minmax(0,1fr) 295px}
+.scene{background:white;color:#161616}
+.edition .scene{margin:0 6px 16px 16px;border-radius:12px;box-shadow:0 6px 20px #0002}
+.inspecteur{border:0;padding:4px 16px 24px}
+.inspecteur h3{font-size:14px;margin:18px 0 6px}
+.inspecteur button,.inspecteur .selection{font-size:13px;color:#cdc9e0}
+.inspecteur ul{padding-left:9px;border-left:1px solid var(--trait)}
+.inspecteur li{padding:0}
+.inspecteur li button{padding:4px 7px}
+.inspecteur .note,.raccourci,.decisions{border-radius:12px;margin:10px 0;padding:12px;background:var(--panneau);border:1px solid var(--trait)}
+.raccourci{color:var(--accent);margin-top:0;font-size:13px}
+.inspecteur .note p{font-size:14px;line-height:1.4;margin:0 0 10px}
+.inspecteur .note>button{padding:0;margin-bottom:8px;color:var(--accent);font-weight:650}
+.note form{display:flex;gap:5px}
+.note form input{min-width:0;font-size:13px}
+.note form button{padding:4px 6px;font-size:12px}
+.scene .choisi>*,.scene [data-enfant].choisi{outline:2px solid #7652e3;outline-offset:3px}
+.ancre{position:absolute;pointer-events:none;z-index:90;outline:2px solid #7652e3;outline-offset:3px;border-radius:4px;background:#8455ff0a}
+.ancre b{position:absolute;top:-13px;right:5px;display:grid;place-items:center;width:26px;height:26px;background:#6541cd;color:white;border:2px solid white;box-shadow:0 2px 5px #26115644;font:bold 13px system-ui;border-radius:50%}
+.micro{padding:16px 20px;min-height:100vh;background:radial-gradient(ellipse at 30% 0%,#302948,transparent 58%),var(--fond)}
+.micro header span:not(.marque){border-radius:20px;font-size:12px;padding:4px 10px;background:#373449;color:#dad2ff}
+.micro .modes{background:#121219;border-radius:12px;padding:4px;border:1px solid var(--trait)}
+.micro .modes button{color:var(--doux);font-size:14px}
+.micro .commande{margin:21px 0;gap:26px}
+.micro .commande .prise{border-radius:50%;background:linear-gradient(145deg,#e0d6ff,#9d83ff);color:#271e48;box-shadow:0 0 0 6px #b397ff20,0 5px 25px #9479ff40}
+.micro .commande .prise[aria-pressed=true]{color:white;background:linear-gradient(145deg,#ff7c84,#db305c);box-shadow:0 0 0 6px #ff719829,0 4px 28px #ff4f7344}
+.micro .commande strong{font-size:13px;color:#ddd5ff}
+.micro .minuteur{font-size:30px;font-weight:500;letter-spacing:-1px}
+.micro .commande meter{height:7px}
+.micro .discussion{padding:10px 14px;font-weight:600}
+.micro .discussion span{font-size:20px}
+.micro .abandon{color:#ffabb7}
+.micro .pli .conversation,.micro .pli .outils{background:transparent}
+.micro .pli form small{color:var(--accent)}
+.micro .pli .outils button{padding:6px}
+.conversation>header,.conversation .user{background:var(--panneau);border-radius:12px;color:var(--encre)}
+.conversation p{font-size:14px;line-height:1.5}
+.pli form button{margin-top:4px}
+.apercu .scene [contenteditable=plaintext-only]{background:#f2efff;outline:2px solid #7652e3;outline-offset:3px;border-radius:4px}
+.apercu .scene [contenteditable]::selection{background:#d9ceff;color:#241946}
+.apercu .reperes [data-numero]::before{background:#6541cd;border-radius:8px;font:600 12px/22px system-ui}
+.apercu .scene .depot>*,.apercu .scene [data-enfant].depot{box-shadow:0 -4px 0 #7652e3}
+.inspecteur .insertion{border-color:var(--accent)}
+.note form button{white-space:nowrap;flex-shrink:0}
+.note form input{flex:1}
+.micro .marque{white-space:nowrap}
+.micro .pause:hover{background:#403554}
+:is(.micro,.inspecteur,.conversation) :is(input,textarea)::placeholder{color:#abaabc}
+:is(.micro,.inspecteur,.outils,.fenetres,.conversation,.variantes,.decisions) :focus-visible{outline:2px solid #d5caff;outline-offset:2px}
+:is(.micro,.inspecteur,.outils,.fenetres,.variantes,.conversation,.decisions) :is(button,summary):not(.prise):not(:disabled):hover{
+  background-color:#403856!important;color:#fff!important
+}
+.micro .modes button:disabled{opacity:.82}
+.micro .segments button{margin-top:8px}

@@ -30,7 +30,7 @@ export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,co
   async function reprendre(voix:boolean){
     try{
       const r=await appeler(voix?'lire_prise':'lire_contexte',{surfaceId})
-      const texte=voix?r.transcription?.texte:Object.entries(r.remarques).map(([id,t])=>id+' · '+t).join('\n')
+      const texte=voix?r.transcription?.texte:[...Object.entries(r.remarques).map(([id,t])=>id+' · '+t),...r.dessins.flatMap((n:any,i:number)=>n.version===r.version?n.fil.map((t:string)=>(i+1)+' · '+n.cibles.map((c:any)=>c.id).join(', ')+' · '+t):[])].join('\n')
       if(!texte)throw Error()
       saisir(ancien=>[ancien,texte].filter(Boolean).join('\n'))
       afficher('')

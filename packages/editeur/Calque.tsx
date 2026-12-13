@@ -1,9 +1,9 @@
-import {useState} from 'react'
+import {useState,useLayoutEffect,useRef} from 'react'
 import {localiser,type Cible} from './cibles'
 
 type Point=[number,number]
 export type Note={forme:string,points:Point[],cibles:Cible[],fil:string[],version:number}
-export const formes=['Sélection','Cercle','Rectangle','Lasso','Flèche','Dessin']
+export const formes=['Sélection','Cercle','Rectangle','Lasso','Flèche','Dessin','Objet']
 
 function trace(forme:string,points:Point[]){
   const [x,y]=points[0],[u,v]=points.at(-1)!
@@ -32,9 +32,29 @@ export function Calque({forme,notes,version,ajouter}:{forme:string,notes:Note[],
     const r=e.currentTarget.getBoundingClientRect()
     return [Math.round(1000*(e.clientX-r.left)/r.width),Math.round(1000*(e.clientY-r.top)/r.height)]
   }
-  return <svg className="calque" viewBox="0 0 1000 1000" preserveAspectRatio="none"
-    style={{pointerEvents:forme===formes[0]?'none':'auto'}}
-    onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);tracer([point(e)])}}
+  const fond=useRef<SVGSVGElement>(null)
+  const [boites,placer]=useState<(DOMRect|undefined)[]>([])
+  useLayoutEffect(()=>{
+    const scene=fond.current!.parentElement!
+    const observer=new ResizeObserver(()=>{
+      const cadre=scene.getBoundingClientRect()
+      placer(notes.map(n=>{
+        const c=n.cibles[0]
+        if(n.forme!=='Objet'||!c||n.version!==version)return
+        const id=CSS.escape(c.id)
+        const el=scene.querySelector('[data-surface]:not([hidden])')?.querySelector('[data-enfant="'+id+'"], [data-noeud="'+id+'"] > *')
+        const r=el?.getBoundingClientRect()
+        if(r?.width)return new DOMRect(r.left-cadre.left,r.top-cadre.top,r.width,r.height)
+      }))
+    })
+    observer.observe(scene)
+    return ()=>observer.disconnect()
+  },[notes,version])
+  return <>{boites.map((r,i)=>r&&notes[i]?.version===version&&<div key={i} className="ancre" data-note={i+1}
+    style={{left:r.x,top:r.y,width:r.width,height:r.height}}><b>{i+1}</b></div>)}
+  <svg ref={fond} className="calque"  viewBox="0 0 1000 1000" preserveAspectRatio="none"
+    style={{pointerEvents:forme===formes[0]||forme==='Objet'?'none':'auto'}}
+    onPointerDown={e=>{if(e.altKey)return;e.currentTarget.setPointerCapture(e.pointerId);tracer([point(e)])}}
     onPointerMove={e=>{if(trait.length&&trait.length<510)tracer([...trait,point(e)])}}
     onPointerCancel={()=>tracer([])}
     onPointerUp={e=>{
@@ -60,11 +80,11 @@ export function Calque({forme,notes,version,ajouter}:{forme:string,notes:Note[],
     }}>
     <defs><marker id="pointe" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b34000"/></marker></defs>
     <g fill="none" stroke="#b34000" strokeWidth="3">
-      {notes.map((n,i)=>n.version===version&&<g key={i} data-note={i+1}>
+      {notes.map((n,i)=>n.version===version&&n.forme!=='Objet'&&n.points.length>0&&<g key={i} data-note={i+1}>
         {trace(n.forme,n.points)}
         <text x={n.points[0][0]} y={n.points[0][1]} stroke="white" paintOrder="stroke" fill="#8c3000">{i+1}</text>
       </g>)}
       {!!trait.length&&trace(forme,trait)}
     </g>
-  </svg>
+  </svg></>
 }

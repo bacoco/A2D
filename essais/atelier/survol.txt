@@ -1,0 +1,17 @@
+Micro simulé, Albert réel [{"texte":"Ça, renomme le titre « Mes demandes ».","debut":212,"fin":3427,"candidats":[{"ms":603,"type":"pointermove","cible":{"id":"titre","chemin":"dom/0"},"version":1}],"question":"Confirmer la cible et la consigne."},{"texte":"Et ça, renomme le bouton « Confirmer ».","debut":3467,"fin":5678,"candidats":[{"ms":3728,"type":"pointermove","cible":{"id":"b_valider"},"version":1}],"question":"Confirmer la cible et la consigne."}]
+Cibles à vérifier
+
+212–3427 ms · Ça, renomme le titre « Mes demandes ». · Survol · 603 ms · titre
+Confirmer la cible et la consigne.
+
+3467–5678 ms · Et ça, renomme le bouton « Confirmer ». · Survol · 3728 ms · b_valider
+Confirmer la cible et la consigne.
+
+Précisions
+Interpréter sans appliquer
+
+{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}}
+
+{"operation":"retoucher","id":"b_valider","proprietes":{"libelle":"Confirmer"}}
+[{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}},{"operation":"retoucher","id":"b_valider","proprietes":{"libelle":"Confirmer"}}]
+Modifications observées dans la maquette après validation.

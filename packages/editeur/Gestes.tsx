@@ -5,7 +5,7 @@ import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
 import {Calque,formes,type Note} from './Calque'
 import {localiser,type Cible} from './cibles'
-import {useCallback,useState,useEffect} from 'react'
+import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
 
@@ -14,10 +14,28 @@ type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
 const modes=['Utiliser','Montrer','Annoter']
 export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
-  const [forme,outil]=useState(formes[0])
+  const option=useRef(false)
+  useEffect(()=>{
+    const touche=(e:KeyboardEvent)=>{if(e.key==='Alt')option.current=e.type==='keydown'}
+    const oublier=()=>{option.current=false}
+    window.addEventListener('keydown',touche)
+    window.addEventListener('keyup',touche)
+    window.addEventListener('blur',oublier)
+    return ()=>{
+      window.removeEventListener('keydown',touche)
+      window.removeEventListener('keyup',touche)
+      window.removeEventListener('blur',oublier)
+    }
+  },[])
+  const [forme,outil]=useState(duo?'Objet':formes[0])
   const [bilan,resumer]=useState<any>()
   const {etat:{selection,dessins,remarques:notes},modifier:partager}=usePartage(surfaceId,bilan?.numero,principal,afficher)
   const dessiner=(dessins:Note[])=>partager({dessins})
+  function ajouter(n:Note){
+    envoyer.current('dessin',{dessin:n})
+    partager({dessins:[...dessins,n],selection:n.cibles})
+    requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.note:last-of-type input')?.focus({preventScroll:true}))
+  }
   const [multiple,cumuler]=useState(false)
   function choisir(selection:Cible[]){envoyer.current("selection",{selection});partager({selection})}
   function viser(id?:string){choisir(id?[{id}]:[])}
@@ -139,7 +157,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       {duo&&mode==='Montrer'&&<button disabled={dictee} aria-pressed={glissable} onClick={()=>autoriser(!deplacement)}>Déplacer</button>}
       {dictee&&<strong>Dictée · désignez les éléments</strong>}
       {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
-        {formes.map(f=><option key={f}>{f}</option>)}</select>}
+        {formes.map(f=><option key={f} value={f}>{f==='Objet'?'Sélection objet':f}</option>)}</select>}
       <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
       {insertion&&<output>Avant · {insertion}</output>}
       {bilan&&<><span>v{bilan.numero} · {bilan.touches.length>4?bilan.touches.length+' éléments':bilan.touches.join(', ')}</span>
@@ -152,10 +170,18 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       <button onClick={()=>faire('annuler',{id,version})}>Annuler {id}</button></div>)}
     <div className={actif?'edition':''}>
       <div key={surfaceId} ref={zone} className="scene" onClickCapture={e=>{
-        if(!actif)return
-        const point=localiser(e.target as Element)
+        if(!actif&&!e.altKey&&!option.current)return
+        const direct=e.altKey||option.current||mode==='Annoter'&&forme==='Objet'&&!multiple&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey
+        const el=direct?document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.closest('[data-noeud]')):e.target as Element
+        const point=el&&localiser(el)
         if(!point)return
         e.preventDefault();e.stopPropagation()
+        if(direct&&bilan&&el){
+          changer('Annoter')
+          outil('Objet')
+          ajouter({forme:'Objet',points:[],version:bilan.numero,cibles:[point],fil:[]})
+          return
+        }
         const reste=selection.filter(c=>c.id!==point.id||c.chemin!==point.chemin)
         choisir(multiple||e.shiftKey||e.metaKey||e.ctrlKey?(reste.length===selection.length?[...reste,point]:reste):[point])
       }} onDoubleClickCapture={editer}
@@ -165,13 +191,14 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         onDragEnd={()=>{inserer('');glisser('')}}>
         <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
         {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
-          ajouter={n=>{envoyer.current("dessin",{dessin:n});partager({dessins:[...dessins,n],selection:n.cibles})}}/>}
+          ajouter={ajouter}/>}
       </div>
       {actif&&<aside className="inspecteur">
+        {duo&&<div className="raccourci">⌥ Option + clic · Annoter un objet</div>}
         <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple (Maj + clic)</label>
-        <ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>
-        {cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>Parent · {parent(cible)?.id}</button>}
-        {choix&&<><b>{choix.component} · {choix.id}</b>
+        {(!duo||mode!=='Annoter')&&<ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>}
+        {(!duo||mode!=='Annoter')&&cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>Parent · {parent(cible)?.id}</button>}
+        {choix&&(!duo||mode!=='Annoter'||forme!=='Objet')&&<><b>{choix.component} · {choix.id}</b>
           {mode==='Montrer'&&dictee?<p>La sélection accompagne la dictée.</p>:mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
             <div className="outils">
               {!document.documentElement.hasAttribute('data-autonome')&&<button onClick={()=>{
@@ -191,19 +218,19 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
               <label key={k}>{k}<input aria-label={k} defaultValue={choix[k]} type={typeof choix[k]==='number'?'number':'text'}
                 onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
                 onBlur={e=>{if(e.target.value!==String(choix[k]))modifier(k,typeof choix[k]==='number'?Number(e.target.value):e.target.value)}}/></label>)}
-          </div>:<textarea aria-label="Remarque" placeholder="Remarque sur la sélection" value={notes[choix.id]??''}
+          </div>:duo&&forme==='Objet'?null:<textarea aria-label="Remarque" placeholder="Remarque sur la sélection" value={notes[choix.id]??''}
             onChange={e=>partager({remarques:{...notes,[choix.id]:e.target.value}})}/>}
         </>}
-        {mode==='Annoter'&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
+        {mode==='Annoter'&&(!duo||forme!=='Objet')&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
         {mode==='Annoter'&&dessins.map((n,i)=><section className="note" key={i}>
-          <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}>{i+1} · {n.forme} · v{n.version}</button>
+          <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}>{i+1} · {n.forme==='Objet'?n.cibles[0]?.id:n.forme} · v{n.version}</button>
           {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}
           <form onSubmit={e=>{
             e.preventDefault()
             const champ=e.currentTarget.elements.namedItem('texte') as HTMLInputElement
             if(champ.value.trim())dessiner(dessins.map(d=>d===n?{...d,fil:[...d.fil,champ.value]}:d))
             champ.value=''
-          }}><input name="texte" aria-label={'Annotation '+(i+1)}/><button>Commenter</button></form>
+          }}><input placeholder="Votre annotation…" name="texte" aria-label={'Annotation '+(i+1)}/><button>Commenter</button></form>
         </section>)}
         <h3>Structure</h3><small>{glissable?'Glisser avant la cible ou Alt + ↑ / ↓':'Cliquez pour sélectionner'}</small>
         <ul>{arbre('root')}</ul>
