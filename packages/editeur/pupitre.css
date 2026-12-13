@@ -134,7 +134,9 @@ body:has(.pupitre){
 .pupitre .micro .commande .prise:disabled{opacity:.96}
 .pupitre .micro .pli .conversation p{margin:4px 0;padding:7px 10px}
 .pupitre .micro .pli .conversation .user{margin-left:auto;width:fit-content;max-width:92%}
-.pupitre .micro .pli .conversation section{max-height:11rem;margin-top:8px;scrollbar-width:thin}
+/* Un seul défilement, celui du panneau : le journal ne coupe plus la réponse sous la saisie. */
+.pupitre .micro .pli .conversation section{max-height:none;overflow:visible;margin-top:8px}
+.pupitre .micro:has(.pli .conversation section:not(:empty):not([hidden])) .commande .prise{width:min(100%,clamp(88px,100vh - 460px,200px))}
 .pupitre .micro .coeur{filter:drop-shadow(0 6px 5px #1a287a45)}
 .pupitre .pli .nouvelle{font-size:13px;color:var(--accent);margin-top:4px}
 .pupitre .conversation .user{background:white;border-radius:16px 16px 4px 16px}

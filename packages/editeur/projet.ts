@@ -12,12 +12,15 @@ export function useProjet(){
   const [etat,recevoir]=useState<Plan&Navigation>({revision:0,pages:[],liens:[],active:initial,mode:'Utiliser',forme:'Objet',multiple:false,numeros:false,deplacement:false})
   const [erreur,dire]=useState('')
   const ordre=useRef(0)
+  const echec=useRef('')
   const lire=useCallback(async(delta?:Partial<Navigation>)=>{
     const n=++ordre.current
     try{
       const r=await appeler(delta?'piloter_page':'lire_projet',delta??{})
       if(n===ordre.current)recevoir(avant=>JSON.stringify({...avant,...r})===JSON.stringify(avant)?avant:{...avant,...r})
-    }catch(e){if(n===ordre.current)dire(String(e))}
+      // Effacer l’erreur de connexion dès que le serveur répond, sans toucher aux autres messages.
+      if(echec.current){const passee=echec.current;echec.current='';dire(m=>m===passee?'':m)}
+    }catch(e){if(n===ordre.current){echec.current=String(e);dire(String(e))}}
   },[])
   useEffect(()=>{
     if(!couple)return

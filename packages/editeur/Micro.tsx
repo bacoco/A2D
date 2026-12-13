@@ -29,6 +29,12 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const [discussion,publier]=useState<{piece?:string,reponse?:string}>({})
   const defilement=useRef<HTMLDivElement>(null)
   useEffect(()=>{defilement.current?.scrollTo(0,0)},[onglet])
+  // Les réglages du micro se referment dès qu’on appuie ailleurs.
+  useEffect(()=>{
+    const fermer=(e:PointerEvent)=>document.querySelectorAll('details.audio[open]').forEach(d=>{if(!d.contains(e.target as Node))d.removeAttribute('open')})
+    document.addEventListener('pointerdown',fermer)
+    return ()=>document.removeEventListener('pointerdown',fermer)
+  },[])
   const [plan,proposer]=useState<Plan>()
   const [cible,viser]=useState<string>()
   const controle=useRef<((action:string,texte?:string)=>void)|undefined>(undefined)
@@ -386,7 +392,9 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     if(actif||traitement||!chat||conseil)zone.scrollTop=0
     else if(dialogue.length){
       const journal=zone.querySelector('.conversation section')
-      if(journal)zone.scrollTop+=journal.getBoundingClientRect().bottom-zone.getBoundingClientRect().bottom+12
+      // Montrer la fin du journal sans faire sortir le début de la dernière réponse.
+      const cadre=zone.getBoundingClientRect(),dernier=(journal?.lastElementChild??journal)?.getBoundingClientRect()
+      if(journal&&dernier)zone.scrollTop+=Math.min(journal.getBoundingClientRect().bottom-cadre.bottom+12,dernier.top-cadre.top-12)
     }
   },[onglet,chat,dialogue,actif,traitement,conseil,question])
   const mode='maintien'
@@ -481,6 +489,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       <select className="entree" aria-label="Microphone" value={entree} disabled={!pret} onChange={e=>{
         if(e.target.value==='autoriser'){void autoriser();return}
         choisirEntree(e.target.value)
+        e.currentTarget.closest('details')?.removeAttribute('open')
       }}>
         <option value="">{defaut||'Micro du système'}</option>
         {entree&&!entrees.some(m=>m.deviceId===entree)&&<option value={entree}>Micro déconnecté</option>}

@@ -59,7 +59,7 @@ body:has(.micro){background:var(--p-bg)}
 }
 .micro .pli .atelier.seule{display:flex;flex-direction:column-reverse;height:auto}
 .micro .pli .conversation{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;border:0}
-.micro .pli .conversation section{max-height:12rem;padding:8px 0}
+.micro .pli .conversation section{max-height:none;overflow:visible;padding:8px 0}
 .micro .pli .conversation section:empty{display:none}
 .micro .pli .outils{padding:8px 0 0;gap:4px}
 .micro .pli .outils button{font-size:13px;background:var(--panneau);padding:7px 9px}
