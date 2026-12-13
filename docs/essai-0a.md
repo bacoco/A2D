@@ -8,9 +8,9 @@ Avec le SDK d'agent d'A2UI et le **catalogue de base** (sans DSFR), les modèles
 
 ## Ce qu'il faut
 
-- Un accès à l'API d'Albert (clé côté serveur, jamais dans le dépôt ni dans les journaux).
+- Un accès à l'API d'Albert, compatible OpenAI (`/v1/chat/completions`). La clé est lue dans une variable d'environnement ; elle n'entre ni dans le dépôt ni dans les journaux.
 - `@a2ui/agent` et le catalogue de base d'A2UI.
-- La liste des modèles à essayer : ceux qu'Intention emploie pour ses écrans, dont un modèle de vision.
+- La liste des modèles d'Albert à essayer, dont un modèle de vision.
 
 ## Déroulé
 
