@@ -1,0 +1,45 @@
+import {useEffect,useState,useRef} from 'react'
+import {creerMoteur} from './moteur'
+import {Surfaces} from './Surfaces'
+import type {Catalog} from '@a2ui/web_core'
+
+export async function appeler(name:string,args:object){
+  const rep=await fetch('/outil',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
+  if(!rep.ok)throw Error('Outil indisponible')
+  const r=await rep.json()
+  if(r.isError)throw Error(r.content[0].text)
+  return JSON.parse(r.content[0].text)
+}
+export function Direct({catalogue,capture,reperes=false,action,maj}:{catalogue:Catalog<any,any>,capture?:string|null,reperes?:boolean,action?:(a:any)=>void,maj?:()=>void}){
+  const zone=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const racine=zone.current!
+    function numeroter(){
+      racine.querySelectorAll<HTMLElement>('[data-noeud]').forEach((el,i)=>el.dataset.numero=String(i+1))
+    }
+    const suivi=new MutationObserver(numeroter)
+    suivi.observe(racine,{childList:true,subtree:true})
+    numeroter()
+    return ()=>suivi.disconnect()
+  },[])
+  const [moteur,setMoteur]=useState<ReturnType<typeof creerMoteur>>()
+  useEffect(()=>{
+    const flux=new EventSource('/flux')
+    let actif:ReturnType<typeof creerMoteur>
+    flux.onopen=()=>{
+      actif=creerMoteur([catalogue],m=>{
+        if(m.action||m.error)appeler(m.action?'a2ui_action':'a2ui_error',m.action??m.error).then(()=>action?.(m)).catch(console.error)
+      })
+      setMoteur(actif)
+    }
+    flux.onmessage=e=>{
+      for(const m of JSON.parse(e.data)){
+        const contenu=m.createSurface??m.updateComponents??m.updateDataModel??m.deleteSurface
+        if(!capture||contenu.surfaceId===capture)actif.processMessages(m)
+      }
+      maj?.()
+    }
+    return ()=>flux.close()
+  },[catalogue,capture,action,maj])
+  return <div ref={zone} className={reperes?'reperes':''}>{moteur&&<Surfaces processor={moteur}/>}</div>
+}

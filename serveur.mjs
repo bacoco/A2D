@@ -1,0 +1,36 @@
+import {readFile,mkdtemp,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {Coeur} from './packages/coeur/index.mjs'
+import {http,clientLocal} from './packages/mcp/http.mjs'
+import doc from './catalogues/dsfr/catalogue.json' with {type:'json'}
+import {exemples,creation} from './catalogues/dsfr/exemples.mjs'
+import {controle} from './catalogues/dsfr/controle.mjs'
+
+const port=Number(process.env.A2UI_PORT??5187)
+const origine='http://127.0.0.1:'+port
+const coeur=new Coeur(doc,controle)
+async function capturer({surfaceId,reperes}){
+  const dir=await mkdtemp(tmpdir()+'/a2dsfr-')
+  const fichier=dir+'/surface.png'
+  const ab=(...args)=>promisify(execFile)('agent-browser',['--session',dir.split('/').pop(),...args],{env:{PATH:process.env.PATH,HOME:process.env.HOME},timeout:15000})
+  try{
+    await ab('set','viewport','1440','900')
+    await ab('open',origine+'/?capture='+surfaceId+(reperes?'&reperes=1':''))
+    await ab('wait','[data-numero] > main')
+    await ab('eval','document.fonts.ready.then(()=>true)')
+    const correspondance=JSON.parse((await ab('eval','Object.fromEntries([...document.querySelectorAll("[data-numero]")].map(e=>[e.dataset.numero,e.dataset.noeud]))')).stdout)
+    await ab('screenshot','--full',fichier)
+    return {data:await readFile(fichier,'base64'),correspondance}
+  }catch(e){throw Error('Capture impossible, étape '+e.cmd?.split(' ')[3])}
+  finally{
+    await ab('close').catch(()=>{})
+    await rm(dir,{recursive:true,force:true})
+  }
+}
+const options={coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+  exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
+  retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
+const client=await clientLocal(options)
+http(options,client).listen(port,'127.0.0.1',()=>console.log(origine))

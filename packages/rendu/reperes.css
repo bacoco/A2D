@@ -1,0 +1,11 @@
+.reperes [data-numero]::before {
+  content:attr(data-numero);
+  position:absolute;
+  z-index:20;
+  padding:0 .4rem;
+  color:white;
+  background:#000091;
+  outline:1px solid white;
+  transform:translate(-100%,-35%);
+  pointer-events:none
+}
