@@ -1,7 +1,9 @@
 /* Télécommande, disposition centrale. Les polices et la palette sont communes aux deux fenêtres. */
 body:has(.micro){background:var(--p-bg)}
 .micro{
-  max-width:32rem;min-height:100vh;margin:auto;padding:16px;
+  --r-md:16px;--r-lg:24px;--r-btn:999px;
+  --relief:0 2px 4px #0b0c0e0a,0 6px 20px #0b0c0e08;
+  max-width:32rem;min-height:100vh;margin:auto;padding:20px;
   font:14px/20px var(--font-text);color:var(--encre);background:var(--fond);
   color-scheme:light;text-align:center;overflow-wrap:anywhere
 }
@@ -16,18 +18,18 @@ body:has(.micro){background:var(--p-bg)}
 .micro>header svg{color:var(--accent);width:23px}
 .micro>header span{font-size:14px;color:var(--doux)}
 .micro button{
-  font:500 14px/1.4 var(--font-text);padding:8px 12px;border-radius:4px;
+  font:500 14px/1.4 var(--font-text);padding:8px 12px;border-radius:var(--r-btn);
   background:transparent;color:var(--encre);border:0
 }
 .micro button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.micro .modes{background:var(--panneau);padding:4px;margin:12px 0 16px;gap:4px}
-.micro .modes button{flex:1;color:var(--doux);border-radius:0}
-.micro .modes button[aria-pressed=true]{background:var(--p-accent-ink);color:var(--encre)}
+.micro .modes{background:var(--panneau);padding:4px;margin:12px auto 16px;max-width:278px;border-radius:var(--r-btn);gap:4px}
+.micro .modes button{flex:1;color:var(--doux)}
+.micro .modes button[aria-pressed=true]{background:var(--p-accent-ink);color:var(--accent);box-shadow:var(--relief)}
 .micro .modes button:disabled{opacity:1}
 .micro .commande{display:flex;flex-direction:column;align-items:center;gap:8px}
 .micro .commande .prise{
   display:grid;place-items:center;touch-action:none;user-select:none;
-  width:min(100%,clamp(128px,100vh - 360px,292px));aspect-ratio:1;flex-shrink:0;
+  width:min(100%,clamp(128px,100vh - 332px,324px));aspect-ratio:1;flex-shrink:0;
   padding:0;border-radius:50%;background:transparent!important;color:var(--p-action)
 }
 .micro .prise svg{width:100%;height:100%;pointer-events:none}
@@ -35,15 +37,31 @@ body:has(.micro){background:var(--p-bg)}
 .micro .commande[data-pause=true] .prise{color:var(--p-muted)}
 .micro:has(.discussion[aria-expanded=true]) .prise{max-width:152px}
 .signal{display:grid;justify-items:center;position:relative}
-.signal strong{color:var(--accent);font-weight:500;line-height:20px}
-.minuteur{font:400 30px/36px var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:var(--display-tracking)}
+.signal strong{color:var(--encre);font:600 19px/24px var(--font-display);letter-spacing:var(--display-tracking)}
+.commande[data-actif=true][data-pause=false] strong{color:var(--accent)}
+.commande[data-actif=true][data-pause=false] strong::before{
+  content:"";display:inline-block;width:8px;height:8px;margin:0 7px 3px 0;border-radius:50%;background:currentColor
+}
+@media(prefers-reduced-motion:no-preference){
+  .commande[data-actif=true][data-pause=false] .coeur{animation:battement 1.65s ease-in-out infinite}
+  .micro .souffle{animation:souffle 1.65s ease-in-out infinite}
+  .micro .coeur,.micro .souffle{transform-box:fill-box;transform-origin:center}
+}
+@keyframes battement{
+  0%,100%{transform:scale(.97)}
+  50%{transform:scale(1.13)}
+}
+@keyframes souffle{
+  0%,100%{transform:scale(.92);opacity:.08}
+  50%{transform:scale(1.28);opacity:.27}
+}
 .signal meter{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.micro .pause,.micro .abandon{display:inline-flex;vertical-align:middle;margin:4px 3px 0}
-.micro .pause{background:var(--panneau)}
-.micro>p{margin:12px 0 16px;font-size:14px;line-height:1.42;color:var(--doux);text-wrap:balance}
+.micro .pause,.micro .abandon{display:inline-flex;vertical-align:middle;margin:8px 3px 0}
+.micro .pause{background:white;box-shadow:var(--relief)}
+.micro>p{margin:8px auto 18px;max-width:30ch;font-size:14px;line-height:1.42;color:var(--doux);text-wrap:balance}
 .micro .pli{text-align:left}
-.micro .discussion{border-radius:0;border-top:1px solid var(--trait);width:100%;padding:14px 0;font-size:16px}
-.micro .discussion .icone:last-child{margin-left:auto;color:var(--accent)}
+.micro .discussion{border-radius:var(--r-lg);box-shadow:var(--relief);background:white;width:100%;padding:10px 12px 10px 18px;font-size:16px}
+.micro .discussion .icone:last-child{margin-left:auto;color:var(--accent);background:var(--fond);border-radius:50%;padding:6px;width:30px;height:30px}
 .micro .discussion:hover,.micro .pause:hover,.micro .abandon:hover,.micro .modes button:not(:disabled):hover{
   background-color:var(--p-accent-ink)!important;color:var(--accent)
 }
@@ -52,12 +70,12 @@ body:has(.micro){background:var(--p-bg)}
 .micro .pli .conversation section,.micro .pli .conversation form{padding:8px 0}
 .micro .pli .conversation section{max-height:12rem}
 .micro .pli .conversation section:empty{display:none}
-.micro .pli .outils{padding:0;gap:4px}
+.micro .pli .outils{padding:12px 0 0;gap:4px}
 .micro .pli .outils button{font-size:13px;background:var(--panneau);padding:7px 9px}
 .micro .pli .conversation form small{display:block;color:var(--accent);margin-bottom:6px}
 .micro .pli .conversation textarea,.micro .segments textarea{
-  display:block;margin:8px 0;width:100%;padding:12px;min-height:5rem;
-  font:14px/20px var(--font-text);color:var(--encre);background:var(--p-accent-ink);border:1px solid var(--trait)
+  display:block;margin:8px 0;width:100%;padding:12px;min-height:5rem;border-radius:var(--r-md);
+  font:14px/20px var(--font-text);color:var(--encre);background:var(--p-accent-ink);border:1px solid transparent
 }
 .micro .conversation form button,.micro .segments button{
   width:100%;background:var(--p-action);color:var(--p-action-ink);padding:12px
@@ -68,39 +86,45 @@ body:has(.micro){background:var(--p-bg)}
 .micro .segments strong{color:var(--encre)}
 @media(max-height:460px){
   .micro{padding-block:8px}
-  .micro .modes{margin:8px 0 12px}
-  .micro>p{margin:8px 0}
+  .micro .modes{margin:6px auto}
+  .micro>p{margin:6px auto 12px}
   .micro .discussion{padding-block:8px}
 }
 .micro>header{gap:8px}
 .micro>header span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.micro select{
-  color:var(--encre);background:var(--p-accent-ink);border:1px solid var(--trait);
-  border-radius:4px;padding:4px 8px;font:500 14px/20px var(--font-text);max-width:100%;
-  appearance:auto;cursor:pointer
+.micro .choix{display:flex;align-items:center;position:relative;max-width:100%;color:var(--doux)}
+.micro .choix::after{
+  content:"";position:absolute;right:12px;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;pointer-events:none
 }
+.micro .source{width:fit-content;margin:10px auto 0}
+.micro .source svg{position:absolute;left:8px;pointer-events:none;color:var(--accent)}
+.micro .source select{padding-left:32px;field-sizing:content}
+.micro select{
+  color:var(--encre);background:transparent;border:0;border-radius:var(--r-btn);
+  padding:7px 28px 7px 10px;font:500 14px/20px var(--font-text);max-width:100%;
+  appearance:none;cursor:pointer;text-overflow:ellipsis
+}
+.micro header select{color:var(--doux)}
+.micro select:enabled:hover{background:white}
 .micro select:focus-visible{outline:2px solid var(--accent)}
-.micro .source{margin-top:8px;display:flex}
-.micro .source select{width:100%;height:32px}
 .micro select:disabled{color:var(--doux);cursor:default}
 .micro[data-disposition=console] .commande{flex-direction:row-reverse;justify-content:space-around;margin:24px 0}
 .micro[data-disposition=console] .prise{width:52%}
 .micro[data-disposition=console] .signal{justify-items:start}
-.micro[data-disposition=console] .minuteur{font-size:48px;line-height:1}
-.micro[data-disposition=ligne] .modes{flex-direction:column;float:left;width:32%;margin:16px 12px 8px 0;align-items:stretch}
+.micro[data-disposition=ligne] .modes{flex-direction:column;border-radius:var(--r-lg);float:left;width:32%;margin:16px 12px 8px 0;align-items:stretch}
 .micro[data-disposition=ligne] .commande{flex-direction:row-reverse;justify-content:space-between;margin:16px 0;gap:8px}
-.micro[data-disposition=ligne] .commande .prise{width:48%}
+.micro[data-disposition=ligne] .commande .prise{width:43%}
 .micro[data-disposition=ligne] .signal{min-width:0;justify-items:start}
+.micro[data-disposition=ligne] strong{font-size:14px}
 .micro[data-disposition=ligne]>p{clear:both}
 @media(max-height:460px){
   .micro .commande[data-actif=true]{gap:4px}
-  .micro .commande[data-actif=true] .minuteur{font-size:24px;line-height:28px}
   .micro[data-disposition=console] .commande{margin:12px 0}
 }
 @media(max-width:360px){
   .micro{padding-inline:12px}
   .micro[data-disposition=ligne] .modes{float:none;flex-direction:row;width:100%}
-  .micro[data-disposition=console] .minuteur{font-size:36px}
 }
 .micro:has(.discussion[aria-expanded=true])[data-disposition=centre] .commande{
   flex-direction:row;justify-content:center;gap:20px
@@ -108,8 +132,8 @@ body:has(.micro){background:var(--p-bg)}
 .micro:has(.discussion[aria-expanded=true]) .signal{justify-items:start}
 .micro[data-disposition=centre] .commande{margin-top:-10px}
 @media(min-height:461px) and (max-height:680px){
-  .micro{padding-block:10px}
-  .micro .modes{margin:10px 0 12px}
-  .micro>p{margin:8px 0}
+  .micro{padding-block:14px}
+  .micro .modes{margin:10px auto 12px}
+  .micro>p{margin:6px auto 12px}
   .micro .discussion{padding-block:10px}
 }

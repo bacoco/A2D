@@ -74,7 +74,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     finally{indiquer('Prêt')}
   }
   const [texte,afficher]=useState('')
-  const [secondes,duree]=useState(0)
   const [niveau,mesurer]=useState(0)
   const [onde,memoriser]=useState<number[]>([])
   const quitter=useRef<(annuler:boolean)=>void>(()=>{})
@@ -91,7 +90,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     let annule=false
     quitter.current=()=>{annule=true}
     inviter(false)
-    duree(0)
     memoriser([])
     indiquer('Ouverture')
     afficher('');montrer(undefined);preciser('')
@@ -126,7 +124,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       if(annule)throw Error('Prise annulée.')
       const pauses:[number,number][]=[]
       let pause:number|undefined
-      let retire=0
       const debut=maintenant()
       rec.start(1000)
       const chronologie=ecouter(surfaceId,prise!,debut)
@@ -141,7 +138,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         }else if(rec.state==='paused'&&pause!==undefined){
           const fin=maintenant()
           pauses.push([pause,fin])
-          retire+=fin-pause
           pause=undefined
           flux!.getAudioTracks().forEach(t=>t.enabled=true)
           rec.resume()
@@ -152,7 +148,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       const ref={surfaceId,prise}
       const suivre=()=>{
         if(pause!==undefined)return
-        duree(Math.floor((maintenant()-debut-retire)/1000))
         analyse.getFloatTimeDomainData(valeurs)
         const force=niveauSonore(valeurs,enveloppe)
         enveloppe=force
@@ -219,17 +214,19 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     tenu.current=false
     quitter.current(annuler)
   }
-  const temps=[Math.floor(secondes/60),secondes%60].map(n=>String(n).padStart(2,'0')).join(':')
   return <section className="micro" data-disposition={disposition}>
     <header><h1><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M3 12v4M8 7v14M13 3v22M18 10v8M23 6v16" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg> Dictée</h1><span>{surfaceId}</span>
-      <select aria-label="Disposition" value={disposition} disabled={!pret} onChange={e=>{
+      <div className="choix"><select aria-label="Disposition" value={disposition} disabled={!pret} onChange={e=>{
         disposer(e.target.value)
         localStorage.setItem('presentationMicro',e.target.value)
       }}>
         <option value="centre">Micro central</option><option value="console">Console</option><option value="ligne">Bandeau</option>
-      </select>
+      </select></div>
     </header>
-    <div className="source">
+    <div className="choix source">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2">
+        <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>
+      </svg>
       <select className="entree" aria-label="Microphone" value={entree} disabled={!pret} onChange={e=>{
         if(e.target.value==='autoriser'){void autoriser();return}
         choisir(e.target.value);signalerEntree('')
@@ -259,14 +256,13 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         <Roue niveaux={onde} active={actif} pause={pause} maintien={maintien}/>
       </button>
       <div className="signal"><strong role="status">{etat}</strong>
-        <div className="minuteur">{temps}</div>
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}
       </div>
     </div>
     {actif&&!maintien&&<button className="pause" onClick={()=>suspendre.current()}><Icone nom={pause?'Utiliser':'Pause'}/>{pause?'Reprendre':'Pause'}</button>}
     {actif&&<button className="abandon" onClick={()=>{tenu.current=false;quitter.current(true)}}>Abandonner</button>}
-    <p>{maintien?'Maintenez le micro ou Espace. Relâchez pour envoyer à Albert.':
-      pause?'Le carré envoie la prise à Albert.':actif?'Le carré envoie la prise à Albert.':'Cliquez, parlez et montrez les objets. Le carré envoie la prise à Albert.'}</p>
+    <p>{maintien&&actif?'Relâchez pour envoyer à Albert.':maintien?'Maintenez le micro ou la touche Espace.':
+      actif?'Appuyez sur le carré pour envoyer à Albert.':'Cliquez sur le micro, puis montrez les objets en parlant.'}</p>
     {disponible&&<div className="pli">
       <button className="discussion" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom="Discussion"/>Discussion<Icone nom={chat?"Moins":"Plus"}/></button>
       <div hidden={!chat}><Atelier compact catalogue={catalogue}/></div>
@@ -274,8 +270,8 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     <output>{texte}</output>
     {bilan&&<div className="segments">
       <h2>Cibles à vérifier</h2>
-      {bilan.associations.map((s:any,i:number)=><p key={i}>{s.debut}–{s.fin} ms · {s.texte}
-        {s.candidats.map((g:any,j:number)=><strong key={j}> · {g.type==='pointermove'?'Survol · ':''}{g.ms} ms · {g.cible?.id??g.cibles?.map((c:any)=>c.id).join(', ')}</strong>)}
+      {bilan.associations.map((s:any,i:number)=><p key={i}>{s.texte}
+        {s.candidats.map((g:any,j:number)=><strong key={j}> · {g.type==='pointermove'?'Survol · ':''}{g.cible?.id??g.cibles?.map((c:any)=>c.id).join(', ')}</strong>)}
         <br/>{s.question}</p>)}
       <label>Précisions<textarea value={consigne} onChange={e=>preciser(e.target.value)}/></label>
       <button disabled={etat!=='Prêt'} onClick={interpreter}>Interpréter sans appliquer</button>

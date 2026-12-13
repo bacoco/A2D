@@ -2,6 +2,13 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Télécommande · 13 décembre 2026
+
+Depuis la révision 9227da2, les commandes ont été arrondies. La durée et les temps associés aux objets restent disponibles côté serveur. La télécommande affiche les phrases et leurs cibles sans chronomètre ni millisecondes.
+
+- **Test avec entrée simulée.** Dans Chromium, [commandes](../essais/atelier/commandes.txt) mesure le diamètre du centre, son alignement et l’opacité du halo pendant une prise silencieuse. La pulsation cesse en pause et à l’abandon. Elle reprend avec la prise. Si le système demande de réduire les animations, la pulsation est désactivée par la feuille de style.
+- **Observé avec une voix synthétique et Albert réel.** [Duo](../essais/atelier/duo.txt) vérifie que la durée et les instants des clics excluent la pause. La vague se fige puis réagit de nouveau au son. Les six captures de la télécommande ont été renouvelées. Aucun essai au micro physique.
+
 ## Atelier à deux fenêtres · 13 décembre 2026
 
 Le [README](../README.md#piloter-la-maquette-depuis-claude-code) présente le produit et huit captures. Les commandes se trouvent dans le [guide de lancement](lancement.md) et le [guide technique](technique.md). Révisions 787c012 et f80f36a sur main. Le DSFR est réservé au rendu de la page. Les commandes de l’atelier ont leur propre présentation.

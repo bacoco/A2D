@@ -64,7 +64,7 @@ une relecture par un agent neuf et une vérification des corrections avant envoi
 | 7. Annotations | Entourer, dessiner, pointer, commenter, retrouver les repères numérotés et discuter. |
 | 8. Partage | Relire sélections et annotations versionnées depuis un autre client, même après fermeture de la conversation. |
 | 9. Transcription | Mesurer sur un son connu les segments et les temps réellement renvoyés par Albert. Distinguer simulation et essai réel. |
-| 10. Télécommande | Bouton rond, durée, niveau, arrêt et envoi ou abandon. Garder la prise au changement de fenêtre et pendant les silences. Aucune réponse sonore. |
+| 10. Télécommande | Le centre du micro pulse pendant la prise. La vague indique le niveau sonore. Garder la durée en interne. Permettre l’arrêt avec envoi ou l’abandon. Garder la prise au changement de fenêtre et pendant les silences. Aucune réponse sonore. |
 | 11. Chronologie | Conserver le fichier pendant le traitement. Recaler sur une horloge commune positions, survols, clics, sélection, dessins, déplacements, défilement, zoom, écran et version. Limiter la collecte à la surface. |
 | 12. Interprétation | Relier côté serveur les mots aux événements et aux cibles. Montrer les associations et demander une précision en cas de doute. Aucun changement vocal avant acceptation explicite. |
 | 13. Propositions | Prévisualiser les écarts, accepter ensemble ou séparément, rejeter, refuser une version périmée et annuler une modification isolée. |

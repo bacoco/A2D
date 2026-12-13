@@ -24,11 +24,14 @@ export function Roue({niveaux,active,pause,maintien}:Etat){
       <circle r="138.75" strokeDasharray="4 4" opacity=".45"/>
       <circle r="127.5" opacity=".65"/>
     </g>
-    <circle r="56"/>
-    {active&&!maintien?<rect x="-22" y="-22" width="44" height="44" rx="6" fill="var(--p-action-ink)"/>:
-      <g stroke="var(--p-action-ink)" fill="none" strokeWidth="6" strokeLinecap="round">
-        <rect x="-9.5" y="-31" width="19" height="40" rx="9.5"/>
-        <path d="M-22 -6v4a22 22 0 0 0 44 0v-4M0 20v11"/>
-      </g>}
+    {active&&!pause&&<circle className="souffle" r="73" opacity=".14"/>}
+    <g className="coeur">
+      <circle r="56"/>
+      {active&&!maintien?<rect x="-22" y="-22" width="44" height="44" rx="6" fill="var(--p-action-ink)"/>:
+        <g stroke="var(--p-action-ink)" fill="none" strokeWidth="6" strokeLinecap="round">
+          <rect x="-9.5" y="-31" width="19" height="40" rx="9.5"/>
+          <path d="M-22 -6v4a22 22 0 0 0 44 0v-4M0 20v11"/>
+        </g>}
+    </g>
   </svg>
 }

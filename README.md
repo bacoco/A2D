@@ -27,11 +27,11 @@ Un clic précise la cible si le pointeur traverse plusieurs objets. Pendant la d
 
 ## Choisir son micro et sa disposition
 
-Sélectionnez votre micro en haut de la télécommande. Le cercle réagit à votre voix. Chaque son part du haut, avance dans le sens des aiguilles d’une montre puis s’atténue. En pause, le cercle et le chrono se figent.
+Sélectionnez votre micro en haut de la télécommande. Pendant la prise, le centre du micro pulse même dans le silence. Votre voix fait courir une vague autour du cercle. En pause, le mouvement s’arrête.
 
 | Micro central | Console | Bandeau |
 | --- | --- | --- |
-| ![Micro au centre de la télécommande](docs/captures/pret.png) | ![Grand chronomètre à gauche du micro](docs/captures/console.png) | ![Modes, chronomètre et micro côte à côte](docs/captures/ligne.png) |
+| ![Micro au centre de la télécommande](docs/captures/pret.png) | ![État de la prise à gauche du micro](docs/captures/console.png) | ![Modes, état et micro côte à côte](docs/captures/ligne.png) |
 
 ## Annoter, déplacer, modifier
 

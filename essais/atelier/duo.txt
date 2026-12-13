@@ -1,17 +1,17 @@
 Micro simulé, Albert réel {
   texte: ' Renomme ce titre.Déplace ce bouton.',
   segments: [
-    { texte: 'Renomme ce titre.', debut: 232, fin: 2848 },
-    { texte: 'Déplace ce bouton.', debut: 2868, fin: 3754 }
+    { texte: 'Renomme ce titre.', debut: 232, fin: 2828 },
+    { texte: 'Déplace ce bouton.', debut: 2848, fin: 3754 }
   ]
-} [ [ 1797158140449.7002, 1797158142378.3 ] ] 6629
-Clics conservés [ [ 'titre', 311 ], [ 'b_valider', 1701 ] ]
+} [ [ 1797158479960.4, 1797158481886.1 ] ] 6620
+Clics conservés [ [ 'titre', 292 ], [ 'b_valider', 1674 ] ]
 Pendant le maintien Enregistrement
 112 graduations, onde figée en pause puis mouvement visible en maintien.
-Maintien puis relâchement 2013  Renomme ce titre.
+Maintien puis relâchement 2066  Renomme ce titre.
 Renomme le titre « Mes démarches ».
 
-gpt-oss-120b · Version 2 · retoucher Réponse du modèle ou du serveur · Le titre a été renommé en **« Mes démarches »**.
+gpt-oss-120b · Version 2 · retoucher Réponse du modèle ou du serveur · Le titre a été mis à jour : **« Mes démarches »**.
 
 Sélection · titre
  Joindre la planche
