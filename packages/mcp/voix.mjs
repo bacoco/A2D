@@ -1,3 +1,4 @@
+import {associer,interpreter} from './interpreter.mjs'
 import {z} from 'zod'
 import {randomUUID} from 'node:crypto'
 import {transcrire} from './transcrire.mjs'
@@ -53,9 +54,11 @@ export function voix(outil,options,chaine){
       .map(e=>({...e,ms:Math.round(e.instant-p.debut)}))
     try{
       p.transcription=await transcrire(Buffer.concat(p.blocs),p.type,options.cle)
-      return p.transcription
+      p.associations=associer(p)
+      return {...p.transcription,associations:p.associations}
     }finally{delete p.blocs;delete p.envoi}
   })
+  outil('interpreter_prise',{...session,consigne:z.string().max(6000)},'Interpréter avec Albert sans modifier la page.',a=>interpreter(options,a))
   outil('lire_prise',ref,'Lire la dernière prise et sa transcription.',a=>{
     const p=prises.get(a.surfaceId)
     if(!p)return {active:false}

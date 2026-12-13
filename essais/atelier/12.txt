@@ -1,0 +1,8 @@
+Parole synthétique, clics simulés, Albert réel {"texte":" Renomme ce titre.Déplace ce bouton.","segments":[{"texte":"Renomme ce titre.","debut":252,"fin":3028},{"texte":"Déplace ce bouton.","debut":3068,"fin":3953}],"associations":[{"texte":"Renomme ce titre.","debut":252,"fin":3028,"candidats":[{"ms":500,"type":"click","cible":{"id":"titre"},"version":1}],"question":"Confirmer la cible et la consigne."},{"texte":"Déplace ce bouton.","debut":3068,"fin":3953,"candidats":[{"ms":3600,"type":"click","cible":{"id":"b_valider"},"version":1}],"question":"Confirmer la cible et la consigne."}]}
+{
+  question: 'Pour renommer le titre, quel texte doit‑il contenir ? Et pour déplacer le bouton, vers quel composant parent et à quelle position (index à partir de zéro) voulez‑vous le placer ?',
+  operations: [],
+  version: 1,
+  consigne: ''
+}
+{"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}}],"version":1,"consigne":"Renomme uniquement le titre en « Mes demandes ». Ignore le déplacement."}

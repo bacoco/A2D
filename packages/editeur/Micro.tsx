@@ -6,6 +6,16 @@ const maintenant=()=>performance.timeOrigin+performance.now()
 export function Micro(){
   const surfaceId=new URLSearchParams(location.search).get('surface')||'ecran'
   const [etat,indiquer]=useState('Prêt')
+  const [bilan,montrer]=useState<any>()
+  const [consigne,preciser]=useState('')
+  async function interpreter(){
+    indiquer('Interprétation')
+    try{
+      const r=await appeler('interpreter_prise',{surfaceId,prise:bilan.prise,consigne})
+      montrer({...bilan,...r})
+    }catch(e){afficher(String(e))}
+    finally{indiquer('Prêt')}
+  }
   const [texte,afficher]=useState('')
   const [secondes,duree]=useState(0)
   const [niveau,mesurer]=useState(0)
@@ -17,7 +27,7 @@ export function Micro(){
   },[])
   async function lancer(){
     indiquer('Ouverture')
-    afficher('')
+    afficher('');montrer(undefined);preciser('')
     let flux:MediaStream|undefined,ctx:AudioContext|undefined,prise:string|undefined
     let timer:number|undefined
     const liberer=()=>{
@@ -70,6 +80,7 @@ export function Micro(){
             }
             const resultat=await appeler('terminer_prise',{...ref,debut,fin})
             afficher(resultat.texte)
+            montrer({...resultat,prise})
           }catch(e){await abandonner();afficher(String(e))}
           finally{indiquer('Prêt')}
         }
@@ -91,5 +102,15 @@ export function Micro(){
     {actif&&<><meter aria-label="Niveau" max="255" value={niveau}/><button onClick={()=>quitter.current(true)}>Abandonner</button></>}
     <p>À l’arrêt, le serveur envoie le son à Albert pour transcription.</p>
     <output>{texte}</output>
+    {bilan&&<div className="segments">
+      <h2>Cibles à vérifier</h2>
+      {bilan.associations.map((s:any,i:number)=><p key={i}>{s.debut}–{s.fin} ms · {s.texte}
+        {s.candidats.map((g:any,j:number)=><strong key={j}> · {g.ms} ms · {g.cible?.id??g.cibles?.map((c:any)=>c.id).join(', ')}</strong>)}
+        <br/>{s.question}</p>)}
+      <label>Précisions<textarea value={consigne} onChange={e=>preciser(e.target.value)}/></label>
+      <button disabled={etat!=='Prêt'} onClick={interpreter}>Interpréter sans appliquer</button>
+      <p>{bilan.question}</p>
+      {bilan.operations?.map((op:any,i:number)=><p key={i}>{JSON.stringify(op)}</p>)}
+    </div>}
   </section>
 }

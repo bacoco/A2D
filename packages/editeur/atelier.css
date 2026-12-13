@@ -43,3 +43,7 @@
 .micro meter{display:block;margin:auto;width:9rem}
 .micro p{font-size:.875rem;line-height:1.4;margin:.75rem}
 .micro output{overflow-wrap:anywhere}
+.segments{text-align:left;overflow-wrap:anywhere}
+.segments h2{margin-top:1rem;font-size:1.15rem}
+.segments textarea{display:block;width:100%;border:1px solid #666}
+.segments button{background:#000091;color:white;padding:.5rem}
