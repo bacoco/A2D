@@ -1,3 +1,4 @@
+import {propositions} from './propositions.mjs'
 import {voix} from './voix.mjs'
 import {partage} from './partage.mjs'
 import {z} from 'zod'
@@ -43,6 +44,7 @@ export function serveurMcp(options){
       }
     })
   }
+  propositions(outil,options,chaine)
   voix(outil,options,chaine)
   partage(outil,options,chaine)
   for(const [nom,[schema,description]] of Object.entries(schemas))

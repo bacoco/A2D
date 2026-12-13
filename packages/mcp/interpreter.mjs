@@ -12,9 +12,12 @@ export const changement=z.discriminatedUnion('operation',[
   z.object({operation:z.literal('retoucher'),id:z.string(),proprietes:z.record(z.unknown())}),
   z.object({operation:z.literal('deplacer_composant'),id:z.string(),parent:z.string(),position:z.number().int().nonnegative()})
 ])
-export async function interpreter({cle,coeur,prises},{surfaceId,prise,consigne}){
+export async function interpreter({cle,coeur,prises,propositions},{surfaceId,prise,consigne}){
   const p=prises.get(surfaceId)
   if(!p?.transcription||p.prise!==prise)throw Error('Transcription absente.')
+  if(propositions?.get(surfaceId)?.prise===prise)propositions.delete(surfaceId)
+  delete p.interpretation
+  const tour=p.tour=(p.tour??0)+1
   const version=coeur.versions(surfaceId).at(-1)?.numero
   if(!version||p.evenements.some(e=>e.version!==version))throw Error('Écran absent ou modifié depuis les gestes.')
   const etat=coeur.lire(surfaceId)
@@ -29,7 +32,7 @@ export async function interpreter({cle,coeur,prises},{surfaceId,prise,consigne})
   const brut=(await r.json()).choices[0].message.content
   const resultat=z.object({question:z.string(),operations:z.array(changement)}).parse(JSON.parse(brut))
   if(resultat.question.trim())resultat.operations=[]
-  if(prises.get(surfaceId)!==p||coeur.versions(surfaceId).at(-1)?.numero!==version)throw Error('Prise ou écran modifié.')
+  if(p.tour!==tour||prises.get(surfaceId)!==p||coeur.versions(surfaceId).at(-1)?.numero!==version)throw Error('Prise ou écran modifié.')
   p.interpretation={...resultat,version,consigne}
   return p.interpretation
 }

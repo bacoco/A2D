@@ -1,0 +1,67 @@
+import {z} from 'zod'
+import {randomUUID} from 'node:crypto'
+import {isDeepStrictEqual} from 'node:util'
+import {Coeur} from '../coeur/index.mjs'
+import {changement} from './interpreter.mjs'
+
+export function propositions(outil,options,chaine){
+  const {coeur,doc}=options
+  const dossiers=options.propositions??=new Map()
+  const ref={surfaceId:chaine}
+  const version=z.number().int().positive()
+  const choix={...ref,version,proposition:z.string().uuid(),indices:z.array(z.number().int().nonnegative()).min(1)}
+  const numero=id=>coeur.versions(id).at(-1)?.numero
+  function simuler(p,indices){
+    const c=new Coeur(doc,coeur.controle)
+    const {surfaceId,components,dataModel}=p.initial
+    c.appliquer('creer_surface',{surfaceId,composants:components,donnees:dataModel})
+    p.operations.forEach(({operation,...args},i)=>{
+      if(indices.includes(i))c.appliquer(operation,{...args,surfaceId})
+    })
+    return c.lire(surfaceId).components
+  }
+  function ecarts(avant,apres){
+    return apres.flatMap((c,i)=>isDeepStrictEqual(c,avant[i])?[]:[{avant:avant[i],apres:c}])
+  }
+  outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier.',a=>{
+    if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
+    if(a.prise){
+      const p=options.prises.get(a.surfaceId)
+      if(p?.prise!==a.prise||!isDeepStrictEqual(a.operations,p.interpretation?.operations))
+        throw Error('Interprétation remplacée.')
+    }
+    const initial=coeur.lire(a.surfaceId)
+    const p={...a,initial,proposition:randomUUID(),acceptes:[],rejetes:[]}
+    p.ecarts=ecarts(initial.components,simuler(p,p.operations.map((_,i)=>i)))
+    dossiers.set(a.surfaceId,p)
+    return publiciser(p)
+  })
+  function publiciser({initial,...reste}){return reste}
+  outil('lire_proposition',ref,'Lire la proposition courante.',a=>{
+    const p=dossiers.get(a.surfaceId)
+    return p?publiciser(p):{}
+  })
+  for(const [nom,description] of Object.entries({
+    appliquer_modifications:'Accepter les indices indiqués, à partir de zéro.',
+    rejeter_modifications:'Rejeter les indices indiqués.',
+    annuler_modifications:'Annuler seulement les opérations indiquées.'})){
+    outil(nom,choix,description,a=>{
+      const p=dossiers.get(a.surfaceId)
+      if(!p||a.proposition!==p.proposition||a.version!==numero(a.surfaceId)||a.version!==p.version)
+        throw Error('Proposition périmée.')
+      const annuler=nom==='annuler_modifications'
+      if(new Set(a.indices).size!==a.indices.length||a.indices.some(i=>!p.operations[i]||p.rejetes.includes(i)||p.acceptes.includes(i)!==annuler))
+        throw Error('Décision incompatible.')
+      if(nom==='rejeter_modifications'){
+        p.rejetes.push(...a.indices)
+      }else{
+        const indices=annuler?p.acceptes.filter(i=>!a.indices.includes(i)):[...p.acceptes,...a.indices]
+        const composants=simuler(p,indices)
+        const r=coeur.appliquer('modifier_composants',{surfaceId:a.surfaceId,composants})
+        p.version=r.numero
+        p.acceptes=indices
+      }
+      return publiciser(p)
+    })
+  }
+}

@@ -1,0 +1,9 @@
+Parole synthétique, clics simulés, Albert réel {"texte":" Renomme ce titre.Déplace ce bouton.","segments":[{"texte":"Renomme ce titre.","debut":252,"fin":3028},{"texte":"Déplace ce bouton.","debut":3068,"fin":3953}],"associations":[{"texte":"Renomme ce titre.","debut":252,"fin":3028,"candidats":[{"ms":500,"type":"click","cible":{"id":"titre"},"version":1}],"question":"Confirmer la cible et la consigne."},{"texte":"Déplace ce bouton.","debut":3068,"fin":3953,"candidats":[{"ms":3600,"type":"click","cible":{"id":"b_valider"},"version":1}],"question":"Confirmer la cible et la consigne."}]}
+{
+  question: 'Quel texte devez‑vous mettre pour renommer le titre (id = "titre") ? Et où souhaitez‑vous déplacer le bouton (id = "b_valider") : quel est le nouveau parent et à quelle position (index à partir de zéro) ?',
+  operations: [],
+  version: 1,
+  consigne: ''
+}
+{"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}}],"version":1,"consigne":"Renomme uniquement le titre en « Mes demandes ». Ignore le déplacement."}
+Ancienne proposition vocale refusée après précision.

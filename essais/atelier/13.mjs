@@ -1,0 +1,37 @@
+import {essai} from './local.mjs'
+import assert from 'node:assert/strict'
+await essai(async({creer,ab,url,appel})=>{
+  await creer()
+  const operations=[{operation:'retoucher',id:'titre',proprietes:{texte:'Mes demandes'}},
+    {operation:'retoucher',id:'b_valider',proprietes:{libelle:'Confirmer'}},
+    {operation:'deplacer_composant',id:'titre',parent:'root',position:0}]
+  await appel('proposer_modifications',{version:1,operations:[...operations,{operation:'retoucher',id:'titre',proprietes:{niveau:9}}]},true)
+  const {proposition,ecarts}=await appel('proposer_modifications',{version:1,operations})
+  assert.equal(ecarts.length,3)
+  await ab('open',url)
+  await ab('wait','main h1')
+  const titre=()=>ab('get','text','main h1')
+  assert.equal(await titre(),'Suivi du dossier')
+  await ab('click','.decisions .outils:nth-of-type(3) button:last-child')
+  await ab('wait','--text','Rejeté')
+  await ab('find','text','Tout accepter','click')
+  await ab('wait','--text','Annuler ce changement')
+  assert.equal(await titre(),'Mes demandes')
+  await ab('click','.decisions .outils:first-of-type button')
+  await ab('wait','300')
+  assert.equal(await titre(),'Suivi du dossier')
+  assert.equal(await ab('get','text','[data-enfant=b_valider]'),'Confirmer')
+  assert.equal((await appel('lire_surface')).components[0].enfants[1],'titre')
+  const p=await appel('lire_proposition')
+  assert.deepEqual(p.acceptes,[1])
+  assert.deepEqual(p.rejetes,[2])
+  await appel('retoucher',{id:'titre',proprietes:{texte:'Externe'}})
+  await appel('appliquer_modifications',{version:p.version,proposition,indices:[0]},true)
+  assert.equal(await titre(),'Externe')
+  await appel('proposer_modifications',{version:p.version+1,operations:operations.slice(0,1)})
+  await ab('wait','1500')
+  await ab('find','text','Accepter','click','--exact')
+  await ab('wait','300')
+  assert.equal(await titre(),'Mes demandes')
+  console.log('Lot invalide refusé, aperçu, rejet, acceptation groupée, annulation ciblée et refus après écriture externe.')
+})

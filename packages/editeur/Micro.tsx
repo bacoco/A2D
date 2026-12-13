@@ -1,3 +1,4 @@
+import {Decisions} from './Decisions'
 import {ecouter} from './chronologie'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
@@ -12,6 +13,7 @@ export function Micro(){
     indiquer('Interprétation')
     try{
       const r=await appeler('interpreter_prise',{surfaceId,prise:bilan.prise,consigne})
+      if(r.operations.length)await appeler('proposer_modifications',{surfaceId,prise:bilan.prise,version:r.version,operations:r.operations})
       montrer({...bilan,...r})
     }catch(e){afficher(String(e))}
     finally{indiquer('Prêt')}
@@ -112,5 +114,6 @@ export function Micro(){
       <p>{bilan.question}</p>
       {bilan.operations?.map((op:any,i:number)=><p key={i}>{JSON.stringify(op)}</p>)}
     </div>}
+    <Decisions surfaceId={surfaceId}/>
   </section>
 }

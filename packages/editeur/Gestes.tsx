@@ -1,3 +1,4 @@
+import {Decisions} from './Decisions'
 import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
 import {Calque,formes,type Note} from './Calque'
@@ -134,6 +135,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       {bilan&&<><span>v{bilan.numero} · {bilan.touches.join(', ')}</span>
         <button disabled={bilan.numero<2} onClick={()=>faire('annuler',{})}>Annuler</button></>}
     </nav>
+    <Decisions surfaceId={surfaceId}/>
     {ecarts.map(({id,version})=><div key={id+version}>Écart v{version} · {id}
       <button onClick={()=>signaler(es=>es.filter(e=>e.id!==id||e.version!==version))}>Garder</button>
       <button onClick={()=>faire('annuler',{id,version})}>Annuler {id}</button></div>)}

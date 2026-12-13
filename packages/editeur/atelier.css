@@ -47,3 +47,4 @@
 .segments h2{margin-top:1rem;font-size:1.15rem}
 .segments textarea{display:block;width:100%;border:1px solid #666}
 .segments button{background:#000091;color:white;padding:.5rem}
+.decisions{padding:.75rem;border-left:4px solid #000091;overflow-wrap:anywhere;text-align:left}.decisions code{white-space:normal}
