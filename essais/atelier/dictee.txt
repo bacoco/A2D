@@ -1,4 +1,3 @@
 Maintien relâché, voix simulée et Albert réel  Mais le titre en bleu. {"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"couleur":"bleu"}}],"version":1,"consigne":"","tour":1}
 Titre après relâchement "rgb(0, 0, 145)"
-Extrait provisoire Mais le titre en bleu.
 Annulation et abandon sans nouvelle modification.

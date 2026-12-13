@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto'
 export function telecommande(outil,options,chaine){
   const vues=options.vues??=new Map()
   const ref={surfaceId:chaine}
-  const actions=['ouvrir_chat','fermer_chat','continu','maintien','demander_micro','pause','reprendre','envoyer','abandonner']
+  const actions=['ouvrir_chat','fermer_chat','maintien','demander_micro','abandonner']
   outil('etat_telecommande',ref,'Lire la disponibilité, le mode et le statut du micro et de la discussion.',a=>{
     const v=vues.get(a.surfaceId)
     return {connectee:!!v,...v?.etat}

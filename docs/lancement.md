@@ -17,7 +17,7 @@ Le client du dépôt appelle le MCP en HTTP sans configuration permanente. Affic
 
 - Lire les annotations avec `npm run piloter -- lire_contexte`, puis lire chaque cible avec `npm run piloter -- lire_surface '{"id":"titre"}'`.
 - Pour une retouche demandée, appeler par exemple `npm run piloter -- retoucher '{"id":"titre","proprietes":{"texte":"Suivi de ma demande"}}'`. Relire la cible après modification.
-- Pour afficher le chat, utiliser `npm run piloter -- commander_telecommande '{"action":"ouvrir_chat"}'`. Les autres actions sont fermer_chat, maintien, continu, demander_micro et abandonner. Le mode continu permet aussi pause, reprendre et envoyer. Vérifier avec `npm run piloter -- etat_telecommande`. Seul l’utilisateur peut ouvrir le micro localement.
+- Pour afficher le chat, utiliser `npm run piloter -- commander_telecommande '{"action":"ouvrir_chat"}'`. Les autres actions sont fermer_chat, maintien, demander_micro et abandonner. Seul le relâchement du bouton ou de la touche envoie la dictée. Vérifier avec `npm run piloter -- etat_telecommande`. Seul l’utilisateur peut ouvrir le micro localement.
 - Pour une nouvelle composition, consulter le catalogue et la ressource a2ui://exemples/suivi. Donner une tâche claire à la page, soigner les espacements et garder une action principale visible. Relire le rendu et les libellés.
 
 Un agent disposant d’un client MCP peut aussi se connecter directement à http://127.0.0.1:5310/mcp en adaptant le port. Le lanceur ne modifie aucun réglage de Claude Code.

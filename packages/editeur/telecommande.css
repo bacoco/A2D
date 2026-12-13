@@ -7,7 +7,7 @@ body:has(.micro){background:var(--p-bg)}
   font:14px/20px var(--font-text);color:var(--encre);background:var(--fond);
   color-scheme:light;text-align:center;overflow-wrap:anywhere
 }
-.micro>header,.micro>header h1,.micro .discussion,.micro .modes,.micro .pause{
+.micro>header,.micro>header h1,.micro .discussion{
   display:flex;align-items:center;gap:8px
 }
 .micro>header{justify-content:space-between}
@@ -22,10 +22,6 @@ body:has(.micro){background:var(--p-bg)}
   background:transparent;color:var(--encre);border:0
 }
 .micro button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.micro .modes{background:var(--panneau);padding:4px;margin:12px auto 16px;max-width:278px;border-radius:var(--r-btn);gap:4px}
-.micro .modes button{flex:1;color:var(--doux)}
-.micro .modes button[aria-pressed=true]{background:var(--p-accent-ink);color:var(--accent);box-shadow:var(--relief)}
-.micro .modes button:disabled{opacity:1}
 .micro .commande{display:flex;flex-direction:column;align-items:center;gap:8px}
 .micro .commande .prise{
   display:grid;place-items:center;touch-action:none;user-select:none;
@@ -34,16 +30,15 @@ body:has(.micro){background:var(--p-bg)}
 }
 .micro .prise svg{width:100%;height:100%;pointer-events:none}
 .micro .commande .prise:hover{color:color-mix(in srgb,var(--accent) 87%,var(--encre))}
-.micro .commande[data-pause=true] .prise{color:var(--p-muted)}
 .micro:has(.discussion[aria-expanded=true]) .prise{max-width:128px}
 .signal{display:grid;justify-items:center;position:relative}
 .signal strong{color:var(--encre);font:600 19px/24px var(--font-display);letter-spacing:var(--display-tracking)}
-.commande[data-actif=true][data-pause=false] strong{color:var(--accent)}
-.commande[data-actif=true][data-pause=false] strong::before{
+.commande[data-actif=true] strong{color:var(--accent)}
+.commande[data-actif=true] strong::before{
   content:"";display:inline-block;width:8px;height:8px;margin:0 7px 3px 0;border-radius:50%;background:currentColor
 }
 @media(prefers-reduced-motion:no-preference){
-  .commande[data-actif=true][data-pause=false] .coeur{animation:battement 1.65s ease-in-out infinite}
+  .commande[data-actif=true] .coeur{animation:battement 1.65s ease-in-out infinite}
   .micro .souffle{animation:souffle 1.65s ease-in-out infinite}
   .micro .coeur,.micro .souffle{transform-box:fill-box;transform-origin:center}
 }
@@ -56,13 +51,12 @@ body:has(.micro){background:var(--p-bg)}
   50%{transform:scale(1.28);opacity:.27}
 }
 .signal meter{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.micro .pause,.micro .abandon{display:inline-flex;vertical-align:middle;margin:8px 3px 0}
-.micro .pause{background:white;box-shadow:var(--relief)}
+.micro .abandon{display:inline-flex;vertical-align:middle;margin:8px 3px 0}
 .micro>p{margin:8px auto 18px;max-width:30ch;font-size:14px;line-height:1.42;color:var(--doux);text-wrap:balance}
 .micro .pli{text-align:left}
 .micro .discussion{border-radius:var(--r-lg);box-shadow:var(--relief);background:white;width:100%;padding:10px 12px 10px 18px;font-size:16px}
 .micro .discussion .icone:last-child{margin-left:auto;color:var(--accent);background:var(--fond);border-radius:50%;padding:6px;width:30px;height:30px}
-.micro .discussion:hover,.micro .pause:hover,.micro .abandon:hover,.micro .modes button:not(:disabled):hover{
+.micro .discussion:hover,.micro .abandon:hover{
   background-color:var(--p-accent-ink)!important;color:var(--accent)
 }
 .micro .pli .atelier.seule{height:auto;grid-template-rows:auto auto}
@@ -83,7 +77,6 @@ body:has(.micro){background:var(--p-bg)}
 .micro>output{display:block}
 @media(max-height:460px){
   .micro{padding-block:8px}
-  .micro .modes{margin:6px auto}
   .micro>p{margin:6px auto 12px}
   .micro .discussion{padding-block:8px}
 }
@@ -112,7 +105,6 @@ body:has(.micro){background:var(--p-bg)}
 .micro[data-disposition=console] .commande{flex-direction:row-reverse;justify-content:space-around;margin:24px 0}
 .micro[data-disposition=console] .prise{width:52%}
 .micro[data-disposition=console] .signal{justify-items:start}
-.micro[data-disposition=ligne] .modes{flex-direction:column;border-radius:var(--r-lg);float:left;width:32%;margin:16px 12px 8px 0;align-items:stretch}
 .micro[data-disposition=ligne] .commande{flex-direction:row-reverse;justify-content:space-between;margin:16px 0;gap:8px}
 .micro[data-disposition=ligne] .commande .prise{width:43%}
 .micro[data-disposition=ligne] .signal{min-width:0;justify-items:start}
@@ -124,21 +116,17 @@ body:has(.micro){background:var(--p-bg)}
 }
 @media(max-width:360px){
   .micro{padding-inline:12px}
-  .micro[data-disposition=ligne] .modes{float:none;flex-direction:row;width:100%}
 }
 .micro:has(.discussion[aria-expanded=true])[data-disposition=centre] .commande{
   flex-direction:row;justify-content:center;gap:20px
 }
 .micro:has(.discussion[aria-expanded=true]) .signal{justify-items:start}
-.micro[data-disposition=centre] .commande{margin-top:-10px}
+.micro[data-disposition=centre] .commande{margin-top:12px}
 @media(min-height:461px) and (max-height:680px){
   .micro{padding-block:14px}
-  .micro .modes{margin:10px auto 12px}
   .micro>p{margin:6px auto 12px}
   .micro .discussion{padding-block:10px}
 }
-.micro .direct{display:block;color:var(--doux);font-size:13px;margin:6px auto;cursor:pointer}
-.micro .direct input{vertical-align:middle;accent-color:var(--accent)}
 .micro .precision{margin:12px auto;text-align:left}
 .micro .precision input{display:block;border:0;border-radius:16px;width:100%;margin:8px 0;padding:12px;background:white;color:var(--encre)}
 .micro .precision button{background:var(--accent);color:white;padding:10px 20px}
@@ -158,7 +146,7 @@ body:has(.micro){background:var(--p-bg)}
 }
 @media(max-height:500px){
   .micro{padding:8px 12px}
-  .micro .entrees,.micro .modes{margin:4px auto}
+  .micro .entrees{margin:4px auto}
   .micro[data-disposition=centre] .commande{margin:0;flex-direction:row;justify-content:center;gap:12px}
   .micro .commande .prise{max-width:clamp(88px,100vh - 270px,148px)}
   .micro .signal strong{font-size:16px}

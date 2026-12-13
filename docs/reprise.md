@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Maintien uniquement · 13 décembre 2026
+
+La télécommande enregistre uniquement pendant un appui. Préparer garde le périphérique ouvert sans enregistrer. La perte de focus annule la prise. Sélectionner les objets avant de parler. L’assistant vocal est reporté.
+
+**Tests avec agent-browser.** [Aucun envoi anticipé](../essais/atelier/commandes.txt), [abandon sur erreur et rechargement](../essais/atelier/instant.txt), [relâchement à la souris](../essais/atelier/dictee.txt) et [réponse au clavier](../essais/atelier/reponse.txt). Les deux derniers essais utilisent une voix synthétique et Albert réel. Les essais historiques 10, 11, parcours et survol nécessitent le mode continu de e07ac6a. Changer de fenêtre pendant le maintien annule la prise et ne reproduit plus ces parcours.
+
 ## Micro préparé et appuis brefs · 13 décembre 2026
 
 **Observé sur une entrée physique.** L’ouverture du périphérique pouvait prendre plusieurs secondes. Préparer garde le flux local ouvert pendant la session. Couper, changer de micro ou fermer la fenêtre le libère. Deux démarrages de l’enregistreur local ont pris moins de trois millisecondes après préparation. Cette mesure ne porte ni sur le premier échantillon de voix ni sur le temps de réponse d’Albert.

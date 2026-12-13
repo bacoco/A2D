@@ -19,7 +19,6 @@ try{
     await ab('click','.fenetres button')
     await ab('tab','t2')
     await ab('wait','.prise')
-    await ab('find','text','Continu','click','--exact')
     await ab('set','viewport','400','617')
     let index=0
     async function parler(phrase,abandon=false){
@@ -35,10 +34,12 @@ try{
         window.duree=src.buffer.duration
         src.connect(dest);src.start();return dest.stream
       };true`)
-      await ab('click','.prise')
+      await ab('focus','.prise')
+      await ab('keydown',' ')
       await ab('wait','meter')
       await ab('wait',String(Math.ceil(1000*Number(await ab('eval','window.duree'))+300)))
-      await ab('click',abandon?'.abandon':'.prise')
+      if(abandon)await ab('click','.abandon')
+      await ab('keyup',' ')
       for(let i=0;i<160&&await ab('get','text','.commande strong')!=='Prêt';i++)await ab('wait','1000')
       const p=await appel('lire_prise')
       console.log(abandon?'Réponse abandonnée':'Voix synthétique et Albert réel',p.transcription?.texte,JSON.stringify(p.interpretation))
@@ -48,7 +49,6 @@ try{
     const origine=await parler('Change la couleur de cet élément.')
     assert.ok(origine.interpretation.question)
     assert.equal(origine.selection[0].id,'titre')
-    await ab('find','text','Maintenir','click','--exact')
     await ab('click','.veille')
     await ab('wait','.veille[aria-pressed=true]')
     await ab('click','.prise')
@@ -58,7 +58,6 @@ try{
     assert.equal(await ab('get','count','.precision'),'1')
     console.log('Clic bref ignoré, question et prise initiale conservées.')
     await ab('click','.veille')
-    await ab('find','text','Continu','click','--exact')
     assert.equal((await parler('Rouge.',true)).prise,origine.prise)
     await ab('tab','t1')
     await ab('click','main p')

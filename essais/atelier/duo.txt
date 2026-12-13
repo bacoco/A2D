@@ -1,20 +1,9 @@
-Micro simulé, Albert réel {
-  texte: ' Renomme ce titre.Déplace ce bouton.',
-  segments: [
-    { texte: 'Renomme ce titre.', debut: 232, fin: 2808 },
-    { texte: 'Déplace ce bouton.', debut: 2848, fin: 3734 }
-  ]
-} [ [ 1797160974344.5, 1797160976284 ] ] 6799
-Question sans modification Quel nouveau texte pour le titre et où souhaitez‑vous placer le bouton ?
-Cliquez sur le micro pour répondre ou écrivez ici.
-Clics conservés [ [ 'titre', 385 ], [ 'b_valider', 1849 ] ]
-Précision appliquée sur la prise initiale.
 Pendant le maintien Enregistrement
-112 graduations, onde figée en pause puis mouvement visible en maintien.
-Maintien puis relâchement 1954  Renomme ce titre.
+112 graduations et mouvement visible en maintien.
+Maintien puis relâchement 2474  Renomme ce titre.
 Renomme le titre « Mes démarches ».
 
-gpt-oss-120b · Version 3 · retoucher Réponse du modèle ou du serveur · Le titre a été mis à jour : « Mes démarches ».
+gpt-oss-120b · Version 2 · retoucher Réponse du modèle ou du serveur · Titre mis à jour : **Mes démarches**.
 
 Sélection · titre
  Joindre la planche
