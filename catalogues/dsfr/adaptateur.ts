@@ -29,7 +29,8 @@ export const versBouton = (p: BoutonResolu,id?:string): ButtonProps => ({
 
 /** GroupeBoutons : les enfants Bouton du catalogue → le tableau `buttons`. */
 export const versGroupeBoutons = (p: {alignement?: keyof typeof ALIGNEMENT}, enfants: Enfant[]): ButtonsGroupProps => ({
-  inlineLayoutWhen: 'always',
+  // Des boutons à largeur réglée s'empilent : en ligne, leur pourcentage ne se rapporterait qu'à leur propre texte.
+  inlineLayoutWhen: enfants.some(e => (e.props as BoutonResolu).largeurPct) ? 'never' : 'always',
   alignment: ALIGNEMENT[p.alignement ?? 'gauche'],
   buttons: enfants.map(e => versBouton(e.props as BoutonResolu,e.id)) as ButtonsGroupProps['buttons'],
 });
