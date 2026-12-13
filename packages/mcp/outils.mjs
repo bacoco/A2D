@@ -1,3 +1,4 @@
+import {variantes} from './variantes.mjs'
 import {propositions} from './propositions.mjs'
 import {voix} from './voix.mjs'
 import {partage} from './partage.mjs'
@@ -44,6 +45,7 @@ export function serveurMcp(options){
       }
     })
   }
+  variantes(outil,options,chaine)
   propositions(outil,options,chaine)
   voix(outil,options,chaine)
   partage(outil,options,chaine)

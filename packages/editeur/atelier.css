@@ -48,3 +48,4 @@
 .segments textarea{display:block;width:100%;border:1px solid #666}
 .segments button{background:#000091;color:white;padding:.5rem}
 .decisions{padding:.75rem;border-left:4px solid #000091;overflow-wrap:anywhere;text-align:left}.decisions code{white-space:normal}
+.variantes summary{padding:.4rem 1rem;color:#000091;cursor:pointer}.variantes input{border:1px solid #666;padding:.25rem}
