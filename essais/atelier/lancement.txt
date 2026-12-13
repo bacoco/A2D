@@ -1,0 +1,57 @@
+Claude Code 2.1.346, dossier vide, sans configuration MCP permanente, sans clé Albert.
+Phrase transmise à Claude Code en mode non interactif
+Récupère https://github.com/bacoco/A2DSFR dans ce dossier si nécessaire, suis son guide docs/lancement.md pour ouvrir la maquette et la télécommande, vérifie les deux fenêtres et garde la main sur la page via MCP pour mes prochaines demandes.
+
+Après le lancement et une retouche par une deuxième session Claude Code
+connectée au MCP HTTP seul, lecture de la révision, des fenêtres, du titre
+et du mode par agent-browser, puis nouvelle ouverture et relecture.
+f80f36a74da93f7ebacdbac834e30dcb210760c7
+{"success":true,"data":{"tabs":[{"active":false,"label":null,"tabId":"t1","title":"Maquette · A2DSFR","type":"page","url":"http://127.0.0.1:5311/?editeur&duo&surface=maquette"},{"active":true,"label":null,"tabId":"t2","title":"Télécommande · A2DSFR","type":"page","url":"http://127.0.0.1:5311/?voix&duo&surface=maquette"}]},"error":null}
+✓ Maquette · A2DSFR
+  http://127.0.0.1:5311/?editeur&duo&surface=maquette
+Mes démarches
+[
+  1200,
+  820,
+  false
+]
+✓ Télécommande · A2DSFR
+  http://127.0.0.1:5311/?voix&duo&surface=maquette
+[
+  400,
+  809,
+  true,
+  "true",
+  "Maintenir"
+]
+
+> a2dsfr@0.0.0 piloter
+> node atelier.mjs --piloter etat_telecommande
+
+{
+  "connectee": true,
+  "invitation": false,
+  "mode": "maintien",
+  "statut": "Prêt",
+  "chat": true,
+  "discussionDisponible": true
+}
+
+> a2dsfr@0.0.0 atelier
+> node atelier.mjs
+
+Maquette ouverte http://127.0.0.1:5311/?editeur&duo&surface=maquette
+Télécommande ouverte http://127.0.0.1:5311/?voix&duo&surface=maquette {
+  connectee: true,
+  invitation: false,
+  mode: 'maintien',
+  statut: 'Prêt',
+  chat: true,
+  discussionDisponible: true
+}
+Sans clé Albert. Transcription et réponses du chat indisponibles.
+MCP http://127.0.0.1:5311/mcp · Pour piloter ici, npm run piloter liste les outils puis npm run piloter -- nom_outil '{}' appelle le MCP sur maquette par défaut.
+{"success":true,"data":{"tabs":[{"active":false,"label":null,"tabId":"t1","title":"Maquette · A2DSFR","type":"page","url":"http://127.0.0.1:5311/?editeur&duo&surface=maquette"},{"active":true,"label":null,"tabId":"t2","title":"Télécommande · A2DSFR","type":"page","url":"http://127.0.0.1:5311/?voix&duo&surface=maquette"}]},"error":null}
+✓ Maquette · A2DSFR
+  http://127.0.0.1:5311/?editeur&duo&surface=maquette
+Mes démarches

@@ -2,14 +2,17 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
-## Captures et démarrage avec Claude Code
+## Atelier à deux fenêtres · 13 décembre 2026
 
-Le [README](../README.md#piloter-la-maquette-depuis-claude-code) propose le pilotage direct, avec le chatbot en option.
-L’ajout local et la connexion ont été vérifiés avec une configuration temporaire isolée sur le port 5301.
-Sur ce même serveur sans chatbot, Claude Code lancé avec une configuration explicite a créé la surface maquette à partir de l’exemple du dossier.
-Le message de retouche du README a été exécuté tel quel. Le titre a changé dans la page ouverte, puis la nouvelle valeur a été relue après rechargement.
-Les trois captures proviennent de Chromium par agent-browser. L’entrée du micro a été simulée et la prise abandonnée.
-Le premier message complet reste à essayer dans une session interactive vierge, notamment pour la disponibilité immédiate des outils et l’ouverture de la fenêtre.
+Le [README](../README.md#piloter-la-maquette-depuis-claude-code) présente le produit et cinq captures. Les commandes se trouvent dans le [guide de lancement](lancement.md) et le [guide technique](technique.md). Révisions 787c012 et f80f36a sur main. Le DSFR est réservé au rendu de la page. Les commandes de l’atelier ont leur propre présentation.
+
+- **Exécuté et observé.** La phrase du README a lancé Claude Code en mode non interactif dans un dossier vide. Claude a cloné le dépôt public, installé les dépendances, construit l’application et démarré les deux fenêtres avec agent-browser. Le serveur déjà présent sur 5310 est resté actif. L’essai a utilisé 5311, sans clé Albert. Une deuxième session Claude Code avec uniquement le MCP HTTP a renommé le titre, choisi Maintenir et déplié la discussion. Le titre et les contrôles ont été relus dans Chromium. La relance a conservé les deux fenêtres et la retouche. Voir [la sortie](../essais/atelier/lancement.txt). La première session utilisait le client MCP du dépôt. Aucune inscription permanente dans Claude.
+- **Exécuté et observé.** Option + clic puis Sélection objet ont créé deux annotations sur la page de dépôt de justificatif. Les deux fils ont été repris dans la discussion dans l’ordre. Voir [objets](../essais/atelier/objets.txt). Le bouton Déplacer active les déplacements dans la maquette hors dictée.
+- **Entrée simulée, Albert réel.** Voix synthétique française injectée dans le navigateur, enregistrement par MediaRecorder. Le mot témoin et le clic pendant la pause sont absents du résultat. Le maintien puis le relâchement ont envoyé la prise. Le brouillon a survécu au repli et Albert a modifié le titre via MCP. Voir [duo](../essais/atelier/duo.txt) et [commandes](../essais/atelier/commandes.txt).
+- **Survol sans clic.** Avec la même méthode, Albert a transcrit deux demandes. Les deux objets survolés ont été associés aux segments, puis les deux changements proposés et observés après acceptation. Voir [survol](../essais/atelier/survol.txt). Un premier essai avait placé les deux mouvements dans le premier segment. Le test vérifie maintenant chaque segment séparément. Un test local traite également le pointeur déjà posé avant la phrase. Les correspondances restent à relire, surtout si la souris traverse plusieurs objets.
+- **Limites.** Pas de test avec un micro physique ni de commande de démarrage silencieux du micro. Les captures de la maquette et de la télécommande proviennent de scénarios de démonstration distincts. La page initiale est un exemple de composition, sans envoi réel de fichier. Aucun déploiement. La construction et les huit tests locaux passent.
+
+Les étapes ci-dessous décrivent les versions précédentes.
 
 ## Deuxième cycle · état du 13 décembre 2026
 
