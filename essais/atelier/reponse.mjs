@@ -19,6 +19,7 @@ try{
     await ab('click','.fenetres button')
     await ab('tab','t2')
     await ab('wait','.prise')
+    await ab('find','text','Continu','click','--exact')
     await ab('set','viewport','400','617')
     let index=0
     async function parler(phrase,abandon=false){

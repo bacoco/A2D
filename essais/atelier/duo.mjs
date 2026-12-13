@@ -39,6 +39,8 @@ try{
     const commander=action=>appel('commander_telecommande',{action})
     const statut=()=>ab('get','text','.micro > .commande strong')
     await ab('wait','350')
+    assert.equal((await appel('etat_telecommande')).mode,'maintien')
+    await commander('continu')
     assert.equal((await commander('ouvrir_chat')).chat,true)
     await ab('fill','.conversation textarea','Renomme le titre « Mes démarches ».')
     await ab('click','.discussion')

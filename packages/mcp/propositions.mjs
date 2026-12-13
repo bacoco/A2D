@@ -14,13 +14,21 @@ export function propositions(outil,options,chaine){
   function identifier(operations,initial,version){
     const pris=new Set(initial.components.map(c=>c.id))
     let rang=0
-    return operations.map(op=>{
-      if(op.operation!=='ajouter_composant')return op
+    function attribuer(op){
+      if(!op||typeof op.component!=='string')throw Error('Définition du composant attendue.')
       let id
       do{id='ajout_'+version+'_'+(++rang)}while(pris.has(id))
       pris.add(id)
-      return {...op,id}
-    })
+      const proprietes={...op.proprietes}
+      if(Array.isArray(proprietes.enfants))proprietes.enfants=proprietes.enfants.map(attribuer)
+      let component=op.component
+      if(!Object.hasOwn(doc.components,component)){
+        const noms=Object.keys(doc.components).filter(n=>n.localeCompare(component,'fr',{sensitivity:'base'})===0)
+        if(noms.length===1)component=noms[0]
+      }
+      return {...op,component,id,proprietes}
+    }
+    return operations.map(op=>op.operation==='ajouter_composant'?attribuer(op):op)
   }
   function simuler(p,indices){
     const c=new Coeur(doc,coeur.controle)

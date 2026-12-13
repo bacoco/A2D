@@ -56,9 +56,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     }catch{signalerEntree('Autorisez le microphone dans le navigateur pour voir les entrées.')}
     finally{demander(false)}
   }
-  const [maintien,basculer]=useState(false)
+  const [maintien,basculer]=useState(true)
   const [invitation,inviter]=useState(false)
-  const tenu=useRef(false)
+  const tenu=useRef('')
   const occupe=useRef(false)
   const suspendre=useRef<()=>void>(()=>{})
   const [etat,indiquer]=useState('Prêt')
@@ -105,7 +105,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   const [onde,memoriser]=useState<number[]>([])
   const quitter=useRef<(annuler:boolean)=>void>(()=>{})
   useEffect(()=>{
-    const fermer=()=>{tenu.current=false;quitter.current(true)}
+    const fermer=()=>{tenu.current='';quitter.current(true)}
     const perte=()=>{if(tenu.current)fermer()}
     window.addEventListener('blur',perte)
     window.addEventListener('pagehide',fermer)
@@ -165,7 +165,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       let pause:number|undefined
       const debut=maintenant()
       rec.start(1000)
-      if(direct)try{
+      if(direct&&!maintien)try{
         apercu=apercuAudio(flux,type,ref,t=>sousTitre(ancien=>(ancien+' '+t).trim().slice(-160)))
       }catch{sousTitre('Aperçu indisponible. La prise continue.')}
       const chronologie=ecouter(surfaceId,prise!,debut)
@@ -248,19 +248,19 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     else if(action==='demander_micro'&&pret){inviter(true);window.focus()}
     else if(pret&&['continu','maintien'].includes(action))basculer(action==='maintien')
     else if(!maintien&&actif&&action===(pause?'reprendre':'pause'))suspendre.current()
-    else if(actif&&(action==='envoyer'||action==='abandonner')){
-      tenu.current=false
+    else if(actif&&((action==='envoyer'&&!maintien)||action==='abandonner')){
+      tenu.current=''
       quitter.current(action==='abandonner')
     }else throw Error('Commande indisponible dans cet état.')
   })
-  function presser(){
+  function presser(geste:string){
     if(!maintien||!pret||tenu.current||occupe.current)return
-    tenu.current=true
+    tenu.current=geste
     void lancer()
   }
-  function relacher(annuler=false){
-    if(!tenu.current)return
-    tenu.current=false
+  function relacher(geste:string,annuler=false){
+    if(!geste||tenu.current!==geste)return
+    tenu.current=''
     quitter.current(annuler)
   }
   return <section className="micro" data-disposition={disposition}>
@@ -295,12 +295,12 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     <div className="commande" data-pause={pause} data-actif={actif}>
       <button className="prise" disabled={!actif&&!pret&&!(maintien&&etat==='Ouverture')} aria-pressed={actif}
         aria-label={maintien?(question?'Maintenir pour répondre':'Maintenir pour parler'):actif?'Arrêter et envoyer':question?'Répondre au micro':'Enregistrer'}
-        onPointerDown={e=>{if(maintien&&e.button===0&&e.isPrimary){e.currentTarget.setPointerCapture(e.pointerId);presser()}}}
-        onPointerUp={e=>{if(e.isPrimary)relacher()}} onPointerCancel={()=>relacher(true)}
-        onLostPointerCapture={()=>relacher(true)}
-        onKeyDown={e=>{if(maintien&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)presser()}}}
-        onKeyUp={e=>{if(maintien&&[' ','Enter'].includes(e.key)){e.preventDefault();relacher()}}}
-        onBlur={()=>relacher(true)}
+        onPointerDown={e=>{if(maintien&&e.button===0&&e.isPrimary&&!tenu.current){e.currentTarget.setPointerCapture(e.pointerId);presser('p'+e.pointerId)}}}
+        onPointerUp={e=>{relacher('p'+e.pointerId)}} onPointerCancel={e=>relacher('p'+e.pointerId,true)}
+        onLostPointerCapture={e=>relacher('p'+e.pointerId,true)}
+        onKeyDown={e=>{if(maintien&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)presser(e.key)}}}
+        onKeyUp={e=>{if(maintien&&[' ','Enter'].includes(e.key)){e.preventDefault();relacher(e.key)}}}
+        onBlur={()=>relacher(tenu.current,true)}
         onClick={()=>{if(!maintien){if(actif)quitter.current(false);else void lancer()}}}>
         <Roue niveaux={onde} active={actif} pause={pause} maintien={maintien}/>
       </button>
@@ -309,9 +309,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       </div>
     </div>
     {actif&&!maintien&&<button className="pause" onClick={()=>suspendre.current()}><Icone nom={pause?'Utiliser':'Pause'}/>{pause?'Reprendre':'Pause'}</button>}
-    {actif&&<button className="abandon" onClick={()=>{tenu.current=false;quitter.current(true)}}>Abandonner</button>}
-    {pret&&<label className="direct"><input type="checkbox" checked={direct} onChange={e=>activer(e.target.checked)}/> Aperçu en direct · extraits envoyés à Albert</label>}
-    {!texte&&((pret&&!chat)||actif)&&<p>{actif&&direct?'Aperçu en cours avec Albert. ':''}{maintien&&actif?'Relâchez pour envoyer à Albert.':maintien?'Maintenez le micro ou Espace. Relâchez pour appliquer.':
+    {actif&&<button className="abandon" onClick={()=>{tenu.current='';quitter.current(true)}}>Abandonner</button>}
+    {pret&&!maintien&&<label className="direct"><input type="checkbox" checked={direct} onChange={e=>activer(e.target.checked)}/> Aperçu en direct · extraits envoyés à Albert</label>}
+    {!texte&&((pret&&!chat)||actif)&&<p>{actif&&direct&&!maintien?'Aperçu en cours avec Albert. ':''}{maintien&&actif?'Relâchez pour envoyer à Albert.':maintien?'Maintenez le micro pour parler. Relâchez pour envoyer.':
       actif?'Appuyez sur le carré pour envoyer à Albert.':'Parlez et montrez les objets. Appuyez sur le carré pour appliquer.'}</p>}
     <output aria-live="polite">{extrait||(question&&chat?'Micro · réponse à la question en attente':texte)}</output>
     {resultat&&<p role="status">{resultat}</p>}

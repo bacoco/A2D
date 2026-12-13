@@ -16,7 +16,9 @@ L’atelier fonctionne en local. Il faut Git, Node.js, npm et agent-browser avec
 
 ## Une seule prise pour plusieurs retouches
 
-Survolez le titre en disant « Renomme ce titre Mes demandes ». Passez au bouton et ajoutez « Et ici, écris Confirmer ». Arrêtez la prise. La maquette se met à jour dès que la demande est comprise. Si un détail manque, la télécommande [vous pose une question](docs/captures/question.png). Reprenez le micro pour répondre. La télécommande garde la question, vos gestes et votre sélection. Pour changer de sujet, cliquez sur **Nouvelle demande**.
+Par défaut, maintenez le micro, parlez et relâchez. La commande part aussitôt. Essayez « Ajoute un accordéon Informations pratiques en bas de page avec le texte Ouvert le lundi ».
+
+Pour garder la souris libre, choisissez **Continu**. Survolez le titre en disant « Renomme ce titre Mes demandes ». Passez au bouton et ajoutez « Et ici, écris Confirmer ». Arrêtez la prise. La maquette se met à jour dès que la demande est comprise. Si un détail manque, la télécommande [vous pose une question](docs/captures/question.png). Reprenez le micro pour répondre. La télécommande garde la question, vos gestes et votre sélection. Pour changer de sujet, cliquez sur **Nouvelle demande**.
 
 Essayez « Ajoute un bouton jour et nuit en haut à droite ». Passez en mode **Utiliser** puis cliquez sur la lune pour passer du [jour](docs/captures/jour.png) à la [nuit](docs/captures/nuit.png). Cliquez sur le soleil pour revenir au jour. Vous pouvez annuler une seule retouche dans la maquette.
 

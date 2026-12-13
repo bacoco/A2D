@@ -1,6 +1,6 @@
 import {essai} from './local.mjs'
 import assert from 'node:assert/strict'
-await essai(async({creer,ab,url,appel})=>{
+await essai(async({creer,ab,url,appel,trace})=>{
   await creer()
   await ab('open',url+'/?editeur&duo')
   await ab('wait','main h1')
@@ -71,10 +71,16 @@ await essai(async({creer,ab,url,appel})=>{
     navigator.mediaDevices.dispatchEvent(new Event('devicechange'));true`)
   await ab('wait','250')
   await ab('select','select.entree','casque')
+  await ordre('continu')
+  await ab('click','.direct input')
+  await ordre('maintien')
   await ab('focus','.prise')
   await ab('keydown',' ')
   await ab('wait','500');console.log(await ab('get','text','.micro > .commande strong'))
   await ab('wait','meter')
+  await appel('commander_telecommande',{action:'envoyer'},true)
+  await ab('press','Enter')
+  assert.equal(await ab('get','text','.micro > .commande strong'),'Enregistrement')
   assert.equal(await ab('eval','window.entree==="casque"'),'true')
   assert.equal(await ab('is','enabled','select.entree'),'false')
   assert.equal(await pulse(),mouvement)
@@ -97,6 +103,10 @@ await essai(async({creer,ab,url,appel})=>{
   assert.ok(mesures[2]<1)
   if(mouvement==='true')assert.ok(mesures[0]>2&&mesures[1]>.05)
   else assert.deepEqual(mesures.slice(0,2),[0,0])
+  await ab('wait','3000')
+  assert.match(trace.join(''),/demarrer_prise/)
+  assert.doesNotMatch(trace.join(''),/apercu_audio|ajouter_audio|terminer_prise/)
+  console.log('Espace maintenu, envoi MCP refusé, Entrée sans effet, aucun audio transmis.')
   await ordre('abandonner')
   await ab('keyup',' ')
   await ab('wait','--text','Prêt')
@@ -115,4 +125,4 @@ await essai(async({creer,ab,url,appel})=>{
   console.log(mouvement==='true'?'Pulsation mesurée dans le silence, arrêt en pause, reprise puis arrêt à l’abandon. Chrono masqué.':'Animation réduite, chrono masqué.')
   assert.equal(await ab('is','enabled','select.entree'),'true')
   console.log('Micro simulé. Entrée choisie et verrouillée pendant la prise. Espace, abandon, continu, pause et abandon vérifiés.')
-},{},true)
+},{A2UI_TRACE:'1'},true)

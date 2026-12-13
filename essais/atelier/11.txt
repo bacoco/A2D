@@ -1,48 +1,54 @@
-Micro · ecran
+Dictée
+ecran
+Micro central
+Console
+Bandeau
+Micro du système
+Autoriser l’accès pour lister les micros…
+Continu
+Maintenir
+Enregistrement
+PauseAbandonner
 
-Enregistrement 0 s
-
-Arrêter et envoyer
-Abandonner
-
-À l’arrêt, le serveur envoie le son à Albert pour transcription.
-Amplitude 108
+Appuyez sur le carré pour envoyer à Albert.
+Amplitude 226
 Micro simulé par fichier, Albert réel Renomme ce titre.Déplace ce bouton.
 [
-  'pointerdown', 'pointerup',
-  'click',       'selection',
-  'pointermove', 'scroll',
-  'pointerdown', 'pointerup',
-  'click',       'selection'
+  'pointermove', 'pointerdown',
+  'pointerup',   'click',
+  'selection',   'pointermove',
+  'scroll',      'pointerdown',
+  'pointerup',   'click',
+  'selection'
 ] [
   {
-    instant: 1797154119606.9001,
+    instant: 1797160684068.7,
     type: 'click',
     version: 1,
-    fenetre: 'e31541fb-9a71-4050-95d8-6f8bb9cd608d',
-    largeur: 1015,
+    fenetre: 'c81a7589-2df8-4113-9226-6e5bfc751632',
+    largeur: 963,
     hauteur: 1204,
-    gauche: 0,
-    haut: 169.71875,
+    gauche: 16,
+    haut: 161.4375,
     zoom: 1,
-    x: 507,
-    y: 123.28125,
+    x: 481,
+    y: 123.5625,
     cible: { id: 'titre', chemin: 'dom/0' },
-    ms: 1149
+    ms: 1227
   },
   {
-    instant: 1797154121846.5,
+    instant: 1797160686322.9,
     type: 'click',
     version: 1,
-    fenetre: 'e31541fb-9a71-4050-95d8-6f8bb9cd608d',
-    largeur: 1015,
+    fenetre: 'c81a7589-2df8-4113-9226-6e5bfc751632',
+    largeur: 963,
     hauteur: 1204,
-    gauche: 0,
-    haut: -229.28125,
+    gauche: 16,
+    haut: -229.5625,
     zoom: 1,
     x: 67,
-    y: 517.28125,
+    y: 517.5625,
     cible: { id: 'b_valider' },
-    ms: 3389
+    ms: 3481
   }
 ]

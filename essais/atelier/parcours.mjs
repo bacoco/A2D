@@ -14,6 +14,7 @@ try{
     await creer()
     await ab('open',url+'/?voix')
     await ab('wait','.prise')
+    await ab('find','text','Continu','click','--exact')
     await ab('eval','window.son="";true')
     for(let i=0;i<son.length;i+=40000)await ab('eval','window.son+="'+son.slice(i,i+40000)+'";true')
     await ab('eval',`navigator.mediaDevices.getUserMedia=async()=>{

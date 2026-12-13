@@ -13,7 +13,7 @@ PauseAbandonner
 Appuyez sur le carré pour envoyer à Albert.
 
 Discussion
-Amplitude 147
+Amplitude 201
 Micro simulé par fichier, Albert réel Ça, renomme le titre « Mes demandes ».Et ça, renomme le bouton « Confirmer ».
 [
   'pointermove', 'pointerdown',
@@ -28,10 +28,10 @@ Micro simulé par fichier, Albert réel Ça, renomme le titre « Mes demandes »
   'click'
 ] [
   {
-    instant: 1797159150016.5,
+    instant: 1797161010335.8,
     type: 'click',
     version: 1,
-    fenetre: '4960bfa0-dbbc-4b97-893b-21f7cfe3d564',
+    fenetre: '1cddcd99-faea-464e-8dcf-6d45b9cd708b',
     largeur: 613,
     hauteur: 1204,
     gauche: 366,
@@ -40,13 +40,13 @@ Micro simulé par fichier, Albert réel Ça, renomme le titre « Mes demandes »
     x: 306,
     y: 123.265625,
     cible: { id: 'titre', chemin: 'dom/0' },
-    ms: 1454
+    ms: 1131
   },
   {
-    instant: 1797159152752.5,
+    instant: 1797161013109.6,
     type: 'click',
     version: 1,
-    fenetre: '4960bfa0-dbbc-4b97-893b-21f7cfe3d564',
+    fenetre: '1cddcd99-faea-464e-8dcf-6d45b9cd708b',
     largeur: 613,
     hauteur: 1204,
     gauche: 366,
@@ -55,7 +55,7 @@ Micro simulé par fichier, Albert réel Ça, renomme le titre « Mes demandes »
     x: 67,
     y: 517.265625,
     cible: { id: 'b_valider' },
-    ms: 4190
+    ms: 3905
   }
 ]
 [{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}},{"operation":"retoucher","id":"b_valider","proprietes":{"libelle":"Confirmer"}}]

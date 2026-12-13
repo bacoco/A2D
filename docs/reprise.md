@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Maintien et compositions · 13 décembre 2026
+
+- **Observé avec agent-browser, son synthétique et Albert réel.** Le micro démarre en mode Maintenir. Au relâchement, le titre est devenu bleu dans [un essai](../essais/atelier/dictee.txt). Dans [un autre](../essais/atelier/composition.txt), un accordéon ajouté en fin de page a révélé le texte demandé au clic. Le modèle a aussi produit un nom accentué rejeté lors d’un essai. Le MCP accepte désormais cette variante si un seul nom du catalogue correspond. L’interprétation reste variable. Un parcours à deux retouches a demandé une précision avant de réussir lors d’un autre essai.
+- **Test avec micro simulé.** [Espace maintenu](../essais/atelier/commandes.txt), Entrée et une demande d’envoi MCP ne déclenchent aucun envoi. L’aperçu audio est réservé au mode Continu.
+- **Test MCP sans modèle.** [69 éléments de 59 types](../essais/atelier/ajouts.txt) ajoutés sans identifiants, avec leurs enfants, puis annulés. Le test fournit les propriétés. La génération vocale de chaque type et le micro physique restent à vérifier.
+
 ## Réponses vocales et ajouts · 13 décembre 2026
 
 À partir de 08558e6, une nouvelle prise pouvait perdre le fil de la question. Les opérations vocales se limitaient aux retouches et déplacements. Le micro sert maintenant à répondre tant que la question est affichée. **Nouvelle demande** quitte cet échange. La conversation vocale reste en mémoire pendant la session. Une modification de la page entre deux prises invalide la réponse.

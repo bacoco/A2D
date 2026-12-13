@@ -1,10 +1,15 @@
-Micro · ecran
+Dictée
+ecran
+Micro central
+Console
+Bandeau
+Micro du système
+Autoriser l’accès pour lister les micros…
+Continu
+Maintenir
+Enregistrement
+PauseAbandonner
 
-Enregistrement 0 s
-
-Arrêter et envoyer
-Abandonner
-
-À l’arrêt, le serveur envoie le son à Albert pour transcription.
-Amplitude 108
+Appuyez sur le carré pour envoyer à Albert.
+Amplitude 226
 Micro simulé par fichier, Albert réel Renomme ce titre.Déplace ce bouton.

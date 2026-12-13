@@ -111,9 +111,14 @@ export class Coeur {
       const liste=table.get(parent)?.enfants
       const rang=position??liste?.length
       exige(Array.isArray(liste)&&Number.isInteger(rang)&&rang>=0&&rang<=liste.length,'Emplacement invalide',parent)
-      exige(!table.has(id)&&typeof id==='string','Identifiant déjà utilisé',id)
-      table.set(id,{...args.proprietes,id,component:args.component})
-      liste.splice(rang,0,id)
+      function ajouter({id,component,proprietes}){
+        exige(!table.has(id)&&typeof id==='string','Identifiant déjà utilisé',id)
+        const c={...proprietes,id,component}
+        table.set(id,c)
+        if(Array.isArray(c.enfants))c.enfants=c.enfants.map(ajouter)
+        return id
+      }
+      liste.splice(rang,0,ajouter(args))
     }else if(operation==='remplacer_arbre'){
       table.clear()
       for(const c of composants)table.set(c.id,c)
