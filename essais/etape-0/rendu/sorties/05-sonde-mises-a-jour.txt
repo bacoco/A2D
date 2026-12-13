@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 <dépôt>/essais/etape-0/rendu
+
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+### retirer t2 de la liste du parent (orphelin) | sans config
+ -> [] 
+ composants -> [["root","Page",{"enfants":["t1"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### maj sans "component" | sans config
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/component","message":"Invalid 1.0 message: updateComponents.components.0.component: Expected string, received undefined"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### maj sans propriete requise | sans config
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/texte","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received undefined; texte: Expected object, received undefined; texte: Expected object, received undefined; texte: Expected object, received undefined"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### lot : un bon + un mauvais | sans config
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/1/texte","message":"Validation failed for component 'Texte' (t2): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### 2 messages : bon puis mauvais | sans config
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/texte","message":"Validation failed for component 'Texte' (t2): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"OK"}],["t2","Texte",{"texte":"b"}]]
+
+### ajout sans rattachement | sans config
+ -> [] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}],["t3","Texte",{"texte":"c"}]]
+
+### changement de type | sans config
+ -> [] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t2","Texte",{"texte":"b"}],["t1","Bouton",{"libelle":"x","action":{"event":{"name":"n"}}}]]
+
+### @catalogId inconnu | sans config
+ -> [{"version":"1.0","error":{"code":"CATALOG_NOT_FOUND","surfaceId":"s","message":"Catalog not found: https://nope"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### donnees : chemin inexistant | sans config
+ -> [] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### retirer t2 de la liste du parent (orphelin) | STRICT
+ -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","message":"Component 't2' is not reachable from 'root' (Orphaned component 't2' is not reachable from root)"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### maj sans "component" | STRICT
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/component","message":"Invalid 1.0 message: updateComponents.components.0.component: Expected string, received undefined"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### maj sans propriete requise | STRICT
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/texte","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received undefined; texte: Expected object, received undefined; texte: Expected object, received undefined; texte: Expected object, received undefined"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### lot : un bon + un mauvais | STRICT
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/1/texte","message":"Validation failed for component 'Texte' (t2): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### 2 messages : bon puis mauvais | STRICT
+ -> [{"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/texte","message":"Validation failed for component 'Texte' (t2): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"OK"}],["t2","Texte",{"texte":"b"}]]
+
+### ajout sans rattachement | STRICT
+ -> [{"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","message":"Component 't3' is not reachable from 'root' (Orphaned component 't3' is not reachable from root)"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### changement de type | STRICT
+ -> [] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t2","Texte",{"texte":"b"}],["t1","Bouton",{"libelle":"x","action":{"event":{"name":"n"}}}]]
+
+### @catalogId inconnu | STRICT
+ -> [{"version":"1.0","error":{"code":"CATALOG_NOT_FOUND","surfaceId":"s","message":"Catalog not found: https://nope"}}] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+
+### donnees : chemin inexistant | STRICT
+ -> [] 
+ composants -> [["root","Page",{"enfants":["t1","t2"]}],["t1","Texte",{"texte":"a"}],["t2","Texte",{"texte":"b"}]]
+[
+  'BASIC_FUNCTIONS',
+  'RELAXED_VALIDATION',
+  'RequiredApi',
+  'RequiredV1Point0Api',
+  'RequiredV1Point0Implementation',
+  'STRICT_VALIDATION',
+  'V10_VALIDATION_FUNCTION_APIS',
+  'V10_VALIDATION_FUNCTION_IMPLEMENTATIONS'
+]
+[ 'required', 'regex', 'length', 'numeric', 'email' ] [
+  'required',     'regex',
+  'length',       'numeric',
+  'email',        'formatString',
+  'formatNumber', 'formatCurrency',
+  'formatDate',   'pluralize',
+  'openUrl',      'and',
+  'or',           'not',
+  '@index'
+]
+fromJson: https://a2dsfr.example/catalogues/neutre/v1/catalogue.json 1.0 [ 'Page', 'Texte', 'Bouton', 'ChampSaisie' ] Catalogue neutre d’essai. La racine est une Page ; elle contient des Texte, Bouton, ChampSaisie. ["Surface"]
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:50:30
+   Duration  583ms (environment 78%, import 15%, transform 3%, tests 3%)
+

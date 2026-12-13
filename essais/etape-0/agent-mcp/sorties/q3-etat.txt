@@ -1,0 +1,59 @@
+Node v22.16.0 | typeof document = undefined | typeof window = undefined
+
+===== Partie 1 : MessageProcessor (@a2ui/web_core) =====
+[événement] surface créée : ecran
+
+--- arbre relu après createSurface + updateComponents
+{"root":{"component":"Column","children":["titre","texte"]},"titre":{"component":"Text","text":"Bonjour"},"texte":{"component":"Text","text":{"@path":"/message"}}}
+
+--- données relues (dataModel.get("/"))
+{"message":"Premier message"}
+[événement] composant modifié : titre → {"text":"Bonsoir","variant":"caption"}
+
+--- après updateComponents sur le seul « titre »
+{"root":{"component":"Column","children":["titre","texte"]},"titre":{"component":"Text","text":"Bonsoir","variant":"caption"},"texte":{"component":"Text","text":{"@path":"/message"}}}
+
+--- données après updateDataModel
+{"message":"Second message"}
+
+--- getRendererDataModel()
+undefined
+[événement] surface supprimée : ecran
+
+--- surfaces restantes après deleteSurface
+[]
+
+===== Partie 2 : RendererState (@a2ui/agent) — applique ET valide, tout ou rien =====
+[commit : création en un message (createSurface avec components et dataModel)] OK → ["ecran"]
+
+--- arbre
+{"root":{"component":"Column","children":["titre","texte"]},"titre":{"component":"Text","text":"Bonjour"},"texte":{"component":"Text","text":{"@path":"/message"}}}
+[commit : modification fautive (variant hors énumération)] REFUS A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/variant :: Validation failed for component 'Text' (titre): variant: Invalid enum value. Expected caption | body, received 'geant'
+
+--- « titre » après le refus (doit être inchangé)
+{"component":"Text","text":"Bonjour"}
+[commit : deux composants dont le second est fautif (tout ou rien)] REFUS A2uiValidationError code=VALIDATION_ERROR chemin=/components/1/component :: Unknown component type 'Carrousel' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.
+
+--- « titre » après le refus (doit être inchangé)
+{"component":"Text","text":"Bonjour"}
+[commit : ajout d’un bouton (parent + 2 nouveaux composants)] OK → ["ecran"]
+[commit : mise à jour partielle sans « component » (seulement id + text)] REFUS A2uiValidationError code=VALIDATION_ERROR chemin=— :: Validation failed: 'component' is a required property (Required)
+[commit : retirer « texte » en le sortant de la liste des enfants de root] OK → ["ecran"]
+
+--- identifiants présents après la tentative de retrait
+["root","titre","texte","bouton","libelle"]
+[commit : createSurface sur un surfaceId déjà pris] REFUS A2uiIntegrityError code=INTEGRITY_ERROR chemin=— :: Surface ecran already exists.
+[commit : updateComponents sur une surface inconnue] REFUS A2uiIntegrityError code=INTEGRITY_ERROR chemin=— :: Surface not found for message: inconnue
+[commit : updateDataModel] OK → ["ecran"]
+
+--- données
+{"message":"Nouveau"}
+[transaction qui échoue au second commit] REFUS A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/component :: Unknown component type 'Inconnu' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.
+
+--- données après la transaction refusée (doit valoir « Nouveau »)
+{"message":"Nouveau"}
+[commit : deleteSurface] OK → ["ecran"]
+[commit : recréer le même surfaceId après suppression] OK → ["ecran"]
+
+--- surfaces
+["ecran"]

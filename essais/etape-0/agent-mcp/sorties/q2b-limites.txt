@@ -1,0 +1,16 @@
+1. Plusieurs fautes dans une même description : combien sont rapportées ?
+   {"code":"VALIDATION_FAILED","surfaceId":"validation","path":"/components/1","message":"Validation failed for component 'Text' (a): variant: Invalid enum value. Expected caption | body, received 'geant', root: Unrecognized key(s) in object: 'couleur'","composantId":"a"}
+
+2. Catalogue dont un $ref ne mène nulle part : la propriété est-elle encore contrôlée ?
+   texte = "un texte" → ACCEPTÉ
+   texte = 42 → ACCEPTÉ
+   texte = {"n":"importe quoi"} → ACCEPTÉ
+
+3. Retirer un composant : le protocole n’a pas de message pour cela.
+   après avoir sorti « b » des enfants de root, composants tenus : root, a, b
+   components: [{id: "b", component: null}] → REFUS VALIDATION_FAILED Validation failed: Expected string, received null at 'updateComponents.components.0.component'
+   components: [{id: "b"}] → REFUS VALIDATION_FAILED Validation failed: 'component' is a required property (Required)
+   remettre « b » sous root ensuite → ACCEPTÉ (l’orphelin était resté disponible)
+
+4. Changer le type d’un composant existant (Text → Button) :
+   ACCEPTÉ → {"id":"b","component":"Button","child":"a","action":{"event":{"name":"x"}}}

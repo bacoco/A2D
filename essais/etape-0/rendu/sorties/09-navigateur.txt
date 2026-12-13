@@ -1,0 +1,35 @@
+### agent-browser agent-browser 0.28.0 — session a2dsfr-rendu — 2026-12-13 08:57:45
+### 1. URL et titre
+http://localhost:5181/
+A2DSFR — essai « Rendu » (étape 0)
+### 2. Capture initiale
+✓ Screenshot saved to sorties/capture-1-initial.png
+### 3. Saisie dans le champ de la surface a, repérage du nœud
+✓ Done
+"{\"valeur\":\"Ada\",\"hoteT1\":\"A2UI-REACT-TEXTE\",\"displayHote\":\"contents\",\"texteT1\":\"Message venu du serveur par SSE.\"}"
+### 4. Remplacement local du seul composant t1 (bouton #maj-t1), le champ ayant le focus
+✓ Done
+"clic envoyé sans déplacer le focus"
+✓ Done
+"{\"texteT1\":\"Texte t1 remplacé seul à 08:57:45\",\"memeNoeudChamp\":true,\"valeurChamp\":\"Ada\",\"focusSurChamp\":true,\"memeHoteT1\":true,\"surfaceB_t1\":\"Message venu du serveur par SSE.\"}"
+### 5. Clic sur « Envoyer » (surface a) : action → POST /action → réponse du serveur par SSE
+✓ Done
+✓ Done
+"{\"texteT1\":\"Action « envoyer » nº 1 reçue du composant b1 (nom : Ada).\",\"valeurChamp\":\"\",\"memeNoeudChamp\":true,\"erreurAffichee\":\"Le nom est obligatoire.\",\"surfaceB_t1\":\"Message venu du serveur par SSE.\"}"
+✓ Screenshot saved to sorties/capture-2-apres-action.png
+### 6. Surface b (jeu B) : saisie puis clic sur son bouton
+✓ Done
+✓ Done
+✓ Done
+"{\"surfaceB_t1\":\"Action « envoyer » nº 2 reçue du composant b1 (nom : Grace).\",\"surfaceA_t1\":\"Action « envoyer » nº 1 reçue du composant b1 (nom : Ada).\"}"
+### 7. Composant inconnu (bouton #invalide) : enveloppe error
+✓ Done
+✓ Done
+"{\"derniereLigneJournal\":\"envoyé {\\\"version\\\":\\\"1.0\\\",\\\"error\\\":{\\\"code\\\":\\\"VALIDATION_FAILED\\\",\\\"surfaceId\\\":\\\"a\\\",\\\"path\\\":\\\"/components/0/component\\\",\\\"message\\\":\\\"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'.\\\"}}\",\"texteT1Inchange\":\"Action « envoyer » nº 1 reçue du composant b1 (nom : Ada).\"}"
+✓ Screenshot saved to sorties/capture-3-apres-erreur.png
+### 8. Erreurs de page et console
+[debug] [vite] connecting...
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[warning] Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+[debug] [vite] connected.
+"{\"hotesSurfaceB\":[\"a2ui-react-page-2\",\"a2ui-react-texte-2\",\"a2ui-react-champsaisie-2\",\"a2ui-react-bouton-2\"],\"hotesSurfaceA\":[\"a2ui-react-page\",\"a2ui-react-texte\",\"a2ui-react-champsaisie\",\"a2ui-react-bouton\"]}"

@@ -1,0 +1,260 @@
+# Même scénario que 09-navigateur.txt, mais contre le serveur de développement (vite, React en mode développement, StrictMode actif)
+agent-browser 0.28.0
+✓ Done
+✓ Essai étape 0 — planche DSFR, lot 1 (projet non officiel)
+  http://localhost:5183/
+✓ Done
+http://localhost:5183/
+✓ Done
+
+### 1. Planche : les 18 composants, les polices, les icônes, la grille (verif-planche.js ; « echecs » doit être vide)
+{
+  "colonnes": [
+    306,
+    306,
+    612
+  ],
+  "composants": [
+    {
+      "nom": "Page",
+      "ok": true,
+      "selecteur": "main.fr-container",
+      "valeurCalculee": "1248px"
+    },
+    {
+      "nom": "Titre",
+      "ok": true,
+      "selecteur": "h1.fr-h1",
+      "valeurCalculee": "700 40px"
+    },
+    {
+      "nom": "Texte",
+      "ok": true,
+      "selecteur": "p.fr-text--lead",
+      "valeurCalculee": "20px"
+    },
+    {
+      "nom": "Bouton",
+      "ok": true,
+      "selecteur": "button.fr-btn",
+      "valeurCalculee": "rgb(0, 0, 145)"
+    },
+    {
+      "nom": "Groupe de boutons",
+      "ok": true,
+      "selecteur": "ul.fr-btns-group.fr-btns-group--inline",
+      "valeurCalculee": 3
+    },
+    {
+      "nom": "Lien",
+      "ok": true,
+      "selecteur": "a.fr-link",
+      "valeurCalculee": "rgb(0, 0, 145)"
+    },
+    {
+      "nom": "Champ de saisie",
+      "ok": true,
+      "selecteur": ".fr-input-group input.fr-input",
+      "valeurCalculee": "rgb(58, 58, 58) 0px -2px 0px 0px inset"
+    },
+    {
+      "nom": "Liste déroulante",
+      "ok": true,
+      "selecteur": ".fr-select-group select.fr-select",
+      "valeurCalculee": "none"
+    },
+    {
+      "nom": "Case à cocher",
+      "ok": true,
+      "selecteur": ".fr-checkbox-group input[type=checkbox]",
+      "valeurCalculee": "0"
+    },
+    {
+      "nom": "Bouton radio",
+      "ok": true,
+      "selecteur": ".fr-radio-group input[type=radio]",
+      "valeurCalculee": "0"
+    },
+    {
+      "nom": "Tableau",
+      "ok": true,
+      "selecteur": ".fr-table table",
+      "valeurCalculee": "700"
+    },
+    {
+      "nom": "Badge",
+      "ok": true,
+      "selecteur": ".fr-badge.fr-badge--success",
+      "valeurCalculee": "uppercase"
+    },
+    {
+      "nom": "Tag",
+      "ok": true,
+      "selecteur": ".fr-tag",
+      "valeurCalculee": "16px"
+    },
+    {
+      "nom": "Alerte",
+      "ok": true,
+      "selecteur": ".fr-alert.fr-alert--error",
+      "valeurCalculee": "rgb(255, 255, 255)"
+    },
+    {
+      "nom": "Onglet",
+      "ok": true,
+      "selecteur": ".fr-tabs .fr-tabs__tab[aria-selected=true]",
+      "valeurCalculee": "rgb(255, 255, 255)"
+    },
+    {
+      "nom": "Carte",
+      "ok": true,
+      "selecteur": ".fr-card .fr-card__title",
+      "valeurCalculee": "700"
+    },
+    {
+      "nom": "Fil d'Ariane",
+      "ok": true,
+      "selecteur": "nav.fr-breadcrumb .fr-breadcrumb__link[aria-current=page]",
+      "valeurCalculee": "12px"
+    },
+    {
+      "nom": "Pagination",
+      "ok": true,
+      "selecteur": "nav.fr-pagination .fr-pagination__link[aria-current=true]",
+      "valeurCalculee": "rgb(0, 0, 145)"
+    }
+  ],
+  "dsfrJs": {
+    "demarre": "true",
+    "theme": "light",
+    "version": "1.14.2"
+  },
+  "echecs": [],
+  "fenetre": "1440x900",
+  "fichiersPolices": [
+    "/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Bold.woff2 (300 octets transférés)",
+    "/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Regular.woff2 (300 octets transférés)",
+    "/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Spectral-Regular.woff2 (300 octets transférés)",
+    "/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Medium.woff2 (300 octets transférés)"
+  ],
+  "icone": {
+    "largeur": "24px",
+    "masque": "url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0",
+    "statut": 200,
+    "type": "image/svg+xml"
+  },
+  "largeurConteneur": 1248,
+  "policeDuCorps": "Marianne, arial, sans-serif",
+  "policeTexteAlt": "Spectral, georgia, serif",
+  "policesChargees": [
+    "Marianne 400 normal : loaded",
+    "Marianne 500 normal : loaded",
+    "Marianne 700 normal : loaded",
+    "Spectral 400 normal : loaded"
+  ],
+  "policesDeclareesNonChargees": 6,
+  "sections": 18,
+  "url": "http://localhost:5183/"
+}
+✓ Screenshot saved to <dépôt>/essais/etape-0/dsfr/sorties/planche-1440.png
+
+### 2. Question 4 — groupe A (onglets non contrôlés, bascule par le JS du DSFR). État au premier rendu
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A1\"],\"panneauxVisibles\":[\"Contenu A1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 2a. Clic sur A2 (présent dès le premier rendu) : A2 doit être sélectionné et son contenu visible
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A2\"],\"panneauxVisibles\":[\"Contenu A2\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 2b. Ajout d'un onglet APRÈS le premier rendu (clic sur « Ajouter un onglet au groupe A »)
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\",\"A3\"],\"selectionne\":[\"A2\"],\"panneauxVisibles\":[\"Contenu A2\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"racinePriseEnCharge\":true}"
+
+### 2c. Clic sur le nouvel onglet A3 : il doit être sélectionné et son contenu visible
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\",\"A3\"],\"selectionne\":[\"A3\"],\"panneauxVisibles\":[\"Contenu A3\"],\"ongletsPrisEnChargeParLeJsDsfr\":3,\"racinePriseEnCharge\":true}"
+
+### 2d. Retrait de l'onglet A3 alors qu'il est sélectionné : que reste-t-il de sélectionné et de visible ?
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A1\"],\"panneauxVisibles\":[\"Contenu A1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 2e. Clic sur A1 après ce retrait
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-a\",\"present\":true,\"onglets\":[\"A1\",\"A2\"],\"selectionne\":[\"A1\"],\"panneauxVisibles\":[\"Contenu A1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 3. Groupe B et accordéon MONTÉS après le premier rendu
+"{\"groupe\":\"groupe-b\",\"present\":false}"
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":true,\"onglets\":[\"B1\",\"B2\"],\"selectionne\":[\"B1\"],\"panneauxVisibles\":[\"Contenu B1\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 3a. Clic sur B2
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":true,\"onglets\":[\"B1\",\"B2\"],\"selectionne\":[\"B2\"],\"panneauxVisibles\":[\"Contenu B2\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 3b. Accordéon monté après coup : avant puis après un clic sur son bouton
+"{\"ariaExpanded\":\"false\",\"repliOuvert\":false,\"hauteurContenu\":0,\"prisEnChargeParLeJsDsfr\":true}"
+✓ Done
+✓ Done
+"{\"ariaExpanded\":\"true\",\"repliOuvert\":true,\"hauteurContenu\":88,\"prisEnChargeParLeJsDsfr\":true}"
+✓ Screenshot saved to <dépôt>/essais/etape-0/dsfr/sorties/dynamique-1440.png
+
+### 3c. Démontage du groupe B et de l'accordéon, puis remontage et nouveau clic sur B2
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":false}"
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+"{\"groupe\":\"groupe-b\",\"present\":true,\"onglets\":[\"B1\",\"B2\"],\"selectionne\":[\"B2\"],\"panneauxVisibles\":[\"Contenu B2\"],\"ongletsPrisEnChargeParLeJsDsfr\":2,\"racinePriseEnCharge\":true}"
+
+### 4. Groupe C (onglets contrôlés, bascule par React) : ajout de C3 puis clic sur C3
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+"{\"selectionne\":[\"C3\"],\"contenu\":\"Contenu de c3\"}"
+
+### 5. Autres interactions de la planche
+- Pagination : clic sur la page 4 (getPageLinkProps → onClick → état React → defaultPage)
+✓ Done
+✓ Done
+"{\"etatReact\":\"Page courante (état React) : 4\",\"pageMarqueeCourante\":\"4\"}"
+- Alerte refermable : nombre d'alertes avant et après un clic sur la croix
+5
+✓ Done
+✓ Done
+4
+- Case à cocher : clic sur le libellé « téléphone » (nativeInputProps.onChange → état React)
+✓ Done
+✓ Done
+"[\"courriel=true\",\"téléphone=true\",\"courrier=false\"]"
+- Liste déroulante (SelectNext) : choix de « Occitanie »
+✓ Done
+✓ Done
+"occ"
+- Tag supprimable : nombre de tags avant et après un clic (en mode « react », le JS du DSFR ne retire PAS le tag : il émet dsfr.dismiss et un avertissement)
+8
+✓ Done
+✓ Done
+8
+
+### 6. Console du navigateur depuis le rechargement (messages)
+[debug] [vite] connecting...
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] %cdsfr : version 1.14.2  font-family:Marianne;line-height: 1.5;color:#00ed70
+[log] %cdsfr : mode set to react  font-family:Marianne;line-height: 1.5;color:#00ed70
+[debug] [vite] connected.
+[warning] %cdsfr : TagDismissible #fr-tag-_r_19_ -  a TagDismissible has just been dismissed and should be removed from the dom. In react mode, the api doesn't handle dom modification. An event dsfr.dismiss is dispatched by the element to trigger the removal  font-family:Marianne;line-height: 1.5;color:#fa5c00
+
+### 7. Erreurs de page depuis le rechargement (rien en dessous = aucune)
+
+### 8. Requêtes en échec (statut >= 400) parmi les ressources chargées
+"[]"
+"/@vite/client 200 224035 octets\n/node_modules/@codegouvfr/react-dsfr/main.css 200 518965 octets\n/src/main.tsx 200 2238 octets\n/@react-refresh 200 118969 octets\n/node_modules/.vite/deps/react.js?v=bb6675a2 200 755 octets\n/node_modules/.vite/deps/react-dom_client.js?v=f29ad931 200 3131870 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_spa.js?v=d1638a46 200 39742 octets\n/src/Planche.tsx 200 62110 octets\n/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=bb6675a2 200 35641 octets\n/node_modules/vite/dist/client/env.mjs 200 3390 octets\n/node_modules/.vite/deps/react-KD50BIoF.js?v=d93993c6 200 136361 octets\n/node_modules/.vite/deps/react-dom-C6ZTrTOY.js?v=d93993c6 200 50844 octets\n/node_modules/.vite/deps/fr-ZN2jj5Rr.js?v=d93993c6 200 499106 octets\n/node_modules/.vite/deps/useConstCallback-DtndjkBF.js?v=d93993c6 200 1690 octets\n/node_modules/.vite/deps/link-BZm5DRdq.js?v=d93993c6 200 9000 octets\n/node_modules/.vite/deps/i18n-C--FQRo0.js?v=d93993c6 200 7158 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr.js?v=385967a4 200 690 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Button.js?v=059f9e6f 200 12718 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_ButtonsGroup.js?v=b0397825 200 8747 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Input.js?v=3fbde2b2 200 15705 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Select.js?v=4fb4e7cb 200 11235 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_SelectNext.js?v=690682c4 200 18396 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Checkbox.js?v=013a083e 200 2006 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_RadioButtons.js?v=03a31aa2 200 2070 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Table.js?v=ec879a2a 200 8015 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Badge.js?v=5c73f915 200 5815 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Tag.js?v=0cd139e2 200 14797 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_TagsGroup.js?v=e388136c 200 5564 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Alert.js?v=20552955 200 14353 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Tabs.js?v=5612a2b0 200 21984 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Card.js?v=bf91f198 200 16492 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Breadcrumb.js?v=5ea97ef6 200 11388 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Pagination.js?v=cef30f13 200 21929 octets\n/src/Dynamique.tsx 200 14381 octets\n/node_modules/.vite/deps/symToStr-BK-KES8z.js?v=d93993c6 200 793 octets\n/node_modules/.vite/deps/useAnalyticsId-SYT4sKcQ.js?v=d93993c6 200 1880 octets\n/node_modules/.vite/deps/Fieldset-GjoWwBjT.js?v=d93993c6 200 17155 octets\n/node_modules/.vite/deps/@codegouvfr_react-dsfr_Accordion.js?v=c657590e 200 9472 octets\n/node_modules/.vite/deps/dsfr.module-D0WoPqIk.js?v=d93993c6 200 558982 octets\n/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Bold.woff2 200 0 octets\n/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Regular.woff2 200 0 octets\n/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Spectral-Regular.woff2 200 0 octets\n/node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Medium.woff2 200 0 octets"

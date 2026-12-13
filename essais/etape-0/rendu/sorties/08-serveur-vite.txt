@@ -1,0 +1,6 @@
+
+  VITE v8.4.2  ready in 134 ms
+
+  ➜  Local:   http://localhost:5181/
+  ➜  Network: use --host to expose
+8:57:27 AM [vite] (client) [console.warn] Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.

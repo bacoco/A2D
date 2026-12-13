@@ -1,0 +1,188 @@
+catalogue de base   : https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json (18 composants)
+catalogue sur mesure: https://a2dsfr.example/catalogues/essai/catalog.json (Page, Section, Titre, Bouton)
+  instructions lues  : "Une Page contient des Sections. Une Section contient des Titres et des Boutons."
+  Section.allowedParents / allowedChildren : [ 'Page' ] [ 'Titre', 'Bouton' ]
+
+### 01 valide (base)
+  A validatePayload          : OK (accepté)
+  A→fil (mapError…)          : —
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : OK (accepté)
+
+### 02 composant inconnu
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/component :: Unknown component type 'Carrousel' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.
+      details = [{"path":"/component","code":"invalid_value","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/component}
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/component}
+
+### 03 propriété inconnue
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/couleur :: Validation failed for component 'Text' (root): root: Unrecognized key(s) in object: 'couleur'
+      details = [{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/couleur}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/0/couleur, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/couleur}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/couleur","message":"Validation failed for component 'Text' (root): root: Unrecognized key(s) in object: 'couleur'"}}
+
+### 04 valeur hors énumération
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/variant :: Validation failed for component 'Text' (root): variant: Invalid enum value. Expected caption | body, received 'geant'
+      details = [{"path":"/variant","code":"invalid_value","message":"Invalid enum value. Expected 'caption' | 'body', received 'geant'","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/variant}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/0/variant, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/variant}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/variant","message":"Validation failed for component 'Text' (root): variant: Invalid enum value. Expected caption | body, received 'geant'"}…
+
+### 05 propriété obligatoire absente
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/text :: Validation failed for component 'Text' (root): text: Expected string, received undefined; text: Expected object, received undefined; text: Expected object, received undefined
+      details = [{"path":"/text","code":"invalid_value","message":"Invalid input","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/text}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/0/text, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/text}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/text","message":"Validation failed for component 'Text' (root): text: Expected string, received undefined; text: Expected object, received …
+
+### 06 mauvais type (text: 42)
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/text :: Validation failed for component 'Text' (root): text: Expected string, received number; text: Expected object, received number; text: Expected object, received number
+      details = [{"path":"/text","code":"invalid_value","message":"Invalid input","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/text}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/0/text, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/text}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/text","message":"Validation failed for component 'Text' (root): text: Expected string, received number; text: Expected object, received num…
+
+### 07 enfant inexistant
+  A validatePayload          : A2uiIntegrityError code=INTEGRITY_ERROR chemin=— :: Component 'root' references non-existent component 'fantome' in field 'children[1]' (Dangling reference 'fantome' in component 'root')
+  A→fil (mapError…)          : error{code=INTEGRITY_ERROR, path=—}
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : error{code=INTEGRITY_ERROR, path=—}
+
+### 08 pas de racine « root »
+  A validatePayload          : A2uiIntegrityError code=INTEGRITY_ERROR chemin=— :: Missing root component: No component has id='root'
+  A→fil (mapError…)          : error{code=INTEGRITY_ERROR, path=—}
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : error{code=INTEGRITY_ERROR, path=—}
+
+### 09 composant orphelin
+  A validatePayload          : A2uiIntegrityError code=INTEGRITY_ERROR chemin=— :: Component 'seul' is not reachable from 'root' (Orphaned component 'seul' is not reachable from root)
+  A→fil (mapError…)          : error{code=INTEGRITY_ERROR, path=—}
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : error{code=INTEGRITY_ERROR, path=—}
+
+### 10 id en double dans un message
+  A validatePayload          : A2uiIntegrityError code=INTEGRITY_ERROR chemin=/components/2/id :: Duplicate component ID: 'a'
+      details = ["a"]
+  A→fil (mapError…)          : error{code=INTEGRITY_ERROR, path=/components/2/id}
+  B processMessagesWithErrors: error{code=INTEGRITY_ERROR, path=/components/2/id, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=INTEGRITY_ERROR, path=/components/2/id}
+    message error complet   : {"version":"1.0","error":{"code":"INTEGRITY_ERROR","surfaceId":"s","path":"/components/2/id","message":"Duplicate component ID: 'a'"}}
+
+### 11 cycle (a contient a)
+  A validatePayload          : A2uiRecursionError code=RECURSION_ERROR chemin=— :: Circular reference detected: Component 'a' references itself in field 'children[0]' (Self-reference detected)
+  A→fil (mapError…)          : error{code=RECURSION_LIMIT_EXCEEDED, path=—}
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : error{code=RECURSION_LIMIT_EXCEEDED, path=—}
+
+### 12 id avec tiret (mon-titre)
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/1/id :: Component id 'mon-titre' must be a valid UAX #31 identifier
+      details = [{"path":"/id","code":"invalid_value","message":"Component id 'mon-titre' must be a valid UAX #31 identifier","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/1/id}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/1/id, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/1/id}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/1/id","message":"Component id 'mon-titre' must be a valid UAX #31 identifier"}}
+
+### 13 catalogue inconnu
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=— :: Catalog not found: https://exemple.invalid/inconnu.json
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/}
+  B processMessagesWithErrors: error{code=CATALOG_NOT_FOUND, path=—, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=CATALOG_NOT_FOUND, path=—}
+    message error complet   : {"version":"1.0","error":{"code":"CATALOG_NOT_FOUND","surfaceId":"s","message":"Catalog not found: https://exemple.invalid/inconnu.json"}}
+
+### 14 version absente
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=— :: Message 0 states no version, which 1.0 messages require.
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/}
+    message error complet   : {"version":"v0.9","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/","message":"[VersionAdapterFactory] Message payload is missing a valid 'version' string."}}
+
+### 15 version « v0.9 » sur catalogue 1.0
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=— :: Message 0 states version 'v0.9', but the catalogs target 1.0, whose messages state '1.0'.
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/}
+    message error complet   : {"version":"v0.9","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/","message":"Surface 's' catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json' specification version (1.0) does not match message p…
+
+### 16 message inconnu
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=— :: Validation failed: unknown message type in envelope. Present keys: [version, creerSurface]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/, surfaceId=""}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"","path":"/","message":"Invalid 1.0 message: message must contain exactly one update action: agentFunctionResponse, callRendererFunction, createSurface, deleteSurfa…
+
+### 17 liaison de données vers un chemin absent
+  A validatePayload          : OK (accepté)
+  A→fil (mapError…)          : —
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : OK (accepté)
+
+### 18 Button sans action
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/action :: Validation failed for component 'Button' (root): action: Expected object, received undefined; action: Expected object, received undefined; action: Expected object, received undefined; action: Expected object, received undefined
+      details = [{"path":"/action","code":"invalid_value","message":"Invalid input","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/action}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/0/action, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/action}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/action","message":"Validation failed for component 'Button' (root): action: Expected object, received undefined; action: Expected object, r…
+
+### 20 valide (sur mesure)
+  A validatePayload          : OK (accepté)
+  A→fil (mapError…)          : —
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : OK (accepté)
+
+### 21 parent non permis (Section à la racine)
+  A validatePayload          : A2uiValidationError code=UNALLOWED_PARENT chemin=/components/0 :: Component 'root' (Section) cannot be placed under parent 'Surface' (Surface). Allowed parents: ["Page"].
+      details = [{"path":"/components/0","code":"UNALLOWED_PARENT","message":"Component 'root' (Section) cannot be placed under parent 'Surface' (Surface). Allowed parents: [\"Page\"].","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=UNALLOWED_PARENT, path=/components/0}
+  B processMessagesWithErrors: error{code=UNALLOWED_PARENT, path=/components/0, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=UNALLOWED_PARENT, path=/components/0}
+    message error complet   : {"version":"1.0","error":{"code":"UNALLOWED_PARENT","surfaceId":"s","path":"/components/0","message":"Component 'root' (Section) cannot be placed under parent 'Surface' (Surface). Allowed parents: [\"Page\"]."}}
+
+### 22 enfant non permis (Titre dans Page)
+  A validatePayload          : A2uiValidationError code=UNALLOWED_CHILD chemin=/components/0/children/0 :: Container 'root' (Page) cannot contain child 't' (Titre). Allowed children: ["Section"].
+      details = [{"path":"/components/0/children/0","code":"UNALLOWED_CHILD","message":"Container 'root' (Page) cannot contain child 't' (Titre). Allowed children: [\"Section\"].","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=UNALLOWED_CHILD, path=/components/0/children/0}
+  B processMessagesWithErrors: error{code=UNALLOWED_CHILD, path=/components/0/children/0, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=UNALLOWED_CHILD, path=/components/0/children/0}
+    message error complet   : {"version":"1.0","error":{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/0/children/0","message":"Container 'root' (Page) cannot contain child 't' (Titre). Allowed children: [\"Section\"]."}}
+
+### 23 hors énumération (niveau: 7)
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/2/niveau :: Validation failed for component 'Titre' (t): niveau: Invalid literal value, expected 1; niveau: Invalid literal value, expected 2; niveau: Invalid literal value, expected 3
+      details = [{"path":"/niveau","code":"invalid_value","message":"Invalid input","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/2/niveau}
+  B processMessagesWithErrors: error{code=VALIDATION_FAILED, path=/components/2/niveau, surfaceId="s"}
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/2/niveau}
+    message error complet   : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/2/niveau","message":"Validation failed for component 'Titre' (t): niveau: Invalid literal value, expected 1; niveau: Invalid literal value, e…
+
+### 24 composant du catalogue de base dans le sur-mesure
+  A validatePayload          : A2uiValidationError code=VALIDATION_ERROR chemin=/components/0/component :: Unknown component type 'Text' not found in catalog 'https://a2dsfr.example/catalogues/essai/catalog.json'.
+      details = [{"path":"/component","code":"invalid_value","message":"Unknown component type 'Text' not found in catalog 'https://a2dsfr.example/catalogues/essai/catalog.json'.","surfaceId":"s"}]
+  A→fil (mapError…)          : error{code=VALIDATION_FAILED, path=/components/0/component}
+  B processMessagesWithErrors: OK (accepté)
+  B' idem, STRICT_VALIDATION : error{code=VALIDATION_FAILED, path=/components/0/component}
+
+### 30 JSON mal formé (texte brut)
+  JSON.parse       : SyntaxError Expected double-quoted property name in JSON at position 20 (line 1 column 21)
+  DirectJsonParser : ParseError code=PARSE_ERROR The direct JSON block is not JSON: Invalid JSON at 19: unexpected end of the JSON text
+
+### 31 Un catalogue lui-même fautif : Catalog.fromJson, puis JSON Schema officiel catalog_definition.json (Ajv 2020-12)
+  catalogue sur mesure tel quel → schéma : VALIDE
+  catalogue de base v1.0        → schéma : VALIDE
+  sans catalogId
+      fromJson + validatePayload : ACCEPTÉ (id=https://a2dsfr.example/catalogues/essai/catalog.json)
+      schéma : REFUSÉ / must have required property 'catalogId' {"missingProperty":"catalogId"}
+  clé inconnue au premier niveau
+      fromJson + validatePayload : ACCEPTÉ (id=https://a2dsfr.example/catalogues/essai/catalog.json)
+      schéma : REFUSÉ / must NOT have additional properties {"additionalProperty":"nimportequoi"}
+  $ref vers un type inexistant
+      fromJson + validatePayload : ACCEPTÉ (id=https://a2dsfr.example/catalogues/essai/catalog.json)
+      schéma : VALIDE
+  allowedChildren nomme un composant inexistant
+      fromJson + validatePayload : A2uiValidationError code=UNALLOWED_CHILD :: Container 'root' (Page) cannot contain child 's1' (Section). Allowed children: ["Fantome"].
+      schéma : VALIDE

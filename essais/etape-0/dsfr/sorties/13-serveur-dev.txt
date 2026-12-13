@@ -1,0 +1,6 @@
+
+  VITE v8.4.2  ready in 95 ms
+
+  ➜  Local:   http://localhost:5183/
+  ➜  Network: use --host to expose
+8:55:20 AM [vite] (client) [console.warn] dsfr : TagDismissible #fr-tag-_r_19_ -  a TagDismissible has just been dismissed and should be removed from the dom. In react mode, the api doesn't handle dom modification. An event dsfr.dismiss is dispatched by the element to trigger the removal 

@@ -1,0 +1,8 @@
+HTTP/2 405 
+server: nginx
+date: Sun, 13 Dec 2026 07:54:44 GMT
+content-type: application/json
+content-length: 31
+allow: POST
+x-request-id: 5d1e54d187324519a639eea423b55a89
+

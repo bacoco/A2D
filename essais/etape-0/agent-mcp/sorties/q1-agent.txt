@@ -1,0 +1,280 @@
+
+===== Exports du paquet =====
+A2UI_CLIENT_CAPABILITIES_KEY, A2UI_RENDERER_CAPABILITIES_KEY, A2uiCatalogError, A2uiCompilationError, A2uiCompilationParseError, A2uiCompilationValidationError, A2uiDataError, A2uiError, A2uiExpressionError, A2uiGenerator, A2uiIntegrityError, A2uiRecursionError, A2uiRequestProcessor, A2uiRpcError, A2uiStateError, A2uiValidationError, AgentFunction, Catalog, CatalogConfig, ComponentPruningTransformer, DEFAULT_EXPRESS_PROGRESSIVE_KEYS, DEFAULT_RENDERER_CALL_TIMEOUT_MS, DirectJsonDecompiler, DirectJsonFormat, DirectJsonFormatFactory, DirectJsonParser, DirectJsonPromptGenerator, DirectJsonResponseStream, ExpressCompiler, ExpressCompilerError, ExpressDecompiler, ExpressDuplicateParamError, ExpressDuplicatePropertyError, ExpressForbiddenDatabindingError, ExpressFormat, ExpressFormatFactory, ExpressIdCollisionError, ExpressInvalidParamError, ExpressMissingRequiredPropertyError, ExpressParseError, ExpressParser, ExpressPromptGenerator, ExpressResponseStream, ExpressSyntaxError, ExpressUndefinedChildError, ExpressUndefinedRootError, ExpressUnknownCatalogError, ExpressUnknownComponentError, ExpressUnknownFunctionError, ExpressUnknownPropertyError, ExpressValidationError, FileSystemCatalogProvider, FunctionPruningTransformer, InMemoryCatalogProvider, ParseError, Parser, PromptGenerator, RendererFunctionCalls, RendererState, RendererToAgentMessageProcessor, RpcErrorCode, Skill, SkillGenerator, SkillSet, StreamedAnswer, agentCallableFunctions, isAgentFunction, readRendererCapabilities, resolveCatalogs, validatePayload
+
+===== Chargement du catalogue de base v1.0 =====
+id = https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json | protocolVersion = 1.0 | composants = 18 | fonctions = 14
+
+===== Capacités du moteur de rendu (métadonnée de transport) =====
+{"1.0":{"supportedCatalogIds":["https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"]}}
+
+===== Consignes générées — format Express (défaut du paquet) =====
+longueur : 20489 caractères → sorties/q1-consignes-express.txt
+# A2UI Express DSL Output Contract
+
+When your response includes a user interface, output it using A2UI Express. You may include conversational text around A2UI Express blocks, or reply in plain text when no user interface is needed.
+
+IMPORTANT: You MUST always surround the entire A2UI Express block with the literal sentinel tags `<a2ui>` and `</a2ui>` (always include both the opening and closing tags; do NOT wrap the tags in backticks or replace the opening tag with a markdown code fence such as ```a2ui).
+
+The host compiler will compile your A2UI Express output into the correct JSON envelopes automatically.
+
+## Grammar Rules
+
+1. Component constructors can be assigned to variables or nested inline inside parent component arguments:
+   header = ComponentA(prop1="val1")
+   root = ComponentB([header, ComponentC("Click", action=Event("submit"))])
+
+   Keyword arguments (`param=value`) and positional arguments with `_` placeholders are supported. Use `_` (or keyword arguments on component/function calls) to skip optional positional arguments; never pass `null` as a placeholder.
+
+   Variable names MUST start with a letter or underscore, and only contain letters, digits, and underscores.
+
+2. The interface tree must have a single entry point assigned to the reserved variable 'root'.
+
+3. Primitives:
+   - Strings: Quoted with `"` or `"""`. Support for `\n`, `\t`, `\\`, and `\"` escapes.
+     Raw Strings: Prefaced by `r` (e.g., `r"..."` or `r"""..."""`), with no escape processing.
+     Fo 
+[…]
+
+===== Consignes générées — format JSON direct =====
+longueur : 44175 caractères → sorties/q1-consignes-json-direct.txt
+
+The generated response MUST follow these rules:
+- The response can contain one or more A2UI JSON blocks.
+- Each A2UI JSON block MUST be wrapped in literal `<a2ui-json>` and `</a2ui-json>` tags (always include both the opening and closing tags; do NOT wrap the tags in backticks or replace the opening tag with a markdown code fence such as ```json).
+- Between or around these blocks, you can provide conversational text.
+- The JSON part MUST be a JSON array of A2UI messages, each following the provided A2UI JSON SCHEMA.
+- Top-Down Component Ordering: Within the `components` list of a message:
+    - The 'root' component MUST be the FIRST element.
+    - Parent components MUST appear before their child components.
+    This specific ordering allows the streaming parser to yield and render the UI incrementally as it arrives.
+- Component IDs MUST be identifiers made of letters, digits and underscores, not starting with a digit (UAX #31): `price_label` or `priceLabel` are valid, `price-label` and `1st_item` are NOT.
+
+
+---BEGIN A2UI JSON SCHEMA---
+
+### Agent to Renderer Schema:
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://a2ui.org/specification/v1_0/agent_to_renderer.json","title":"A2UI Message Schema","description":"Describes a JSON payload for an A2UI message, which is used to dynamically construct and update user interfaces.","type":"object","oneOf":[{"$ref":"#/$defs/CreateSurfaceMessage"},{"$ref":"#/$defs/UpdateComponentsMessage"},{"$ref":"#/$defs/UpdateD 
+[…]
+
+===== Analyse d’une réponse SIMULÉE en JSON direct (écrite à la main, pas un modèle) =====
+[json direct] OK [
+ {
+  "type": "text",
+  "text": "Voici l’écran."
+ },
+ {
+  "type": "a2ui",
+  "a2ui": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "s1",
+     "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+    }
+   },
+   {
+    "version": "1.0",
+    "updateComponents": {
+     "surfaceId": "s1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "titre",
+        "bouton"
+       ]
+      },
+      {
+       "id": "titre",
+       "component": "Text",
+       "text": "Bonjour"
+      },
+      {
+       "id": "bouton",
+       "component": "Button",
+       "child": "libelle",
+       "action": {
+        "event": {
+         "name": "valider"
+        }
+       }
+      },
+      {
+       "id": "libelle",
+       "component": "Text",
+       "text": "Valider"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "type": "text",
+  "text": "Fin."
+ }
+]
+[json direct, composant inconnu] ERREUR A2uiValidationError: Unknown component type 'Carrousel' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.
+  code = "VALIDATION_ERROR"
+  details = [{"path":"/component","code":"invalid_value","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'.","surfaceId":"s1"}]
+[json direct, JSON mal formé] ERREUR ParseError: The direct JSON block is not JSON: Invalid JSON at 19: unexpected end of the JSON text
+  code = "PARSE_ERROR"
+
+===== validatePayload(catalogues, messages) — sans modèle, sans état =====
+[valide] OK undefined
+
+===== A2UI Express : compilation d’un texte SIMULÉ (écrit à la main d’après les consignes) =====
+[express, parseResponse] OK [
+ {
+  "type": "text",
+  "text": "Voici l’écran."
+ },
+ {
+  "type": "a2ui",
+  "a2ui": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "s2",
+     "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "titre",
+        "champ",
+        "bouton"
+       ]
+      },
+      {
+       "id": "titre",
+       "component": "Text",
+       "text": "Bonjour"
+      },
+      {
+       "id": "champ",
+       "component": "TextField",
+       "label": "Nom",
+       "value": {
+        "@path": "/form/nom"
+       },
+       "placeholder": "Votre nom",
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/form/nom"
+           }
+          }
+         },
+         "message": "Le nom est obligatoire."
+        }
+       ]
+      },
+      {
+       "id": "bouton",
+       "component": "Button",
+       "child": "bouton_child",
+       "variant": "primary",
+       "action": {
+        "event": {
+         "name": "valider",
+         "context": {
+          "nom": {
+           "@path": "/form/nom"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "bouton_child",
+       "component": "Text",
+       "text": "Valider"
+      }
+     ],
+     "dataModel": {
+      "form": {
+       "nom": "Ada"
+      }
+     }
+    }
+   }
+  ]
+ }
+]
+[express, ExpressCompiler.compile (sans balises)] OK [
+ {
+  "version": "1.0",
+  "createSurface": {
+   "surfaceId": "s3",
+   "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+   "components": [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "t"
+     ]
+    },
+    {
+     "id": "t",
+     "component": "Text",
+     "text": "Bonjour"
+    }
+   ]
+  }
+ }
+]
+[express, composant inconnu] ERREUR A2uiCompilationValidationError: Component 'Carrousel' is not defined in the catalog. - Help: Please correct the syntax error in your Express DSL.
+  code = "COMPILATION_ERROR"
+  detail = "Component 'Carrousel' is not defined in the catalog."
+  helpMessage = "Please correct the syntax error in your Express DSL."
+[express, propriété hors énumération] ERREUR A2uiCompilationValidationError: Value 'geant' is not a valid enum choice for property 'variant' of component 'Text'. Allowed values are: ['caption', 'body'] - Help: Please correct the syntax error in your Express DSL.
+  code = "COMPILATION_ERROR"
+  detail = "Value 'geant' is not a valid enum choice for property 'variant' of component 'Text'. Allowed values are: ['caption', 'body']"
+  helpMessage = "Please correct the syntax error in your Express DSL."
+[express, syntaxe fausse] ERREUR A2uiCompilationParseError: Failed to parse expression: Syntax error at line 1:15: mismatched input '<EOF>' expecting {'[', ']', '{', '_', 'null', RAW_TRIPLE_STRING, TRIPLE_STRING, RAW_STRING, STANDARD_STRING, PATH, CHECK, NUMBER, BOOLEAN, IDENTIFIER, SYSTEM_IDENTIFIER} (line 1) - Line 1, Col 15 - Help: Please correct the syntax error in your Express DSL.
+  code = "COMPILATION_ERROR"
+  detail = "Failed to parse expression: Syntax error at line 1:15: mismatched input '<EOF>' expecting {'[', ']', '{', '_', 'null', RAW_TRIPLE_STRING, TRIPLE_STRING, RAW_STRING, STANDARD_STRING, PATH, CHECK, NUMBER, BOOLEAN, IDENTIFIER, SYSTEM_IDENTIFIER} (line 1)"
+  line = 1
+  column = 15
+  helpMessage = "Please correct the syntax error in your Express DSL."
+
+===== État d’un canevas : un second tour modifie la surface du premier (réponses SIMULÉES) =====
+[tour 1] OK "1 bloc(s) A2UI"
+[tour 2 (update=true)] OK [
+ {
+  "type": "a2ui",
+  "a2ui": [
+   {
+    "version": "1.0",
+    "updateComponents": {
+     "surfaceId": "s2",
+     "components": [
+      {
+       "id": "titre",
+       "component": "Text",
+       "text": "Bonsoir"
+      }
+     ]
+    }
+   }
+  ]
+ }
+]
+surfaces tenues par l’état : [ 's2' ] | texte de « titre » : Bonsoir
+
+===== Skills (fichiers de consignes pour un agent) =====
+[SkillGenerator] OK [
+ "a2ui-core/SKILL.md : a2ui-core (5761 caractères)",
+ "a2ui-basic/SKILL.md : a2ui-basic (14975 caractères)"
+]
+
+===== Neutralité vis-à-vis des fournisseurs de modèles =====
+dépendances de @a2ui/agent : {"@a2ui/web_core":"^0.18.0","antlr4ng":"3.0.16"} | peerDependencies : {}

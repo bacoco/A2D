@@ -1,0 +1,48 @@
+# Licences : ce que livrent les paquets (niveau de preuve : « lu » dans les archives npm, téléchargées sans exécuter aucun script)
+# Pour refaire : dans un dossier vide,  npm pack @gouvfr/dsfr@1.15.4 --ignore-scripts && tar xzf gouvfr-dsfr-1.15.4.tgz   (idem 1.14.2)
+# Les passages ne sont pas recopiés en entier ici : numéro de ligne + début de la ligne, pour les retrouver dans l'archive.
+
+## Dates de publication (npm view … time)
+@gouvfr/dsfr 1.14.2 2025-09-17T16:41:03.387Z
+@gouvfr/dsfr 1.15.4 2026-10-12T18:20:55.970Z
+@codegouvfr/react-dsfr 1.36.2 2026-12-07T15:49:09.330Z
+
+## @gouvfr/dsfr 1.14.2
+package.json  license: "SEE LICENSE IN LICENSE.md"  scripts.preinstall: undefined
+LICENSE.md, 2 premières lignes (tronquées à 130 caractères) :
+   | Le contenu de ce dépôt est placé sous licence MIT License, à l'exception de la fonte Marianne. 
+   | Voir les [conditions générales d'utilisation](doc/legal/cgu.md)
+README.md, lignes qui parlent de licence et de Marianne (tronquées à 130 caractères) :
+   | 15:Le contenu de ce projet est placé sous licence MIT License, à l'exception de la fonte Marianne. Voir [LICENSE.md](https://github.c
+doc/legal/cgu.md, lignes qui parlent de typographie, de .gouv.fr ou de l'article 433-13 (numéro de ligne + 110 caractères) :
+   | 100:Chaque nouveau site des Entités Autorisées ou refonte de ces sites fera l’objet d’une procédure d’agréme
+Polices dans dist/fonts : 20 fichiers woff/woff2 ; fichier de licence propre aux polices dans dist/fonts : 0
+
+## @gouvfr/dsfr 1.15.4
+package.json  license: "etalab-2.0"  scripts.preinstall: "node scripts/preinstall.js"
+LICENSE.md, 2 premières lignes (tronquées à 130 caractères) :
+   | > Le code du DSFR est sous licence Etalab 2.0, mais son utilisation est encadrée par des [modalités d'utilisation](doc/legal/cgu
+   | 
+README.md, lignes qui parlent de licence et de Marianne (tronquées à 130 caractères) :
+   | 17:>Le code du DSFR est sous licence Etalab 2.0 (à l’exception d’éléments soumis à des conditions spécifiques, comme les fonte
+   | 23:>The DSFR code is licensed under the Etalab 2.0 licence (excluding assets subject to specific conditions, such as the Marianne fonts
+doc/legal/cgu.md, lignes qui parlent de typographie, de .gouv.fr ou de l'article 433-13 (numéro de ligne + 110 caractères) :
+   | 44:- [7] Il a vocation à être utilisé dans le cadre de la conception et de l’exploitation des sites Internet en [
+   | 45:- [8] Toute utilisation du DSFR en dehors de son cadre institutionnel est susceptible de créer une confusion avec 
+   | 47:- [10] Pour les Opérateurs de l’État, l’utilisation du DSFR doit s’inscrire (i) dans le cadre de leur missi
+   | 60:- [14] L’utilisation des Ressources a pour seule destination la conception, le développement et la mise à dispo
+   | 74:- [20] L’Utilisateur s'engage à ne pas porter atteinte, directement ou indirectement, aux droits de propriété 
+   | 93:- [33] Chaque nouveau site ou application mobile des Services de l’État, ou refonte de site ou d’application m
+Polices dans dist/fonts : 20 fichiers woff/woff2 ; fichier de licence propre aux polices dans dist/fonts : 0
+
+## @codegouvfr/react-dsfr 1.36.2 (installé dans node_modules)
+package.json license: MIT ; fichier LICENSE (MIT) à la racine ; copie du DSFR 1.14.2 dans dsfr/ SANS LICENSE.md ni doc/legal ; dsfr/fonts : 20 fichiers woff/woff2
+En-tête de dsfr/dsfr.module.js : DSFR v1.14.2 | SPDX-License-Identifier: MIT | License-Filename: LICENSE.md | restricted use (see terms and conditions) 
+
+## Polices versionnées dans ce dossier d'essai ? (git check-ignore : chaque chemin doit être ignoré)
+essais/etape-0/dsfr/.gitignore:1:node_modules/	node_modules/@codegouvfr/react-dsfr/dsfr/fonts/Marianne-Regular.woff2
+essais/etape-0/dsfr/.gitignore:2:dist/	dist/assets/x.woff2
+essais/etape-0/dsfr/.gitignore:4:public/dsfr/	public/dsfr/fonts/x.woff2
+
+$ git -C <dépôt> status --short --untracked-files=all -- essais/etape-0/dsfr | grep -ciE 'woff|/dsfr/fonts|node_modules|dist/'   (0 attendu)
+0

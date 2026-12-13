@@ -1,0 +1,33 @@
+== @modelcontextprotocol/server
+{
+  "version": "2.5.0",
+  "dist-tags": {
+    "latest": "2.5.0"
+  },
+  "time.modified": "2026-12-08T15:41:52.170Z",
+  "description": "Model Context Protocol implementation for TypeScript - Server package"
+}
+== @modelcontextprotocol/client
+{
+  "version": "2.5.0",
+  "dist-tags": {
+    "latest": "2.5.0"
+  },
+  "time.modified": "2026-12-08T15:40:50.881Z",
+  "description": "Model Context Protocol implementation for TypeScript - Client package"
+}
+== @modelcontextprotocol/core
+{
+  "version": "2.5.0",
+  "dist-tags": {
+    "latest": "2.5.0"
+  },
+  "time.modified": "2026-12-08T15:44:50.125Z",
+  "description": "Model Context Protocol for TypeScript — public Zod schemas (spec + OAuth/OpenID)"
+}
+{
+  "dist-tags": {
+    "latest": "1.32.2"
+  },
+  "time.modified": "2026-10-23T18:11:38.734Z"
+}

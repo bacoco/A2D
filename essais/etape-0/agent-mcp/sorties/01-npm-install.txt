@@ -1,0 +1,18 @@
+
+added 107 packages, and audited 108 packages in 3s
+
+38 packages are looking for funding
+  run `npm fund` for details
+
+3 high severity vulnerabilities
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+agent-mcp@1.0.0 ~/develop/A2DSFR/essais/etape-0/agent-mcp
++-- @a2ui/agent@0.4.0
++-- @a2ui/web_core@0.18.0
++-- @modelcontextprotocol/sdk@1.32.2
+`-- zod@3.25.76
+

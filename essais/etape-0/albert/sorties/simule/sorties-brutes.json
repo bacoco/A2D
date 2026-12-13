@@ -1,0 +1,1236 @@
+{
+  "avertissement": "ESSAI CONTRE UN MODÈLE SIMULÉ (faux serveur local http://127.0.0.1:5184). CE N'EST PAS UN RÉSULTAT D'ALBERT.",
+  "date": "2026-12-13T07:54:45.001Z",
+  "adresse": "http://127.0.0.1:5184",
+  "sdk_openai": "7.74.0",
+  "essais": [
+    {
+      "modele": "simule-complet",
+      "essai": "simple",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Réponds par le seul mot : bonjour"
+          }
+        ]
+      },
+      "statut": 200,
+      "ms": 2,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "bonjour (réponse simulée)"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-complet",
+      "essai": "outil",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_simule1",
+                  "type": "function",
+                  "function": {
+                    "name": "creer_surface",
+                    "arguments": "{\"surfaceId\":\"accueil\",\"titre\":\"Accueil\",\"composants\":[{\"id\":\"titre\",\"type\":\"Texte\"},{\"id\":\"valider\",\"type\":\"Bouton\"}]}"
+                  }
+                }
+              ]
+            },
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-complet",
+      "essai": "retour_outil",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_simule1",
+                "type": "function",
+                "function": {
+                  "name": "creer_surface",
+                  "arguments": "{\"surfaceId\":\"accueil\",\"titre\":\"Accueil\",\"composants\":[{\"id\":\"titre\",\"type\":\"Texte\"},{\"id\":\"valider\",\"type\":\"Bouton\"}]}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_simule1",
+            "content": "{\"ok\":true,\"surfaceId\":\"accueil\"}"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "La surface est créée (réponse simulée)."
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-complet",
+      "essai": "json_schema",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Réponds uniquement par un objet JSON avec les clés surfaceId (chaîne), titre (chaîne) et composants (liste d’objets ayant id et type)."
+          },
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "surface",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                },
+                "titre": {
+                  "type": "string"
+                },
+                "composants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "surfaceId",
+                "titre",
+                "composants"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"surfaceId\":\"accueil\",\"titre\":\"Accueil\",\"composants\":[{\"id\":\"titre\",\"type\":\"Texte\"},{\"id\":\"valider\",\"type\":\"Bouton\"}]}"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-complet",
+      "essai": "json_object",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Réponds uniquement par un objet JSON avec les clés surfaceId (chaîne), titre (chaîne) et composants (liste d’objets ayant id et type)."
+          },
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"surfaceId\":\"accueil\",\"titre\":\"Accueil\",\"composants\":[{\"id\":\"titre\",\"type\":\"Texte\"},{\"id\":\"valider\",\"type\":\"Bouton\"}]}"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-complet",
+      "essai": "image",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "De quelle couleur est cette image ? Réponds par un seul mot, en français."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "statut": 200,
+      "ms": 2,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rouge (réponse simulée)"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-complet",
+      "essai": "outil_par_sdk",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-complet",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 200,
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-complet",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_simule1",
+                  "type": "function",
+                  "function": {
+                    "name": "creer_surface",
+                    "arguments": "{\"surfaceId\":\"accueil\",\"titre\":\"Accueil\",\"composants\":[{\"id\":\"titre\",\"type\":\"Texte\"},{\"id\":\"valider\",\"type\":\"Bouton\"}]}"
+                  }
+                }
+              ]
+            },
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "ms": 1
+    },
+    {
+      "modele": "simule-texte-seul",
+      "essai": "simple",
+      "verdict": "oui",
+      "requete": {
+        "model": "simule-texte-seul",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Réponds par le seul mot : bonjour"
+          }
+        ]
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-texte-seul",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "bonjour, je ne réponds qu’en texte (réponse simulée)"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-texte-seul",
+      "essai": "outil",
+      "verdict": "HTTP 200, critère non rempli",
+      "requete": {
+        "model": "simule-texte-seul",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-texte-seul",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "bonjour, je ne réponds qu’en texte (réponse simulée)"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-texte-seul",
+      "essai": "json_schema",
+      "verdict": "refusé (HTTP 400)",
+      "requete": {
+        "model": "simule-texte-seul",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Réponds uniquement par un objet JSON avec les clés surfaceId (chaîne), titre (chaîne) et composants (liste d’objets ayant id et type)."
+          },
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "surface",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                },
+                "titre": {
+                  "type": "string"
+                },
+                "composants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "surfaceId",
+                "titre",
+                "composants"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "statut": 400,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "json_schema non pris en charge (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-texte-seul",
+      "essai": "json_object",
+      "verdict": "HTTP 200, critère non rempli",
+      "requete": {
+        "model": "simule-texte-seul",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Réponds uniquement par un objet JSON avec les clés surfaceId (chaîne), titre (chaîne) et composants (liste d’objets ayant id et type)."
+          },
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "statut": 200,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-texte-seul",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "bonjour, je ne réponds qu’en texte (réponse simulée)"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      }
+    },
+    {
+      "modele": "simule-texte-seul",
+      "essai": "image",
+      "verdict": "refusé (HTTP 422)",
+      "requete": {
+        "model": "simule-texte-seul",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "De quelle couleur est cette image ? Réponds par un seul mot, en français."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "statut": 422,
+      "ms": 0,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "59",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "Image non prise en charge (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-texte-seul",
+      "essai": "outil_par_sdk",
+      "verdict": "HTTP 200, critère non rempli",
+      "requete": {
+        "model": "simule-texte-seul",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 200,
+      "reponse": {
+        "id": "chatcmpl-simule",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "simule-texte-seul",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "bonjour, je ne réponds qu’en texte (réponse simulée)"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "ms": 1
+    },
+    {
+      "modele": "simule-limite",
+      "essai": "simple",
+      "verdict": "refusé (HTTP 429)",
+      "requete": {
+        "model": "simule-limite",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Réponds par le seul mot : bonjour"
+          }
+        ]
+      },
+      "statut": 429,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "0",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "Limite de requêtes par minute dépassée (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-limite",
+      "essai": "outil",
+      "verdict": "refusé (HTTP 429)",
+      "requete": {
+        "model": "simule-limite",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 429,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "0",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "Limite de requêtes par minute dépassée (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-limite",
+      "essai": "json_schema",
+      "verdict": "refusé (HTTP 429)",
+      "requete": {
+        "model": "simule-limite",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Réponds uniquement par un objet JSON avec les clés surfaceId (chaîne), titre (chaîne) et composants (liste d’objets ayant id et type)."
+          },
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "surface",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                },
+                "titre": {
+                  "type": "string"
+                },
+                "composants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "surfaceId",
+                "titre",
+                "composants"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "statut": 429,
+      "ms": 1,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "0",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "Limite de requêtes par minute dépassée (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-limite",
+      "essai": "json_object",
+      "verdict": "refusé (HTTP 429)",
+      "requete": {
+        "model": "simule-limite",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Réponds uniquement par un objet JSON avec les clés surfaceId (chaîne), titre (chaîne) et composants (liste d’objets ayant id et type)."
+          },
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "statut": 429,
+      "ms": 0,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "0",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "Limite de requêtes par minute dépassée (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-limite",
+      "essai": "image",
+      "verdict": "refusé (HTTP 429)",
+      "requete": {
+        "model": "simule-limite",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "De quelle couleur est cette image ? Réponds par un seul mot, en français."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "statut": 429,
+      "ms": 0,
+      "entetes": {
+        "x-ratelimit-limit-requests": "60",
+        "x-ratelimit-remaining-requests": "0",
+        "x-ratelimit-reset-requests": "49s",
+        "x-request-id": "simule"
+      },
+      "reponse": {
+        "detail": "Limite de requêtes par minute dépassée (réponse simulée)."
+      }
+    },
+    {
+      "modele": "simule-limite",
+      "essai": "outil_par_sdk",
+      "verdict": "refusé (HTTP 429)",
+      "requete": {
+        "model": "simule-limite",
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Crée l'écran d'accueil : identifiant « accueil », titre « Accueil », deux composants (id « titre » de type « Texte », id « valider » de type « Bouton »)."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "creer_surface",
+              "description": "Crée un écran à partir de la liste de ses composants.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "surfaceId": {
+                    "type": "string"
+                  },
+                  "titre": {
+                    "type": "string"
+                  },
+                  "composants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "surfaceId",
+                  "titre",
+                  "composants"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "statut": 429,
+      "erreur": "Error: 429 {\"detail\":\"Limite de requêtes par minute dépassée (réponse simulée).\"}",
+      "ms": 1
+    }
+  ]
+}

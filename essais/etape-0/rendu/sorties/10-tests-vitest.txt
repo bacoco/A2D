@@ -1,0 +1,176 @@
+### 2026-12-13 09:00:13 — node v22.16.0, npm 10.9.2 — npx vitest run --reporter=verbose
+
+ RUN  v5.1.2 <dépôt>/essais/etape-0/rendu
+
+stderr | tests/q2-versions.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stderr | tests/q1-catalogue.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stderr | tests/q5-erreurs.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stderr | tests/q6-catalogues.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stdout | tests/q2-versions.test.tsx > Q2 — versions du protocole > web_core 0.18.0 déclare quatre versions
+SUPPORTED_PROTOCOL_VERSIONS : ["0.8","0.9","0.9.1","1.0"]
+
+stderr | tests/q4-mise-a-jour-ciblee.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stdout | tests/q2-versions.test.tsx > Q2 — versions du protocole > 1.0 : le champ `version` vaut exactement "1.0" ; absent, "v1.0" ou clé en trop → refus
+VERSION : {"absent":["VALIDATION_FAILED / [VersionAdapterFactory] Message payload is missing a valid 'version' string."],"v1_0":["VALIDATION_FAILED /version Invalid 1.0 message: version: Invalid literal value, expected \"1.0\""],"v2":["VALIDATION_FAILED / [VersionAdapterFactory] Unsupported protocol version '2.0'. Supported versions: 1.0, v0.8, v0.9, v0.9.1."],"cleEnTrop":["VALIDATION_FAILED /theme Invalid 1.0 message: createSurface: Unrecognized key(s) in object: 'theme'"],"sansCatalogue":[]}
+
+stdout | tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > une entrée de catalogue = un contrat {name, schema, allowedParents…} + deux rendus (render, view)
+CLÉS d’une implémentation : ["name","schema","allowedParents","allowedChildren","render","view"]
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > propriété invalide : les quatre canaux, et l’état reste intact
+EXCEPTION : {"code":"VALIDATION_ERROR","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]}
+ENVELOPPE ERREUR : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'"}}
+SURFACE.onError : {"code":"VALIDATION_FAILED","message":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number, root: Unrecognized key(s) in object: 'couleur'","surfaceId":"s","details":[{"path":"/texte","code":"invalid_value","message":"Invalid input","surfaceId":"s"},{"path":"/couleur","code":"invalid_value","message":"Unrecognized key(s) in object: 'couleur'","surfaceId":"s"}]}
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > composant inconnu : refusé SEULEMENT si la validation stricte est demandée
+INCONNU (strict) : {"version":"1.0","error":{"code":"VALIDATION_FAILED","surfaceId":"s","path":"/components/0/component","message":"Unknown component type 'Carrousel' not found in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'."}}
+
+stderr | tests/q3-injection-actions.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stdout | tests/q2-versions.test.tsx > Q2 — versions du protocole > v0.9 marche aussi avec le même moteur React, mais avec un AUTRE catalogue et une autre syntaxe
+V0.9 : {"v091":[],"arobasePath":["VALIDATION_FAILED /components/0/texte Validation failed for component 'Texte' (t): texte: Expected string, received object; texte.path: Expected string, received undefined; texte: Unrecognized key(s) in object: '@path'; texte.call: Expected string, received undefined"],"enfantInterdit":["VALIDATION_FAILED /components/0/enfants/1 Container 'root' (Page) cannot contain child 'p2' (Page). Allowed children: [\"Texte\"]."],"message10":[]}
+
+stdout | tests/q2-versions.test.tsx > Q2 — versions du protocole > ce que le moteur annonce à l’agent : getRendererCapabilities
+CAPACITÉS (clés) : ["1.0"]
+CAPACITÉS (extrait) : "{\"1.0\":{\"supportedCatalogIds\":[\"https://a2dsfr.example/catalogues/neutre/v1/catalogue.json\"],\"inlineCatalogs\":[{\"protocolVersion\":\"1.0\",\"title\":\"Catalogue neutre (essai étape 0)\",\"catalogId\":\"https://a2dsfr.example/catalogues/neutre/v1/catalogue.json\",\"instructions\":\"Catalogue neutre d’essai. La racine est une Page ; elle contient des Texte, Bouton, ChampSaisie.\",\"components\":{\"Page\":{\"type\":\"obje"
+
+ ✓ tests/q2-versions.test.tsx > Q2 — versions du protocole > web_core 0.18.0 déclare quatre versions 2ms
+ ✓ tests/q2-versions.test.tsx > Q2 — versions du protocole > 1.0 : forme exacte des quatre messages acceptés 9ms
+ ✓ tests/q2-versions.test.tsx > Q2 — versions du protocole > 1.0 : le champ `version` vaut exactement "1.0" ; absent, "v1.0" ou clé en trop → refus 2ms
+ ✓ tests/q2-versions.test.tsx > Q2 — versions du protocole > un catalogue est lié à UNE version : messages v0.9 / v0.9.1 refusés sur un catalogue 1.0 1ms
+ ✓ tests/q2-versions.test.tsx > Q2 — versions du protocole > v0.9 marche aussi avec le même moteur React, mais avec un AUTRE catalogue et une autre syntaxe 38ms
+ ✓ tests/q2-versions.test.tsx > Q2 — versions du protocole > ce que le moteur annonce à l’agent : getRendererCapabilities 5ms
+stdout | tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > props reçues : valeurs RÉSOLUES, setters injectés, action = fonction, enfants = identifiants
+PROPS Page : {"titre":"Inscription","setTitre":"fonction","enfants":["a2ui-n2","a2ui-n3","a2ui-n4"]}
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > composant inconnu : refusé SEULEMENT si la validation stricte est demandée
+INCONNU (sans validationConfig) surface.onError : [{"code":"UNKNOWN_COMPONENT_TYPE","message":"Component 'root' has type 'Carrousel', which is not in catalog 'https://a2dsfr.example/catalogues/neutre/v1/catalogue.json'.","surfaceId":"s"}]
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > intégrité (mode strict) : référence pendante, orphelin, surface inconnue ou en double
+INTÉGRITÉ : {"pendante":["INTEGRITY_ERROR: Component 'root' references non-existent component 'absent' in field 'enfants[1]' (Dangling reference 'absent' in component 'root')"],"orphelin":["INTEGRITY_ERROR: Component 'b1' is not reachable from 'root' (Orphaned component 'b1' is not reachable from root)"],"surfaceInconnue":["INTEGRITY_ERROR: Surface not found for message: nulle-part"],"surfaceEnDouble":["INTEGRITY_ERROR: Surface s already exists."],"catalogueInconnu":["CATALOG_NOT_FOUND: Catalog not found: https://ailleurs/c.json"]}
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — allowedParents / allowedChildren > UNALLOWED_PARENT : une Feuille posée hors d’un Bloc
+UNALLOWED_PARENT : [{"code":"UNALLOWED_PARENT","surfaceId":"s","path":"/components/1","message":"Component 'f' (Feuille) cannot be placed under parent 'root' (Racine). Allowed parents: [\"Bloc\"]."}]
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — allowedParents / allowedChildren > UNALLOWED_CHILD : un Bloc qui reçoit autre chose qu’une Feuille
+UNALLOWED_CHILD : [{"code":"UNALLOWED_CHILD","surfaceId":"s","path":"/components/1/enfants/0","message":"Container 'b' (Bloc) cannot contain child 'l' (Libre). Allowed children: [\"Feuille\"]."}]
+
+stdout | tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > props des feuilles (liaison @path résolue, setValeur, action prête à appeler)
+PROPS feuilles : {"Texte":{"texte":"Bonjour","setTexte":"fonction"},"ChampSaisie":{"libelle":"Nom","setLibelle":"fonction","valeur":"Ada","setValeur":"fonction"},"Bouton":{"libelle":"Envoyer","setLibelle":"fonction","action":"fonction"}}
+
+stdout | tests/q5-erreurs.test.tsx > Q5 — le format de catalogue > toJson() produit un document de catalogue 1.0 avec instructions, allowedParents, allowedChildren, @checks
+CATALOGUE (toJson) : {"protocolVersion":"1.0","title":"Catalogue neutre (essai étape 0)","catalogId":"https://a2dsfr.example/catalogues/neutre/v1/catalogue.json","instructions":"Catalogue neutre d’essai. La racine est une Page ; elle contient des Texte, Bouton, ChampSaisie.","components":{"Page":{"type":"object","properties":{"component":{"const":"Page"},"titre":{"$ref":"common_types.json#/$defs/DynamicString","description":"Represents a string"},"enfants":{"$ref":"common_types.json#/$defs/ChildList"}},"required":["component","enfants"],"allowedParents":["Surface"],"allowedChildren":["Texte","Bouton","ChampSaisie"]},"Texte":{"type":"object","properties":{"component":{"const":"Texte"},"texte":{"$ref":"common_types.json#/$defs/DynamicString","description":"Represents a string"},"niveau":{"type":"string","enum":["paragraphe","titre"]}},"required":["component","texte"]},"Bouton":{"type":"object","properties":{"component":{"const":"Bouton"},"libelle":{"$ref":"common_types.json#/$defs/DynamicString","description":"Represents a string"},"action":{"$ref":"common_types.json#/$defs/Action","description":"Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."}},"required":["component","libelle","action"]},"ChampSaisie":{"type":"object","properties":{"component":{"const":"ChampSaisie"},"libelle":{"$ref":"common_types.json#/$defs/DynamicString","description":"Represents a string"},"valeur":{"$ref":"common_types.json#/$defs/DynamicString","description":"Represents a string"},"@checks":{"type":"array","items":{"$ref":"common_types.json#/$defs/CheckRule","description":"A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."},"description":"A list of validation check rules to perform on the component."}},"required":["component","libelle"]}},"functions":{"required":{"type":"object","description":"Checks that the value is not null, undefined, or empty.","returnType":"validationResult","properties":{"@call":{"const":"required"},"args":{"type":"object","properties":{"value":{"description":"The value to check."}},"required":["value"],"unevaluatedProperties":false}},"required":["@call","args"]}},"$defs":{"anyComponent":{"oneOf":[{"$ref":"#/components/Page"},{"$ref":"#/components/Texte"},{"$ref":"#/components/Bouton"},{"$ref":"#/components/ChampSaisie"}],"discriminator":{"propertyName":"component"}},"anyFunction":{"oneOf":[{"$ref":"#/functions/required"}]}}}
+
+stdout | tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > remplacer t1 seul : le champ voisin n’est ni remonté ni rendu de nouveau, sa saisie reste
+MUTATIONS (remplacement de t1) : characterData dans <p>
+
+ ✓ tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > propriété invalide : les quatre canaux, et l’état reste intact 38ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > reportErrorsOnly : processMessages ne lève plus, l’erreur va au gestionnaire 2ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > composant inconnu : refusé SEULEMENT si la validation stricte est demandée 38ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > un lot updateComponents est atomique : un composant fautif annule tout le message 1ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — où et sous quelle forme sortent les erreurs > intégrité (mode strict) : référence pendante, orphelin, surface inconnue ou en double 1ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — allowedParents / allowedChildren > UNALLOWED_PARENT : une Feuille posée hors d’un Bloc 1ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — allowedParents / allowedChildren > UNALLOWED_CHILD : un Bloc qui reçoit autre chose qu’une Feuille 1ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — allowedParents / allowedChildren > « Surface » désigne le parent de la racine 0ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — allowedParents / allowedChildren > ces règles s’appliquent même SANS validationConfig 2ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — le format de catalogue > toJson() produit un document de catalogue 1.0 avec instructions, allowedParents, allowedChildren, @checks 3ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — le format de catalogue > fromJson(toJson()) : un catalogue SANS React valide les mêmes messages (utile côté serveur) 3ms
+ ✓ tests/q5-erreurs.test.tsx > Q5 — le format de catalogue > @checks : la règle `required` est évaluée par le moteur et donne validationErrors au composant 20ms
+stdout | tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > chaque composant est enveloppé dans un élément hôte <a2ui-react-nom> : le sélecteur CSS « > » ne traverse pas
+DOM : "<div data-surface=\"s\" data-catalogue=\"https://a2dsfr.example/catalogues/neutre/v1/catalogue.json\"><a2ui-react-page-2 style=\"display: contents;\"><main data-composant=\"Page\"><h1>Inscription</h1><div><a2ui-react-texte-3 style=\"display: contents;\"><p data-composant=\"Texte\">Bonjour</p></a2ui-react-texte-3></div><div><a2ui-react-champsaisie-3 style=\"display: contents;\"><label data-composant=\"ChampSaisie\"><span>Nom</span><input value=\"Ada\"></label></a2ui-react-champsaisie-3></div><div><a2ui-react-bouton-3 style=\"display: contents;\"><button type=\"button\" data-composant=\"Bouton\">Envoyer</button></a2ui-react-bouton-3></div></main></a2ui-react-page-2></div>"
+
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > une entrée de catalogue = un contrat {name, schema, allowedParents…} + deux rendus (render, view) 2ms
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > props reçues : valeurs RÉSOLUES, setters injectés, action = fonction, enfants = identifiants 38ms
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > props des feuilles (liaison @path résolue, setValeur, action prête à appeler) 12ms
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > liste liée aux données : ChildList {componentId, path} → un enfant {id, basePath} par élément 18ms
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > chaque composant est enveloppé dans un élément hôte <a2ui-react-nom> : le sélecteur CSS « > » ne traverse pas 10ms
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > retrouver l’id A2UI d’un composant dans le DOM : par `context` (déprécié) ou en décorant `view` (node.componentId) 7ms
+ ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > variante sans liaison automatique : createBinderlessComponentImplementation reçoit le contexte brut 5ms
+stdout | tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 2 — `@catalogId` par composant : la surface reste, les composants changent de jeu un par un
+COMPOSANTS APRÈS BASCULE : [["b1","Bouton","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"],["root","Page","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"],["t1","Texte","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"],["c1","ChampSaisie","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"]]
+
+stdout | tests/q3-injection-actions.test.tsx > Q3 — réception des actions > un clic émet {name, surfaceId, sourceComponentId, context} sur les trois canaux
+ENVELOPPE ACTION : {"version":"1.0","action":{"name":"envoyer","surfaceId":"s","sourceComponentId":"b1","timestamp":"2026-12-13T08:00:15.101Z","context":{"nom":"Loïc","fixe":7}}}
+
+ ✓ tests/q3-injection-actions.test.tsx > Q3 — injection de messages > des messages injectés APRÈS le montage, hors de React, mettent le DOM à jour 51ms
+ ✓ tests/q3-injection-actions.test.tsx > Q3 — injection de messages > 1.0 : createSurface peut porter composants et données d’un coup 7ms
+ ✓ tests/q3-injection-actions.test.tsx > Q3 — réception des actions > un clic émet {name, surfaceId, sourceComponentId, context} sur les trois canaux 15ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > remplacer t1 seul : le champ voisin n’est ni remonté ni rendu de nouveau, sa saisie reste 56ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > updateDataModel sur un chemin : seul le composant lié change 9ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > remplacer le champ LUI-MÊME (même type) : propriétés mises à jour, état local conservé 12ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > changer le TYPE d’un id : le composant est recréé (remontage attendu) 10ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > ajouter un enfant : parent + nouveau composant dans le même message ; les voisins restent 8ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > un moteur, deux catalogues : la MÊME liste rendue par deux jeux de composants React 53ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > changer le catalogue d’une surface EXISTANTE : aucun message ne le fait ; createSurface en double est refusé 2ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 1 — supprimer puis recréer la surface avec l’autre catalogue et la même liste 16ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 2 — `@catalogId` par composant : la surface reste, les composants changent de jeu un par un 18ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 3 — même identifiant de catalogue, deux moteurs : les messages sont identiques à l’octet près 11ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > addCatalog : un catalogue ajouté après coup sert aux surfaces créées ensuite 1ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > déplacer : réordonner la liste du parent ne remonte pas le champ 8ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > retirer : on l’ôte de la liste du parent ; il sort du DOM mais RESTE dans le modèle (orphelin) 7ms
+ ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > la mise à jour est un REMPLACEMENT complet : sans `component` ou sans propriété requise, elle est refusée 4ms
+stderr | tests/q7-copilotkit.test.tsx
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stdout | tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > même exemple : création, données, action
+ACTION CopilotKit : {"userAction":{"name":"envoyer","surfaceId":"s","sourceComponentId":"b1","timestamp":"2026-12-13T08:00:15.222Z","context":{"nom":"Loïc"}}}
+HTML CopilotKit : "<div class=\"a2ui-surface\" data-surface-id=\"s\" data-version=\"1\"><main><h1>Inscription</h1><div><p>Bonjour</p></div><div><label><span>Nom</span><input value=\"Loïc\"></label></div><div><button>Envoyer</button></div><div><label><span>Libre</span><input value=\"\"></label></div></main></div>"
+
+stderr | tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > erreurs : pas d’enveloppe du protocole ; une chaîne par useA2UIError et un console.warn
+[A2UI] processMessages error: A2uiValidationError: Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number
+    at PayloadValidator.validateComponent (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/validation/payload-validator.js:201:19)
+    at MessageProcessor.validateComponentProperties (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:795:68)
+    at MessageProcessor.validateComponentsBatch (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:1035:22)
+    at MessageProcessor.processUpdateComponentsOp (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:1062:14)
+    at MessageProcessor.applyStateOperation (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:607:22)
+    at file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:684:55
+    at MessageProcessor.withValidationConfig (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:512:20)
+    at MessageProcessor.processOperation (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:684:14)
+    at file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:365:26
+    at MessageProcessor.withValidationConfig (file://<dépôt>/essais/etape-0/rendu/node_modules/@copilotkit/a2ui-renderer/node_modules/@a2ui/web_core/src/processing/message-processor.js:512:20) {
+  code: 'VALIDATION_ERROR',
+  path: '/components/0/texte',
+  details: [
+    {
+      path: '/texte',
+      code: 'invalid_value',
+      message: 'Invalid input',
+      surfaceId: 's'
+    }
+  ],
+  surfaceId: 's'
+}
+
+stdout | tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > erreurs : pas d’enveloppe du protocole ; une chaîne par useA2UIError et un console.warn
+ERREUR CopilotKit (propriété invalide) : {"useA2UIError":"Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number","alerte":"Unable to display this surface: Validation failed for component 'Texte' (t1): texte: Expected string, received number; texte: Expected object, received number; texte: Expected object, received number; texte: Expected object, received number. Ask the assistant to correct these components and try again."}
+
+stdout | tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > erreurs : pas d’enveloppe du protocole ; une chaîne par useA2UIError et un console.warn
+ERREUR CopilotKit (composant inconnu) : {"useA2UIError":null,"html":"<div class=\"a2ui-surface\" data-surface-id=\"s\" data-version=\"2\"><main><h1>Inscription</h1><div><div style=\"color: red;\">Unknown component: Carrousel</div></div><div><label><span>Nom</span><input value=\"Ada\"></label></div><div><button>Envoyer</button></div><div><label><span>Libre</span><input value=\"\""}
+
+stdout | tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > createCatalog ne transmet ni allowedParents ni allowedChildren ni instructions
+createReactComponent garde allowedParents ? : {}
+
+stdout | tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > createCatalog ne transmet ni allowedParents ni allowedChildren ni instructions
+Feuille hors Bloc (CopilotKit, catalogue manuel) : {"useA2UIError":null,"affichee":true}
+
+ ✓ tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > même exemple : création, données, action 28ms
+ ✓ tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > mise à jour ciblée : le champ voisin garde son nœud et sa saisie 7ms
+ ✓ tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > erreurs : pas d’enveloppe du protocole ; une chaîne par useA2UIError et un console.warn 11ms
+ ✓ tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > createCatalog ne transmet ni allowedParents ni allowedChildren ni instructions 2ms
+ ✓ tests/q7-copilotkit.test.tsx > Q7 — @copilotkit/a2ui-renderer > v0.9 par défaut : createCatalog sans option vise 0.9 et un identifiant générique 0ms
+
+ Test Files  7 passed (7)
+      Tests  47 passed (47)
+   Start at  09:00:13
+   Duration  1.64s (environment 67%, import 23%, tests 6%, transform 2%, worker 2%)
+
