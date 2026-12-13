@@ -25,6 +25,14 @@ Survolez le titre en disant « Renomme ce titre Mes demandes ». Passez au bouto
 
 Un clic précise la cible si le pointeur traverse plusieurs objets. Pendant la dictée, les objets restent en place. Claude peut préparer le micro, mais vous seul démarrez la prise.
 
+## Choisir son micro et sa disposition
+
+Sélectionnez votre micro en haut de la télécommande. Le cercle réagit à votre voix. Chaque son part du haut, avance dans le sens des aiguilles d’une montre puis s’atténue. En pause, le cercle et le chrono se figent.
+
+| Micro central | Console | Bandeau |
+| --- | --- | --- |
+| ![Micro au centre de la télécommande](docs/captures/pret.png) | ![Grand chronomètre à gauche du micro](docs/captures/console.png) | ![Modes, chronomètre et micro côte à côte](docs/captures/ligne.png) |
+
 ## Annoter, déplacer, modifier
 
 **Option + clic** sur Mac ou **Alt + clic** sélectionne directement un objet à annoter. Cliquez ensuite sur le suivant. Chaque remarque garde son numéro et sa cible. Demandez à Claude de lire les annotations ou insérez-les dans la discussion.

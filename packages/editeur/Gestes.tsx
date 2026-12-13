@@ -1,3 +1,4 @@
+import {Icone} from './Icone'
 import {ouvrir,duo} from './Fenetres'
 import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
@@ -12,7 +13,7 @@ import type {Catalog} from '@a2ui/web_core'
 type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
 type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
-const modes=['Utiliser','Montrer','Annoter']
+const modes=['Utiliser','Montrer','Annoter'] as const
 export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
   const option=useRef(false)
   useEffect(()=>{
@@ -77,8 +78,9 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   },[choix?.component,afficher])
   useEffect(()=>{
     for(const el of zone.current?.querySelectorAll<HTMLElement>('[data-noeud],[data-enfant]')??[]){
-      el.classList.toggle('choisi',actif&&selection.some(c=>c.id===(el.dataset.enfant??el.dataset.noeud)))
       const id=el.dataset.enfant??el.dataset.noeud
+      const annote=mode==='Annoter'&&dessins.some(n=>n.forme==='Objet'&&n.version===bilan?.numero&&n.cibles[0]?.id===id)
+      el.classList.toggle('choisi',actif&&!annote&&selection.some(c=>c.id===id))
       el.classList.toggle('depot',!!insertion&&id===insertion)
       const mobile=glissable&&id!=='root'
       if(el.dataset.enfant)el.draggable=mobile
@@ -87,7 +89,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         else enfant.removeAttribute('draggable')
       }
     }
-  },[liste,selection,mode,insertion,glissable])
+  },[liste,selection,mode,insertion,glissable,dessins,bilan?.numero])
   async function faire(op:string,args:object){
     if(dictee)return
     try{
@@ -153,15 +155,15 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       {!duo&&surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
         principal();lister([]);resumer(undefined);signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
-      {modes.map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}>{m}</button>)}
-      {duo&&mode==='Montrer'&&<button disabled={dictee} aria-pressed={glissable} onClick={()=>autoriser(!deplacement)}>Déplacer</button>}
+      {modes.map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}><Icone nom={m}/>{m}</button>)}
+      {duo&&mode==='Montrer'&&<button disabled={dictee} aria-pressed={glissable} onClick={()=>autoriser(!deplacement)}><Icone nom="Déplacer"/>Déplacer</button>}
       {dictee&&<strong>Dictée · désignez les éléments</strong>}
       {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
         {formes.map(f=><option key={f} value={f}>{f==='Objet'?'Sélection objet':f}</option>)}</select>}
-      <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}>Repères</button>
+      <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}><Icone nom="Repères"/>Repères</button>
       {insertion&&<output>Avant · {insertion}</output>}
       {bilan&&<><span>v{bilan.numero} · {bilan.touches.length>4?bilan.touches.length+' éléments':bilan.touches.join(', ')}</span>
-        <button disabled={dictee||bilan.numero<2} onClick={()=>faire('annuler',{})}>Annuler</button></>}
+        <button disabled={dictee||bilan.numero<2} onClick={()=>faire('annuler',{})}><Icone nom="Annuler"/>Annuler</button></>}
     </nav>
     {bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
     <Decisions surfaceId={surfaceId}/>
@@ -194,9 +196,10 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
           ajouter={ajouter}/>}
       </div>
       {actif&&<aside className="inspecteur">
-        {duo&&<div className="raccourci">⌥ Option + clic · Annoter un objet</div>}
-        <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple (Maj + clic)</label>
-        {(!duo||mode!=='Annoter')&&<ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>}
+        {duo&&<h2>{mode==='Annoter'?'Annotations':'Propriétés'}</h2>}
+        {duo&&<div className="raccourci"><kbd>Option</kbd> + clic pour annoter</div>}
+        <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple · Maj + clic</label>
+        {(!duo||selection.length>1||/^(lignes|entetes)\//.test(selection[0]?.chemin??''))&&<ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>}
         {(!duo||mode!=='Annoter')&&cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>Parent · {parent(cible)?.id}</button>}
         {choix&&(!duo||mode!=='Annoter'||forme!=='Objet')&&<><b>{choix.component} · {choix.id}</b>
           {mode==='Montrer'&&dictee?<p>La sélection accompagne la dictée.</p>:mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
@@ -223,16 +226,16 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         </>}
         {mode==='Annoter'&&(!duo||forme!=='Objet')&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
         {mode==='Annoter'&&dessins.map((n,i)=><section className="note" key={i}>
-          <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}>{i+1} · {n.forme==='Objet'?n.cibles[0]?.id:n.forme} · v{n.version}</button>
+          <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}><span className="indice">{i+1}</span> {n.forme==='Objet'?n.cibles[0]?.id:n.forme} <small>v{n.version}</small></button>
           {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}
           <form onSubmit={e=>{
             e.preventDefault()
             const champ=e.currentTarget.elements.namedItem('texte') as HTMLInputElement
             if(champ.value.trim())dessiner(dessins.map(d=>d===n?{...d,fil:[...d.fil,champ.value]}:d))
             champ.value=''
-          }}><input placeholder="Votre annotation…" name="texte" aria-label={'Annotation '+(i+1)}/><button>Commenter</button></form>
+          }}><input placeholder="Votre annotation…" name="texte" aria-label={'Annotation '+(i+1)}/><button aria-label="Commenter" title="Commenter"><Icone nom="Envoyer"/></button></form>
         </section>)}
-        <h3>Structure</h3><small>{glissable?'Glisser avant la cible ou Alt + ↑ / ↓':'Cliquez pour sélectionner'}</small>
+        <h3><Icone nom="Structure"/>Structure</h3><small>{glissable?'Glisser avant la cible ou Alt + ↑ / ↓':'Cliquez pour sélectionner'}</small>
         <ul>{arbre('root')}</ul>
       </aside>}
     </div>

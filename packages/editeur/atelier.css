@@ -29,8 +29,6 @@
 .atelier.seule{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
 .fenetres{display:flex;flex-wrap:wrap;gap:.45rem;background:white;padding:.35rem}
 .fenetres button{padding:.35rem .65rem;color:#000091;border:1px solid #cacafb;font-size:.9rem}
-.micro{text-align:center;padding:1.75rem}
-.micro h1{font-size:1.4rem}
 .scene [data-enfant].choisi{outline:2px dashed #000091}.selection{overflow-wrap:anywhere;font-size:.8rem}
 .inspecteur input[type=checkbox]{display:inline;width:auto}
 .scene .depot>*,.scene [data-enfant].depot{box-shadow:0 -4px 0 #000091}.scene [draggable=true]{cursor:grab}
@@ -38,14 +36,5 @@
 .calque{position:absolute;inset:0;width:100%;height:100%;z-index:100;cursor:crosshair;touch-action:none}
 .note{border-top:1px solid #ccc;padding:.4rem 0;overflow-wrap:anywhere}
 .note p{margin:.25rem}
-.micro .prise{display:block;width:9rem;height:9rem;margin:1rem auto;border-radius:50%;background:#000091;color:white;font-weight:700}
-.micro .prise[aria-pressed=true]{background:#ce0500}
-.micro meter{display:block;margin:auto;width:9rem}
-.micro p{font-size:.875rem;line-height:1.4;margin:.75rem}
-.micro output{overflow-wrap:anywhere}
-.segments{text-align:left;overflow-wrap:anywhere}
-.segments h2{margin-top:1rem;font-size:1.15rem}
-.segments textarea{display:block;width:100%;border:1px solid #666}
-.segments button{background:#000091;color:white;padding:.5rem}
 .decisions{padding:.75rem;border-left:4px solid #000091;overflow-wrap:anywhere;text-align:left}.decisions code{white-space:normal}
 .variantes summary{padding:.4rem 1rem;color:#000091;cursor:pointer}.variantes input{border:1px solid #666;padding:.25rem}

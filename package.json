@@ -20,6 +20,8 @@
     "@a2ui/react": "0.17.1",
     "@a2ui/web_core": "0.18.0",
     "@codegouvfr/react-dsfr": "1.36.2",
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource/dm-mono": "5.3.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ajv": "8.20.0",
     "dompurify": "3.5.1",

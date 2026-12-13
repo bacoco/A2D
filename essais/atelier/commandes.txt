@@ -1,5 +1,6 @@
+[ 214, 328, 'Justificatif de domicile', 'Justificatif de domicile', 1 ]
 Déplacement au clavier bloqué puis accepté après activation.
 Discussion ouverte et repliée, invitation sans démarrage du micro.
 Enregistrement
 Enregistrement
-Micro simulé. Espace, abandon, continu, pause et abandon vérifiés.
+Micro simulé. Entrée choisie et verrouillée pendant la prise. Espace, abandon, continu, pause et abandon vérifiés.

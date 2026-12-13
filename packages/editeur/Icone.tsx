@@ -1,0 +1,25 @@
+const traits={
+  Utiliser:'M6 4l13 8-13 8z',
+  Montrer:'M4 3l16 7-7 2-2 8zM13 13l6 6',
+  Annoter:'M5 4h14q2 0 2 2v10q0 2-2 2H10l-6 4v-4q-2 0-2-2V6q0-2 3-2zM7 9h10M7 13h6',
+  Déplacer:'M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3',
+  Repères:'M4 9h16M4 15h16M10 4L8 20M16 4l-2 16',
+  Annuler:'M8 5L3 10l5 5M3 10h11a6 6 0 016 6v3',
+  Fenêtre:'M13 4h7v7M20 4l-9 9M9 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-4',
+  Structure:'M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5',
+  Discussion:'M3 4h18v13H9l-6 4zM8 10h.2M12 10h.2M16 10h.2',
+  Pause:'M9 5v14M15 5v14',
+  Plus:'M5 12h14M12 5v14',
+  Moins:'M5 12h14',
+  Envoyer:'M12 20V4m-7 7 7-7 7 7'
+}
+export function Icone({nom}:{nom:keyof typeof traits}){
+  return <svg className="icone" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={traits[nom]}/></svg>
+}
+export function Signature(){
+  return <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+    <path d="M3 24 12 5h6L9 24Z" fill="var(--p-accent)"/>
+    <path d="m15 17 4-9 8 16h-7l-2-4h-5Z" fill="var(--p-ink)"/>
+  </svg>
+}

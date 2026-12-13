@@ -4,6 +4,14 @@ import assert from 'node:assert/strict'
 await essai(async({ab,url,appel:outil})=>{
   const appel=(nom,args)=>outil(nom,{...args,surfaceId:'maquette'})
   await appel('creer_surface',{composants:suivi,donnees:{}})
+  const styles=async()=>ab('eval',`['main h1','main p','main [data-noeud=valider] button'].map(sel=>{
+    const s=getComputedStyle(document.querySelector(sel))
+    return [s.fontFamily,s.fontSize,s.color,s.backgroundColor]
+  })`)
+  await ab('open',url+'/?vue=suivi')
+  await ab('set','viewport','1290','780')
+  await ab('wait','main h1')
+  const reference=await styles()
   await ab('open',url+'/?editeur&duo&surface=maquette')
   await ab('set','viewport','1290','780')
   await ab('wait','main h1')
@@ -12,6 +20,12 @@ await essai(async({ab,url,appel:outil})=>{
   await ab('click','main h1')
   await ab('mouse','move','10','5')
   await ab('wait','300')
+  assert.equal(await ab('get','count','nav.outils button svg'),'6')
+  assert.equal(await ab('eval','document.querySelector("main h1").textContent=== "Compléter ma demande" && document.querySelectorAll("main .icone").length===0'),'true')
+  assert.equal(await styles(),reference)
+  console.log('Styles identiques dans la page seule et la maquette',reference)
+  const police=await ab('eval','getComputedStyle(document.querySelector("nav.outils button")).fontFamily')
+  assert.match(police,/Instrument Sans/)
   await capture('edition')
   assert.equal((await appel('lire_contexte')).dessins.length,0)
   await ab('keydown','Alt')
@@ -30,6 +44,7 @@ await essai(async({ab,url,appel:outil})=>{
   await ab('click','.apercu > header b')
   await ab('mouse','move','10','5')
   assert.equal(await ab('get','count','.ancre'),'2')
+  assert.equal(await ab('get','count','.note .indice'),'2')
   await capture('annotation')
   const notes=(await appel('lire_contexte')).dessins
   assert.deepEqual(notes.map(n=>n.cibles[0].id),['titre','alerte'])
@@ -39,6 +54,7 @@ await essai(async({ab,url,appel:outil})=>{
   await ab('tab','t2')
   await ab('wait','.discussion')
   await ab('click','.discussion')
+  await ab('wait','.conversation textarea')
   await ab('find','text','Insérer les remarques','click')
   await ab('wait','400')
   const contenu=await ab('get','value','.conversation textarea')

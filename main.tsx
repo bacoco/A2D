@@ -6,14 +6,15 @@ import {catalogueDsfr} from './catalogues/dsfr/catalogue-dsfr'
 import {creerMoteur} from './packages/rendu/moteur'
 import {Surfaces} from './packages/rendu/Surfaces'
 import {creation, exemples} from './catalogues/dsfr/exemples.mjs'
-
-startReactDsfr({defaultColorScheme:'light'})
 import {Direct} from './packages/rendu/direct'
 import './packages/rendu/reperes.css'
 const params=new URLSearchParams(location.search)
 const racine=createRoot(document.getElementById('root')!)
 import {Editeur} from './packages/editeur/Editeur'
 import {Atelier} from './packages/chatbot/Atelier'
+import './packages/editeur/bureau.css'
+import './packages/editeur/telecommande.css'
+if(!params.has('voix'))startReactDsfr({defaultColorScheme:'light'})
 if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · A2DSFR'
 if(params.has('voix')){
   racine.render(<Micro catalogue={catalogueDsfr}/>)
@@ -30,4 +31,3 @@ const nom=Object.hasOwn(exemples,vue)?vue:'planche'
 moteur.processMessages(creation(nom,'ecran',catalogueDsfr.id))
 racine.render(<><Display/><Surfaces processor={moteur}/></>)
 }
-import './packages/editeur/bureau.css'

@@ -1,7 +1,9 @@
+import {Roue} from './Roue'
+import {niveauSonore,nombre} from './niveaux.mjs'
+import {Icone} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
 import type {Catalog} from '@a2ui/web_core'
 import {usePilotage} from './pilotage'
-import './telecommande.css'
 import {Decisions} from './Decisions'
 import {ecouter} from './chronologie'
 import {useEffect,useRef,useState} from 'react'
@@ -21,8 +23,39 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   },[])
   useEffect(()=>{
     if(window.opener&&new URLSearchParams(location.search).has('duo'))
-      window.resizeTo(window.outerWidth,Math.min(screen.availHeight-55,chat?830:540))
+      window.resizeTo(window.outerWidth,Math.min(screen.availHeight-55,chat?830:740))
   },[chat])
+  const [entrees,lister]=useState<MediaDeviceInfo[]>([])
+  const [entree,choisir]=useState('')
+  const [disposition,disposer]=useState(()=>localStorage.getItem('presentationMicro')||'centre')
+  const [erreurEntree,signalerEntree]=useState('')
+  const [autorisation,demander]=useState(false)
+  const actualiser=useRef(async()=>{})
+  useEffect(()=>{
+    const medias=navigator.mediaDevices
+    if(!medias)return
+    let tour=0
+    const lire=async()=>{
+      const index=++tour
+      try{
+        const liste=(await medias.enumerateDevices()).filter(m=>m.kind==='audioinput'&&m.deviceId&&m.deviceId!=='default')
+        if(index===tour)lister(liste)
+      }catch{if(index===tour)lister([])}
+    }
+    actualiser.current=lire
+    void lire()
+    medias.addEventListener('devicechange',lire)
+    return ()=>{tour++;medias.removeEventListener('devicechange',lire)}
+  },[])
+  async function autoriser(){
+    demander(true)
+    signalerEntree('')
+    try{
+      const flux=await navigator.mediaDevices.getUserMedia({audio:true})
+      try{await actualiser.current()}finally{flux.getTracks().forEach(t=>t.stop())}
+    }catch{signalerEntree('Autorisez le microphone dans le navigateur pour voir les entrées.')}
+    finally{demander(false)}
+  }
   const [maintien,basculer]=useState(false)
   const [invitation,inviter]=useState(false)
   const tenu=useRef(false)
@@ -43,6 +76,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   const [texte,afficher]=useState('')
   const [secondes,duree]=useState(0)
   const [niveau,mesurer]=useState(0)
+  const [onde,memoriser]=useState<number[]>([])
   const quitter=useRef<(annuler:boolean)=>void>(()=>{})
   useEffect(()=>{
     const fermer=()=>{tenu.current=false;quitter.current(true)}
@@ -58,6 +92,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     quitter.current=()=>{annule=true}
     inviter(false)
     duree(0)
+    memoriser([])
     indiquer('Ouverture')
     afficher('');montrer(undefined);preciser('')
     let flux:MediaStream|undefined,ctx:AudioContext|undefined,prise:string|undefined
@@ -72,12 +107,16 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       if(prise)await appeler('abandonner_prise',{surfaceId,prise}).catch(()=>{})
     }
     try{
-      flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+      flux=await navigator.mediaDevices.getUserMedia({audio:{...(entree?{deviceId:{exact:entree}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
       if(annule)throw Error('Prise annulée.')
+      signalerEntree('')
+      void actualiser.current()
       ctx=new AudioContext()
       const analyse=ctx.createAnalyser()
       ctx.createMediaStreamSource(flux).connect(analyse)
-      const valeurs=new Uint8Array(analyse.fftSize)
+      analyse.fftSize=4096
+      let enveloppe=0
+      const valeurs=new Float32Array(analyse.fftSize)
       const type=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))
       if(!type)throw Error('Format audio incompatible.')
       const rec=new MediaRecorder(flux,{mimeType:type})
@@ -114,11 +153,14 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       const suivre=()=>{
         if(pause!==undefined)return
         duree(Math.floor((maintenant()-debut-retire)/1000))
-        analyse.getByteTimeDomainData(valeurs)
-        mesurer(Math.max(...valeurs)-Math.min(...valeurs))
+        analyse.getFloatTimeDomainData(valeurs)
+        const force=niveauSonore(valeurs,enveloppe)
+        enveloppe=force
+        mesurer(Math.round(255*force))
+        memoriser(ancienne=>[force,...ancienne.slice(0,nombre-1)])
       }
       suivre()
-      timer=window.setInterval(suivre,100)
+      timer=window.setInterval(suivre,1000*analyse.fftSize/ctx.sampleRate)
       quitter.current=annuler=>{
         quitter.current=()=>{}
         suspendre.current=()=>{}
@@ -154,7 +196,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   }
   const pause=etat==='En pause'
   const actif=etat==='Enregistrement'||pause
-  const pret=etat==='Prêt'
+  const pret=etat==='Prêt'&&!autorisation
   const mode=maintien?'maintien':'continu'
   usePilotage(surfaceId,{invitation,mode,statut:etat,chat,discussionDisponible:disponible},action=>{
     if(action==='ouvrir_chat'&&disponible)deplier(true)
@@ -178,14 +220,33 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     quitter.current(annuler)
   }
   const temps=[Math.floor(secondes/60),secondes%60].map(n=>String(n).padStart(2,'0')).join(':')
-  return <section className="micro">
-    <header><h1><span className="marque">A2</span> Télécommande</h1><span>{surfaceId}</span></header>
+  return <section className="micro" data-disposition={disposition}>
+    <header><h1><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M3 12v4M8 7v14M13 3v22M18 10v8M23 6v16" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg> Dictée</h1><span>{surfaceId}</span>
+      <select aria-label="Disposition" value={disposition} disabled={!pret} onChange={e=>{
+        disposer(e.target.value)
+        localStorage.setItem('presentationMicro',e.target.value)
+      }}>
+        <option value="centre">Micro central</option><option value="console">Console</option><option value="ligne">Bandeau</option>
+      </select>
+    </header>
+    <div className="source">
+      <select className="entree" aria-label="Microphone" value={entree} disabled={!pret} onChange={e=>{
+        if(e.target.value==='autoriser'){void autoriser();return}
+        choisir(e.target.value);signalerEntree('')
+      }}>
+        <option value="">Micro du système</option>
+        {entree&&!entrees.some(m=>m.deviceId===entree)&&<option value={entree}>Micro déconnecté</option>}
+        {entrees.map((m,i)=><option key={m.deviceId} value={m.deviceId}>{m.label||'Micro '+(i+1)}</option>)}
+        {!entrees.length&&<option value="autoriser">Autoriser l’accès pour lister les micros…</option>}
+      </select>
+    </div>
+    {erreurEntree&&<p role="alert">{erreurEntree}</p>}
     <div className="modes" aria-label="Mode du micro">
       <button disabled={!pret} aria-pressed={!maintien} onClick={()=>basculer(false)}>Continu</button>
       <button disabled={!pret} aria-pressed={maintien} onClick={()=>basculer(true)}>Maintenir</button>
     </div>
     {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
-    <div className="commande">
+    <div className="commande" data-pause={pause} data-actif={actif}>
       <button className="prise" disabled={!actif&&!pret&&!(maintien&&etat==='Ouverture')} aria-pressed={actif}
         aria-label={maintien?'Maintenir pour parler':actif?'Arrêter et envoyer':'Enregistrer'}
         onPointerDown={e=>{if(maintien&&e.button===0&&e.isPrimary){e.currentTarget.setPointerCapture(e.pointerId);presser()}}}
@@ -195,24 +256,19 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         onKeyUp={e=>{if(maintien&&[' ','Enter'].includes(e.key)){e.preventDefault();relacher()}}}
         onBlur={()=>relacher(true)}
         onClick={()=>{if(!maintien){if(actif)quitter.current(false);else void lancer()}}}>
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          {actif&&!maintien?<rect x="7" y="7" width="18" height="18" rx="2" fill="currentColor"/>:
-            <g stroke="currentColor" fill="none" strokeWidth="2.3" strokeLinecap="round">
-              <rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 14a10 10 0 0 0 20 0M16 24v5M11 29h10"/>
-            </g>}
-        </svg>
+        <Roue niveaux={onde} active={actif} pause={pause} maintien={maintien}/>
       </button>
-      <div><strong role="status">{etat}</strong>
+      <div className="signal"><strong role="status">{etat}</strong>
         <div className="minuteur">{temps}</div>
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}
       </div>
     </div>
-    {actif&&!maintien&&<button className="pause" onClick={()=>suspendre.current()}>{pause?'Reprendre':'Pause'}</button>}
+    {actif&&!maintien&&<button className="pause" onClick={()=>suspendre.current()}><Icone nom={pause?'Utiliser':'Pause'}/>{pause?'Reprendre':'Pause'}</button>}
     {actif&&<button className="abandon" onClick={()=>{tenu.current=false;quitter.current(true)}}>Abandonner</button>}
-    <p>{maintien?'Maintenez le micro ou la touche Espace. Relâchez pour envoyer à Albert.':
-      actif?'Le carré arrête la prise et envoie le son à Albert.':'Cliquez pour démarrer, puis pour envoyer le son à Albert.'}</p>
+    <p>{maintien?'Maintenez le micro ou Espace. Relâchez pour envoyer à Albert.':
+      pause?'Le carré envoie la prise à Albert.':actif?'Le carré envoie la prise à Albert.':'Cliquez, parlez et montrez les objets. Le carré envoie la prise à Albert.'}</p>
     {disponible&&<div className="pli">
-      <button className="discussion" aria-expanded={chat} onClick={()=>deplier(!chat)}>Discussion <span>{chat?'−':'+'}</span></button>
+      <button className="discussion" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom="Discussion"/>Discussion<Icone nom={chat?"Moins":"Plus"}/></button>
       <div hidden={!chat}><Atelier compact catalogue={catalogue}/></div>
     </div>}
     <output>{texte}</output>

@@ -1,3 +1,23 @@
+Styles identiques dans la page seule et la maquette [
+  [
+    "Marianne, arial, sans-serif",
+    "40px",
+    "rgb(22, 22, 22)",
+    "rgba(0, 0, 0, 0)"
+  ],
+  [
+    "Marianne, arial, sans-serif",
+    "20px",
+    "rgb(58, 58, 58)",
+    "rgba(0, 0, 0, 0)"
+  ],
+  [
+    "Marianne, arial, sans-serif",
+    "16px",
+    "rgb(245, 245, 254)",
+    "rgb(0, 0, 145)"
+  ]
+]
 Option + clic, puis sélection objet [
   {
     forme: 'Objet',

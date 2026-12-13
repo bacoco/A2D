@@ -32,7 +32,8 @@ let info=await sonder()
 if(!info){
   if(piloter)throw Error('Démarrez npm run atelier sur ce port.')
   executer('agent-browser',['--version'])
-  if(!existsSync('node_modules/.bin/vite'))executer('npm',['install','--ignore-scripts','--save-exact'])
+  const prerequis=['.bin/vite','@fontsource-variable/instrument-sans','@fontsource/dm-mono']
+  if(prerequis.some(nom=>!existsSync('node_modules/'+nom)))executer('npm',['install','--ignore-scripts','--save-exact'])
   executer('npm',['run','build'])
   const serveur=spawn(process.execPath,['serveur.mjs','--conserver'],{
     detached:true,stdio:'ignore',env:{...env,A2UI_PORT:String(port),ALBERT_API_KEY,A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL}

@@ -1,3 +1,4 @@
+import {Icone} from './Icone'
 import {useState} from 'react'
 
 export const duo=new URLSearchParams(location.search).has('duo')
@@ -12,7 +13,7 @@ export function ouvrir(vue:string,surface:string){
     }
     const gauche=Math.max(0,screen.availWidth-425)
     distante=window.open('',
-      'a2dsfr_'+surface,'popup=yes,resizable=yes,width=400,height=540,left='+gauche+',top=50')
+      'a2dsfr_'+surface,'popup=yes,resizable=yes,width=400,height=740,left='+gauche+',top=50')
     if(distante){
       if(distante.location.href==='about:blank')
         distante.location.replace('/?voix&duo&surface='+encodeURIComponent(surface)+(vue==='chat'?'&discussion':''))
@@ -32,7 +33,7 @@ export function Fenetres({surface}:{surface:string}){
   const autonome=document.documentElement.hasAttribute('data-autonome')
   return <nav className="fenetres" aria-label="Ouvrir une fenêtre">
     {Object.entries(duo?{voix:'Télécommande'}:{editeur:'Écran',...(!autonome?{chat:'Discussion'}:{}),voix:'Micro'}).map(([vue,nom])=>
-      <button key={vue} onClick={()=>signaler(!ouvrir(vue,surface))}>{nom} ↗</button>)}
+      <button key={vue} onClick={()=>signaler(!ouvrir(vue,surface))}>{nom}<Icone nom="Fenêtre"/></button>)}
     {erreur&&<small>Autorisez les fenêtres pour cet atelier.</small>}
   </nav>
 }

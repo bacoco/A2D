@@ -6,6 +6,21 @@ await essai(async({creer,ab,url,appel})=>{
   await ab('wait','main h1')
   await ab('click','main h1')
   await ab('wait','[data-structure=titre]')
+  await ab("wait","500")
+  await ab('eval','document.querySelector("[data-noeud=tableau] tbody tr:nth-of-type(2) td:nth-child(2)").scrollIntoView({block:"center",behavior:"instant"})')
+  await ab('wait','300')
+  const cellule='[data-noeud=tableau] tbody tr:nth-of-type(2) td:nth-child(2)'
+  const point=JSON.parse(await ab('eval',`(()=>{const el=document.querySelector('${cellule}'),r=el.getBoundingClientRect()
+    const x=Math.round(r.x+r.width/2),y=Math.round(r.y+r.height/2)
+    return [x,y,el.textContent,document.elementFromPoint(x,y).textContent,el.closest('tr').sectionRowIndex]})()`))
+  console.log(point)
+  assert.match(point[3],/Justificatif/)
+  await ab('mouse','move',String(point[0]),String(point[1]))
+  await ab('mouse','down')
+  await ab('mouse','up')
+  assert.match(await ab('get','text','.selection'),/tableau lignes\/1\/1/)
+  await ab('eval','window.scrollTo({top:0,behavior:"instant"})')
+  await ab('click','main h1')
   const descendre=async()=>{
     await ab('focus','[data-structure=titre]')
     await ab('press','Alt+ArrowDown')
@@ -13,7 +28,7 @@ await essai(async({creer,ab,url,appel})=>{
     return (await appel('versions')).length
   }
   assert.equal(await descendre(),1)
-  await ab('find','text','Déplacer','click','--exact')
+  await ab('find','role','button','click','--name','Déplacer','--exact')
   assert.equal(await descendre(),2)
   console.log('Déplacement au clavier bloqué puis accepté après activation.')
   assert.equal((await appel('etat_telecommande')).connectee,false)
@@ -30,11 +45,33 @@ await essai(async({creer,ab,url,appel})=>{
   await ab('wait','[role=alert]')
   assert.equal((await ordre('maintien')).statut,'Prêt')
   console.log('Discussion ouverte et repliée, invitation sans démarrage du micro.')
-  await ab('eval','navigator.mediaDevices.getUserMedia=async()=>new AudioContext().createMediaStreamDestination().stream;true')
+  await ab('eval',`navigator.mediaDevices.enumerateDevices=async()=>[]
+    navigator.mediaDevices.getUserMedia=async()=>{throw Error()}
+    navigator.mediaDevices.dispatchEvent(new Event('devicechange'));true`)
+  await ab('wait','250')
+  await ab('select','select.entree','autoriser')
+  await ab('wait','--text','Autorisez le microphone')
+  await ab('eval',`navigator.mediaDevices.getUserMedia=async()=>window.flux=new AudioContext().createMediaStreamDestination().stream
+    navigator.mediaDevices.enumerateDevices=async()=>window.flux.active?[{kind:'audioinput',label:'Casque de test',deviceId:'casque'}]:[]
+    true`)
+  await ab('select','select.entree','autoriser')
+  await ab('wait','250')
+  assert.equal(await ab('eval','window.flux.active'),'false')
+  assert.equal(await ab('get','count','select.entree option[value=casque]'),'1')
+  await ab('eval',`navigator.mediaDevices.enumerateDevices=async()=>[{kind:'audioinput',label:'Casque de test',deviceId:'casque'}]
+    navigator.mediaDevices.getUserMedia=async options=>{
+      window.entree=options.audio.deviceId?.exact
+      return new AudioContext().createMediaStreamDestination().stream
+    }
+    navigator.mediaDevices.dispatchEvent(new Event('devicechange'));true`)
+  await ab('wait','250')
+  await ab('select','select.entree','casque')
   await ab('focus','.prise')
   await ab('keydown',' ')
   await ab('wait','500');console.log(await ab('get','text','.micro > .commande strong'))
   await ab('wait','meter')
+  assert.equal(await ab('eval','window.entree==="casque"'),'true')
+  assert.equal(await ab('is','enabled','select.entree'),'false')
   await ordre('abandonner')
   await ab('keyup',' ')
   await ab('wait','--text','Prêt')
@@ -45,5 +82,6 @@ await essai(async({creer,ab,url,appel})=>{
   assert.equal((await ordre('pause')).statut,'En pause')
   await ordre('abandonner')
   await ab('wait','--text','Prêt')
-  console.log('Micro simulé. Espace, abandon, continu, pause et abandon vérifiés.')
+  assert.equal(await ab('is','enabled','select.entree'),'true')
+  console.log('Micro simulé. Entrée choisie et verrouillée pendant la prise. Espace, abandon, continu, pause et abandon vérifiés.')
 },{},true)
