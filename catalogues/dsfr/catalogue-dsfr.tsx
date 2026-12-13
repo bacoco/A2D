@@ -1,4 +1,4 @@
-import {autres,Ancre} from './suite'
+import {autres,Ancre,OutilsEntete} from './suite'
 // Les composants React du mini-catalogue DSFR : les contrats de ../contrats.ts rendus par les vrais composants
 // @codegouvfr/react-dsfr 1.36.2. Parades retenues pour l'élément hôte de @a2ui/react :
 //   - Grille : elle rend ELLE-MÊME le <div class="fr-col-N"> autour de chaque Colonne (la largeur est lue chez l'enfant) ;
@@ -25,11 +25,19 @@ const TAILLE = {chapeau: 'fr-text--lead', normal: undefined, petit: 'fr-text--sm
 const debut=['LiensEvitement','Entete','EnteteConnectee','NavigationPrincipale']
 export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
   const id='contenu-'+useId()
+  const estOutil=(e:typeof enfants[number])=>e.type==='ParametresAffichage'&&e.props.mode==='jourNuit'
+  const outils=enfants.filter(estOutil)
+  const entete=enfants.find(e=>e.type==='Entete'||e.type==='EnteteConnectee')
+  const actions=outils.length?<div style={{display:'flex',justifyContent:'flex-end',marginInlineStart:'auto'}}>
+    {outils.map(e=>buildChild(e.jeton))}
+  </div>:null
   const afficher=(type:string)=>enfants.filter(e=>e.type===type).map(e=>buildChild(e.jeton))
   return <Ancre.Provider value={id}>
-    {debut.map(afficher)}
+    {!entete&&actions&&<header className="fr-container fr-pt-2w">{actions}</header>}
+    {debut.map(type=>enfants.filter(e=>e.type===type).map(e=>
+      <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}
     <main id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
-      {enfants.filter(e=>!debut.includes(e.type)&&e.type!=='PiedPage').map(e=>buildChild(e.jeton))}
+      {enfants.filter(e=>!estOutil(e)&&!debut.includes(e.type)&&e.type!=='PiedPage').map(e=>buildChild(e.jeton))}
     </main>
     {afficher('PiedPage')}
   </Ancre.Provider>

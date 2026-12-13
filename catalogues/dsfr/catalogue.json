@@ -2552,7 +2552,7 @@
     },
     "ParametresAffichage": {
       "type": "object",
-      "description": "Choisir le thème du DSFR.",
+      "description": "Paramètres du thème. Pour une icône ou un logo cliquable jour/nuit en haut à droite de l’en-tête, ajouter à la racine avec mode jourNuit. Emplacement automatique même sans en-tête.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -2562,6 +2562,13 @@
           "properties": {
             "component": {
               "const": "ParametresAffichage"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "jourNuit",
+                "dialogue"
+              ]
             }
           },
           "required": [

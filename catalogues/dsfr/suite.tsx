@@ -1,3 +1,4 @@
+import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
 import './affichage.css'
 import {createContext,useContext,useId,useMemo,useState,type ReactNode} from 'react'
 import {MainNavigation} from '@codegouvfr/react-dsfr/MainNavigation'
@@ -64,10 +65,17 @@ function Recherche({libelle}:{libelle:string}){
 }
 type Liens={libelle:string,lien:string}[]
 const items=(liens:Liens)=>liens.map(l=>({text:l.libelle,linkProps:{href:l.lien}}))
-function entete(p:{titre:string,compte?:string}){
+function JourNuit(){
+  const {isDark,setIsDark}=useIsDark()
+  return <Button priority="tertiary no outline" iconId={isDark?'fr-icon-sun-line':'fr-icon-moon-line'}
+    title={isDark?'Passer en mode jour':'Passer en mode nuit'} onClick={()=>setIsDark(!isDark)}/>
+}
+export const OutilsEntete=createContext<ReactNode>(null)
+function Entete(p:{titre:string,compte?:string}){
   return <header className="fr-header"><div className="fr-header__body"><div className="fr-container">
     <div className="fr-header__body-row"><div className="fr-header__service"><p className="fr-header__service-title">{p.titre}</p></div>
-    {p.compte&&<span className="fr-icon-account-line">{p.compte}</span>}</div>
+    {p.compte&&<span className="fr-icon-account-line">{p.compte}</span>}
+    {useContext(OutilsEntete)}</div>
   </div></div></header>
 }
 export const Ancre=createContext('demarches')
@@ -77,7 +85,7 @@ function Evitement({liens}:{liens:Liens}){
 }
 export {Display} from '@codegouvfr/react-dsfr/Display/Display'
 export const autres:Record<string,(p:any,contenu:()=>ReactNode)=>ReactNode>={
-  Entete:entete,EnteteConnectee:entete,
+  Entete:p=><Entete {...p}/>,EnteteConnectee:p=><Entete {...p}/>,
   PiedPage:p=><footer className="fr-footer"><div className="fr-container"><div className="fr-footer__bottom">
     <ul className="fr-footer__bottom-list">{items(p.liens).map((l,i)=><li className="fr-footer__bottom-item" key={i}>
     <a className="fr-footer__bottom-link" {...l.linkProps}>{l.text}</a></li>)}</ul></div></div></footer>,
@@ -107,7 +115,7 @@ export const autres:Record<string,(p:any,contenu:()=>ReactNode)=>ReactNode>={
   Transcription:p=><section className="fr-transcription"><Accordion label="Transcription">{p.texte}</Accordion></section>,
   Partage:p=><Share title={p.titre} buttons={[{type:'mail',linkProps:{href:'mailto:?subject='+encodeURIComponent(p.titre)}}]}/>,
   SelecteurLangues:p=><Langues key={JSON.stringify(p.langues)} langues={p.langues}/>,
-  ParametresAffichage:()=> <Button nativeButtonProps={headerFooterDisplayItem.buttonProps}>Paramètres d’affichage</Button>,
+  ParametresAffichage:p=>p.mode==='jourNuit'?<JourNuit/>:<Button nativeButtonProps={headerFooterDisplayItem.buttonProps}>Paramètres d’affichage</Button>,
   FranceConnect:()=> <FranceConnectButton url="#demonstration"/>,
   ProConnect:()=> <ProConnectButton url="#demonstration"/>,
   GestionConsentement:p=><Consentement texte={p.texte}/>,

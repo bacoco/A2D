@@ -36,14 +36,14 @@ export function Decisions({surfaceId}:{surfaceId:string}){
   return <section className="decisions">
     <strong>{p.direct?'Modifications vocales':'Proposition'}</strong>
     {!p.direct&&<details><summary>Comparer avant et après le lot entier</summary>
-      {p.ecarts.map(({avant,apres}:any)=><div key={avant.id}>{avant.id}
+      {p.ecarts.map(({avant,apres}:any)=>!avant?<p key={apres.id}>Ajout de {apres.component}</p>:<div key={avant.id}>{avant.id}
         {Object.keys({...avant,...apres}).filter(k=>JSON.stringify(avant[k])!==JSON.stringify(apres[k])).map(k=>
           <p key={k}>{k} · <del>{valeur(avant[k])}</del> → <ins>{valeur(apres[k])}</ins></p>)}
       </div>)}
     </details>}
     {p.operations.map((op:any,i:number)=>p.direct&&!p.acceptes.includes(i)?null:<div className="outils" key={i}>
-      <span>{op.id} · {op.operation==='retoucher'?Object.entries(op.proprietes).map(([k,v])=>k+' → '+valeur(v)).join(', '):
-        'déplacement dans '+op.parent+' au rang '+(op.position+1)}</span>
+      <span>{op.operation==='ajouter_composant'?'Ajout · '+op.component:op.id+' · '+(op.operation==='retoucher'?Object.entries(op.proprietes).map(([k,v])=>k+' → '+valeur(v)).join(', '):
+        'déplacement dans '+op.parent+' au rang '+(op.position+1))}</span>
       {p.acceptes.includes(i)?<button onClick={()=>decider('annuler',[i])}>Annuler ce changement</button>:
         p.rejetes.includes(i)?'Rejeté':<>
         <button onClick={()=>decider('appliquer',[i])}>Accepter</button>

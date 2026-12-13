@@ -107,7 +107,18 @@ export class Coeur {
     const s=initial?{surfaceId,catalogId:this.catalogue.id,components:composants,dataModel:donnees??{}}:structuredClone(avant)
     const table=indexer(s)
     const ancien=indexer(avant)
-    if(operation==='modifier_composants'){
+    if(operation==='ajouter_composant'){
+      const liste=table.get(parent)?.enfants
+      const rang=position??liste?.length
+      exige(Array.isArray(liste)&&Number.isInteger(rang)&&rang>=0&&rang<=liste.length,'Emplacement invalide',parent)
+      exige(!table.has(id)&&typeof id==='string','Identifiant déjà utilisé',id)
+      table.set(id,{...args.proprietes,id,component:args.component})
+      liste.splice(rang,0,id)
+    }else if(operation==='remplacer_arbre'){
+      table.clear()
+      for(const c of composants)table.set(c.id,c)
+      exige(table.size===composants.length,'Doublon')
+    }else if(operation==='modifier_composants'){
       exige(composants.length && indexer({components:composants}).size===composants.length,'Liste vide ou doublon')
       for(const c of composants) table.set(c.id,c)
     }else if(operation==='retoucher'){

@@ -11,6 +11,17 @@ export function propositions(outil,options,chaine){
   const version=z.number().int().positive()
   const choix={...ref,version,proposition:z.string().uuid(),indices:z.array(z.number().int().nonnegative()).min(1)}
   const numero=id=>coeur.versions(id).at(-1)?.numero
+  function identifier(operations,initial,version){
+    const pris=new Set(initial.components.map(c=>c.id))
+    let rang=0
+    return operations.map(op=>{
+      if(op.operation!=='ajouter_composant')return op
+      let id
+      do{id='ajout_'+version+'_'+(++rang)}while(pris.has(id))
+      pris.add(id)
+      return {...op,id}
+    })
+  }
   function simuler(p,indices){
     const c=new Coeur(doc,coeur.controle)
     const {surfaceId,components,dataModel}=p.initial
@@ -31,7 +42,7 @@ export function propositions(outil,options,chaine){
         throw Error('Interprétation remplacée.')
     }
     const initial=coeur.lire(a.surfaceId)
-    const p={...a,initial,proposition:randomUUID(),acceptes:[],rejetes:[]}
+    const p={...a,operations:identifier(a.operations,initial,a.version),initial,proposition:randomUUID(),acceptes:[],rejetes:[]}
     p.ecarts=ecarts(initial.components,simuler(p,p.operations.map((_,i)=>i)))
     dossiers.set(a.surfaceId,p)
     return publiciser(p)
@@ -45,13 +56,13 @@ export function propositions(outil,options,chaine){
         throw Error('Prise ou page modifiée.')
       if(r.question.trim()||!r.operations.length)throw Error('Précision nécessaire.')
       const initial=coeur.lire(a.surfaceId)
-      const operations=r.operations
+      const operations=identifier(r.operations,initial,a.version)
       const acceptes=operations.map((_,i)=>i)
       const p={...a,initial,operations,acceptes,rejetes:[],proposition:randomUUID(),direct:true}
       const composants=simuler(p,acceptes)
       p.ecarts=ecarts(initial.components,composants)
       if(!p.ecarts.length)return {inchange:true}
-      p.version=coeur.appliquer('modifier_composants',{surfaceId:a.surfaceId,composants}).numero
+      p.version=coeur.appliquer('remplacer_arbre',{surfaceId:a.surfaceId,composants}).numero
       dossiers.set(a.surfaceId,p)
       return publiciser(p)
     })
@@ -75,7 +86,7 @@ export function propositions(outil,options,chaine){
       }else{
         const indices=annuler?p.acceptes.filter(i=>!a.indices.includes(i)):[...p.acceptes,...a.indices]
         const composants=simuler(p,indices)
-        const r=coeur.appliquer('modifier_composants',{surfaceId:a.surfaceId,composants})
+        const r=coeur.appliquer('remplacer_arbre',{surfaceId:a.surfaceId,composants})
         p.version=r.numero
         p.acceptes=indices
       }

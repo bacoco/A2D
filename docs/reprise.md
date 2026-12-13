@@ -2,6 +2,14 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Réponses vocales et ajouts · 13 décembre 2026
+
+À partir de 08558e6, une nouvelle prise pouvait perdre le fil de la question. Les opérations vocales se limitaient aux retouches et déplacements. Le micro sert maintenant à répondre tant que la question est affichée. **Nouvelle demande** quitte cet échange. La conversation vocale reste en mémoire pendant la session. Une modification de la page entre deux prises invalide la réponse.
+
+- **Observé dans Chromium avec une voix synthétique et Albert réel.** Après une demande de couleur, abandon de la première réponse, sélection d’un autre objet puis réponse « bleu », le titre initial est devenu bleu. Une seconde demande a ajouté le bouton jour et nuit en haut à droite, sans identifiant fourni. Le test a contrôlé l’icône, le fond, le retour au jour et le retrait du bouton sans perdre le titre. Voir [réponse](../essais/atelier/reponse.txt).
+- **Test MCP sans chatbot.** Avec un en-tête existant, le bouton rejoint le service. Un ajout dans une colonne est refusé pour ce mode. L’annulation du bouton conserve le texte ajouté dans le même lot. Voir [en-tête](../essais/atelier/entete.txt).
+- **Limites.** Au premier essai, le modèle a déduit à tort une fonction à partir du seul emplacement. La consigne lui demande désormais de préciser le rôle dans ce cas. L’interprétation du langage reste variable. Aucun essai au micro physique. Session locale sur 5331 avec une copie des composants et données de la maquette de 5330, sans reprise de son historique. Les anciennes instances sont préservées.
+
 ## Commande vocale directe · 13 décembre 2026
 
 La révision 1fb0f97 arrondit les commandes de la maquette. Les captures [édition](captures/edition.png) et [annotations](captures/annotation.png) montrent les deux états. Le test compare les styles de six éléments de la page DSFR dans la maquette et dans la page seule. La couleur du titre est facultative et ne change que sur demande.

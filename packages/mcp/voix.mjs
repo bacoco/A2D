@@ -12,12 +12,22 @@ export function voix(outil,options,chaine){
     if(!p||a.prise&&a.prise!==p.prise)throw Error('Prise introuvable.')
     return p
   }
-  outil('demarrer_prise',{...ref,debut:z.number(),type:z.enum(['audio/webm','audio/wav','audio/mp4','audio/ogg'])},'Démarrer une prise, date en millisecondes Unix.',a=>{
+  outil('demarrer_prise',{...ref,reponseA:z.string().uuid().optional(),debut:z.number(),type:z.enum(['audio/webm','audio/wav','audio/mp4','audio/ogg'])},'Démarrer une prise, date en millisecondes Unix. Pour répondre à une question, passer la prise précédente dans reponseA.',a=>{
     const ancienne=prises.get(a.surfaceId)
     if(ancienne?.blocs&&Date.now()-ancienne.creation<1800000)throw Error('Une prise est en cours.')
     const version=options.coeur.versions(a.surfaceId).at(-1)?.numero
     const selection=options.contextes.get(a.surfaceId)?.selection??[]
+    if(a.reponseA&&(!ancienne?.transcription||a.reponseA!==ancienne.prise||ancienne.version!==version||ancienne.blocs))
+      throw Error('La page ou la prise a changé.')
     const p={...a,version,selection,creation:Date.now(),prise:randomUUID(),blocs:[],taille:0,evenements:[]}
+    if(a.reponseA){
+      const {historique=[],transcription,associations,evenements,selection,interpretation}=ancienne
+      p.selection=selection
+      p.historique=[...historique,{texte:transcription.texte,selection,associations,
+        gestes:evenements.filter(e=>['click','selection','dessin','dragstart','drop'].includes(e.type)),
+        precisions:interpretation?.consigne,question:interpretation?.question}]
+      p.precedente=ancienne
+    }
     prises.set(a.surfaceId,p)
     return {prise:p.prise}
   })
@@ -45,8 +55,9 @@ export function voix(outil,options,chaine){
     return {taille:p.taille}
   })
   outil('abandonner_prise',session,'Supprimer une prise.',a=>{
-    trouver(a)
-    prises.delete(a.surfaceId)
+    const p=trouver(a)
+    if(p.precedente)prises.set(a.surfaceId,p.precedente)
+    else prises.delete(a.surfaceId)
     return {supprime:true}
   })
   outil('terminer_prise',{...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.tuple([z.number(),z.number()])).default([])},'Transcrire le fichier avec Albert.',async a=>{
@@ -71,6 +82,7 @@ export function voix(outil,options,chaine){
     try{
       p.transcription=await transcrire(Buffer.concat(p.blocs),p.type,options.cle)
       p.associations=associer(p)
+      delete p.precedente
       return {...p.transcription,associations:p.associations}
     }finally{delete p.blocs;delete p.envoi}
   })
@@ -78,7 +90,7 @@ export function voix(outil,options,chaine){
   outil('lire_prise',ref,'Lire la dernière prise et sa transcription.',a=>{
     const p=prises.get(a.surfaceId)
     if(!p)return {active:false}
-    const {blocs,envoi,...etat}=p
+    const {blocs,envoi,precedente,...etat}=p
     return {...etat,active:!!blocs&&!envoi}
   })
 }

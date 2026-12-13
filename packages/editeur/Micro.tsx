@@ -111,6 +111,11 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     window.addEventListener('pagehide',fermer)
     return ()=>{window.removeEventListener('blur',perte);window.removeEventListener('pagehide',fermer);fermer()}
   },[])
+  function nouvelleDemande(){
+    demanderSuite('');preciser('');resumer('');afficher('')
+    precisions.current=''
+    session.current=''
+  }
   async function lancer(){
     if(occupe.current||etat!=='Prêt')return
     occupe.current=true
@@ -119,7 +124,10 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     inviter(false)
     memoriser([])
     indiquer('Ouverture')
-    afficher('');demanderSuite('');preciser('');resumer('');sousTitre('');precisions.current=''
+    const reponseA=question?session.current:undefined
+    if(!reponseA)nouvelleDemande()
+    else deplier(false)
+    sousTitre('');resumer('')
     let flux:MediaStream|undefined,ctx:AudioContext|undefined,prise:string|undefined
     let apercu:ReturnType<typeof apercuAudio>|undefined
     let timer:number|undefined
@@ -150,9 +158,8 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       const rec=new MediaRecorder(flux,{mimeType:type})
       const blocs:Blob[]=[]
       rec.ondataavailable=e=>blocs.push(e.data)
-      prise=(await appeler('demarrer_prise',{surfaceId,debut:maintenant(),type})).prise
+      prise=(await appeler('demarrer_prise',{surfaceId,reponseA,debut:maintenant(),type})).prise
       if(annule)throw Error('Prise annulée.')
-      session.current=prise!
       const ref={surfaceId,prise:prise!}
       const pauses:[number,number][]=[]
       let pause:number|undefined
@@ -211,6 +218,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
               await appeler('ajouter_audio',{...ref,index:i/120000,data})
             }
             const resultat=await appeler('terminer_prise',{...ref,debut,fin,pauses})
+            session.current=prise!
+            precisions.current=''
+            preciser('')
             afficher(resultat.texte)
             await interpreter()
           }catch{await abandonner();afficher('La transcription est indisponible. Vérifiez l’accès à Albert et réessayez.')}
@@ -223,7 +233,10 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       rec.onerror=()=>{quitter.current(true);afficher('Micro interrompu.')}
       flux.getAudioTracks()[0].onended=()=>quitter.current(true)
       indiquer('Enregistrement')
-    }catch(e){liberer();await abandonner();occupe.current=false;indiquer('Prêt');if(!annule)afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
+    }catch(e){
+      liberer();await abandonner();occupe.current=false;indiquer('Prêt')
+      if(!annule&&String(e).includes('a changé')){nouvelleDemande();resumer('La page a changé. Refaites la demande.')}
+      else if(!annule)afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
   }
   const pause=etat==='En pause'
   const actif=etat==='Enregistrement'||pause
@@ -281,7 +294,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
     <div className="commande" data-pause={pause} data-actif={actif}>
       <button className="prise" disabled={!actif&&!pret&&!(maintien&&etat==='Ouverture')} aria-pressed={actif}
-        aria-label={maintien?'Maintenir pour parler':actif?'Arrêter et envoyer':'Enregistrer'}
+        aria-label={maintien?(question?'Maintenir pour répondre':'Maintenir pour parler'):actif?'Arrêter et envoyer':question?'Répondre au micro':'Enregistrer'}
         onPointerDown={e=>{if(maintien&&e.button===0&&e.isPrimary){e.currentTarget.setPointerCapture(e.pointerId);presser()}}}
         onPointerUp={e=>{if(e.isPrimary)relacher()}} onPointerCancel={()=>relacher(true)}
         onLostPointerCapture={()=>relacher(true)}
@@ -300,7 +313,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     {pret&&<label className="direct"><input type="checkbox" checked={direct} onChange={e=>activer(e.target.checked)}/> Aperçu en direct · extraits envoyés à Albert</label>}
     {!texte&&((pret&&!chat)||actif)&&<p>{actif&&direct?'Aperçu en cours avec Albert. ':''}{maintien&&actif?'Relâchez pour envoyer à Albert.':maintien?'Maintenez le micro ou Espace. Relâchez pour appliquer.':
       actif?'Appuyez sur le carré pour envoyer à Albert.':'Parlez et montrez les objets. Appuyez sur le carré pour appliquer.'}</p>}
-    <output aria-live="polite">{extrait||texte}</output>
+    <output aria-live="polite">{extrait||(question&&chat?'Micro · réponse à la question en attente':texte)}</output>
     {resultat&&<p role="status">{resultat}</p>}
     {question&&!chat&&<form className="precision" onSubmit={async e=>{
       e.preventDefault()
@@ -309,9 +322,11 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         try{await interpreter(consigne)}finally{occupe.current=false}
       }
     }}>
-      <label>{question}<input aria-label="Votre réponse" required maxLength={Math.max(0,5960-precisions.current.length)}
+      <label>{question}
+        <small>{maintien?'Maintenez le micro pour répondre ou écrivez ici.':'Cliquez sur le micro pour répondre ou écrivez ici.'}</small><input aria-label="Votre réponse" required maxLength={Math.max(0,5960-precisions.current.length)}
         value={consigne} disabled={!pret} placeholder="Votre réponse" onChange={e=>preciser(e.target.value)}/></label>
       <button disabled={!pret||!consigne.trim()}>Envoyer</button>
+      <button type="button" className="nouvelle" disabled={!pret} onClick={nouvelleDemande}>Nouvelle demande</button>
     </form>}
     {disponible&&<div className="pli">
       <button className="discussion" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom="Discussion"/>Discussion<Icone nom={chat?"Moins":"Plus"}/></button>

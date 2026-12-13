@@ -142,3 +142,7 @@ body:has(.micro){background:var(--p-bg)}
 .micro>output:not(:empty){border:0;text-align:center;padding:8px;margin:4px 0 8px;line-height:1.45}
 .micro:has(.precision) .commande{flex-direction:row;justify-content:center}
 .micro:has(.precision) .commande .prise{max-width:128px}
+
+.micro .precision small{display:block;color:var(--doux);margin-top:5px;font-size:13px}
+.micro .precision .nouvelle{color:var(--accent);background:transparent}
+.micro .precision button:disabled{opacity:.55}

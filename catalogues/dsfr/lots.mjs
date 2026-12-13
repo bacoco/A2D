@@ -39,7 +39,7 @@ const lignes=[
   ['Transcription','Transcription','transcription','Accordion','Déplier la transcription du média.',contenu,{texte:'Trois documents constituent le dossier.'}],
   ['Partage','Partage','share','Share','Proposer un partage par courriel.',titre,{titre:'Partager cette démarche'}],
   ['SelecteurLangues','Sélecteur de langues','translate','LanguageSelect','Choisir une langue dans la maquette.',{langues:z.array(texte).min(2)},{langues:['fr','en']}],
-  ['ParametresAffichage',"Paramètres d'affichage",'display','Display','Choisir le thème du DSFR.',{},{}],
+  ['ParametresAffichage',"Paramètres d'affichage",'display','Display','Paramètres du thème. Pour une icône ou un logo cliquable jour/nuit en haut à droite de l’en-tête, ajouter à la racine avec mode jourNuit. Emplacement automatique même sans en-tête.',{mode:z.enum(['jourNuit','dialogue']).optional()},{}],
   ['FranceConnect',bouton,'connect','FranceConnectButton','Présenter la connexion des particuliers sans authentification.',{},{}],
   ['ProConnect',bouton,'connect','ProConnectButton','Présenter la connexion professionnelle sans authentification.',{},{}],
   ['GestionConsentement','Gestionnaire de consentement','consent-banner',null,'Présenter un choix local sans traceurs.',contenu,{texte:'Autoriser la mesure d’audience ?'}],

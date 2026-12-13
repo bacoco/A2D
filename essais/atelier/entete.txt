@@ -1,0 +1,3 @@
+[ 'light', 'rgb(255, 255, 255)', true, true ]
+[ 'dark', 'rgb(22, 22, 22)', true, true ]
+Ajouts sans identifiant dans un écran avec en-tête, annulation du seul bouton.
