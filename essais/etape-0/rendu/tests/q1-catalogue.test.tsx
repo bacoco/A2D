@@ -100,7 +100,7 @@ describe('Q1 — catalogue sur mesure et composants React', () => {
     const ParContexte = createComponentImplementation({name: 'Texte', schema: Texte.schema}, ({props, context}) => (
       <p data-id-par-contexte={context.componentModel.id}>{props.texte}</p>
     ));
-    // Décorateur générique, hors du module de design : marque n'importe quelle implémentation.
+    // Décorateur générique, hors du catalogue : marque n'importe quelle implémentation.
     const marquer = <T extends {view?: any}>(impl: T): T => ({
       ...impl,
       view: ({node, buildChild}: any) => <span data-a2ui-id={node.componentId}><impl.view node={node} buildChild={buildChild} /></span>,

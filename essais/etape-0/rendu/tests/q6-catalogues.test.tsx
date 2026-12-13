@@ -7,7 +7,7 @@ import {CAT, STRICT, ecran, maj, moteur, monter, injecter, etat} from './aide';
 const journal = (titre: string, objet: unknown) => console.log(`${titre} : ${JSON.stringify(objet)}`);
 const liste = (ecran()[1] as any).updateComponents.components; // la liste de composants, telle quelle
 
-describe('Q6 — catalogues interchangeables', () => {
+describe('Q6 — plusieurs catalogues', () => {
   test('un moteur, deux catalogues : la MÊME liste rendue par deux jeux de composants React', async () => {
     const p = moteur({validationConfig: STRICT}, [catalogueNeutre, catalogueNeutreB]);
     const {container} = await monter(p);

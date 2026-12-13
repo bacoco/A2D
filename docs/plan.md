@@ -4,7 +4,7 @@ Rédigé le 13 décembre 2026. **Plan non encore vérifié par l'exécution** : 
 
 ## But
 
-Une personne décrit une interface à un chatbot ; elle s'affiche en vrais composants du design choisi (DSFR d'abord) ; chaque message, clic ou geste suivant la modifie composant par composant.
+Une personne décrit une interface à un chatbot ; elle s'affiche en vrais composants du DSFR ; chaque message, clic ou geste suivant la modifie composant par composant.
 
 ## Architecture
 
@@ -15,13 +15,13 @@ flowchart LR
   M -->|appels d'outils| S[Serveur MCP A2DSFR]
   S -->|messages A2UI validés| R[Moteur de rendu A2UI]
   R -->|action : composant cliqué| C
-  D[(Module de design : catalogue + composants)] --> S
+  D[(Catalogue DSFR : catalogue + composants)] --> S
   D --> R
   S -.->|planche, écrans types| M
 ```
 
-- **Le serveur MCP est le cœur** : il tient l'état des surfaces, charge un module de design, valide chaque changement et diffuse des messages A2UI. Il ne dépend d'aucun modèle ni d'aucune interface.
-- **Le module de design** est la seule pièce qui connaît le DSFR.
+- **Le serveur MCP est le cœur** : il tient l'état des surfaces, charge le catalogue DSFR, valide chaque changement et diffuse des messages A2UI. Il ne dépend d'aucun modèle ni d'aucune interface.
+- **Le catalogue DSFR** (`catalogues/dsfr/`) est la seule pièce qui connaît le DSFR.
 - **Le chatbot** est un client MCP comme un autre, avec une interface.
 
 ## Organisation du dépôt (proposition)
@@ -30,33 +30,30 @@ flowchart LR
 packages/
   coeur/        état des surfaces, validation contre un catalogue, opérations, versions — aucun design, aucun modèle
   mcp/          serveur MCP : outils et ressources, au-dessus de coeur
-  rendu/        hôte React du moteur A2UI ; reçoit un module de design
+  rendu/        hôte React du moteur A2UI ; reçoit le catalogue et ses composants
   chatbot/      application de démonstration (interface + boucle d'agent sur Albert)
 catalogues/
   dsfr/         catalogue.json, composants React (react-dsfr), styles, instructions, équivalences, planche, exemples
-  neutre/       second module, minimal, qui prouve que le design est interchangeable
 docs/
 essais/         scripts et résultats des essais (sorties brutes comprises)
 ```
 
-## Le module de design (contrat)
+## Le catalogue DSFR (contrat)
 
-Un dossier `catalogues/<design>/` qui fournit :
+Le dossier `catalogues/dsfr/` fournit :
 
-1. `catalogue.json` au format A2UI : composants, propriétés, parents et enfants permis, `instructions`, et en `metadata` la correspondance avec le design réel.
+1. `catalogue.json` au format A2UI : composants, propriétés, parents et enfants permis, `instructions`, et en `metadata` la correspondance avec le DSFR.
 2. Les **composants React**, un par entrée du catalogue.
 3. Les styles et ressources à charger.
-4. `equivalences.json` : pour chaque composant, son rôle commun (action, saisie, liste, navigation…), qui sert à passer d'un design à l'autre.
-5. La **planche** et les **écrans types**, générés.
+4. La **planche** et les **écrans types**, générés.
 
-Règle : `coeur`, `mcp`, `rendu` et `chatbot` ne contiennent aucun nom de composant ni aucune classe d'un design. Un test le vérifie en faisant tourner les mêmes scénarios avec `dsfr` et `neutre`.
+Règle : dans le code de `packages/` (`coeur`, `mcp`, `rendu`, `chatbot`), aucun nom de composant ni classe du DSFR. Un test le vérifie.
 
 ## Les outils du serveur MCP (première liste)
 
 | Outil | Rôle |
 | --- | --- |
-| `lister_designs` | Les modules de design disponibles. |
-| `lister_composants` | Les composants du design choisi : nom, usage, propriétés. |
+| `lister_composants` | Les composants du catalogue : nom, usage, propriétés. |
 | `decrire_composant` | Le schéma complet d'un composant, ses parents et enfants permis, un exemple. |
 | `creer_surface` | Crée un écran à partir de **toute** la liste de composants, en un appel. |
 | `modifier_composants` | Remplace un ou plusieurs composants par leur `id`. |
@@ -67,7 +64,6 @@ Règle : `coeur`, `mcp`, `rendu` et `chatbot` ne contiennent aucun nom de compos
 | `valider` | Contrôle une description sans l'appliquer. |
 | `capturer` | Image de la surface, avec ou sans repères numérotés. |
 | `annuler` / `versions` | Historique des opérations. |
-| `changer_design` | Applique un autre module ; rend la liste des remplacements. |
 
 Ressources MCP : le catalogue, la planche, les écrans types, l'état de chaque surface. Toute erreur de validation revient comme résultat d'outil, avec le code et le chemin du champ fautif. S'appuyer sur le guide « A2UI sur MCP » plutôt que d'inventer la forme des échanges.
 
@@ -81,7 +77,7 @@ Ressources MCP : le catalogue, la planche, les écrans types, l'état de chaque 
 
 ## Les images de design
 
-La planche et les écrans types sont générés à partir du module de design, donc toujours à jour. Leur envoi au modèle est une **option**, mesurée à l'étape 5 (avec et sans). Si elles n'apportent rien, elles restent une documentation et ne sont plus envoyées.
+La planche et les écrans types sont générés à partir du catalogue, donc toujours à jour. Leur envoi au modèle est une **option**, mesurée à l'étape 5 (avec et sans). Si elles n'apportent rien, elles restent une documentation et ne sont plus envoyées.
 
 ## Étapes
 
@@ -118,28 +114,24 @@ Les outils et ressources ci-dessus ; canal vers le moteur de rendu ; essai depui
 
 Chatbot sur Albert. Mesures : réponses valides du premier coup et après une correction ; retouches où seul le composant visé change ; respect des demandes explicites ; variété de trois propositions ; passages par `Libre` ; latence ; avec et sans images de design. Sorties brutes conservées.
 
-### Étape 6 — Second module de design
-
-`catalogues/neutre/`, une dizaine de composants. Les mêmes scénarios passent avec les deux modules ; `changer_design` fonctionne.
-
-### Étape 7 — Gestes directs
+### Étape 6 — Gestes directs
 
 Sélection, barre d'actions tirée du catalogue, panneau de propriétés, glisser, texte sur place, repères numérotés, trois modes, compte rendu avec annulation.
 
-### Étape 8 — Catalogue DSFR complet
+### Étape 7 — Catalogue DSFR complet
 
 Lots 2 à 4, règles de composition, coquille (en-tête, pied de page, navigation).
 
-### Étape 9 — Diffusion
+### Étape 8 — Diffusion
 
-Paquets publiés, documentation d'intégration, branchement dans Intention (côté Intention : issues 449 à 451 de son dépôt).
+Paquets publiés, documentation d'intégration.
 
 ## Critères d'acceptation transverses
 
 - Une retouche qui vise un composant ne modifie que lui (et son parent s'il change de place).
 - Un composant garde son `id` d'une version à l'autre.
 - Une demande hors catalogue aboutit à l'écran, par le composant `Libre`.
-- Aucun nom de design hors de `catalogues/`.
+- Dans le code de `packages/`, aucun nom de composant ni classe du DSFR.
 - Aucune clé dans le dépôt ; un essai contre un modèle simulé n'est jamais présenté comme un résultat d'Albert.
 - Ordinateur, grand écran (1440 px) ; pas de travail pour le téléphone à ce stade.
 

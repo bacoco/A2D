@@ -14,13 +14,11 @@ Le défaut constaté quand un modèle écrit du HTML : à chaque retouche il ré
 
 1. **Ne pas réinventer la roue** : reprendre A2UI en entier, pilotage en direct compris. Le chat qui modifie la page *est* un agent qui pilote une interface.
 2. **A2DSFR est un projet à part**, public : l'équivalent d'A2UI appliqué au design du DSFR.
-3. **Le design est interchangeable** : le DSFR est le premier module ; d'autres designs suivront, sans toucher au reste.
-4. **Un serveur MCP encapsule A2DSFR** : c'est par lui qu'une interface est créée et manipulée.
-5. **Un chatbot branché sur Albert** (l'API d'IA de l'État) génère les interfaces et les maquettes.
-6. **Des images de design** (planche des composants, écrans types) peuvent aider le modèle. Ce n'est pas acquis : à mesurer, et à abandonner si elles n'apportent rien.
-7. **La description A2UI est la référence** d'un écran. Le HTML et le PNG ne sont plus qu'un export facultatif (orientation formulée comme une question : à confirmer).
-8. **Licence** : la même que le code du DSFR, Licence Ouverte 2.0 (Etalab 2.0).
-9. Premier utilisateur : **Intention**, dépôt privé du propriétaire (générateur de cahier des charges et de maquettes par chat). Les idées propres à Intention sont dans ses issues 449, 450 et 451.
+3. **Un serveur MCP encapsule A2DSFR** : c'est par lui qu'une interface est créée et manipulée.
+4. **Un chatbot branché sur Albert** (l'API d'IA de l'État) génère les interfaces et les maquettes.
+5. **Des images de design** (planche des composants, écrans types) peuvent aider le modèle. Ce n'est pas acquis : à mesurer, et à abandonner si elles n'apportent rien.
+6. **La description A2UI est la référence** d'un écran. Le HTML et le PNG ne sont plus qu'un export facultatif (orientation formulée comme une question : à confirmer).
+7. **Licence** : la même que le code du DSFR, Licence Ouverte 2.0 (Etalab 2.0).
 
 ## 3. Ce qu'A2UI fournit
 
@@ -32,7 +30,7 @@ A2UI (Google, Apache 2.0) : un agent décrit une interface en JSON à partir d'u
 | Composants à plat, `id` stables, racine `root`, enfants par identifiant | Chaque élément a une identité durable. |
 | Message `action` (rendu → agent) : `name`, `surfaceId`, `sourceComponentId`, `context` | Un clic dit à l'agent quel composant est visé. |
 | Message `error` : `VALIDATION_FAILED`, `UNALLOWED_PARENT`, `UNALLOWED_CHILD`, avec le chemin du champ fautif | Boucle « écrire, valider, corriger ». |
-| Catalogue : un JSON Schema par composant, `instructions` pour le modèle, `allowedParents` / `allowedChildren`, `@checks`, plusieurs catalogues par surface (`@catalogId`) | Le format d'un module de design. Catalogue de base : 18 composants. |
+| Catalogue : un JSON Schema par composant, `instructions` pour le modèle, `allowedParents` / `allowedChildren`, `@checks`, plusieurs catalogues par surface (`@catalogId`) | Le format du catalogue DSFR. Catalogue de base : 18 composants. |
 | Modèle de données (`updateDataModel`, liaisons `@path`) | Données d'exemple séparées de la structure. |
 | `@a2ui/web_core`, `@a2ui/react` | État des surfaces, validation, moteur de rendu React. |
 | `@a2ui/agent` | Enseigne le catalogue au modèle, compile sa réponse en messages validés. |
@@ -86,7 +84,6 @@ A2UI (Google, Apache 2.0) : un agent décrit une interface en JSON à partir d'u
 12. **Trois propositions côte à côte** (disposition, densité, hiérarchie) : trois surfaces ; « la C avec le tableau de la A » = copie d'un sous-arbre.
 13. **Demande hors catalogue** : un composant `Libre` (fragment HTML/CSS limité à lui-même et nettoyé). L'écran s'affiche ; le fragment est signalé « hors catalogue ». Le compte des passages par `Libre` désigne les composants à ajouter.
 14. **Image vers surface** : une capture d'application existante ou un croquis est transcrit en composants du catalogue ; ce qui n'a pas d'équivalent est signalé.
-15. **Changer de design en cours de route** : la surface reste, le module de design change ; une table d'équivalences relie les composants de même rôle ; la liste des remplacements est montrée.
 
 ## 5. Le DSFR
 

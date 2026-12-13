@@ -96,7 +96,7 @@ DOM : "<div data-surface=\"s\" data-catalogue=\"https://a2dsfr.example/catalogue
  ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > chaque composant est enveloppé dans un élément hôte <a2ui-react-nom> : le sélecteur CSS « > » ne traverse pas 10ms
  ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > retrouver l’id A2UI d’un composant dans le DOM : par `context` (déprécié) ou en décorant `view` (node.componentId) 7ms
  ✓ tests/q1-catalogue.test.tsx > Q1 — catalogue sur mesure et composants React > variante sans liaison automatique : createBinderlessComponentImplementation reçoit le contexte brut 5ms
-stdout | tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 2 — `@catalogId` par composant : la surface reste, les composants changent de jeu un par un
+stdout | tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > voie 2 — `@catalogId` par composant : la surface reste, les composants changent de jeu un par un
 COMPOSANTS APRÈS BASCULE : [["b1","Bouton","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"],["root","Page","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"],["t1","Texte","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"],["c1","ChampSaisie","https://a2dsfr.example/catalogues/neutre-b/v1/catalogue.json"]]
 
 stdout | tests/q3-injection-actions.test.tsx > Q3 — réception des actions > un clic émet {name, surfaceId, sourceComponentId, context} sur les trois canaux
@@ -110,12 +110,12 @@ ENVELOPPE ACTION : {"version":"1.0","action":{"name":"envoyer","surfaceId":"s","
  ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > remplacer le champ LUI-MÊME (même type) : propriétés mises à jour, état local conservé 12ms
  ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > changer le TYPE d’un id : le composant est recréé (remontage attendu) 10ms
  ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > ajouter un enfant : parent + nouveau composant dans le même message ; les voisins restent 8ms
- ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > un moteur, deux catalogues : la MÊME liste rendue par deux jeux de composants React 53ms
- ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > changer le catalogue d’une surface EXISTANTE : aucun message ne le fait ; createSurface en double est refusé 2ms
- ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 1 — supprimer puis recréer la surface avec l’autre catalogue et la même liste 16ms
- ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 2 — `@catalogId` par composant : la surface reste, les composants changent de jeu un par un 18ms
- ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > voie 3 — même identifiant de catalogue, deux moteurs : les messages sont identiques à l’octet près 11ms
- ✓ tests/q6-catalogues.test.tsx > Q6 — catalogues interchangeables > addCatalog : un catalogue ajouté après coup sert aux surfaces créées ensuite 1ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > un moteur, deux catalogues : la MÊME liste rendue par deux jeux de composants React 53ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > changer le catalogue d’une surface EXISTANTE : aucun message ne le fait ; createSurface en double est refusé 2ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > voie 1 — supprimer puis recréer la surface avec l’autre catalogue et la même liste 16ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > voie 2 — `@catalogId` par composant : la surface reste, les composants changent de jeu un par un 18ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > voie 3 — même identifiant de catalogue, deux moteurs : les messages sont identiques à l’octet près 11ms
+ ✓ tests/q6-catalogues.test.tsx > Q6 — plusieurs catalogues > addCatalog : un catalogue ajouté après coup sert aux surfaces créées ensuite 1ms
  ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > déplacer : réordonner la liste du parent ne remonte pas le champ 8ms
  ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > retirer : on l’ôte de la liste du parent ; il sort du DOM mais RESTE dans le modèle (orphelin) 7ms
  ✓ tests/q4-mise-a-jour-ciblee.test.tsx > Q4 — mise à jour ciblée > la mise à jour est un REMPLACEMENT complet : sans `component` ou sans propriété requise, elle est refusée 4ms

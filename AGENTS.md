@@ -8,14 +8,14 @@
 
 ## Ce qu'est A2DSFR
 
-Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une interface A2UI faite de vrais composants d'un design. Le DSFR est le premier module de design ; le design est interchangeable.
+Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une interface A2UI faite de vrais composants du DSFR.
 
 ## Règles du propriétaire
 
 - **Ne pas réinventer la roue** : reprendre A2UI, `react-dsfr` et le SDK MCP. N'écrire que ce qui manque.
-- **Le design est interchangeable** : aucun nom de composant ni classe d'un design hors de `catalogues/`.
+- **Tout ce qui est propre au DSFR vit dans `catalogues/dsfr/`** : dans le code de `packages/`, aucun nom de composant ni classe du DSFR.
 - **Albert** est le modèle par défaut. La clé d'accès vit dans une variable d'environnement : jamais dans le dépôt, les journaux, une issue ou une demande de fusion.
-- **Le dépôt est public** : rien de privé, pas de détails du dépôt Intention.
+- **Le dépôt est public** : rien de privé.
 - **DSFR** : rappeler son périmètre d'usage (services de l'État) ; projet non officiel ; le bloc-marque seulement si le service y a droit.
 - **Licence** : Licence Ouverte 2.0 (Etalab 2.0).
 - **Écrire en français**, simplement : documentation, messages de commit, issues.
@@ -25,6 +25,6 @@ Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une inte
 - **Dire le niveau de preuve** : lu, test exécuté, comportement observé. Un essai contre un modèle simulé n'est pas un résultat d'Albert.
 - **Ne pas annoncer « fait » sans l'avoir exécuté.** Garder les sorties brutes des essais dans `essais/`.
 - Une demande qui sort du catalogue doit aboutir (composant `Libre`), pas être refusée.
-- Travailler sur une branche et ouvrir une demande de fusion ; **ne pas fusionner ni changer les réglages du dépôt** sans demande du propriétaire.
+- **Une seule branche : `main`** (décision du propriétaire, 13 décembre 2026). Y pousser seulement ce qui a été exécuté et relu. **Ne pas changer les réglages du dépôt** sans demande du propriétaire.
 - Figer les versions des dépendances ; installer avec `--ignore-scripts`.
 - Ordinateur, grand écran ; pas de travail pour le téléphone à ce stade.

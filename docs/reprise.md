@@ -29,11 +29,11 @@ Tu reprends le projet A2DSFR, dépôt GitHub bacoco/A2DSFR.
 
 2. Lis, dans cet ordre : AGENTS.md, docs/reprise.md, docs/etude.md, docs/plan.md, docs/essai-0a.md, catalogues/dsfr/README.md. Suis les consignes d'AGENTS.md.
 
-3. Ta mission : programmer entièrement A2DSFR. C'est un serveur MCP qui encapsule A2UI avec le design du DSFR, un moteur de rendu, et un chatbot branché sur Albert qui génère et retouche des interfaces et des maquettes en parlant. Le design doit être interchangeable : le DSFR est le premier module, d'autres suivront sans toucher au reste. On ne réinvente rien de ce qu'A2UI, react-dsfr et le SDK MCP fournissent déjà.
+3. Ta mission : programmer entièrement A2DSFR. C'est un serveur MCP qui encapsule A2UI avec le design du DSFR, un moteur de rendu, et un chatbot branché sur Albert qui génère et retouche des interfaces et des maquettes en parlant. On ne réinvente rien de ce qu'A2UI, react-dsfr et le SDK MCP fournissent déjà.
 
 4. Commence par l'étape 0 du plan. Lance quatre sous-agents en parallèle, un par chantier (rendu, agent et MCP, DSFR, Albert), chacun dans son propre dossier de travail. Ils installent les paquets avec --ignore-scripts et tranchent les questions du plan par l'exécution, pas par la lecture. Rassemble leurs résultats dans docs/verifications.md en indiquant le niveau de preuve de chaque fait.
 
-5. Corrige ensuite docs/plan.md pour en faire le plan global d'implémentation vérifié : architecture, organisation du dépôt, contrat du module de design, outils du serveur MCP, chatbot, place des images de design (à garder seulement si elles aident Albert), étapes et critères d'acceptation. Fais relire ce plan par un sous-agent neuf, qui n'a pas vu ton travail, et corrige ce qu'il trouve.
+5. Corrige ensuite docs/plan.md pour en faire le plan global d'implémentation vérifié : architecture, organisation du dépôt, contrat du catalogue DSFR, outils du serveur MCP, chatbot, place des images de design (à garder seulement si elles aident Albert), étapes et critères d'acceptation. Fais relire ce plan par un sous-agent neuf, qui n'a pas vu ton travail, et corrige ce qu'il trouve.
 
 6. Montre-moi le plan et attends mon accord avant d'écrire le code.
 
@@ -43,7 +43,3 @@ Tu reprends le projet A2DSFR, dépôt GitHub bacoco/A2DSFR.
 
 9. Ne fusionne rien et ne change aucun réglage du dépôt sans que je te le demande. Écris en français, simplement. À la fin de chaque session, mets à jour docs/reprise.md.
 ```
-
-## D'où vient ce projet
-
-D'une étude menée pour Intention, dépôt privé du propriétaire. Les idées propres à Intention (branchement dans son studio, pages existantes, paquet livré) sont dans les issues 449, 450 et 451 de ce dépôt privé. Tout ce qui concerne A2DSFR lui-même est ici.

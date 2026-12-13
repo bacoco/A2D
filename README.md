@@ -20,7 +20,7 @@ On ne récrit rien de ce qu'A2UI fournit déjà : protocole, validation, moteur 
 4. **Un chatbot de démonstration**, branché sur [Albert](https://albert.api.etalab.gouv.fr), l'API d'IA de l'État : on décrit l'interface ou la maquette voulue, elle s'affiche en composants DSFR, et chaque message suivant la modifie composant par composant. Albert est le modèle par défaut ; l'adresse et le modèle se règlent (API compatible OpenAI), et la clé reste dans une variable d'environnement, jamais dans le dépôt.
 5. **Générés à partir du catalogue** : la planche des composants (chaque composant, ses variantes, son nom exact) et des écrans types (messages A2UI + capture).
 
-**Le design est interchangeable.** Le DSFR est le premier module ; chaque design vit dans `catalogues/<design>/` avec son catalogue et ses composants. Le serveur MCP, le chatbot et le moteur de rendu ne connaissent que le catalogue qu'on leur donne.
+**Tout ce qui est propre au DSFR vit dans `catalogues/dsfr/`** : le catalogue et ses composants. Le serveur MCP, le chatbot et le moteur de rendu ne connaissent que le catalogue qu'on leur donne.
 
 **Images de design pour le modèle** : la planche et les écrans types peuvent être joints aux consignes d'un modèle de vision. Leur utilité n'est pas acquise ; l'essai la mesure (avec et sans).
 
@@ -30,8 +30,7 @@ Pas de protocole, de moteur de rendu, de SDK ni de validation maison. Rien qui d
 
 ## À qui il sert
 
-- À Intention (dépôt privé), premier utilisateur : les écrans et maquettes d'un projet deviennent des surfaces A2UI pilotées par le chat.
-- À tout assistant d'un service de l'État qui doit afficher, dans une conversation, une interface conforme au DSFR.
+À tout assistant d'un service de l'État qui doit afficher, dans une conversation, une interface conforme au DSFR.
 
 ## Périmètre d'usage du DSFR
 
@@ -64,9 +63,7 @@ Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'
 | --- | --- | --- |
 | **0a** | Un modèle d'Albert écrit-il de l'A2UI valide, en texte et par appels d'outils ? Voir [`docs/essai-0a.md`](docs/essai-0a.md) | Un taux de réponses valides. Si c'est un échec, on s'arrête là. |
 | **0b** | Lot 1 : 18 composants (catalogue + React), serveur MCP, planche, deux écrans types, chatbot de démonstration sur Albert | Une interface générée et retouchée en parlant |
-| **0c** | Mesures comparées au kit actuel d'Intention | Rapport et décision |
 | 1 | Lots 2 à 4 du catalogue, règles de composition | Catalogue versionné |
-| 2 | Autres designs | `catalogues/<design>/` |
 
 Le détail des lots est dans [`catalogues/dsfr/README.md`](catalogues/dsfr/README.md).
 
