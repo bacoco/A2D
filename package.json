@@ -10,6 +10,7 @@
     "catalogue": "node --experimental-strip-types catalogues/dsfr/generer.mjs",
     "build": "npm run catalogue && npm run types && vite build --assetsInlineLimit 0",
     "preview": "vite preview --host 127.0.0.1 --port 5186 --strictPort",
+    "mcp": "node serveur.mjs --mcp",
     "start": "node serveur.mjs"
   },
   "dependencies": {
