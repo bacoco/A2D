@@ -13,9 +13,31 @@ npm run preparer
 
 The second command downloads the browser used by the bundled agent-browser CLI. On Linux, installing missing system libraries with `npm run preparer -- --with-deps` may require elevated privileges.
 
-## Generate with an installed agent
+## Start with an empty project
 
-For a fresh project, choose [one of the terminal commands](../README.md#one-command-from-the-terminal) after browser setup. Use the signed-in Claude Code or Codex CLI. The launcher starts its own local server and passes its URL to the agent. Normal agent usage and charges apply. The selected port identifies the local project directory under `.atelier/`. Choose a different port if a project already exists. Do not start the sample workspace on the generation port first.
+The film uses a connected Claude Code session and an empty local server. To reproduce that setup after installing dependencies, choose an unused port with no existing project directory. For example, from the checkout on macOS or Linux, run
+
+```sh
+npm run build
+A2UI_PORT=5927 npm start
+```
+
+Leave this server running. Follow [Connect an agent](../README.md#connect-an-agent) with `http://127.0.0.1:5927/mcp` as the endpoint. Use a distinct registration name if you already have A2D connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
+
+When the agent has created the project, check `lire_projet` for the start page ID. Open the [preview](http://127.0.0.1:5927/?editeur&duo&surface=ateliers&lang=en) and [remote](http://127.0.0.1:5927/?voix&duo&surface=ateliers&lang=en) side by side. These example URLs use the recorded ID `ateliers`. Change the port and ID if yours differ. The recording used a browser driver to open the two views. The MCP tool `piloter_page` sets the active page and mode in the project.
+
+To reproduce the exact structure without a new generation, use the [Ink Club export](../examples/ink-club.json) as the arguments to `valider_plan` on an empty revision-zero project. Call `piloter_page` with `{"active":"ateliers","mode":"Utiliser"}` and check the six destinations with `lire_parcours`. The remote’s voice and vision features require [model configuration](technique.md#model-configuration).
+
+## Optional terminal launcher
+
+The launcher can start an agent and open both windows for you. It adds its own planning instructions and uses a smaller set of generation tools. From the checkout, choose one of the following commands with a fresh project port and the corresponding CLI signed in.
+
+```sh
+A2UI_PORT=5881 npm run -s claude -- "Build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start."
+A2UI_PORT=5882 npm run -s codex -- "Build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start."
+```
+
+Normal agent usage and charges apply. The selected port identifies the local project directory under `.atelier/`. The launcher refuses to overwrite a populated project. [See how the launcher validates navigation](technique.md#agent-generation).
 
 For ongoing control from a chat, start the workspace below, then follow [Connect an agent](../README.md#connect-an-agent). Check your client's existing registrations first. If you already have an A2D endpoint on a different port, use the same port for both the launcher and the client. Verify with `lire_projet` and compare the page names with the remote.
 

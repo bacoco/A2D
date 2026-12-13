@@ -10,6 +10,10 @@ The project uses A2UI 1.0, including `@a2ui/web_core` for state and bindings, `@
 
 ## Agent generation
 
+The [Ink Club recording](../README.md#exact-prompt-from-the-video) used the Streamable HTTP MCP endpoint directly from a connected Claude Code session. Starting from revision zero, Claude read the project and component schemas, called `valider_plan` and `piloter_page`, inspected a capture, adjusted image captions and checked `lire_parcours`. The [export](../examples/ink-club.json) maps the resulting `lire_surface` fields `components` and `dataModel` to `composants` and `donnees` for replay. It includes the six links from `lire_projet`. The agent selected standard catalog components. The optional Studio tools below are a separate example.
+
+### Optional launcher
+
 `atelier.mjs` starts the local server. In Claude or Codex mode, `agent-cli.mjs` exposes three A2D tools to the generation step. The agent reads the revision with `lire_projet`, submits the pages and complete link list with `valider_plan`, then inspects `lire_parcours`. The launcher independently checks reachability and destinations, calls `piloter_page` in Run mode and opens the remote on Pages. This graph check cannot judge visual quality or test every interaction. Register the server in your client for the broader editing toolset.
 
 The [Forma plan](../examples/forma.json) uses the example template’s optional `studio` field. Each page selects one of `artwork`, `type`, `color` and `export`. The preview shares a draft in session storage across these pages on the same origin. The canvas exports a local PNG. Its draft is separate from the MCP project. Run `npm run build` then `PORT_ESSAI=5883 node essais/atelier/forma.mjs` to replay the saved plan in an isolated browser and compare the download with the canvas.
@@ -87,7 +91,7 @@ To propose a new component, use `ajouter_composant` in `proposer_modifications` 
 
 ## Pages and interactions
 
-[Watch the remote walkthrough](media/a2d.mp4) · [Four-page brief](../README.md#generate-from-one-brief)
+[Watch the remote walkthrough](media/a2d.mp4) · [Four-page brief](../README.md#exact-prompt-from-the-video)
 
 An external agent can build an entire prototype without asking a second model. Read the catalog with `lister_composants` and `decrire_composant`. Each new page in `valider_plan` accepts one content source.
 

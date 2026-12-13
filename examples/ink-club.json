@@ -1,0 +1,287 @@
+{
+  "revision": 0,
+  "pages": [
+    {
+      "id": "ateliers",
+      "nom": "Workshops",
+      "composants": [
+        {
+          "id": "root",
+          "component": "Page",
+          "enfants": [
+            "titre",
+            "intro",
+            "grille",
+            "b_dates"
+          ]
+        },
+        {
+          "id": "titre",
+          "component": "Titre",
+          "texte": "Ink Club — Printmaking workshops",
+          "niveau": 1
+        },
+        {
+          "id": "intro",
+          "component": "Texte",
+          "texte": "Learn woodblock and relief printing in small hands-on sessions.",
+          "taille": "chapeau"
+        },
+        {
+          "id": "grille",
+          "component": "Grille",
+          "enfants": [
+            "col_wave",
+            "col_wheat"
+          ]
+        },
+        {
+          "id": "col_wave",
+          "component": "Colonne",
+          "largeur": 6,
+          "enfants": [
+            "img_wave"
+          ]
+        },
+        {
+          "id": "col_wheat",
+          "component": "Colonne",
+          "largeur": 6,
+          "enfants": [
+            "img_wheat"
+          ]
+        },
+        {
+          "id": "img_wave",
+          "component": "ContenuMedias",
+          "source": "/assets/wave.jpg",
+          "alternative": "Woodblock print of a large wave curling over boats, with a mountain behind",
+          "legende": "Wave"
+        },
+        {
+          "id": "img_wheat",
+          "component": "ContenuMedias",
+          "source": "/assets/wheat.jpg",
+          "alternative": "Painting of a golden wheat field with dark cypress trees under a swirling sky",
+          "legende": "Wheat"
+        },
+        {
+          "id": "b_dates",
+          "component": "Bouton",
+          "libelle": "Choose a date",
+          "priorite": "primaire",
+          "action": {
+            "event": {
+              "name": "choisir_date"
+            }
+          }
+        }
+      ],
+      "donnees": {}
+    },
+    {
+      "id": "dates",
+      "nom": "Date picker",
+      "composants": [
+        {
+          "id": "root",
+          "component": "Page",
+          "enfants": [
+            "titre",
+            "choix",
+            "boutons"
+          ]
+        },
+        {
+          "id": "titre",
+          "component": "Titre",
+          "texte": "Pick a session date",
+          "niveau": 1
+        },
+        {
+          "id": "choix",
+          "component": "BoutonRadio",
+          "libelle": "Available sessions",
+          "options": [
+            "Saturday morning",
+            "Saturday afternoon",
+            "Sunday morning"
+          ]
+        },
+        {
+          "id": "boutons",
+          "component": "GroupeBoutons",
+          "enfants": [
+            "b_retour",
+            "b_suivant"
+          ]
+        },
+        {
+          "id": "b_retour",
+          "component": "Bouton",
+          "libelle": "Back",
+          "priorite": "secondaire",
+          "action": {
+            "event": {
+              "name": "retour"
+            }
+          }
+        },
+        {
+          "id": "b_suivant",
+          "component": "Bouton",
+          "libelle": "Continue",
+          "priorite": "primaire",
+          "action": {
+            "event": {
+              "name": "continuer"
+            }
+          }
+        }
+      ],
+      "donnees": {}
+    },
+    {
+      "id": "inscription",
+      "nom": "Sign-up form",
+      "composants": [
+        {
+          "id": "root",
+          "component": "Page",
+          "enfants": [
+            "titre",
+            "nom",
+            "courriel",
+            "boutons"
+          ]
+        },
+        {
+          "id": "titre",
+          "component": "Titre",
+          "texte": "Sign up",
+          "niveau": 1
+        },
+        {
+          "id": "nom",
+          "component": "ChampSaisie",
+          "libelle": "Full name",
+          "valeur": {
+            "@path": "/nom"
+          }
+        },
+        {
+          "id": "courriel",
+          "component": "ChampSaisie",
+          "libelle": "Email",
+          "valeur": {
+            "@path": "/courriel"
+          }
+        },
+        {
+          "id": "boutons",
+          "component": "GroupeBoutons",
+          "enfants": [
+            "b_retour",
+            "b_envoyer"
+          ]
+        },
+        {
+          "id": "b_retour",
+          "component": "Bouton",
+          "libelle": "Back",
+          "priorite": "secondaire",
+          "action": {
+            "event": {
+              "name": "retour"
+            }
+          }
+        },
+        {
+          "id": "b_envoyer",
+          "component": "Bouton",
+          "libelle": "Confirm sign-up",
+          "priorite": "primaire",
+          "action": {
+            "event": {
+              "name": "envoyer"
+            }
+          }
+        }
+      ],
+      "donnees": {
+        "nom": "",
+        "courriel": ""
+      }
+    },
+    {
+      "id": "confirmation",
+      "nom": "Confirmation",
+      "composants": [
+        {
+          "id": "root",
+          "component": "Page",
+          "enfants": [
+            "titre",
+            "texte",
+            "b_accueil"
+          ]
+        },
+        {
+          "id": "titre",
+          "component": "Titre",
+          "texte": "You're signed up!",
+          "niveau": 1
+        },
+        {
+          "id": "texte",
+          "component": "Texte",
+          "texte": "See you at the print studio. Bring an apron."
+        },
+        {
+          "id": "b_accueil",
+          "component": "Bouton",
+          "libelle": "Back to workshops",
+          "priorite": "secondaire",
+          "action": {
+            "event": {
+              "name": "accueil"
+            }
+          }
+        }
+      ],
+      "donnees": {}
+    }
+  ],
+  "liens": [
+    {
+      "source": "ateliers",
+      "element": "b_dates",
+      "destination": "dates"
+    },
+    {
+      "source": "dates",
+      "element": "b_retour",
+      "destination": "ateliers"
+    },
+    {
+      "source": "dates",
+      "element": "b_suivant",
+      "destination": "inscription"
+    },
+    {
+      "source": "inscription",
+      "element": "b_retour",
+      "destination": "dates"
+    },
+    {
+      "source": "inscription",
+      "element": "b_envoyer",
+      "destination": "confirmation"
+    },
+    {
+      "source": "confirmation",
+      "element": "b_accueil",
+      "destination": "ateliers"
+    }
+  ]
+}
