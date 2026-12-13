@@ -1,140 +1,45 @@
-# Plan global d'implémentation
+# Plan vérifié d’A2DSFR
 
-Rédigé le 13 décembre 2026. **Plan non encore vérifié par l'exécution** : les API des paquets A2UI, de `react-dsfr`, du SDK MCP et d'Albert n'ont pas été essayées. L'étape 0 sert à le faire ; elle peut modifier la suite. Le contexte et les décisions sont dans [`etude.md`](etude.md).
+Le 13 décembre 2026. Les [vérifications](verifications.md) établissent les choix de bibliothèques et les limites observées. Les critères ci-dessous sont à démontrer par étape. Le [relais](reprise.md) indique ce qui a réellement tourné.
 
-## But
+## Du message au rendu
 
-Une personne décrit une interface à un chatbot ; elle s'affiche en vrais composants du DSFR ; chaque message, clic ou geste suivant la modifie composant par composant.
+Sur ordinateur à 1440 px, la conversation et la surface restent côte à côte. Le navigateur parle à un serveur Node local. Le serveur du chatbot est client MCP. Le serveur MCP tient les surfaces en mémoire avec le cœur. Le moteur React reçoit les messages validés par flux SSE et renvoie actions et erreurs. Un client MCP extérieur peut piloter le même écran. Au retour d’une connexion, rejouer un instantané par surface.
 
-## Architecture
-
-```mermaid
-flowchart LR
-  P[Personne] --> C[Chatbot]
-  C -->|demande + outils| M[Modèle : Albert]
-  M -->|appels d'outils| S[Serveur MCP A2DSFR]
-  S -->|messages A2UI validés| R[Moteur de rendu A2UI]
-  R -->|action : composant cliqué| C
-  D[(Catalogue DSFR : catalogue + composants)] --> S
-  D --> R
-  S -.->|planche, écrans types| M
-```
-
-- **Le serveur MCP est le cœur** : il tient l'état des surfaces, charge le catalogue DSFR, valide chaque changement et diffuse des messages A2UI. Il ne dépend d'aucun modèle ni d'aucune interface.
-- **Le catalogue DSFR** (`catalogues/dsfr/`) est la seule pièce qui connaît le DSFR.
-- **Le chatbot** est un client MCP comme un autre, avec une interface.
-
-## Organisation du dépôt (proposition)
-
-```
-packages/
-  coeur/        état des surfaces, validation contre un catalogue, opérations, versions — aucun design, aucun modèle
-  mcp/          serveur MCP : outils et ressources, au-dessus de coeur
-  rendu/        hôte React du moteur A2UI ; reçoit le catalogue et ses composants
-  chatbot/      application de démonstration (interface + boucle d'agent sur Albert)
-catalogues/
-  dsfr/         catalogue.json, composants React (react-dsfr), styles, instructions, équivalences, planche, exemples
-docs/
-essais/         scripts et résultats des essais (sorties brutes comprises)
-```
-
-## Le catalogue DSFR (contrat)
-
-Le dossier `catalogues/dsfr/` fournit :
-
-1. `catalogue.json` au format A2UI : composants, propriétés, parents et enfants permis, `instructions`, et en `metadata` la correspondance avec le DSFR.
-2. Les **composants React**, un par entrée du catalogue.
-3. Les styles et ressources à charger.
-4. La **planche** et les **écrans types**, générés.
-
-Règle : dans le code de `packages/` (`coeur`, `mcp`, `rendu`, `chatbot`), aucun nom de composant ni classe du DSFR. Un test le vérifie.
-
-## Les outils du serveur MCP (première liste)
-
-| Outil | Rôle |
+| Dossier | Responsabilité |
 | --- | --- |
-| `lister_composants` | Les composants du catalogue : nom, usage, propriétés. |
-| `decrire_composant` | Le schéma complet d'un composant, ses parents et enfants permis, un exemple. |
-| `creer_surface` | Crée un écran à partir de **toute** la liste de composants, en un appel. |
-| `modifier_composants` | Remplace un ou plusieurs composants par leur `id`. |
-| `deplacer_composant` | Change le parent ou la position d'un composant. |
-| `retirer_composant` | Retire un composant et son sous-arbre. |
-| `modifier_donnees` | Met à jour le modèle de données. |
-| `lire_surface` | L'état courant : arbre, ou un sous-arbre. |
-| `valider` | Contrôle une description sans l'appliquer. |
-| `capturer` | Image de la surface, avec ou sans repères numérotés. |
-| `annuler` / `versions` | Historique des opérations. |
+| packages/coeur | État, validation, opérations et historique, sans DOM ni modèle |
+| packages/rendu | MessageProcessor strict, A2uiSurface, repères par identifiant |
+| packages/mcp | SDK 1.32.2, outils, ressources et diffusion |
+| packages/chatbot | Serveur de conversation, client MCP, interface et gestes |
+| catalogues/dsfr | Contrats, adaptateurs React, styles, exemples, planche et écrans types |
+| essais | Scénarios, mesures et sorties brutes sans chemin personnel ni clé |
 
-Ressources MCP : le catalogue, la planche, les écrans types, l'état de chaque surface. Toute erreur de validation revient comme résultat d'outil, avec le code et le chemin du champ fautif. S'appuyer sur le guide « A2UI sur MCP » plutôt que d'inventer la forme des échanges.
+## Contrat et état
 
-## Le chatbot
+A2UI 1.0, identifiants stables sans tiret, root obligatoire. Le catalogue DSFR emploie provisoirement les noms français de la jonction. Chaque contrat Zod strict décrit usage, valeurs et règles de parenté. spec conserve les descriptions. toJson produit le document partagé. Les correspondances passent par metadata.extensions. Contrôler références et noms au chargement, imposer la racine attendue. Garder les contraintes de montage distinctes des règles tirées des fiches.
 
-- Une zone de conversation et la surface à côté.
-- Boucle d'agent : le modèle reçoit la demande, les outils MCP et, si utile, la planche ; il appelle les outils ; la surface se met à jour.
-- **Albert par défaut**, par son API compatible OpenAI ; adresse et modèle réglables ; clé dans une variable d'environnement, jamais dans le dépôt ni dans les journaux.
-- Repli si un modèle n'accepte pas les appels d'outils : il écrit du JSON ou de l'A2UI Express, compilé par `@a2ui/agent`, puis appliqué par les mêmes fonctions de `coeur`.
-- Ensuite, les gestes de [`etude.md`](etude.md), section 4 : sélection, barre d'actions, panneau de propriétés, glisser, texte sur place, repères numérotés, trois modes.
+Le DSFR 1.14.2 de react-dsfr 1.36.2 fournit sa feuille entière et son script. Les parents lisent les propriétés résolues des enfants pour former colonnes, buttons et tabs. L’adaptateur fabrique les fonctions et traduit les valeurs. Libre signale le hors catalogue et limite le HTML nettoyé par DOMPurify. Projet non officiel réservé au cadre des services de l’État. Bloc-marque désactivé sans droit explicite.
 
-## Les images de design
+Borner les entrées avant validation. Construire un état candidat, vérifier l’arbre et le soumettre à RendererState avant publication. Fusionner les retouches partielles côté cœur. Diffuser les définitions entières modifiées. Au retrait, détacher le sous-arbre et le purger de l’état de référence. Le rendu tolère les orphelins invisibles du protocole. Conserver les changements par version et comparer la cible aux identifiants réellement touchés.
 
-La planche et les écrans types sont générés à partir du catalogue, donc toujours à jour. Leur envoi au modèle est une **option**, mesurée à l'étape 5 (avec et sans). Si elles n'apportent rien, elles restent une documentation et ne sont plus envoyées.
+## MCP et conversation
 
-## Étapes
+- lister_composants et decrire_composant donnent usages, contrats et exemples. lire_surface accepte un sous-arbre. valider ne publie rien.
+- creer_surface accepte un écran complet, modifier_composants plusieurs définitions. deplacer_composant, retirer_composant et modifier_donnees agissent sans modèle. versions et annuler permettent le retour. capturer fournit un PNG avec repères facultatifs.
+- Ressources a2ui:// pour catalogue, exemples, images et surfaces. Résultat de mutation avec texte et ressource application/a2ui+json, sans structuredContent. Un refus rend isError, code, chemin et identifiant quand disponibles. Aucun événement de mutation sur refus. Masquer au modèle a2ui_action, a2ui_error, a2ui_call_function et a2ui_function_response. Tester capabilities.extensions["org.a2ui/ui"].
+- Albert refuse le prévol du navigateur. Seul Node lit ALBERT_API_KEY et appelle chat/completions. Adresse et modèle réglables, tool_choice auto, boucle bornée, erreurs renvoyées au modèle. Mode texte de repli via @a2ui/agent puis mêmes opérations. Aucune clé dans les réponses ou les journaux.
+- Générer planche et deux écrans types depuis les exemples. Envoi d’images facultatif. Avec accès réel, comparer les mêmes demandes avec et sans images, validité initiale et après correction, respect de la cible et de la consigne, variété de trois propositions, recours à Libre et durée. Sans accès, tester uniquement le circuit simulé.
 
-Chaque étape se termine par une démonstration exécutée et un court compte rendu dans `essais/` ou `docs/`. Les étapes 0 et 1 conditionnent tout le reste.
+## Ordre et acceptation
 
-### Étape 0 — Vérifications (quatre chantiers indépendants, à mener en parallèle)
+Chaque étape donne lieu à une démonstration exécutée, une relecture indépendante, des corrections contrôlées et une poussée sur main. Installation par npm install --ignore-scripts --save-exact aux versions de la section 9 des vérifications. Navigateur uniquement par agent-browser.
 
-| Chantier | Questions à trancher, par l'exécution |
-| --- | --- |
-| **Rendu** | Comment déclarer un catalogue sur mesure et ses composants dans `@a2ui/react` ? Quelle version du protocole choisir ? Comment injecter des messages et recevoir les actions ? Le moteur de CopilotKit est-il un meilleur appui ? Un exemple minimal qui tourne. |
-| **Agent et MCP** | Que fournit `@a2ui/agent` (consignes, compilation, validation, Express) ? Que fournit le SDK MCP TypeScript ? Que prescrit le guide « A2UI sur MCP » ? Peut-on valider une description sans modèle ? Un serveur MCP minimal qui crée et modifie une surface. |
-| **DSFR** | Pour les 18 composants du lot 1 : composant `react-dsfr`, propriétés, variantes ; comment charger styles, scripts et polices dans une application Vite ; conditions des polices Marianne. Un tableau de correspondance. |
-| **Albert** | Liste des modèles ; lesquels acceptent les appels d'outils, la sortie contrainte par schéma, les images ; limites de débit. Demande un accès à Albert. |
+1. Socle et cœur. Créer, relire, modifier, déplacer, retirer, changer les données puis annuler. Vérifier le refus atomique, les voisins et les références cassées.
+2. Lot 1 et rendu. Montrer les 18 lignes de l’inventaire, la mise en page et Libre. Vérifier interactions, saisie voisine, style voisin intact malgré un style injecté dans Libre, planche, exemples et absence de noms ou classes du DSFR dans packages.
+3. MCP. Exercer les outils et ressources avec un client du SDK, observer une modification dans le navigateur, puis une reconnexion. Distinguer cet essai de celui d’un hôte tiers.
+4. Chatbot. Faire créer puis retoucher une surface depuis la conversation, avec correction d’une erreur et cas hors catalogue, contre un faux serveur compatible OpenAI. Réserver la sonde et les mesures sur Albert à un accès fourni.
+5. Gestes. Utiliser, montrer, annoter. Sélection, barre et propriétés tirées du catalogue, structure, édition sur place, déplacement à la souris et au clavier, repères, bilan et annulation. En mode local, envoyer et demander uniquement le composant visé. Montrer tout écart de périmètre et tester son annulation séparée en gardant la retouche voulue.
+6. Catalogue complet. Couvrir les lots 2 à 4 et repérer les bêtas de l’[inventaire](../catalogues/dsfr/README.md). Vérifier la composition, le rendu et les interactions, dont la modale. Documenter les limites de version et de droits.
 
-Sortie : `docs/verifications.md` (faits établis, avec le niveau de preuve) et ce plan corrigé.
-
-### Étape 1 — Essai Albert ([`essai-0a.md`](essai-0a.md))
-
-Un modèle d'Albert écrit-il de l'A2UI valide, en texte et par appels d'outils, avec le catalogue de base ? **Si non, s'arrêter et le dire.**
-
-### Étape 2 — Cœur
-
-État des surfaces, validation contre un catalogue, opérations (créer, modifier, déplacer, retirer, données), versions et annulation, vérification du périmètre d'un changement. Testé avec le catalogue de base d'A2UI, sans aucun design.
-
-### Étape 3 — Module DSFR, lot 1
-
-Les 18 composants (liste dans [`catalogues/dsfr/README.md`](../catalogues/dsfr/README.md)) : catalogue, composants React, composant `Libre`, planche, deux écrans types. Affichage d'une surface écrite à la main.
-
-### Étape 4 — Serveur MCP
-
-Les outils et ressources ci-dessus ; canal vers le moteur de rendu ; essai depuis un client MCP du commerce.
-
-### Étape 5 — Chatbot et mesures
-
-Chatbot sur Albert. Mesures : réponses valides du premier coup et après une correction ; retouches où seul le composant visé change ; respect des demandes explicites ; variété de trois propositions ; passages par `Libre` ; latence ; avec et sans images de design. Sorties brutes conservées.
-
-### Étape 6 — Gestes directs
-
-Sélection, barre d'actions tirée du catalogue, panneau de propriétés, glisser, texte sur place, repères numérotés, trois modes, compte rendu avec annulation.
-
-### Étape 7 — Catalogue DSFR complet
-
-Lots 2 à 4, règles de composition, coquille (en-tête, pied de page, navigation).
-
-### Étape 8 — Diffusion
-
-Paquets publiés, documentation d'intégration.
-
-## Critères d'acceptation transverses
-
-- Une retouche qui vise un composant ne modifie que lui (et son parent s'il change de place).
-- Un composant garde son `id` d'une version à l'autre.
-- Une demande hors catalogue aboutit à l'écran, par le composant `Libre`.
-- Dans le code de `packages/`, aucun nom de composant ni classe du DSFR.
-- Aucune clé dans le dépôt ; un essai contre un modèle simulé n'est jamais présenté comme un résultat d'Albert.
-- Ordinateur, grand écran (1440 px) ; pas de travail pour le téléphone à ce stade.
-
-## Ce qui attend une décision du propriétaire
-
-Voir [`etude.md`](etude.md), section 7, et [`reprise.md`](reprise.md).
+Pas de publication de paquets ni de déploiement dans ces étapes. Les questions de l’[étude](etude.md) restent ouvertes sauf décision explicite.
