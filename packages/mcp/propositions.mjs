@@ -37,6 +37,24 @@ export function propositions(outil,options,chaine){
     return publiciser(p)
   })
   function publiciser({initial,...reste}){return reste}
+  outil('appliquer_dictee',{...ref,version,prise:z.string().uuid(),tour:version},
+    'Appliquer en une version la dernière interprétation claire de la prise, après validation du lot.',a=>{
+      const prise=options.prises.get(a.surfaceId)
+      const r=prise?.interpretation
+      if(!r||prise.prise!==a.prise||prise.tour!==a.tour||a.version!==r.version||numero(a.surfaceId)!==a.version)
+        throw Error('Prise ou page modifiée.')
+      if(r.question.trim()||!r.operations.length)throw Error('Précision nécessaire.')
+      const initial=coeur.lire(a.surfaceId)
+      const operations=r.operations
+      const acceptes=operations.map((_,i)=>i)
+      const p={...a,initial,operations,acceptes,rejetes:[],proposition:randomUUID(),direct:true}
+      const composants=simuler(p,acceptes)
+      p.ecarts=ecarts(initial.components,composants)
+      if(!p.ecarts.length)return {inchange:true}
+      p.version=coeur.appliquer('modifier_composants',{surfaceId:a.surfaceId,composants}).numero
+      dossiers.set(a.surfaceId,p)
+      return publiciser(p)
+    })
   outil('lire_proposition',ref,'Lire la proposition courante.',a=>{
     const p=dossiers.get(a.surfaceId)
     return p?publiciser(p):{}

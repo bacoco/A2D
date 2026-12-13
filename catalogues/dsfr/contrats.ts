@@ -43,6 +43,7 @@ export const TitreApi = {
   name: 'Titre',
   schema: composant('Titre de section.', {
     texte: DynamicString.describe('Le texte du titre.'),
+    couleur: z.enum(['standard','bleu','rouge','vert']).optional().describe('Couleur du titre à la demande explicite de l’utilisateur.'),
     niveau: z.number().int().min(1).max(6).describe('Niveau du titre, de 1 (le plus haut) à 6.'),
   }),
 };

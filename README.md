@@ -16,12 +16,14 @@ L’atelier fonctionne en local. Il faut Git, Node.js, npm et agent-browser avec
 
 ## Une seule prise pour plusieurs retouches
 
-Survolez le titre en disant « Renomme ce titre Mes demandes ». Passez au bouton et ajoutez « Et ici, écris Confirmer ». Relisez les propositions, puis acceptez-les ensemble ou une par une.
+Survolez le titre en disant « Renomme ce titre Mes demandes ». Passez au bouton et ajoutez « Et ici, écris Confirmer ». Arrêtez la prise. La maquette se met à jour dès que la demande est comprise. Si un détail manque, la télécommande [vous pose une question](docs/captures/question.png). Vous pouvez annuler une seule retouche dans la maquette.
 
 | Pour montrer plusieurs objets | Pour une demande rapide | Pour préciser par écrit |
 | --- | --- | --- |
 | ![Prise continue en pause](docs/captures/pause.png) | ![Micro maintenu pendant la dictée](docs/captures/micro.png) | ![Discussion dépliée avec le titre sélectionné](docs/captures/discussion.png) |
-| **Continu** libère la souris. Mettez en pause pour interrompre la prise et le suivi des gestes. | **Maintenir** enregistre tant que vous appuyez. Relâchez pour transcrire. | **Discussion** reprend la dictée ou les annotations. Repliez-la sans perdre votre brouillon. |
+| **Continu** libère la souris. Mettez en pause pour interrompre la prise et le suivi des gestes. | **Maintenir** enregistre tant que vous appuyez. Relâchez pour appliquer la demande. | **Discussion** reprend la dictée ou les annotations. Repliez-la sans perdre votre brouillon. |
+
+Avec **Aperçu en direct**, Albert reçoit des extraits de quatre secondes pendant la prise. Les mots apparaissent avec un décalage. Seule la demande complète envoyée à la fin peut modifier la maquette. Sans cette option, le son part à la fin de la prise.
 
 Un clic précise la cible si le pointeur traverse plusieurs objets. Pendant la dictée, les objets restent en place. Claude peut préparer le micro, mais vous seul démarrez la prise.
 

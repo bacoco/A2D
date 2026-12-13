@@ -2,6 +2,17 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Commande vocale directe · 13 décembre 2026
+
+La révision 1fb0f97 arrondit les commandes de la maquette. Les captures [édition](captures/edition.png) et [annotations](captures/annotation.png) montrent les deux états. Le test compare les styles de six éléments de la page DSFR dans la maquette et dans la page seule. La couleur du titre est facultative et ne change que sur demande.
+
+- **Observé, voix synthétique et Albert réel.** Dans [dictée](../essais/atelier/dictee.txt), le relâchement du bouton de la souris a déclenché la mise en bleu du titre. Le premier essai avait redemandé une couleur déjà donnée. Après correction de la consigne du modèle, la couleur calculée est passée au bleu puis a retrouvé sa valeur initiale après annulation. L’aperçu a affiché du texte pendant la prise. Un abandon n’a créé aucune version.
+- **Test avec Albert réel.** Dans [duo](../essais/atelier/duo.txt), une demande incomplète a laissé la page intacte. La [question](captures/question.png) puis la réponse ont été transmises pour interprétation. Les deux retouches par [survol](../essais/atelier/survol.txt) et par [clics et dessin](../essais/atelier/parcours.txt) ont été appliquées directement, sans confirmation. Le second scénario a annulé uniquement la première. Un [client MCP sans chatbot](../essais/atelier/12.txt) a appliqué la dernière interprétation et vérifié le refus d’une ancienne réponse et d’une répétition.
+- **Limites.** La transcription provisoire arrive par extraits de quatre secondes plus le délai de traitement. Elle peut couper des mots. Les retouches et déplacements attendent la transcription finale. Le catalogue contrôle la validité des opérations, sans garantir que le modèle a compris l’intention. Le micro physique n’a pas servi aux essais automatisés. Les dix tests locaux et la construction passent.
+- **Session locale.** Les deux fenêtres ont été lancées avec le nouveau serveur sur 5330. Le serveur historique sur 5310 ne connaît pas les nouveaux outils. Le préserver pour les travaux en cours. Les deux instances ont des données distinctes. Aucun déploiement.
+
+Les rubriques suivantes décrivent les étapes antérieures. L’application directe remplace l’ancienne confirmation systématique.
+
 ## Télécommande · 13 décembre 2026
 
 Depuis la révision 9227da2, les commandes ont été arrondies. La durée et les temps associés aux objets restent disponibles côté serveur. La télécommande affiche les phrases et leurs cibles sans chronomètre ni millisecondes.

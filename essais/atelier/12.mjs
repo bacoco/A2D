@@ -33,5 +33,12 @@ try{
     await appel('appliquer_modifications',{proposition:lot.proposition,version:1,indices:[0]},true)
     console.log('Ancienne proposition vocale refusée après précision.')
     assert.equal((await appel('versions')).length,1)
+    await appel('appliquer_dictee',{version:1,prise,tour:suite.tour},true)
+    const dernier=await appel('interpreter_prise',{prise,consigne:'Renomme uniquement le titre en « Mes demandes ». Ignore le déplacement.'})
+    const resultat=await appel('appliquer_dictee',{version:1,prise,tour:dernier.tour})
+    assert.equal(resultat.version,2)
+    assert.equal((await appel('lire_surface')).components.find(c=>c.id==='titre').texte,'Mes demandes')
+    await appel('appliquer_dictee',{version:1,prise,tour:dernier.tour},true)
+    console.log('MCP sans chatbot. Précision remplacée refusée, dernière consigne appliquée, répétition refusée.')
   },{ALBERT_API_KEY:process.env.ALBERT_API_KEY})
 }finally{await rm(dir,{recursive:true,force:true})}

@@ -12,7 +12,7 @@ try{
   const {ALBERT_API_KEY}=process.env
   delete process.env.ALBERT_API_KEY
   await essai(async({ab,url,appel:outil})=>{
-    const appel=(nom,args)=>outil(nom,{...args,surfaceId:'maquette'})
+    const appel=(nom,args,erreur=false)=>outil(nom,{...args,surfaceId:'maquette'},erreur)
     const capture=async nom=>{if(process.env.A2UI_CAPTURES)await ab('screenshot',process.cwd()+'/docs/captures/'+nom+'.png')}
     await outil('creer_surface',{surfaceId:'maquette',composants:COMPOSANTS,donnees:DONNEES})
     await ab('open',url+'/?editeur&duo&surface=maquette')
@@ -81,9 +81,14 @@ try{
     const p=await appel('lire_prise')
     console.log('Micro simulé, Albert réel',p.transcription,p.pauses,p.duree)
     assert.match(p.transcription.texte,/titre.*bouton/is)
-    const bilan=await ab('get','text','.segments')
+    const bilan=await ab('get','text','.micro > output')
     assert.match(bilan,/titre/i)
     assert.doesNotMatch(bilan,/\d+ ms/)
+    assert.equal(await ab('get','count','.precision input'),'1')
+    assert.equal((await appel('versions')).length,1)
+    await appel('appliquer_dictee',{version:1,tour:1,prise:p.prise},true)
+    await capture('question')
+    console.log('Question sans modification',await ab('get','text','.precision label'))
     assert.doesNotMatch(p.transcription.texte,/banane/i)
     const clics=p.evenements.filter(e=>e.type==='click')
     assert.deepEqual(clics.map(e=>e.cible?.id),['titre','b_valider'])
@@ -92,6 +97,12 @@ try{
     assert.equal(p.duree,Math.round(p.fin-p.debut-(b-a)))
     assert.equal(clics[1].ms,Math.round(clics[1].instant-p.debut-(b-a)))
     console.log('Clics conservés',clics.map(e=>[e.cible.id,e.ms]))
+    await ab('fill','.precision input','Renomme seulement le titre en « Mon espace ». Ne déplace rien.')
+    await ab('click','.precision button')
+    await ab('wait','--text','Prêt')
+    assert.equal((await appel('lire_surface')).components.find(c=>c.id==='titre').texte,'Mon espace')
+    assert.ok((await appel('lire_prise')).interpretation.consigne.includes(p.interpretation.question.trim()))
+    console.log('Précision appliquée sur la prise initiale.')
     await commander('maintien')
     const xy=JSON.parse(await ab('eval','(()=>{const r=document.querySelector(".prise").getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()'))
     await ab('mouse','move',...xy.map(String))

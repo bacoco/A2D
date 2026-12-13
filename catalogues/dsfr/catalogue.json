@@ -240,6 +240,16 @@
               ],
               "description": "Le texte du titre."
             },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "bleu",
+                "rouge",
+                "vert"
+              ],
+              "description": "Couleur du titre à la demande explicite de l’utilisateur."
+            },
             "niveau": {
               "type": "integer",
               "minimum": 1,

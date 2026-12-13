@@ -1,6 +1,13 @@
 import {useEffect,useState} from 'react'
 import {appeler} from '../rendu/direct'
 
+function valeur(v:unknown):string{
+  if(v==null)return 'par défaut'
+  if(typeof v==='boolean')return v?'oui':'non'
+  if(typeof v==='object')return Object.values(v).map(valeur).join(', ')
+  return String(v)
+}
+
 export function Decisions({surfaceId}:{surfaceId:string}){
   const [p,montrer]=useState<any>()
   const [erreur,signaler]=useState('')
@@ -9,7 +16,8 @@ export function Decisions({surfaceId}:{surfaceId:string}){
     async function lire(){
       try{
         const r=await appeler('lire_proposition',{surfaceId})
-        if(actif)montrer(r)
+        const version=r.proposition?(await appeler('versions',{surfaceId})).at(-1)?.numero:undefined
+        if(actif)montrer(r.version===version?r:undefined)
       }catch{if(actif)signaler('Lecture des propositions impossible.')}
     }
     lire()
@@ -22,21 +30,26 @@ export function Decisions({surfaceId}:{surfaceId:string}){
     try{
       montrer(await appeler(nom+'_modifications',{surfaceId,version:p.version,proposition:p.proposition,indices}))
       signaler('')
-    }catch(e){signaler(String(e))}
+    }catch{signaler('La page a changé. Vérifiez la dernière version.')}
   }
+  if(p.direct&&!p.acceptes.length)return null
   return <section className="decisions">
-    <strong>Proposition · version {p.version}</strong>
-    <details><summary>Comparer avant et après le lot entier</summary>
-      {p.ecarts.map(({avant,apres}:any)=><div key={avant.id}><del>{JSON.stringify(avant)}</del> → <ins>{JSON.stringify(apres)}</ins></div>)}
-    </details>
-    {p.operations.map((op:any,i:number)=><div className="outils" key={i}>
-      <code>{JSON.stringify(op)}</code>
+    <strong>{p.direct?'Modifications vocales':'Proposition'}</strong>
+    {!p.direct&&<details><summary>Comparer avant et après le lot entier</summary>
+      {p.ecarts.map(({avant,apres}:any)=><div key={avant.id}>{avant.id}
+        {Object.keys({...avant,...apres}).filter(k=>JSON.stringify(avant[k])!==JSON.stringify(apres[k])).map(k=>
+          <p key={k}>{k} · <del>{valeur(avant[k])}</del> → <ins>{valeur(apres[k])}</ins></p>)}
+      </div>)}
+    </details>}
+    {p.operations.map((op:any,i:number)=>p.direct&&!p.acceptes.includes(i)?null:<div className="outils" key={i}>
+      <span>{op.id} · {op.operation==='retoucher'?Object.entries(op.proprietes).map(([k,v])=>k+' → '+valeur(v)).join(', '):
+        'déplacement dans '+op.parent+' au rang '+(op.position+1)}</span>
       {p.acceptes.includes(i)?<button onClick={()=>decider('annuler',[i])}>Annuler ce changement</button>:
         p.rejetes.includes(i)?'Rejeté':<>
         <button onClick={()=>decider('appliquer',[i])}>Accepter</button>
         <button onClick={()=>decider('rejeter',[i])}>Rejeter</button></>}
     </div>)}
-    {!!restants.length&&<div className="outils">
+    {!p.direct&&!!restants.length&&<div className="outils">
       <button onClick={()=>decider('appliquer',restants)}>Tout accepter</button>
       <button onClick={()=>decider('rejeter',restants)}>Tout rejeter</button>
     </div>}

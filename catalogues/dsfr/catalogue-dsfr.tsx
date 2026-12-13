@@ -49,7 +49,9 @@ export const Colonne = createComponentImplementation(C.ColonneApi, ({props, buil
 
 export const Titre = createComponentImplementation(C.TitreApi, ({props}) => {
   const Balise = `h${props.niveau}` as 'h1';
-  return <Balise className={`fr-h${props.niveau}`}>{props.texte}</Balise>;
+  const couleurs = {standard:undefined, bleu:'var(--text-title-blue-france)', rouge:'var(--text-title-red-marianne)', vert:'var(--text-action-high-green-emeraude)'};
+  const color = couleurs[props.couleur ?? 'standard'];
+  return <Balise className={`fr-h${props.niveau}`} style={color ? {color} : undefined}>{props.texte}</Balise>;
 });
 
 export const Texte = createComponentImplementation(C.TexteApi, ({props}) => (

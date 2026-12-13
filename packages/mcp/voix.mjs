@@ -15,7 +15,9 @@ export function voix(outil,options,chaine){
   outil('demarrer_prise',{...ref,debut:z.number(),type:z.enum(['audio/webm','audio/wav','audio/mp4','audio/ogg'])},'Démarrer une prise, date en millisecondes Unix.',a=>{
     const ancienne=prises.get(a.surfaceId)
     if(ancienne?.blocs&&Date.now()-ancienne.creation<1800000)throw Error('Une prise est en cours.')
-    const p={...a,creation:Date.now(),prise:randomUUID(),blocs:[],taille:0,evenements:[]}
+    const version=options.coeur.versions(a.surfaceId).at(-1)?.numero
+    const selection=options.contextes.get(a.surfaceId)?.selection??[]
+    const p={...a,version,selection,creation:Date.now(),prise:randomUUID(),blocs:[],taille:0,evenements:[]}
     prises.set(a.surfaceId,p)
     return {prise:p.prise}
   })
@@ -26,6 +28,12 @@ export function voix(outil,options,chaine){
     if(!p.blocs||p.envoi||a.evenements.some(e=>e.instant<p.debut))throw Error('Geste hors prise.')
     p.evenements.push(...a.evenements)
     return {nombre:p.evenements.length}
+  })
+  outil('apercu_audio',{...session,data:z.string().max(180000)},'Transcrire un extrait provisoire autonome sans modifier la prise ni la maquette.',async a=>{
+    const p=trouver(a)
+    if(!p.blocs||p.envoi)throw Error('Prise terminée.')
+    const {texte}=await transcrire(Buffer.from(a.data,'base64'),p.type,options.cle)
+    return {texte}
   })
   outil('ajouter_audio',{...session,index:z.number().int(),data:z.string().max(180000)},'Ajouter un bloc audio en base64.',a=>{
     const p=trouver(a)

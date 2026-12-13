@@ -40,23 +40,16 @@ try{
     console.log('Micro simulé, Albert réel',JSON.stringify(p0.associations))
     assert.ok(!p0.evenements.some(e=>e.type==='click'))
     assert.deepEqual(p0.associations.map(s=>s.candidats.map(c=>c.cible.id)),[['titre'],['b_valider']])
-    await ab('click','.segments button')
-    for(let i=0;i<95&&await ab('get','count','.decisions')==='0';i++){
-      if(await ab('get','text','.commande strong')==='Prêt')break
-      await ab('wait','1000')
-    }
-    console.log(await ab('get','text','.segments'))
-    await ab('wait','.decisions')
+    assert.equal(await ab('get','count','.precision input'),'0')
     const p=await appel('lire_proposition')
     console.log(JSON.stringify(p.operations))
     assert.deepEqual(p.operations.map(o=>o.id),['titre','b_valider'])
-    assert.equal((await appel('versions')).length,1)
-    await ab('find','text','Tout accepter','click')
-    await ab('wait','--text','Annuler ce changement')
+    assert.equal((await appel('versions')).length,2)
+    assert.deepEqual(p.acceptes,[0,1])
     await ab('tab','t2')
     await ab('wait','400')
     assert.match(await ab('get','text','main h1'),/^Mes demandes$/i)
     assert.match(await ab('get','text','[data-enfant=b_valider]'),/^Confirmer$/i)
-    console.log('Modifications observées dans la maquette après validation.')
+    console.log('Modifications observées dans la maquette après application directe.')
   },{ALBERT_API_KEY})
 }finally{await rm(dir,{recursive:true,force:true})}

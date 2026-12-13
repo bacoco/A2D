@@ -1,10 +1,10 @@
+import {apercuAudio,encoder} from './apercuAudio'
 import {Roue} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
 import {Icone} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
 import type {Catalog} from '@a2ui/web_core'
 import {usePilotage} from './pilotage'
-import {Decisions} from './Decisions'
 import {ecouter} from './chronologie'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
@@ -62,16 +62,43 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   const occupe=useRef(false)
   const suspendre=useRef<()=>void>(()=>{})
   const [etat,indiquer]=useState('Prêt')
-  const [bilan,montrer]=useState<any>()
+  const [direct,activer]=useState(false)
+  const [extrait,sousTitre]=useState('')
+  const [question,demanderSuite]=useState('')
   const [consigne,preciser]=useState('')
-  async function interpreter(){
-    indiquer('Interprétation')
+  const [resultat,resumer]=useState('')
+  const session=useRef('')
+  const precisions=useRef('')
+  async function interpreter(reponse=''){
+    const prise=session.current
+    const consigne=[precisions.current,reponse.trim()&&'Réponse de l’utilisateur — '+reponse.trim()].filter(Boolean).join('\n')
+    resumer('')
+    indiquer('Analyse de la demande')
     try{
-      const r=await appeler('interpreter_prise',{surfaceId,prise:bilan.prise,consigne})
-      if(r.operations.length)await appeler('proposer_modifications',{surfaceId,prise:bilan.prise,version:r.version,operations:r.operations})
-      montrer({...bilan,...r})
-    }catch(e){afficher(String(e))}
-    finally{indiquer('Prêt')}
+      const r=await appeler('interpreter_prise',{surfaceId,prise,consigne})
+      if(!r.operations.length||r.question.trim()){
+        const suite=r.question.trim()||'Quel élément voulez-vous modifier et comment ?'
+        precisions.current=consigne+'\nQuestion précédente — '+suite
+        preciser('')
+        deplier(false)
+        demanderSuite(suite)
+        return
+      }
+      indiquer('Mise à jour')
+      const lot=await appeler('appliquer_dictee',{surfaceId,prise,version:r.version,tour:r.tour})
+      demanderSuite('')
+      resumer(lot.inchange?'La page correspond déjà à la demande.':'Maquette mise à jour. Vous pouvez annuler dans la maquette.')
+    }catch(e){
+      if(/modifi|périm|introuvable/i.test(String(e))){
+        demanderSuite('')
+        resumer('La page ou la prise a changé. Refaites la demande.')
+      }else if(/refusée|timeout|fetch|indisponible|sauvegarde|connexion|outil inconnu/i.test(String(e))){
+        resumer('Service indisponible. Vérifiez la maquette et la connexion à Albert avant de réessayer.')
+      }else{
+        deplier(false)
+        demanderSuite('Je n’ai pas pu appliquer cette demande. Quel changement précis souhaitez-vous ?')
+      }
+    }finally{indiquer('Prêt')}
   }
   const [texte,afficher]=useState('')
   const [niveau,mesurer]=useState(0)
@@ -92,10 +119,13 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     inviter(false)
     memoriser([])
     indiquer('Ouverture')
-    afficher('');montrer(undefined);preciser('')
+    afficher('');demanderSuite('');preciser('');resumer('');sousTitre('');precisions.current=''
     let flux:MediaStream|undefined,ctx:AudioContext|undefined,prise:string|undefined
+    let apercu:ReturnType<typeof apercuAudio>|undefined
     let timer:number|undefined
     const liberer=()=>{
+      apercu?.fermer()
+      sousTitre('')
       clearInterval(timer)
       flux?.getTracks().forEach(t=>t.stop())
       void ctx?.close()
@@ -122,15 +152,21 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       rec.ondataavailable=e=>blocs.push(e.data)
       prise=(await appeler('demarrer_prise',{surfaceId,debut:maintenant(),type})).prise
       if(annule)throw Error('Prise annulée.')
+      session.current=prise!
+      const ref={surfaceId,prise:prise!}
       const pauses:[number,number][]=[]
       let pause:number|undefined
       const debut=maintenant()
       rec.start(1000)
+      if(direct)try{
+        apercu=apercuAudio(flux,type,ref,t=>sousTitre(ancien=>(ancien+' '+t).trim().slice(-160)))
+      }catch{sousTitre('Aperçu indisponible. La prise continue.')}
       const chronologie=ecouter(surfaceId,prise!,debut)
       suspendre.current=()=>{
         if(rec.state==='recording'){
           pause=maintenant()
           rec.pause()
+          apercu?.suspendre()
           flux!.getAudioTracks().forEach(t=>t.enabled=false)
           chronologie.pause(true)
           mesurer(0)
@@ -141,11 +177,11 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
           pause=undefined
           flux!.getAudioTracks().forEach(t=>t.enabled=true)
           rec.resume()
+          apercu?.commencer()
           chronologie.pause(false)
           indiquer('Enregistrement')
         }
       }
-      const ref={surfaceId,prise}
       const suivre=()=>{
         if(pause!==undefined)return
         analyse.getFloatTimeDomainData(valeurs)
@@ -171,13 +207,13 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
             const fichier=new Blob(blocs,{type})
             for(let i=0;i<fichier.size;i+=120000){
               const octets=new Uint8Array(await fichier.slice(i,i+120000).arrayBuffer())
-              const data=btoa(Array.from(octets,x=>String.fromCharCode(x)).join(''))
+              const data=encoder(octets)
               await appeler('ajouter_audio',{...ref,index:i/120000,data})
             }
             const resultat=await appeler('terminer_prise',{...ref,debut,fin,pauses})
             afficher(resultat.texte)
-            montrer({...resultat,prise})
-          }catch(e){await abandonner();afficher(String(e))}
+            await interpreter()
+          }catch{await abandonner();afficher('La transcription est indisponible. Vérifiez l’accès à Albert et réessayez.')}
           finally{occupe.current=false;indiquer('Prêt')}
         }
         if(rec.state==='inactive')void rec.onstop(new Event('stop'))
@@ -187,7 +223,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       rec.onerror=()=>{quitter.current(true);afficher('Micro interrompu.')}
       flux.getAudioTracks()[0].onended=()=>quitter.current(true)
       indiquer('Enregistrement')
-    }catch(e){liberer();await abandonner();occupe.current=false;indiquer('Prêt');if(!annule)afficher('Micro indisponible. '+String(e))}
+    }catch(e){liberer();await abandonner();occupe.current=false;indiquer('Prêt');if(!annule)afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
   }
   const pause=etat==='En pause'
   const actif=etat==='Enregistrement'||pause
@@ -261,23 +297,25 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     </div>
     {actif&&!maintien&&<button className="pause" onClick={()=>suspendre.current()}><Icone nom={pause?'Utiliser':'Pause'}/>{pause?'Reprendre':'Pause'}</button>}
     {actif&&<button className="abandon" onClick={()=>{tenu.current=false;quitter.current(true)}}>Abandonner</button>}
-    <p>{maintien&&actif?'Relâchez pour envoyer à Albert.':maintien?'Maintenez le micro ou la touche Espace.':
-      actif?'Appuyez sur le carré pour envoyer à Albert.':'Cliquez sur le micro, puis montrez les objets en parlant.'}</p>
+    {pret&&<label className="direct"><input type="checkbox" checked={direct} onChange={e=>activer(e.target.checked)}/> Aperçu en direct · extraits envoyés à Albert</label>}
+    {!texte&&((pret&&!chat)||actif)&&<p>{actif&&direct?'Aperçu en cours avec Albert. ':''}{maintien&&actif?'Relâchez pour envoyer à Albert.':maintien?'Maintenez le micro ou Espace. Relâchez pour appliquer.':
+      actif?'Appuyez sur le carré pour envoyer à Albert.':'Parlez et montrez les objets. Appuyez sur le carré pour appliquer.'}</p>}
+    <output aria-live="polite">{extrait||texte}</output>
+    {resultat&&<p role="status">{resultat}</p>}
+    {question&&!chat&&<form className="precision" onSubmit={async e=>{
+      e.preventDefault()
+      if(pret&&!occupe.current&&consigne.trim()){
+        occupe.current=true
+        try{await interpreter(consigne)}finally{occupe.current=false}
+      }
+    }}>
+      <label>{question}<input aria-label="Votre réponse" required maxLength={Math.max(0,5960-precisions.current.length)}
+        value={consigne} disabled={!pret} placeholder="Votre réponse" onChange={e=>preciser(e.target.value)}/></label>
+      <button disabled={!pret||!consigne.trim()}>Envoyer</button>
+    </form>}
     {disponible&&<div className="pli">
       <button className="discussion" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom="Discussion"/>Discussion<Icone nom={chat?"Moins":"Plus"}/></button>
       <div hidden={!chat}><Atelier compact catalogue={catalogue}/></div>
     </div>}
-    <output>{texte}</output>
-    {bilan&&<div className="segments">
-      <h2>Cibles à vérifier</h2>
-      {bilan.associations.map((s:any,i:number)=><p key={i}>{s.texte}
-        {s.candidats.map((g:any,j:number)=><strong key={j}> · {g.type==='pointermove'?'Survol · ':''}{g.cible?.id??g.cibles?.map((c:any)=>c.id).join(', ')}</strong>)}
-        <br/>{s.question}</p>)}
-      <label>Précisions<textarea value={consigne} onChange={e=>preciser(e.target.value)}/></label>
-      <button disabled={etat!=='Prêt'} onClick={interpreter}>Interpréter sans appliquer</button>
-      <p>{bilan.question}</p>
-      {bilan.operations?.map((op:any,i:number)=><p key={i}>{JSON.stringify(op)}</p>)}
-    </div>}
-    <Decisions surfaceId={surfaceId}/>
   </section>
 }

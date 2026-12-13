@@ -7,7 +7,11 @@ export async function appeler(name:string,args:object){
   const rep=await fetch('/outil',{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
   if(!rep.ok)throw Error('Outil indisponible')
   const r=await rep.json()
-  if(r.isError)throw Error(r.content[0].text)
+  if(r.isError){
+    let message
+    try{message=JSON.parse(r.content[0].text).erreur?.message}catch{}
+    throw Error(typeof message==='string'&&!/[{}]/.test(message)?message:'Outil indisponible')
+  }
   return JSON.parse(r.content[0].text)
 }
 export function Direct({catalogue,capture,reperes=false,action,maj}:{catalogue:Catalog<any,any>,capture?:string|null,reperes?:boolean,action?:(a:any)=>void,maj?:()=>void}){
