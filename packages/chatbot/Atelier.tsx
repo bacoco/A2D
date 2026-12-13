@@ -1,3 +1,4 @@
+import {Fenetres} from '../editeur/Fenetres'
 import {useState,useCallback} from 'react'
 import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
@@ -5,7 +6,9 @@ import '../editeur/atelier.css'
 
 export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
   const [dialogue,ecrire]=useState<{role:string,content:string}[]>([])
-  const [surfaceId,surface]=useState('ecran')
+  const params=new URLSearchParams(location.search)
+  const seul=params.has('chat')
+  const [surfaceId,surface]=useState(params.get('surface')||'ecran')
   const [cible,viser]=useState<string>()
   const [attente,patienter]=useState(false)
   const [demande,saisir]=useState('')
@@ -26,9 +29,10 @@ export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
     }catch{afficher('Conversation indisponible.')}
     finally{patienter(false)}
   }
-  return <div className="atelier">
+  return <div className={seul?"atelier seule":"atelier"}>
+    {seul&&<Fenetres surface={surfaceId}/>}
     <aside className="conversation">
-      <header><b>A2DSFR</b><small>Atelier non officiel · Services de l’État</small></header>
+      <header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>
       <section aria-live="polite">
         {!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
         {dialogue.map((m,i)=><p key={i} className={m.role}>{m.content}</p>)}
@@ -40,8 +44,8 @@ export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
         <button disabled={attente}>Envoyer</button>
       </form>
     </aside>
-    <div className="apercu"><header>Surface en direct <small>{etat}</small></header>
+    {!seul&&<div className="apercu"><header>Surface en direct <small>{etat}</small><Fenetres surface={surfaceId}/></header>
       <Gestes catalogue={catalogue} action={action} afficher={afficher} cible={cible} viser={viser} surfaceId={surfaceId} surface={s=>{surface(s);ecrire([]);saisir('')}} demander={saisir}/>
-    </div>
+    </div>}
   </div>
 }

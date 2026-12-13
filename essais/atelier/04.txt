@@ -1,0 +1,10 @@
+[t1] 127.0.0.1:5291/?editeur - http://127.0.0.1:5291/?editeur
+→ [t2] 127.0.0.1:5291/?chat&surface=ecran - http://127.0.0.1:5291/?chat&surface=ecran
+[t1] A2DSFR · Atelier non officiel - http://127.0.0.1:5291/?editeur
+  [t2] 127.0.0.1:5291/?chat&surface=ecran - http://127.0.0.1:5291/?chat&surface=ecran
+→ [t3] 127.0.0.1:5291/?voix&surface=ecran - http://127.0.0.1:5291/?voix&surface=ecran
+[t1] A2DSFR · Atelier non officiel - http://127.0.0.1:5291/?editeur
+  [t2] 127.0.0.1:5291/?chat&surface=ecran - http://127.0.0.1:5291/?chat&surface=ecran
+  [t3] 127.0.0.1:5291/?voix&surface=ecran - http://127.0.0.1:5291/?voix&surface=ecran
+→ [t4] 127.0.0.1:5291/?editeur&surface=ecran - http://127.0.0.1:5291/?editeur&surface=ecran
+Discussion fermée, deux écrans actualisés.

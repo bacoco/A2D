@@ -26,3 +26,8 @@
 .inspecteur input,.inspecteur select,.inspecteur textarea{display:block;border:1px solid #777;padding:.4rem;width:100%}
 .inspecteur h3{margin:1rem 0 .5rem;font-size:1.15rem}
 .insertion{border-top:3px solid #000091}
+.atelier.seule{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.fenetres{display:flex;flex-wrap:wrap;gap:.45rem;background:white;padding:.35rem}
+.fenetres button{padding:.35rem .65rem;color:#000091;border:1px solid #cacafb;font-size:.9rem}
+.micro{text-align:center;padding:1.75rem}
+.micro h1{font-size:1.4rem}
