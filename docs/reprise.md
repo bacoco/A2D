@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Saisie permanente de la télécommande · 13 décembre 2026
+
+Le champ reste accessible sous le micro. La bulle affiche la discussion et les options. Les commandes MCP ouvrir_chat et fermer_chat pilotent ce volet. Une question vocale en attente propose le champ de réponse en priorité. Le mode MCP autonome conserve son fonctionnement sans chat.
+
+**Observé avec agent-browser** sur six dimensions. À 400 × 708 et 400 × 777, le bouton mesure 314 × 314 pixels et garde sa position après ouverture et fermeture. Voir [saisie](../essais/atelier/saisie.png), [discussion ouverte](../essais/atelier/saisie-ouverte.png) et [mesures](../essais/atelier/saisie.txt). Le test de saisie vérifie aussi le retour du serveur sans clé. Le test de précision avec Albert réel utilise une voix synthétique.
+
 ## Capture de la maquette et choix du modèle · 13 décembre 2026
 
 Le chat et la dictée utilisent Gemma 4 sur Albert par défaut. Voir le [choix du modèle et du mode visuel](technique.md#choisir-le-modèle). La racine sélectionnée désigne la page entière. Le catalogue accepte `alignerAvec` pour placer le bouton jour/nuit à droite d’un enfant direct du contenu principal.

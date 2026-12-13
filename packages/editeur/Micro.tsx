@@ -24,10 +24,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     window.addEventListener('message',ouvrir)
     return ()=>window.removeEventListener('message',ouvrir)
   },[])
-  useEffect(()=>{
-    if(window.opener&&new URLSearchParams(location.search).has('duo'))
-      window.resizeTo(window.outerWidth,Math.min(screen.availHeight-55,chat?830:740))
-  },[chat])
   const [defaut,nommer]=useState('')
   const [entrees,lister]=useState<MediaDeviceInfo[]>([])
   const [entree,choisir]=useState(()=>localStorage.getItem('microChoisi')||'')
@@ -322,7 +318,6 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     </button>
     </div>
     {erreurEntree&&<p role="alert">{erreurEntree}</p>}
-    {etat==='Ouverture'&&!texte&&<p role="status">Gardez le bouton appuyé. Attendez « Enregistrement » pour parler.</p>}
     {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
     <div className="commande" data-actif={actif}>
       <button className="prise" disabled={!actif&&!pret&&etat!=='Ouverture'} aria-pressed={actif}
@@ -340,8 +335,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}
       </div>
     </div>
+    {etat==='Ouverture'&&!texte&&<p role="status">Gardez le bouton appuyé. Attendez « Enregistrement » pour parler.</p>}
     {actif&&<button className="abandon" onClick={()=>{tenu.current='';quitter.current(true)}}>Abandonner</button>}
-    {!texte&&((pret&&!chat)||actif)&&<p>{actif?'Relâchez pour envoyer à Albert.':'Maintenez le micro pour parler. Relâchez pour envoyer.'}</p>}
+    {!texte&&(pret||actif)&&<p>{actif?'Relâchez pour envoyer à Albert.':'Maintenez le micro pour parler. Relâchez pour envoyer.'}</p>}
     <output aria-live="polite">{question&&chat?'Micro · réponse à la question en attente':texte}</output>
     {resultat&&<p role="status">{resultat}</p>}
     {question&&!chat&&<form className="precision" onSubmit={async e=>{
@@ -358,8 +354,8 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       <button type="button" className="nouvelle" disabled={!pret} onClick={nouvelleDemande}>Nouvelle demande</button>
     </form>}
     {disponible&&<div className="pli">
-      <button className="discussion" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom="Discussion"/>Discussion<Icone nom={chat?"Moins":"Plus"}/></button>
-      <div hidden={!chat}><Atelier compact catalogue={catalogue}/></div>
+      <button className="discussion" aria-label="Discussion" title="Discussion et options" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom={chat?"Moins":"Discussion"}/></button>
+      <Atelier compact discussion={chat} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
     </div>}
   </section>
 }

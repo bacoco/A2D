@@ -1,3 +1,4 @@
+import {Icone} from '../editeur/Icone'
 import {appeler} from '../rendu/direct'
 import {Fenetres} from '../editeur/Fenetres'
 import {useState,useCallback,useEffect} from 'react'
@@ -5,7 +6,7 @@ import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
 import '../editeur/atelier.css'
 
-export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,compact?:boolean}){
+export function Atelier({catalogue,compact=false,discussion=true,ouvrir}:{catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,ouvrir?:()=>void}){
   const [dialogue,ecrire]=useState<{role:string,content:string}[]>([])
   const params=new URLSearchParams(location.search)
   const seul=compact||params.has('chat')
@@ -38,6 +39,7 @@ export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,co
   }
   async function envoyer(){
     if(!demande.trim()||attente)return
+    ouvrir?.()
     patienter(true)
     const suite=[...dialogue,{role:'user',content:demande}]
     ecrire(suite)
@@ -51,7 +53,7 @@ export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,co
     finally{patienter(false)}
   }
   return <div className={seul?"atelier seule":"atelier"}>
-    {seul&&<div>{!compact&&<Fenetres surface={surfaceId}/>}
+    {seul&&discussion&&<div>{!compact&&<Fenetres surface={surfaceId}/>}
       <div className="outils">
         <button disabled={attente} onClick={()=>reprendre(true)}>Insérer la dictée</button>
         <button disabled={attente} onClick={()=>reprendre(false)}>Insérer les remarques</button>
@@ -59,16 +61,16 @@ export function Atelier({catalogue,compact=false}:{catalogue:Catalog<any,any>,co
       </div></div>}
     <aside className="conversation">
       {!compact&&<header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>}
-      <section aria-live="polite">
+      <section hidden={!discussion} aria-live="polite">
         {!compact&&!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
         {dialogue.map((m,i)=><p key={i} className={m.role}>{m.content}</p>)}
         {attente&&<p>Réponse en cours…</p>}
       </section>
       <form onSubmit={e=>{e.preventDefault();envoyer()}}>
         {compact&&!!selection.length&&<small> Sélection · {selection.join(', ')}</small>}
-        <label><input type="checkbox"  checked={image} onChange={e=>illustrer(e.target.checked)}/> Joindre la planche {cible&&' · Cible '+cible}</label>
-        <textarea required aria-label="Demande" placeholder="Décrire un écran ou une retouche…" value={demande} onChange={e=>saisir(e.target.value)}/>
-        <button disabled={attente}>Envoyer</button>
+        <label hidden={!discussion&&!image}><input type="checkbox"  checked={image} onChange={e=>illustrer(e.target.checked)}/> Joindre la planche {cible&&' · Cible '+cible}</label>
+        <textarea required aria-label="Demande" placeholder={compact?'Votre demande…':'Décrire un écran ou une retouche…'} value={demande} onChange={e=>saisir(e.target.value)}/>
+        <button aria-label="Envoyer" title="Envoyer" disabled={attente}>{compact?<Icone nom="Envoyer"/>:"Envoyer"}</button>
       </form>
     </aside>
     {!seul&&<div className="apercu"><header>Surface en direct <small>{etat}</small><Fenetres surface={surfaceId}/></header>

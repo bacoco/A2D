@@ -1,0 +1,9 @@
+400 708 { micro: [ 43, 110, 314, 314 ], saisie: true }
+400 777 { micro: [ 43, 110, 314, 314 ], saisie: true }
+320 380 { micro: [ 83.796875, 84, 110, 110 ], saisie: true }
+560 310 { micro: [ 214.796875, 46, 88, 88 ], saisie: true }
+380 620 { micro: [ 60, 104, 260, 260 ], saisie: true }
+280 460 { micro: [ 54.796875, 84, 128, 128 ], saisie: true }
+Envoi depuis la saisie seule et réponse visible, serveur sans clé.
+Micro simulé préparé, Albert réel, envoi au relâchement  Change la couleur de ce titre. {"question":"Quelle couleur souhaitez-vous pour le titre ?","operations":[],"version":1,"consigne":"","tour":1,"vision":true,"modele":"gemma-4-31b-it"}
+Une réponse à la fois, puis retour à la saisie ordinaire.
