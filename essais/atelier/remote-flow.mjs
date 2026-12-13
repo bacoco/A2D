@@ -1,0 +1,45 @@
+import {essai} from './local.mjs'
+import {publish,pages} from '../../examples/review.mjs'
+import assert from 'node:assert/strict'
+await essai(async({appel,ab,url})=>{
+  const invalid=structuredClone(pages)
+  invalid[1].composants[0].enfants.push('missing')
+  await appel('valider_plan',{revision:0,pages:invalid,liens:[]},true)
+  assert.equal((await appel('lire_projet')).pages.length,0)
+  const result=await publish(appel)
+  assert.equal(result.pages.length,3)
+  assert.equal((await appel('lire_parcours')).length,3)
+  await ab('open',url+'/?editeur&duo&surface=review_start')
+  await ab('set','viewport','1040','540')
+  const shot=async id=>{if(process.env.A2D_MEDIA)await ab('screenshot',process.cwd()+'/docs/media/'+id+'.png')}
+  for(const p of pages){
+    const heading=p.composants.find(c=>c.id==='title').texte
+    await ab('wait','--text',heading)
+    await ab('wait','350')
+    assert.equal(await ab('get','text','main h1'),heading)
+    assert.equal((await appel('lire_projet')).active,p.id)
+    console.log(p.id,heading)
+    await shot(p.id)
+    await ab('click','[data-noeud=next] button')
+  }
+  await ab('wait','--text','Run a design review')
+  await appel('modifier_theme',{surfaceId:'review_start',aspect:'dark',palette:'nature'})
+  await ab('wait','700')
+  await shot('theme')
+  await appel('retoucher',{surfaceId:'review_start',id:'title',proprietes:{texte:'Review your prototype'}})
+  await ab('wait','--text','Review your prototype')
+  assert.equal(await ab('get','text','main h1'),'Review your prototype')
+  await shot('edit')
+  await ab('open',url+'/?carte&lang=en&duo&surface=review_start')
+  await ab('set','viewport','1040','340')
+  await ab('wait','.carte article button[draggable]')
+  await ab('wait','350')
+  assert.equal(await ab('get','count','.carte article'),'3')
+  await shot('flow')
+  await ab('open',url+'/?voix&duo&surface=review_start')
+  await ab('wait','.permanente')
+  await ab('wait','600')
+  const remote=action=>appel('commander_telecommande',{surfaceId:'review_start',action})
+  for(const action of ['Pages','Style','Édition','Conversation'])assert.equal((await remote(action)).onglet,action)
+  console.log('Three clicks, live title edit, flow map and four remote tabs passed.')
+},{},true)

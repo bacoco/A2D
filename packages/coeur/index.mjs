@@ -48,20 +48,24 @@ function branche(table,id){
 export class Coeur {
   #journal=new Map()
   #retours=new Map()
+  #suites=new Map()
+  surfaces(){return [...this.#journal.keys()]}
   #abonnements=new Set()
-  constructor(document,controle=()=>{}){
+  constructor(document,controle=()=>{},reorganiser){
     verifierCatalogue(document)
     this.catalogue=Catalog.fromJson(document)
     this.controle=controle
+    this.reorganiser=reorganiser
   }
-  exporter(){return {journal:[...this.#journal],retours:[...this.#retours]}}
-  restaurer({journal,retours}){
+  exporter(){return {journal:[...this.#journal],retours:[...this.#retours],suites:[...this.#suites]}}
+  restaurer({journal,retours,suites=[]}){
     for(const [surfaceId,liste] of journal)for(const {etat} of liste){
       exige(etat.surfaceId===surfaceId,'Écran incohérent')
       this.appliquer('valider',{surfaceId,composants:etat.components,donnees:etat.dataModel})
     }
     this.#journal=new Map(journal)
     this.#retours=new Map(retours)
+    this.#suites=new Map(suites)
   }
   transaction(fn,enregistrer){
     const avant=structuredClone(this.exporter())
@@ -76,6 +80,7 @@ export class Coeur {
     }catch(e){
       this.#journal=new Map(avant.journal)
       this.#retours=new Map(avant.retours)
+      this.#suites=new Map(avant.suites)
       throw e
     }finally{this.#abonnements=abonnements}
     for(const messages of file)for(const abonne of abonnements)abonne(structuredClone(messages))
@@ -100,6 +105,7 @@ export class Coeur {
     borner(args)
     const {surfaceId,id,parent,position,composants,donnees,cible}=structuredClone(args)
     const journal=this.#journal.get(surfaceId)??[]
+    const suites=this.#suites.get(surfaceId)??[]
     const retours=this.#retours.get(surfaceId)??[]
     const avant=journal.at(-1)?.etat
     const initial=['creer_surface','valider'].includes(operation)
@@ -143,8 +149,8 @@ export class Coeur {
       }
     }else if(operation==='modifier_donnees'){
       s.dataModel=donnees
-    }else if(operation==='annuler'){
-      const precedent=args.version&&id?journal.find(v=>v.numero===args.version-1)?.etat:retours.at(-1)
+    }else if(operation==='annuler'||operation==='retablir'){
+      const precedent=operation==='retablir'?suites.at(-1):args.version&&id?journal.find(v=>v.numero===args.version-1)?.etat:retours.at(-1)
       exige(precedent,'Aucune version précédente')
       const restau=indexer(precedent)
       if(id){
@@ -159,6 +165,11 @@ export class Coeur {
     if(!initial) s.components=[...table.values()]
     borner(s)
     exige(table.size===s.components.length && branche(table,'root').size===table.size,'Doublon ou composant isolé')
+    if(this.reorganiser&&(args.deplacement||['deplacer_composant','modifier_composants','retoucher'].includes(operation))){
+      this.reorganiser(ancien,table)
+      s.components=[...table.values()]
+      exige(branche(table,'root').size===table.size,'Composant isolé après déplacement')
+    }
     try{
       new RendererState([this.catalogue]).commit([enveloppe(s)])
     }catch(e){
@@ -176,6 +187,10 @@ export class Coeur {
       messages.push({version:'1.0',updateDataModel:{surfaceId,path:'/',value:s.dataModel}})
     const bilan={operation,touches,horsCible:cible?touches.filter(k=>k!==cible):[],numero:(journal.at(-1)?.numero??0)+Number(messages.length>0)}
     if(messages.length){
+      if(operation==='annuler'&&!id)suites.push(avant)
+      else if(operation==='retablir')suites.pop()
+      else suites.length=0
+      this.#suites.set(surfaceId,suites.slice(-49))
       if(operation==='annuler'&&!id) retours.pop()
       else if(avant) retours.push(avant)
       this.#retours.set(surfaceId,retours.slice(-49))

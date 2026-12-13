@@ -1,3 +1,4 @@
+import type {Projet} from './projet'
 import {Dimensions,cadre} from './Dimensions'
 import {Icone} from './Icone'
 import {ouvrir,duo} from './Fenetres'
@@ -12,11 +13,13 @@ import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
 
 type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
-type Parametres={catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
+type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
 const modes=['Utiliser','Montrer','Annoter'] as const
-export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
-  const [panneau,deplier]=useState(!duo)
+export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
+  const [panneau,deplier]=useState(commandes||!duo)
+  const rendu=!!projet&&!commandes
+  const pilotage=projet?.etat
   const [editionNote,noter]=useState<number>()
   const [brouillons,saisir]=useState<Record<number,string>>({})
   useEffect(()=>{noter(undefined);saisir({})},[surfaceId])
@@ -33,7 +36,9 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
       window.removeEventListener('blur',oublier)
     }
   },[])
-  const [forme,outil]=useState(duo?'Objet':formes[0])
+  const [formeLocal,outilLocal]=useState(duo?'Objet':formes[0])
+  const forme=pilotage?.forme??formeLocal
+  const outil=projet?(v:typeof forme)=>projet.piloter({forme:v}):outilLocal
   const [bilan,resumer]=useState<any>()
   const {etat:{selection,dessins,remarques:notes},modifier:partager,pret}=usePartage(surfaceId,bilan?.numero,principal,afficher)
   const dessiner=(dessins:Note[])=>partager({dessins})
@@ -43,7 +48,9 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
     noter(dessins.length)
     requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.note:last-of-type input')?.focus({preventScroll:true}))
   }
-  const [multiple,cumuler]=useState(false)
+  const [multipleLocal,cumulerLocal]=useState(false)
+  const multiple=pilotage?.multiple??multipleLocal
+  const cumuler=projet?(v:typeof multiple)=>projet.piloter({multiple:v}):cumulerLocal
   function choisir(selection:Cible[]){envoyer.current("selection",{selection});partager({selection})}
   function viser(id?:string){choisir(id?[{id}]:[])}
   const [depose,proposer]=useState<{id:string,version:number,ecran:string}>()
@@ -52,9 +59,15 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
     if(surfaceId===depose.ecran&&bilan?.numero===depose.version)viser(depose.id)
     proposer(undefined)
   },[depose,pret,bilan?.numero,surfaceId])
-  const [choisi,changer]=useState(duo?'Montrer':modes[0])
-  const [deplacement,autoriser]=useState(!duo)
-  const [numeros,numeroter]=useState(false)
+  const [choisiLocal,changerLocal]=useState<typeof modes[number]>(duo?'Montrer':modes[0])
+  const choisi=pilotage?.mode??choisiLocal
+  const changer=projet?(v:typeof choisi)=>projet.piloter({mode:v}):changerLocal
+  const [deplacementLocal,autoriserLocal]=useState(!duo)
+  const deplacement=pilotage?.deplacement??deplacementLocal
+  const autoriser=projet?(v:typeof deplacement)=>projet.piloter({deplacement:v}):autoriserLocal
+  const [numerosLocal,numeroterLocal]=useState(false)
+  const numeros=pilotage?.numeros??numerosLocal
+  const numeroter=projet?(v:typeof numeros)=>projet.piloter({numeros:v}):numeroterLocal
   const [liste,lister]=useState<ElementUI[]>([])
   const [surfaces,recenser]=useState<string[]>([])
   const [ecarts,signaler]=useState<{id:string,version:number}[]>([])
@@ -64,7 +77,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   const [cote,orienter]=useState('avant')
   const directions:Record<string,string>={avant:'Au-dessus',apres:'En dessous',gauche:'À gauche',droite:'À droite'}
   const traits:Record<string,string>={avant:'0 -4px 0',apres:'0 4px 0',gauche:'-4px 0 0',droite:'4px 0 0'}
-  const {zone,envoyer,dictee}=useChronologie(surfaceId,bilan?.numero)
+  const {zone,envoyer,dictee}=useChronologie(surfaceId,bilan?.numero,commandes)
   const mode=dictee&&choisi==='Utiliser'?'Montrer':choisi
   const glissable=!dictee&&deplacement&&mode==='Montrer'
   useEffect(()=>{if(dictee){glisser('');inserer('')}},[dictee])
@@ -74,7 +87,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   for(let n=choix&&parent(choix.id);n;n=parent(n.id))parents.push(n)
   const actif=mode!=='Utiliser'
   const actualiser=useCallback(async()=>{
-    const ids=Array.from(zone.current?.querySelectorAll<HTMLElement>('[data-surface]')??[],el=>el.dataset.surface!)
+    const ids=projet?[surfaceId]:Array.from(zone.current?.querySelectorAll<HTMLElement>('[data-surface]')??[],el=>el.dataset.surface!)
     zone.current?.querySelectorAll<HTMLElement>('[data-surface]').forEach(el=>{el.hidden=el.dataset.surface!==surfaceId})
     recenser(ids)
     if(!ids.includes(surfaceId))return
@@ -82,8 +95,24 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
     lister(components)
     const v=(await appeler('versions',{surfaceId})).at(-1)
     resumer(v)
-    if(v?.horsCible.length)signaler(anciens=>[...anciens.filter(e=>e.version!==v.numero),...v.horsCible.map((id:string)=>({id,version:v.numero}))])
+    signaler(anciens=>[
+      ...anciens.filter(e=>!v?.touches.includes(e.id)),
+      ...(v?.horsCible??[]).map((id:string)=>({id,version:v.numero}))
+    ])
   },[surfaceId])
+  useEffect(()=>{
+    if(!commandes)return
+    let actif=true,version=0
+    const suivre=async()=>{
+      try{
+        const v=(await appeler('versions',{surfaceId})).at(-1)?.numero
+        if(actif&&version!==v){await actualiser();version=v}
+      }catch(e){if(actif)afficher(String(e))}
+    }
+    void suivre()
+    const timer=setInterval(suivre,550)
+    return ()=>{actif=false;clearInterval(timer)}
+  },[commandes,actualiser,afficher,surfaceId])
   const maj=useCallback(()=>{setTimeout(()=>actualiser().catch(e=>afficher(e.message)),50)},[actualiser,afficher])
   useEffect(()=>{
     let actif=true
@@ -113,7 +142,7 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
     if(dictee)return
     try{
       const r=await appeler(op,{surfaceId,...args})
-      afficher('Version '+r.numero+' · '+r.touches.join(', '))
+      afficher('')
       if(op==='retirer_composant')viser(undefined)
       if(args&&'version' in args&&'id' in args)signaler(es=>es.filter(e=>e.id!==args.id||e.version!==args.version))
       return r
@@ -224,32 +253,53 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
   }
   const variantes=Object.entries<any>(schema).filter(([,v])=>v.enum)
   return <>
-    <nav className="outils" aria-label="Modes">
+    {!rendu&&<nav className="outils" aria-label="Modes">
       {!duo&&surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
         principal();lister([]);resumer(undefined);signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
-      {modes.map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}><Icone nom={m}/>{m}</button>)}
+      {modes.filter(m=>!commandes||m!=='Utiliser').map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}><Icone nom={m}/>{commandes&&m==='Montrer'?'Sélection':m}</button>)}
       {duo&&mode==='Montrer'&&<button disabled={dictee} aria-pressed={glissable} onClick={()=>autoriser(!deplacement)}><Icone nom="Déplacer"/>Déplacer</button>}
       {dictee&&<strong>Dictée · désignez les éléments</strong>}
       {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
         {formes.map(f=><option key={f} value={f}>{f==='Objet'?'Sélection objet':f}</option>)}</select>}
       <button aria-pressed={numeros} onClick={()=>numeroter(!numeros)}><Icone nom="Repères"/>Repères</button>
       {insertion&&<output className="indication-depot">{directions[cote]} · {insertion}</output>}
-      {bilan&&<><span>v{bilan.numero} · {bilan.touches.length>4?bilan.touches.length+' éléments':bilan.touches.join(', ')}</span>
+      {!commandes&&bilan&&<><span>v{bilan.numero} · {bilan.touches.length>4?bilan.touches.length+' éléments':bilan.touches.join(', ')}</span>
         <button disabled={dictee||bilan.numero<2} onClick={()=>faire('annuler',{})}><Icone nom="Annuler"/>Annuler</button></>}
-      {duo&&actif&&<button className="volet" aria-label="Propriétés" title={panneau?'Fermer les propriétés':'Ouvrir les propriétés'}
+      {!commandes&&duo&&actif&&<button className="volet" aria-label="Propriétés" title={panneau?'Fermer les propriétés':'Ouvrir les propriétés'}
         aria-expanded={panneau} onClick={()=>{if(panneau)cumuler(false);deplier(!panneau)}}><Icone nom="Propriétés"/></button>}
-    </nav>
-    {bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
+    </nav>}
+    {!projet&&bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
     {glissable&&zone.current&&(choix
       ?<Dimensions key={surfaceId+'-'+choix.id+'-'+bilan?.numero} scene={zone.current} bloc={choix} parents={parents} appliquer={composer}/>
       :<div className="outils dimensions">Sélectionnez un élément pour le redimensionner. Déposez-le sur un bord latéral pour partager la ligne.</div>)}
-    <Decisions surfaceId={surfaceId}/>
-    {ecarts.map(({id,version})=><div key={id+version}>Écart v{version} · {id}
-      <button onClick={()=>signaler(es=>es.filter(e=>e.id!==id||e.version!==version))}>Garder</button>
-      <button onClick={()=>faire('annuler',{id,version})}>Annuler {id}</button></div>)}
+    {!projet&&<Decisions surfaceId={surfaceId}/>}
+    {!rendu&&ecarts.map(({id,version})=>{
+      const bloc=liste.find(c=>c.id===id)
+      const nom=[bloc?.titre,bloc?.libelle,bloc?.texte,bloc?.pageCourante,bloc?.component].find(v=>typeof v==='string')
+      return <div key={id+version} className="outils hors-selection" role="status">
+        <span>« {nom||id} » a été modifié en dehors de votre sélection.</span>
+        <button onClick={()=>signaler(es=>es.filter(e=>e.id!==id||e.version!==version))}>Garder</button>
+        <button aria-label={'Annuler '+id} onClick={()=>faire('annuler',{id,version})}>Annuler ce changement</button>
+      </div>
+    })}
     <div className={actif?(duo?'edition duo':'edition'):''}>
-      <div key={surfaceId} ref={zone} className="scene" data-glisse={glisse||undefined} onClickCapture={e=>{
+      {commandes?<div ref={zone} hidden/>:<div key={surfaceId} ref={zone} className="scene" data-glisse={glisse||undefined} onClickCapture={e=>{
+        if(rendu&&!actif){
+          const el=e.target as Element
+          const ids=[localiser(el)?.id]
+          for(let n=el.closest<HTMLElement>('[data-noeud]');n;n=n.parentElement?.closest('[data-noeud]')??null)ids.push(n.dataset.noeud)
+          const lien=ids.map(id=>pilotage?.liens.find(l=>l.source===surfaceId&&l.element===id)).find(Boolean)
+          if(lien&&!el.closest(':disabled,[aria-disabled=true]')){
+            e.preventDefault();e.stopPropagation()
+            if(/^https?:\/\//.test(lien.destination))window.open(lien.destination,'_blank','noopener,noreferrer')
+            else if(lien.destination==='@retour'){
+              const dernier=pilotage?.pile?.at(-1)??pilotage?.pages[0]?.id
+              if(dernier)void projet.piloter({active:dernier,retour:true})
+            }else void projet.piloter({active:lien.destination})
+          }
+          return
+        }
         if(!actif&&!e.altKey&&!option.current)return
         const direct=e.altKey||option.current||mode==='Annoter'&&forme==='Objet'&&!multiple&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey
         const el=direct?document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.closest('[data-noeud]')):e.target as Element
@@ -272,39 +322,43 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         onDragOver={e=>{if(glisse){e.preventDefault();const {id,sens}=position(e);orienter(sens);inserer(id&&id!==glisse&&parent(id)?id:'')}}}
         onDrop={e=>{if(glisse){e.preventDefault();const {id,sens}=position(e);deposer(id,sens)}}}
         onDragEnd={()=>{inserer('');glisser('')}}>
-        <Direct catalogue={catalogue} action={action} maj={maj} reperes={numeros}/>
+        <Direct capture={rendu?surfaceId:undefined} catalogue={catalogue} action={action} maj={maj} reperes={numeros&&(!rendu||actif)}/>
         {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
           ajouter={ajouter}/>}
-      </div>
-      {mode==='Annoter'&&!panneau&&editionNote!==undefined&&dessins[editionNote]&&
+      </div>}
+      {!rendu&&mode==='Annoter'&&!panneau&&editionNote!==undefined&&dessins[editionNote]&&
         <div className="outils note rapide" key={editionNote} onKeyDown={e=>{if(e.key==='Escape')noter(undefined)}}>
           <span className="indice">{editionNote+1}</span>{commentaire(dessins[editionNote],editionNote)}
           <button aria-label="Fermer la saisie" onClick={()=>noter(undefined)}>×</button>
         </div>}
-      {actif&&panneau&&<aside className="inspecteur">
+      {!rendu&&actif&&panneau&&<aside className="inspecteur">
         {duo&&<h2>{mode==='Annoter'?'Annotations':'Propriétés'}</h2>}
-        {duo&&<div className="raccourci"><kbd>Option</kbd> + clic pour annoter</div>}
+        {!commandes&&duo&&<div className="raccourci"><kbd>Option</kbd> + clic pour annoter</div>}
         <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple · Maj + clic</label>
         {(!duo||selection.length>1||/^(lignes|entetes)\//.test(selection[0]?.chemin??''))&&<ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>}
-        {(!duo||mode!=='Annoter')&&cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>Parent · {parent(cible)?.id}</button>}
-        {choix&&(!duo||mode!=='Annoter'||forme!=='Objet')&&<><b>{choix.component} · {choix.id}</b>
+        {(!duo||mode!=='Annoter')&&cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>{commandes?'↑ '+(parent(cible)?.id==='root'?'Toute la page':parent(cible)?.id):'Parent · '+parent(cible)?.id}</button>}
+        {choix&&(!duo||mode!=='Annoter'||forme!=='Objet')&&<><b>{choix.component}{commandes?<small>{choix.id}</small>:' · '+choix.id}</b>
           {mode==='Montrer'&&dictee?<p>La sélection accompagne la dictée.</p>:mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
             <div className="outils">
               {!document.documentElement.hasAttribute('data-autonome')&&<button onClick={()=>{
                 const champ=document.querySelector<HTMLTextAreaElement>('.conversation textarea')
-                if(champ)champ.focus()
+                if(commandes)demander('')
+                else if(champ)champ.focus()
                 else if(!ouvrir('chat',surfaceId))afficher('Autorisez les fenêtres pour cet atelier.')
-              }}>Demander…</button>}
+              }}>{commandes?'Modifier par chat':'Demander…'}</button>}
               {parent(choix.id)&&<>
-                <button disabled={!glissable} onClick={()=>bouger(choix.id,-1)}>Monter</button><button disabled={!glissable} onClick={()=>bouger(choix.id,1)}>Descendre</button>
-                <button onClick={()=>faire('retirer_composant',{id:cible})}>Supprimer</button></>}
+                {(!commandes||glissable)&&<><button disabled={!glissable} onClick={()=>bouger(choix.id,-1)}>Monter</button><button disabled={!glissable} onClick={()=>bouger(choix.id,1)}>Descendre</button></>}
+                <button className="retirer" onClick={()=>faire('retirer_composant',{id:cible})}>Supprimer</button></>}
             </div>
-            {variantes.map(([k,v])=><label key={k}>{k}
+            {commandes&&<label>Rotation (°)<input type="number" key={choix.id} min="-360" max="360" defaultValue={choix.rotation??0}
+              onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+              onBlur={e=>{if(e.target.validity.valid&&Number(e.target.value)!==(choix.rotation??0))modifier('rotation',Number(e.target.value))}}/></label>}
+            {variantes.map(([k,v])=><label key={k}>{commandes?k[0].toUpperCase()+k.slice(1):k}
               <select aria-label={k} value={choix[k]??''} onChange={e=>modifier(k,e.target.value)}>
                 <option disabled value="">Choisir</option>{v.enum.map((x:string)=><option key={x}>{x}</option>)}
               </select></label>)}
-            {Object.keys(schema).filter(k=>!['component','largeurPct','hauteurMin'].includes(k)&&['number','string'].includes(typeof choix[k])&&!schema[k].enum).map(k=>
-              <label key={k}>{k}<input aria-label={k} defaultValue={choix[k]} type={typeof choix[k]==='number'?'number':'text'}
+            {Object.keys(schema).filter(k=>!['component','largeurPct','hauteurMin','rotation'].includes(k)&&['number','string'].includes(typeof choix[k])&&!schema[k].enum).map(k=>
+              <label key={k}>{commandes?k[0].toUpperCase()+k.slice(1):k}<input aria-label={k} defaultValue={choix[k]} type={typeof choix[k]==='number'?'number':'text'}
                 onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
                 onBlur={e=>{if(e.target.value!==String(choix[k]))modifier(k,typeof choix[k]==='number'?Number(e.target.value):e.target.value)}}/></label>)}
           </div>:duo&&forme==='Objet'?null:<textarea aria-label="Remarque" placeholder="Remarque sur la sélection" value={notes[choix.id]??''}

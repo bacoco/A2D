@@ -4,21 +4,31 @@ import {useState} from 'react'
 export const duo=new URLSearchParams(location.search).has('duo')
 let distante:Window|null=null
 let associee=''
+function reprendre(fenetre:Window,vue:string){
+  fenetre.focus()
+  fenetre.postMessage(vue==='chat'?'discussion':'saisie',location.origin)
+}
 export function ouvrir(vue:string,surface:string){
   if(duo&&vue!=='editeur'){
     if(distante&&!distante.closed&&associee===surface){
-      distante.focus()
-      if(vue==='chat')distante.postMessage('discussion',location.origin)
+      reprendre(distante,vue)
       return true
     }
-    const gauche=Math.max(0,screen.availWidth-425)
+    const ecran=screen as Screen & {availLeft?:number,availTop?:number}
+    const x=ecran.availLeft??0,y=ecran.availTop??0
+    const largeur=Math.min(400,Math.max(320,Math.round(screen.availWidth*0.28)))
+    const gauche=x+screen.availWidth-largeur-16
+    const hauteur=Math.min(740,screen.availHeight-64)
+    if(matchMedia('(display-mode: standalone)').matches){
+      window.moveTo(x+16,y+16)
+      window.resizeTo(gauche-x-32,screen.availHeight-32)
+    }
     distante=window.open('',
-      'a2dsfr_'+surface,'popup=yes,resizable=yes,width=400,height=740,left='+gauche+',top=50')
+      'a2dsfr_'+surface,`popup=yes,resizable=yes,width=${largeur},height=${hauteur},left=${gauche},top=${y+16}`)
     if(distante){
       if(distante.location.href==='about:blank')
         distante.location.replace('/?voix&duo&surface='+encodeURIComponent(surface)+(vue==='chat'?'&discussion':''))
-      else if(vue==='chat')distante.postMessage('discussion',location.origin)
-      distante.focus()
+      else reprendre(distante,vue)
     }
     associee=surface
     return !!distante

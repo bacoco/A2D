@@ -58,7 +58,7 @@ const outils=(await client.listTools()).tools
 async function appel(name,args={}){
   const outil=outils.find(o=>o.name===name)
   if(!outil)throw Error('Outil inconnu. Consultez npm run piloter.')
-  const r=await client.callTool({name,arguments:outil.inputSchema.properties?.surfaceId?{surfaceId,...args}:args},undefined,{timeout:130000})
+  const r=await client.callTool({name,arguments:outil.inputSchema.properties?.surfaceId&&!name.endsWith('_theme')?{surfaceId,...args}:args},undefined,{timeout:130000})
   if(r.isError)throw Error(r.content[0].text)
   return r.content.length===1&&r.content[0].type==='text'?JSON.parse(r.content[0].text):r.content
 }
@@ -75,7 +75,9 @@ async function ouvrir(){
   if(principal)ab('tab',principal.tabId)
   else if(commande){
     ab('tab',commande.tabId)
-    ab('eval',`!!window.open(${JSON.stringify(page)},'_blank','popup=yes,resizable=yes,width=1100,height=820,left=10,top=30')`)
+    ab('eval',`!!window.open(${JSON.stringify(page)},'_blank','popup=yes,resizable=yes,width='+
+      Math.max(320,screenX-(screen.availLeft||0)-32)+',height='+(screen.availHeight-64)+
+      ',left='+((screen.availLeft||0)+16)+',top='+((screen.availTop||0)+16))`)
     let retour
     for(let i=0;i<20&&!retour;i++){
       retour=liste().find(t=>t.url===page)
@@ -85,8 +87,10 @@ async function ouvrir(){
     ab('tab',retour.tabId)
   }else if(onglets.length===1&&onglets[0].url==='about:blank')ab('open',page)
   else ab('tab','new',page)
-  ab('wait','nav.outils span')
-  if(!liste().some(t=>t.url===micro||t.url===micro+'&discussion'))ab('click','.fenetres button')
+  ab('wait','.prototype .scene')
+  if(!liste().some(t=>t.url===micro||t.url===micro+'&discussion')){
+    ab('eval',`window.dispatchEvent(new Event('ouvrir-telecommande'))`)
+  }
   for(let i=0;i<50;i++){
     const t=liste().find(t=>t.url===micro||t.url===micro+'&discussion')
     if(t){
@@ -94,7 +98,7 @@ async function ouvrir(){
       ab('wait','.prise')
       const etat=await appel('etat_telecommande')
       if(etat.connectee&&etat.statut){
-        console.log('Maquette ouverte',page,'\nTélécommande ouverte',micro,etat)
+        console.log('Maquette ouverte',page,'\nTélécommande ouverte',micro,etat.onglet,etat.statut)
         console.log(A2UI_SIMULATION==='1'?'Simulation active.':info.modele+' · '+(info.vision?'Capture activée':'Texte seul')+(info.albert?' · Transcription configurée':' · Sans transcription Albert'))
         console.log('MCP',origine+'/mcp','· Pour piloter ici, npm run piloter liste les outils puis npm run piloter -- nom_outil \'{}\' appelle le MCP sur maquette par défaut.')
         return

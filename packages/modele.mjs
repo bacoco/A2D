@@ -17,9 +17,9 @@ export function configuration(env){
     vision:choix==='1'||choix==='auto'&&albert&&modele===gemma,albert}
 }
 
-export function joindre(message,data,legende){
+export function joindre(message,data,legende,mime='image/png'){
   if(typeof message.content==='string')message.content=[{type:'text',text:message.content}]
-  message.content.push({type:'text',text:legende},{type:'image_url',image_url:{url:'data:image/png;base64,'+data}})
+  message.content.push({type:'text',text:legende},{type:'image_url',image_url:{url:'data:'+mime+';base64,'+data}})
 }
 
 // Une image refusée ne doit pas faire rejouer une action MCP.
@@ -31,7 +31,7 @@ export async function demander(config,messages,options){
   const r=await envoyer()
   const refus=/(?:not support|unsupported|not accept|not allowed|does not handle|incompatible|not enabled|non pris en charge|ne supporte pas)/
   const image=/\b(?:images?|image_url|vision|multimodal|image_input)\b/
-  if(config.vision&&messages.some(m=>Array.isArray(m.content))&&[400,415,422].includes(r.status)){
+  if(config.vision&&!config.imageRequise&&messages.some(m=>Array.isArray(m.content))&&[400,415,422].includes(r.status)){
     const erreur=(await r.text()).toLowerCase()
     if(!(/\btext.only\b/.test(erreur)||image.test(erreur)&&refus.test(erreur)))return r
     config.vision=false

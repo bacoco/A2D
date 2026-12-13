@@ -1,53 +1,107 @@
-# A2DSFR
+# A2D — Agent to Design
 
-**Montrez ce qui doit changer. Dites comment. Voyez la page évoluer.**
+**Describe an app once. Your agent builds the pages, connects them and opens a clickable prototype.** Use Codex, Claude Code or another MCP client. Keep the preview open while you refine the result by voice, chat or direct selection on the A2D remote.
 
-Créez une page DSFR avec Claude Code, puis affinez-la à la souris ou à la voix. La maquette et sa télécommande flottante s’ouvrent dans deux fenêtres indépendantes. Déplacez-les et redimensionnez-les comme vous voulez.
+[![Two reference images and the A2D remote. Play the demo](docs/media/poster.jpg)](docs/media/a2d.mp4)
 
-![Deux annotations sur la page Compléter ma demande, avec le titre et le bloc d’aide repérés dans l’ordre.](docs/captures/annotation.png)
+[Watch the 42-second walkthrough](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [Connect an agent](#connect-an-agent) · [Use reference images](#use-reference-images)
 
-## Piloter la maquette depuis Claude Code
+A single MCP brief produced **four pages and seven links** in a blank project. At 0:12 the remote switches to Chat. At 0:16 you can see both button references. At 0:28 the film zooms in on the edit, then opens the artwork through the restyled button. The walkthrough uses captures from the running app, animated click cues and shortened waits. The opening line summarizes the brief.
 
-Copiez cette phrase dans Claude Code sur votre ordinateur, depuis le dossier où vous voulez travailler.
+A2D builds interactive front-end prototypes. A checkout button can lead to a confirmation screen. Processing payments and storing orders require a separate backend.
 
-> Récupère https://github.com/bacoco/A2DSFR dans ce dossier si nécessaire, suis docs/lancement.md pour installer localement tout ce qui manque, ouvre la maquette et la télécommande en deux fenêtres sans barre d’adresse, vérifie leur connexion et garde la main via MCP pour mes prochaines demandes.
+## Start a session
 
-L’atelier tourne sur votre ordinateur. Claude Code prépare le navigateur de l’atelier et peut modifier la page directement. La voix et la discussion intégrée nécessitent un accès serveur à Albert. [Préparer son poste et connecter un agent](docs/lancement.md).
+Use Node.js 24, npm and a desktop session. In the project directory, run
 
-## Une seule prise pour plusieurs retouches
+```sh
+npm ci --ignore-scripts
+npm run preparer
+npm run atelier
+```
 
-Maintenez le micro, parlez et relâchez. La commande part aussitôt. Essayez « Ajoute un accordéon Informations pratiques en bas de page avec le texte Ouvert le lundi ».
+The launcher opens the [local preview](http://127.0.0.1:5310/?editeur&duo&surface=maquette) and [remote](http://127.0.0.1:5310/?voix&duo&surface=maquette). The preview contains the prototype. The remote holds the tools. Keep this unauthenticated server on loopback.
 
-Sélectionnez un élément dans la maquette avant de parler. La maquette se met à jour dès que la demande est comprise. Si un détail manque, la télécommande [vous pose une question](docs/captures/question.png). Reprenez le micro pour répondre. La télécommande garde la question, vos gestes et votre sélection. Pour changer de sujet, cliquez sur **Nouvelle demande**.
+## Connect an agent
 
-Essayez « Ajoute un bouton jour et nuit en haut à droite ». Passez en mode **Utiliser** puis cliquez sur la lune pour passer du [jour](docs/captures/jour.png) à la [nuit](docs/captures/nuit.png). Cliquez sur le soleil pour revenir au jour. Vous pouvez annuler une seule retouche dans la maquette.
+Register the running A2D server in your preferred client. Choose one of the following commands.
 
-| Pendant la dictée | Pour préciser par écrit |
+**[Codex CLI](https://developers.openai.com/codex/mcp/)**
+
+```sh
+codex mcp add a2d --url http://127.0.0.1:5310/mcp
+```
+
+**[Claude Code](https://code.claude.com/docs/en/mcp)**
+
+```sh
+claude mcp add --transport http a2d http://127.0.0.1:5310/mcp
+```
+
+For another local client, use Streamable HTTP at `http://127.0.0.1:5310/mcp`. The client must be able to reach that address. The live result appears in the A2D preview. Clients that display MCP image results can also request a PNG with `capturer`.
+
+## Generate from one brief
+
+**Automatic creation.** Paste or dictate this in your connected agent's chat.
+
+> Use A2D MCP. Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home. Preserve existing pages and links. Open Home in Run mode and check the destinations.
+
+An agent can use `lister_composants` and `decrire_composant` to design each screen itself. It reads `lire_projet`, submits the four component trees and complete link list together with `valider_plan`, then calls `piloter_page` with the home ID and `mode: "Utiliser"`. Inspect `lire_parcours` and try the buttons in the preview. This route needs no model key on the A2D server. [Runnable example with custom component trees](examples/review.mjs).
+
+**Ask A2D's own model.** With a [configured model](docs/technique.md#model-configuration), run this from a second terminal in the checkout while the workspace is open.
+
+```sh
+node examples/from-prompt.mjs "Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home."
+```
+
+This [MCP client](examples/from-prompt.mjs) asks `preparer_plan` for titles, text, buttons and destinations, applies the new flow automatically, opens its first page and prints the project’s pages and links. It adds pages alongside the starter or existing project. It stops on conflicting IDs. Model output can vary.
+
+**Review first.** Send the brief in the remote's Chat tab or ask your agent to show the draft with `commander_telecommande`, action `afficher_plan`. Review the text and destinations in Pages, then choose **Apply plan**. The default UI is French. The demo uses the [English Chat and Pages preview](http://127.0.0.1:5310/?voix&duo&surface=maquette&lang=en). Some controls and model replies may still appear in French.
+
+[View the saved model plan](examples/gallery.json) · [See the route map](docs/media/map.png) · [Inspect the Pages tab](docs/media/pages.png)
+
+## Use reference images
+
+In **Chat → + Add → Reference images**, select both files below. Open a thumbnail to inspect it. Each number stays with its image if you remove another file. Type the instruction and press Enter.
+
+| Image 1 · Color and shape | Image 2 · Raised shadow |
 | --- | --- |
-| ![Micro maintenu pendant la dictée](docs/captures/micro.png) | ![Discussion dépliée avec le titre sélectionné](docs/captures/discussion.png) |
+| ![Terracotta pill](docs/media/shape.png) | ![Blue raised button](docs/media/depth.png) |
 
-## Choisir son micro et sa disposition
+> Style only The Great Wave button. Use the color and shape from Image 1 and the raised shadow from Image 2. Keep the rest unchanged.
 
-Sélectionnez votre micro en haut de la télécommande. Si le navigateur a déjà autorisé le micro, la télécommande le prépare à l’ouverture. Sinon, cliquez sur **Activer** et autorisez le micro. Dès que **Prêt** apparaît, le micro reste ouvert entre deux demandes. Le voyant système reste allumé. Appuyez pendant toute la phrase puis relâchez pour envoyer. **Couper** libère le micro. Pendant la prise, le centre du micro pulse même dans le silence. Votre voix fait courir une vague autour du cercle.
+| Before sending | After the visual edit |
+| --- | --- |
+| ![Two rectangular buttons](docs/media/before.png) | ![The first button is rounded and raised](docs/media/after.png) |
 
-| Micro central | Console | Bandeau |
-| --- | --- | --- |
-| ![Micro au centre de la télécommande](docs/captures/pret.png) | ![État de la prise à gauche du micro](docs/captures/console.png) | ![État et micro côte à côte](docs/captures/ligne.png) |
+In the recorded run, the vision model chose terracotta, a 24 px radius and a 4 px shadow. The second button stayed blue. Clicking the first still opened [The Great Wave](docs/media/clicked.png). [Inspect the attachments](docs/media/attached.png) or [read the outgoing message](docs/media/ask.png).
 
-## Annoter, déplacer, modifier
+The remote sends the actual images with their numbers to the configured vision model. Choose up to four PNG, JPEG or WebP files, each up to 5 MiB. Use **History** to reopen them before reloading. Reattach files for later turns. Check [model settings and data handling](docs/technique.md#image-attachments) before sending sensitive material.
 
-Le panneau **Propriétés** est replié au départ. Son icône en haut à droite permet de consulter les réglages et la structure. Vous pouvez annoter panneau fermé.
+## How page design works
 
-**Option + clic** sur Mac ou **Alt + clic** sélectionne directement un objet à annoter. Cliquez ensuite sur le suivant. Chaque remarque garde son numéro et sa cible. Demandez à Claude de lire les annotations ou insérez-les dans la discussion.
+The planning model chooses sections, artwork and links. The template renders editable components and adapts the layout to the viewport. The gallery uses two built-in public-domain works from The Met, [Hokusai’s Great Wave](https://www.metmuseum.org/art/collection/search/45434) and [Van Gogh’s Wheat Field with Cypresses](https://www.metmuseum.org/art/collection/search/436535). Chat references guide the model separately from those page assets.
 
-**Montrer** ouvre les propriétés de la sélection. Double-cliquez sur un texte simple pour le corriger sur place. Activez **Déplacer** pour réorganiser la page, puis **Utiliser** pour essayer la maquette.
+A2D does not load Impeccable or Taste Skill at runtime. To use a design skill installed in your agent, ask the agent to apply it when composing component trees, inspect the rendered page with `capturer` and refine the result.
 
-![Page de dépôt d’un justificatif avec le titre sélectionné et ses propriétés à droite.](docs/captures/edition.png)
+## Work from the remote
 
-## Un atelier commun à vos agents
+- **Chat** — Hold the microphone and release to send, or type and press Enter. Shift+Enter adds a line. Follow-up questions keep the topic across voice and text. Start a new topic with **Nouvelle demande**. Use **+** for image references and the component sheet. Built-in chat accepts Albert or an OpenAI-compatible endpoint. Set `A2UI_VISION=0` for text-only models. Voice transcription requires Albert and local microphone permission.
+- **Édition** — Select an element, Shift-click several, annotate, move or resize them. Use numbered markers to identify targets. Under **Au clic**, link a button to an existing page, create a destination, open a URL or go back.
+- **Pages** — Use **+** for a blank page. Import a PRD, review suggested destinations for unlinked buttons, or open **Voir la carte** to connect actions visually. Duplicate a variant to compare screens and copy selected elements. Reset a page, archive a project or restore the example from **Réinitialiser et restaurer**.
+- **Style** — Try 42 bundled tweakcn presets, switch light and dark appearances, or scope a change to a page or element. Restore the template colors without losing content or navigation.
+- **Bottom bar** — Undo, redo, switch to Run with the play icon, or use the microphone from any tab. A plan can be undone as a group while its history is intact.
 
-Le serveur MCP partage la page, ses versions et ses annotations. Claude Code, le chat et un autre agent connecté peuvent travailler sur la même maquette. Les changements sont contrôlés par le catalogue A2UI avant affichage.
+## Build your own integration
 
-[Guide technique](docs/technique.md) · [Essais et limites](docs/reprise.md) · [Plan du projet](docs/plan.md) · [Étude](docs/etude.md)
+Use `etat_telecommande` and `commander_telecommande` with the remote’s original `surfaceId` (normally `maquette`). Use the active page ID for page edits. Read the current revision before writing. **A plan replaces the link list**, so include every existing link you want to keep. The remote requires a local user gesture for microphone access.
 
-Projet non officiel destiné aux services de l’État. L’usage du [DSFR](https://www.systeme-de-design.gouv.fr/) et du bloc-marque est réservé aux services habilités. La [Licence Ouverte 2.0](LICENSE.md) du projet ne confère aucun droit sur ces éléments.
+[Setup and troubleshooting](docs/lancement.md) · [MCP tools and model settings](docs/technique.md) · [Theme sources](packages/themes/README.md)
+
+## Default example template
+
+A2D ships with [DSFR as its default example](catalogues/dsfr/README.md). It supplies the component catalog and sample workflow and is currently the only template wired into the launcher. Its branding and usage restrictions apply to that example.
+
+## License
+
+A2D is available under the [Etalab Open Licence 2.0](LICENSE.md). Third-party code and assets retain their own licenses.

@@ -212,3 +212,7 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 
 .apercu .scene .cadre-taille button.poignee.gauche{left:-22px;right:auto;cursor:nesw-resize}
 .apercu .scene[data-glisse] .cadre-taille{visibility:hidden}
+.apercu .hors-selection{margin:8px 16px;padding:8px 16px;gap:8px;background:var(--p-accent-ink);border-radius:16px}
+.apercu .hors-selection span{flex:1 1 240px;overflow-wrap:anywhere;line-height:1.45}
+.apercu .hors-selection button{min-height:44px;border-radius:24px;color:var(--accent)}
+.apercu .hors-selection button:first-of-type{background:var(--accent);color:var(--p-action-ink)}

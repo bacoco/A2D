@@ -1,6 +1,15 @@
+import {tr,english} from './langue'
+import {Destination} from './Parcours'
+import {useFil} from '../chatbot/fil'
+import {directiveTheme} from '../themes/directive'
+import {Style,type PaletteModele} from './Style'
 import {Roue,Traitement} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
-import {Icone} from './Icone'
+import {useCallback} from 'react'
+import {couple,initial,useProjet,demandePages,type Plan} from './projet'
+import {Pages} from './Pages'
+import {Gestes} from './Gestes'
+import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
 import type {Catalog} from '@a2ui/web_core'
 import {usePilotage} from './pilotage'
@@ -13,13 +22,79 @@ function encoder(octets:Uint8Array){
 }
 
 const maintenant=()=>performance.timeOrigin+performance.now()
-export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
-  const surfaceId=new URLSearchParams(location.search).get('surface')||'ecran'
+export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalogue:Catalog<any,any>}){
+  const projet=useProjet()
+  const {active:surfaceId,pages,mode:outil}=projet.etat
+  const [onglet,choisirOnglet]=useState('Conversation')
+  const [discussion,publier]=useState<{piece?:string,reponse?:string}>({})
+  const defilement=useRef<HTMLDivElement>(null)
+  useEffect(()=>{defilement.current?.scrollTo(0,0)},[onglet])
+  const [plan,proposer]=useState<Plan>()
+  const [cible,viser]=useState<string>()
+  const controle=useRef<((action:string,texte?:string)=>void)|undefined>(undefined)
+  const rien=useCallback(()=>{},[])
+  const [preparation,preparationEnCours]=useState(false)
+  const page=pages.find(p=>p.id===surfaceId)
+  function ongletActif(nom:string){
+    choisirOnglet(nom)
+    if(nom==='Édition'&&outil==='Utiliser')void projet.piloter({mode:'Montrer'})
+    if(nom==='Conversation')requestAnimationFrame(saisirDemande)
+  }
+  async function preparerPlan(demande:string,prd=false){
+    if(preparation)return
+    const theme=!prd&&directiveTheme(demande,modeleStyle.nom)
+    if(theme){
+      try{
+        if(theme.outil)await appeler(theme.outil,theme.args)
+        ajouter('assistant',theme.outil?'Thème mis à jour.':'Palettes disponibles dans Style.')
+        projet.dire('')
+        choisirOnglet('Style')
+      }catch(e){projet.dire(String(e));throw e}
+      return
+    }
+    preparationEnCours(true)
+    projet.dire('')
+    signalerAttente(demande)
+    choisirOnglet('Conversation')
+    try{
+      const p=await appeler('preparer_plan',{surfaceId,demande,prd})
+      proposer(p)
+      ajouter('assistant',tr('Plan à valider dans l’onglet Pages.','Review the proposed flow in Pages.'))
+      choisirOnglet('Pages')
+    }catch(e){projet.dire('Plan non créé. '+String(e));throw e}
+    finally{preparationEnCours(false);signalerAttente('')}
+  }
+  async function historique(name:string){
+    try{
+      projet.dire('')
+      const {revision,annulable,retablissable}=projet.etat
+      if(name==='annuler'?annulable:retablissable){
+        await appeler('historique_plan',{sens:name,revision})
+        proposer(undefined);await projet.piloter()
+      }else await appeler(name,{surfaceId})
+    }
+    catch{projet.dire(name==='annuler'?'Aucune modification à annuler.':'Aucune modification à rétablir.')}
+  }
   const disponible=!document.documentElement.hasAttribute('data-autonome')
+  const [service,configurer]=useState<{vision:boolean,fichiers:boolean,multiImages?:boolean}>()
+  useEffect(()=>{
+    fetch('/atelier').then(r=>r.json()).then(configurer).catch(()=>{})
+  },[])
+  const [directiveChat,signalerAttente]=useState('')
+  const attenteChat=!!directiveChat
   const [chat,deplier]=useState(new URLSearchParams(location.search).has('discussion'))
+  function saisirDemande(){
+    const champ=document.querySelector<HTMLElement>('.micro .precision input, .micro .conversation textarea')
+    champ?.focus()
+  }
   useEffect(()=>{
     function ouvrir(e:MessageEvent){
-      if(e.origin===location.origin&&e.source===window.opener&&e.data==='discussion')deplier(true)
+      if(e.origin!==location.origin||e.source!==window.opener)return
+      if(e.data==='discussion')deplier(true)
+      if(e.data==='discussion'||e.data==='saisie')requestAnimationFrame(()=>{
+        if(e.data==='discussion')document.querySelector<HTMLTextAreaElement>('.micro .conversation textarea')?.focus()
+        else saisirDemande()
+      })
     }
     window.addEventListener('message',ouvrir)
     return ()=>window.removeEventListener('message',ouvrir)
@@ -56,7 +131,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       })
       signalerVeille(true)
       void actualiser.current()
-    }catch{if(tour===generation.current)signalerEntree('Ouverture impossible. Vérifiez le micro et son autorisation.')}
+    }catch(e){
+      if(tour===generation.current)signalerEntree(e instanceof DOMException&&e.name==='NotAllowedError'?'Micro bloqué. Autorisez-le dans le navigateur.':'Micro indisponible. Vérifiez les réglages audio.')
+    }
     finally{if(tour===generation.current){enOuverture.current=false;demander(false)}}
   }
   useEffect(()=>{
@@ -65,15 +142,16 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       if(sessionStorage.getItem('microCoupe')||reserve.current)return
       try{
         const permission=await navigator.permissions.query({name:'microphone' as PermissionName})
-        if(permission.state==='granted'&&tour===generation.current)await preparer()
-      }catch{} // L'activation manuelle reste disponible.
+        if(permission.state==='denied'){signalerEntree('Micro bloqué. Autorisez-le dans le navigateur.');return}
+        if(tour===generation.current)await preparer()
+      }catch{if(tour===generation.current)await preparer()}
     }
     void anticiper()
     const retour=(e:PageTransitionEvent)=>{if(e.persisted)void anticiper()}
     window.addEventListener('pageshow',retour)
     return ()=>window.removeEventListener('pageshow',retour)
   },[entree])
-  const [disposition,disposer]=useState(()=>localStorage.getItem('presentationMicro')||'centre')
+  const disposition='centre'
   const [erreurEntree,signalerEntree]=useState('')
   const [autorisation,demander]=useState(false)
   const actualiser=useRef(async()=>{})
@@ -109,43 +187,56 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
   const tenu=useRef('')
   const occupe=useRef(false)
   const [etat,indiquer]=useState('Prêt')
+  const {dialogue,ajouter,contexte,separer}=useFil(surfaceId,projet.etat.espace)
   const [question,demanderSuite]=useState('')
   const [consigne,preciser]=useState('')
+  const [conseil,conseiller]=useState(false)
+  useEffect(()=>{
+    if(!conseil)return
+    const fin=window.setTimeout(()=>conseiller(false),2400)
+    return ()=>window.clearTimeout(fin)
+  },[conseil])
   const [resultat,resumer]=useState('')
   const session=useRef('')
   const precisions=useRef('')
-  async function interpreter(reponse=''){
+  async function interpreter(reponse='',parole=''){
+    conseiller(false)
+    if(reponse)afficher(reponse)
+    const discussion=contexte()
+    ajouter('user',reponse||parole)
+    function questionner(message:string){
+      ajouter('assistant',message)
+      demanderSuite(message)
+    }
     const prise=session.current
     const consigne=[precisions.current,reponse.trim()&&'Réponse de l’utilisateur — '+reponse.trim()].filter(Boolean).join('\n')
     resumer('')
     indiquer('Analyse de la demande')
     try{
-      const r=await appeler('interpreter_prise',{surfaceId,prise,consigne})
+      const r=await appeler('interpreter_prise',{surfaceId,prise,consigne,discussion})
       if(!r.operations.length||r.question.trim()){
         const suite=r.question.trim()||'Quel élément voulez-vous modifier et comment ?'
         precisions.current=consigne+'\nQuestion précédente — '+suite
         preciser('')
         deplier(false)
-        demanderSuite(suite)
+        questionner(suite)
         return
       }
       indiquer('Mise à jour')
       const lot=await appeler('appliquer_dictee',{surfaceId,prise,version:r.version,tour:r.tour})
       demanderSuite('')
-      resumer(lot.inchange?'Aucun changement appliqué.':'Maquette mise à jour. Vous pouvez annuler dans la maquette.')
+      const bilan=lot.inchange?'Aucun changement appliqué.':'Maquette mise à jour. Vous pouvez annuler depuis la télécommande.'
+      ajouter('assistant',bilan)
+      resumer(bilan)
     }catch(e){
-      if(String(e).includes('Réponse du modèle invalide')){
-        deplier(false)
-        demanderSuite('Je n’ai pas pu interpréter la commande. Pouvez-vous la reformuler ?')
-      }else if(/modifi|périm|introuvable/i.test(String(e))){
-        demanderSuite('')
-        resumer('La page ou la prise a changé. Refaites la demande.')
-      }else if(/refusée|timeout|fetch|indisponible|sauvegarde|connexion|outil inconnu/i.test(String(e))){
-        resumer('Service indisponible. Vérifiez la maquette et la connexion au modèle avant de réessayer.')
-      }else{
-        deplier(false)
-        demanderSuite('Je n’ai pas pu appliquer cette demande. Quel changement précis souhaitez-vous ?')
-      }
+      demanderSuite('')
+      const cause=String(e)
+      const message=cause.includes('Réponse du modèle invalide')?'Réponse illisible. Reformulez la demande.':
+        /périm|introuvable|écran modifié|page modifiée/i.test(cause)?'La page a changé. Refaites la demande.':
+        /refusée|timeout|fetch|indisponible|sauvegarde|connexion|outil inconnu/i.test(cause)?'Service indisponible. Réessayez dans un instant.':
+        'Modification refusée. La page reste inchangée.'
+      ajouter('assistant',message)
+      resumer(message)
     }finally{indiquer('Prêt')}
   }
   const [texte,afficher]=useState('')
@@ -160,8 +251,9 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     window.addEventListener('pagehide',fermerPage)
     return ()=>{window.removeEventListener('blur',perte);window.removeEventListener('pagehide',fermerPage);fermerPage()}
   },[])
-  function nouvelleDemande(){
-    demanderSuite('');preciser('');resumer('');afficher('')
+  function nouvelleDemande(){separer();reinitialiserPrise()}
+  function reinitialiserPrise(){
+    conseiller(false);demanderSuite('');preciser('');resumer('');afficher('')
     precisions.current=''
     session.current=''
   }
@@ -172,7 +264,8 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     inviter(false)
     memoriser([])
     const reponseA=question?session.current:undefined
-    if(!reponseA)nouvelleDemande()
+    conseiller(false)
+    if(!reponseA)reinitialiserPrise()
     else {deplier(false);afficher('')}
     resumer('')
     let ctx:AudioContext|undefined,prise:string|undefined
@@ -208,7 +301,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         prise=id
       },e=>{
         if(!fini)quitter.current(true)
-        if(String(e).includes('a changé')){nouvelleDemande();resumer('La page a changé. Refaites la demande.')}
+        if(String(e).includes('a changé')){reinitialiserPrise();resumer('La page a changé. Refaites la demande.')}
         else afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Démarrage impossible. Vérifiez la connexion à la maquette.')
       })
       const suivre=()=>{
@@ -228,7 +321,8 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         const duree=fin-debut
         if(!annuler&&(duree<250||!sonDetecte)){
           annuler=true
-          afficher(duree<250?'Appui trop court. Maintenez le micro pendant toute la phrase, puis relâchez.':'Aucun son détecté. Vérifiez le micro sélectionné et réessayez.')
+          if(duree<250)conseiller(!reponseA)
+          else afficher('Aucun son détecté. Vérifiez le micro sélectionné.')
         }
         indiquer(annuler?'Abandon':'En cours de transcription')
         const gestes=chronologie.terminer(fin,annuler).then(()=>true,()=>false)
@@ -252,7 +346,11 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
             precisions.current=''
             preciser('')
             afficher(resultat.texte)
-            await interpreter()
+            if(!reponseA&&couple&&(demandePages(resultat.texte)||directiveTheme(resultat.texte,modeleStyle.nom))){
+              indiquer('Analyse de la demande')
+              ajouter('user',resultat.texte)
+              await preparerPlan(resultat.texte).catch(()=>{})
+            }else await interpreter('',resultat.texte)
           }catch(e){
             await abandonner()
             afficher(/Aucun segment/.test(String(e))?'Aucune parole reconnue. Maintenez le micro et répétez la phrase.':
@@ -273,16 +371,50 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       if(ouverture)prise=await ouverture.catch(()=>undefined)
       await abandonner()
       occupe.current=false;indiquer('Prêt')
-      if(String(e).includes('a changé')){nouvelleDemande();resumer('La page a changé. Refaites la demande.')}
+      if(String(e).includes('a changé')){reinitialiserPrise();resumer('La page a changé. Refaites la demande.')}
       else afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
   }
+  useEffect(()=>{reinitialiserPrise();viser(undefined)},[surfaceId,projet.etat.session])
   const actif=etat==='Enregistrement'
-  const traitement=['En cours de transcription','Analyse de la demande','Mise à jour'].includes(etat)
-  const pret=etat==='Prêt'&&!autorisation
-  const statut=etat!=='Prêt'?etat:autorisation?'Ouverture':chaud?'Prêt':'Micro coupé'
+  const traitement=attenteChat||['En cours de transcription','Analyse de la demande','Mise à jour'].includes(etat)
+  const directive=directiveChat||(traitement&&etat!=='En cours de transcription'?texte:'')
+  const pret=!attenteChat&&etat==='Prêt'&&!autorisation
+  const statut=attenteChat?'Analyse de la demande':etat!=='Prêt'?etat:autorisation?'Ouverture':chaud?'Prêt':'Micro coupé'
+  useEffect(()=>{
+    const zone=defilement.current
+    if(!zone||onglet!=='Conversation')return
+    if(actif||traitement||!chat||conseil)zone.scrollTop=0
+    else if(dialogue.length){
+      const journal=zone.querySelector('.conversation section')
+      if(journal)zone.scrollTop+=journal.getBoundingClientRect().bottom-zone.getBoundingClientRect().bottom+12
+    }
+  },[onglet,chat,dialogue,actif,traitement,conseil,question])
   const mode='maintien'
-  usePilotage(surfaceId,{invitation,mode,statut,chat,discussionDisponible:disponible},action=>{
-    if(action==='ouvrir_chat'&&disponible)deplier(true)
+  function choisirEntree(id:string){
+    const garder=!!reserve.current
+    couper()
+    if(garder)void preparer(id)
+    localStorage.setItem('microChoisi',id)
+    choisir(id);signalerEntree('')
+  }
+  const micros=entrees.map((m,i)=>({id:m.deviceId,nom:m.label||'Micro '+(i+1)}))
+  usePilotage(initial,{...discussion,resultat,erreur:projet.erreur,brouillonPlan:plan,entree,micros,directive,question,invitation,mode,statut,chat,discussionDisponible:disponible,onglet,active:surfaceId,outil,plan:!!plan,disposition},(action,valeur)=>{
+    if(couple&&['Conversation','Édition','Pages','Style'].includes(action)){ongletActif(action);return}
+    if(action==='afficher_plan'&&valeur&&couple){
+      const p=JSON.parse(valeur)
+      if(!Array.isArray(p?.pages)||!Array.isArray(p?.liens)||!Number.isInteger(p.revision))throw Error('Plan invalide')
+      proposer(p);choisirOnglet('Pages');return
+    }
+    if(action==='choisir_micro'&&pret&&valeur!==undefined&&(!valeur||micros.some(m=>m.id===valeur))){choisirEntree(valeur);return}
+    if(action==='fermer_plan'){proposer(undefined);return}
+    if(action==='couper_micro'){signalerEntree('');tenu.current='';quitter.current(true);couper();sessionStorage.setItem('microCoupe','1');return}
+
+    if(action==='nouvelle_demande'&&pret){nouvelleDemande();return}
+    if(action==='repondre'&&question&&pret&&valeur){void interpreter(valeur);return}
+    if(pret&&controle.current&&['saisir','envoyer','joindre_image','joindre_planche','retirer_piece','inserer_dictee','inserer_remarques'].includes(action)){
+      choisirOnglet('Conversation');controle.current(action,valeur);return
+    }
+    if(action==='ouvrir_chat'&&disponible){choisirOnglet('Conversation');deplier(true)}
     else if(action==='fermer_chat')deplier(false)
     else if(action==='demander_micro'&&pret){inviter(true);window.focus()}
     else if(pret&&action==='maintien')return
@@ -301,27 +433,54 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     tenu.current=''
     quitter.current(annuler)
   }
-  return <section className="micro" data-disposition={disposition}>
+  const barre=couple&&<footer className="permanente">
+    <button aria-label="Annuler" title="Annuler" disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
+    <button aria-label="Rétablir" title="Rétablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>
+    <button aria-label={tr('Utiliser','Run')} title={tr('Utiliser la page','Run the prototype')} aria-pressed={outil==='Utiliser'} disabled={!pret}
+      onClick={()=>projet.piloter({mode:'Utiliser',numeros:false})}><Icone nom="Utiliser"/></button>
+    <button aria-label={chaud?'Maintenir pour dicter':'Activer le micro'} title={chaud?'Maintenir pour dicter':'Activer le micro'}
+      className="micro-fixe" disabled={!actif&&!pret} aria-pressed={actif}
+      onPointerDown={e=>{if(chaud&&e.button===0&&e.isPrimary){e.currentTarget.setPointerCapture(e.pointerId);presser('b'+e.pointerId)}}}
+      onPointerUp={e=>relacher('b'+e.pointerId)} onPointerCancel={e=>relacher('b'+e.pointerId,true)}
+      onLostPointerCapture={e=>relacher('b'+e.pointerId,true)}
+      onKeyDown={e=>{if(chaud&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)presser('b'+e.key)}}}
+      onKeyUp={e=>relacher('b'+e.key)} onBlur={()=>relacher(tenu.current,true)}
+      onClick={()=>{if(!chaud)void preparer()}}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
+    </button>
+  </footer>
+  return <div className={couple?'pupitre':undefined}>
+    {couple&&<><div className="marque"><Signature/><strong title="Agent to Design">A2D</strong><small>Agent to Design</small><span>{page?.nom??surfaceId}</span></div>
+      <nav className="onglets" aria-label={tr('Télécommande','Remote')}>{(['Conversation','Édition','Pages','Style'] as const).map((n,i)=>
+        <button key={n} title={english?['Chat','Edit','Pages','Style'][i]:n} aria-label={english?['Chat','Edit','Pages','Style'][i]:n} aria-pressed={onglet===n} onClick={()=>ongletActif(n)}>
+          <Icone nom={(['Discussion','Montrer','Structure','Style'] as const)[i]}/><span>{n==='Conversation'?'Chat':n==='Édition'?tr(n,'Edit'):n}</span>
+        </button>)}</nav></>}
+    <div ref={defilement} className={couple?'defilement':undefined}>
+    {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}
+    {couple&&page&&<div hidden={onglet!=='Édition'} className="edition-distante">
+      {outil==='Utiliser'&&<small>La page est interactive. Choisissez un outil pour la modifier.</small>}
+      {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
+      <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
+        demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}/>
+    </div>}
+    {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
+    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} occupe={!pret}/></div>}
+    {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?directive||statut:question||resultat}</button>}
+    <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
+    if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return
+    saisirDemande()
+  }}>
     <header><h1><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M3 12v4M8 7v14M13 3v22M18 10v8M23 6v16" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg> Dictée</h1><span>{surfaceId}</span>
-      <div className="choix"><select aria-label="Disposition" value={disposition} disabled={!pret} onChange={e=>{
-        disposer(e.target.value)
-        localStorage.setItem('presentationMicro',e.target.value)
-      }}>
-        <option value="centre">Micro central</option><option value="console">Console</option><option value="ligne">Bandeau</option>
-      </select></div>
     </header>
+    <details className="audio"><summary aria-label="Réglages du micro" title="Réglages du micro"><Icone nom="Réglages"/></summary>
     <div className="entrees">
-    <div className="choix source">
+    <div className="choix source" title="Microphone">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2">
         <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>
       </svg>
       <select className="entree" aria-label="Microphone" value={entree} disabled={!pret} onChange={e=>{
         if(e.target.value==='autoriser'){void autoriser();return}
-        const garder=!!reserve.current
-        couper()
-        if(garder)void preparer(e.target.value)
-        localStorage.setItem('microChoisi',e.target.value)
-        choisir(e.target.value);signalerEntree('')
+        choisirEntree(e.target.value)
       }}>
         <option value="">{defaut||'Micro du système'}</option>
         {entree&&!entrees.some(m=>m.deviceId===entree)&&<option value={entree}>Micro déconnecté</option>}
@@ -329,22 +488,19 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         {!entrees.length&&<option value="autoriser">Autoriser l’accès pour lister les micros…</option>}
       </select>
     </div>
-    <button className="veille" aria-pressed={chaud} disabled={!chaud&&!pret} onClick={()=>{
-      if(!chaud){void preparer();return}
+    {chaud&&<button className="veille" aria-pressed={chaud} disabled={!chaud&&!pret} onClick={()=>{
       sessionStorage.setItem('microCoupe','1')
       tenu.current=''
       quitter.current(true)
       couper()
     }}
-      title={chaud?'Couper le micro et abandonner la prise en cours':'Garder le micro ouvert entre les prises, sans enregistrer'}>
-      {chaud?'Couper':autorisation?'Ouverture…':'Activer'}
-    </button>
-    </div>
+      title="Couper le micro et abandonner la prise en cours">Couper</button>}
+    </div></details>
     {erreurEntree&&<p role="alert">{erreurEntree}</p>}
     {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
     <div className="commande" data-actif={actif}>
-      <button className="prise" disabled={!chaud||(!actif&&!pret)} aria-pressed={actif} aria-busy={traitement}
-        aria-label={traitement?etat:question?'Maintenir pour répondre':'Maintenir pour parler'}
+      <button className="prise" disabled={!actif&&!pret} onClick={()=>{if(!chaud)void preparer()}} aria-pressed={actif} aria-busy={traitement}
+        aria-label={!chaud&&!traitement?'Activer le micro central':traitement?statut:question?'Maintenir pour répondre':'Maintenir pour parler'}
         onPointerDown={e=>{if(e.button===0&&e.isPrimary&&!tenu.current){e.currentTarget.setPointerCapture(e.pointerId);presser('p'+e.pointerId)}}}
         onPointerUp={e=>{relacher('p'+e.pointerId)}} onPointerCancel={e=>relacher('p'+e.pointerId,true)}
         onLostPointerCapture={e=>relacher('p'+e.pointerId,true)}
@@ -359,10 +515,11 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       </div>
     </div>
     {actif&&<button className="abandon" onClick={()=>{tenu.current='';quitter.current(true)}}>Abandonner</button>}
-    {!texte&&(pret||actif)&&<p>{!chaud?'Activez le micro pour parler.':actif?'Relâchez pour envoyer à Albert.':'Maintenez le micro pour parler. Relâchez pour envoyer.'}</p>}
-    <output aria-live="polite">{question&&chat?'Micro · réponse à la question en attente':texte}</output>
-    {resultat&&<p role="status">{resultat}</p>}
-    {question&&!chat&&<form className="precision" onSubmit={async e=>{
+    <output aria-live="polite" className={directive?'directive':undefined}>
+      {traitement?directive:actif?'':conseil?'Maintenez le micro pour parler.':chat||resultat?'':question&&disponible?question:texte}
+    </output>
+    {!traitement&&resultat&&(!chat||resultat!==dialogue.at(-1)?.content)&&<p role="status">{resultat}</p>}
+    {question&&!chat&&!disponible&&<form className="precision" onSubmit={async e=>{
       e.preventDefault()
       if(pret&&!occupe.current&&consigne.trim()){
         occupe.current=true
@@ -373,11 +530,13 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         <small>Maintenez le micro pour répondre ou écrivez ici.</small><input aria-label="Votre réponse" required maxLength={Math.max(0,5960-precisions.current.length)}
         value={consigne} disabled={!pret} placeholder="Votre réponse" onChange={e=>preciser(e.target.value)}/></label>
       <button disabled={!pret||!consigne.trim()}>Envoyer</button>
-      <button type="button" className="nouvelle" disabled={!pret} onClick={nouvelleDemande}>Nouvelle demande</button>
+      <button type="button" className="nouvelle" disabled={!pret} onClick={nouvelleDemande}>{tr('Nouvelle demande','New request')}</button>
     </form>}
     {disponible&&<div className="pli">
-      <button className="discussion" aria-label="Discussion" title="Discussion et options" aria-expanded={chat} onClick={()=>deplier(!chat)}><Icone nom={chat?"Moins":"Discussion"}/></button>
-      <Atelier compact discussion={chat} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
+
+      <Atelier nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact espace={projet.etat.espace} key={surfaceId+projet.etat.espace} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
+      {(question||chat&&!!dialogue.length)&&!traitement&&!actif&&<button className="nouvelle" disabled={!pret||!!directive} onClick={nouvelleDemande}>{tr('Nouvelle demande','New request')}</button>}
     </div>}
   </section>
+  </div>{barre}</div>
 }

@@ -12,3 +12,13 @@ export function teinte(nom){
   if(typeof nom==='string'&&Object.hasOwn(nuances,nom))
     return 'var(--background-alt-'+nuances[/** @type {keyof typeof nuances} */ (nom)]+')'
 }
+
+// Seuls les choix de couleur explicites sont concernés. Les variantes sémantiques restent intactes.
+export function restaurerCouleurs(composants){
+  let changement=false
+  for(const c of composants){
+    if(c.fond){delete c.fond;changement=true}
+    if(c.component==='Titre'&&c.couleur){delete c.couleur;changement=true}
+  }
+  return changement
+}

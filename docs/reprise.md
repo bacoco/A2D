@@ -1,6 +1,38 @@
-# Reprise du projet A2DSFR
+# A2D — Agent to Design
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
+
+## Apparence et identité
+
+Le dépôt GitHub a été renommé en [A2D](https://github.com/bacoco/A2D). Le catalogue DSFR sert d’exemple par défaut. L’identité de la télécommande est indépendante du thème du prototype. Les identifiants internes des anciennes sessions restent compatibles.
+
+Le quatrième onglet Style contient les 42 palettes intégrées à tweakcn, la recherche, les couleurs claires et sombres et les exceptions. Voir [leur provenance](../packages/themes/README.md). Le mode d’origine suspend les personnalisations de thème. Les propriétés déjà saisies sur les composants restent dans le document. Le bouton de restauration globale efface les personnalisations du thème.
+
+Les essais `essais/atelier/themes.mjs` et `essais/atelier/prototype.mjs` couvrent la palette Nature dans Chrome et le pilotage des onglets. La prise de son et la conformité de chaque combinaison ne sont pas attestées par ces essais.
+
+## Télécommande du prototype · 13 décembre 2026
+
+Le duo lancé par `npm run atelier` regroupe le logo et les commandes dans Chat, Édition, Pages et Style. La barre du bas garde Annuler, Rétablir, Utiliser et le micro. En mode Utiliser, la fenêtre principale affiche le seul prototype. Les anciens écrans de travail autonomes conservent leurs commandes.
+
+Dans Pages, créer une page vide, dupliquer, renommer, relier les écrans ou ouvrir un PRD texte, Markdown ou JSON. Le modèle propose une première structure avec titres, texte, boutons et navigation au clic. Relire et modifier avant de valider. Les demandes de création de page reconnues dans la conversation ouvrent aussi cette relecture.
+
+Voir [le pilotage MCP](technique.md#piloter-les-deux-fenêtres-avec-mcp) et `essais/atelier/prototype.mjs`. L'essai avec Albert a produit deux liens pour une page de confirmation. L'essai navigateur indépendant teste le clic et le changement de page. La prise de son réelle reste à vérifier dans ce nouveau duo.
+
+## Déplacements et attente dans la télécommande · 13 décembre 2026
+
+Les lignes de départ et d’arrivée se rééquilibrent après un déplacement. L’avertissement hors sélection nomme le bloc et propose de garder ou d’annuler le changement. Les deux fenêtres de l’atelier se placent côte à côte sur grand écran.
+
+Dans la télécommande, le bouton **+** joint jusqu’à quatre références numérotées PNG, JPEG ou WebP de 5 Mio chacune ou la planche de référence à la prochaine demande écrite. La croix retire la pièce avant envoi. Pendant l’analyse, la roue tourne autour de trois points et la directive reste visible sous le micro. L’essai `essais/atelier/image-chat.mjs --albert` a reçu une description du fichier envoyé avec Gemma 4.
+
+Sous 300 px, la télécommande regroupe les réglages sur une ligne et place les boutons sous le texte dans la zone de saisie. Le statut du micro reste accessible aux lecteurs d’écran. Voir `essais/atelier/micro-etroit.mjs` et `essais/atelier/attente-chat.mjs --etroit`.
+
+Dans la télécommande, Entrée envoie la demande et Maj + Entrée insère une ligne. Le bouton Télécommande ramène le curseur dans la saisie. L’essai `essais/atelier/retour.mjs` vérifie le brouillon et la sélection dans les modes Montrer et Annoter.
+
+Dans la télécommande, une demande écrite remplace le micro par la roue pendant la requête, même micro coupé. La directive envoyée reste visible sous la roue, même si on prépare un autre message. Pour la voix, elle apparaît dès réception de la transcription. Le bouton d’envoi indique aussi l’attente. Une instance lancée sans clé Albert ne récupère pas automatiquement les identifiants d’un lancement ultérieur.
+
+Essais dans `essais/atelier/` :
+- `homogene.mjs`, à la souris puis avec `--albert` et Gemma 4. Trois colonnes de 328 px, chacune avec 304 px de contenu.
+- `attente-chat.mjs` suspend le départ de la requête pour mesurer la rotation, puis vérifie le retour au repos après un refus du serveur sans clé. Essai distinct avec Albert configuré, demande écrite « fond en jaune » et fond observé dans Chrome en RVB (254, 246, 227).
 
 ## Dépôt sous un bloc et extension de colonne · 13 décembre 2026
 

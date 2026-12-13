@@ -62,7 +62,13 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
     const contexte=await client.callTool({name:'enregistrer_contexte',arguments:{surfaceId,version:1,revision:0,dessins:[note]}})
     assert.ok(!contexte.isError)
     const chat=await agent(client,modele)
-    const resultat=await chat({demande:'Renomme le titre Mon dossier',image:choix==='0'})
+    if(choix==='0'){
+      const refus=await chat({demande:'Utilise la planche',image:true})
+      assert.match(refus.texte,/ne lit pas les images/)
+      assert.equal(refus.modifie,false)
+      assert.equal(recus.length,0)
+    }
+    const resultat=await chat({demande:'Renomme le titre Mon dossier'})
     assert.equal(resultat.vision,false)
     assert.equal(resultat.modifie,true)
     assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mon dossier')
@@ -77,6 +83,19 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
       assert.equal(r.adresse,'/api/v1/chat/completions')
       assert.match(JSON.stringify(r.messages),/Mes démarches/)
       assert.equal(JSON.stringify(r.messages).includes('Repère initial'),r.outils)
+    }
+    if(choix==='1'){
+      const urls=await Promise.all(['shape','depth'].map(async name=>
+        'data:image/png;base64,'+await readFile('docs/media/'+name+'.png','base64')))
+      const count=recus.length
+      const result=await chat({demande:'Use both images',references:urls.map((url,i)=>({numero:i+1,url}))})
+      assert.equal(recus.length,count+1)
+      assert.equal(result.imageAcceptee,false)
+      assert.equal(result.modifie,false)
+      assert.match(result.texte,/HTTP 400/)
+      const parts=recus.at(-1).messages.at(-1).content
+      assert.deepEqual(parts.filter(p=>p.image_url).slice(-2).map(p=>p.image_url.url),urls)
+      assert.deepEqual(parts.filter(p=>p.text?.startsWith('Image ')).map(p=>p.text.slice(0,7)),['Image 1','Image 2'])
     }
   }
 })

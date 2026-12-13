@@ -1,0 +1,32 @@
+import {essai} from './local.mjs'
+import {suivi} from '../../catalogues/dsfr/exemples.mjs'
+import assert from 'node:assert/strict'
+
+await essai(async({appel,ab,url,trace})=>{
+  await appel('creer_surface',{composants:suivi})
+  await ab('--init-script',process.cwd()+'/essais/atelier/veille.js','open',url+'/?voix&duo&surface=ecran')
+  await ab('set','viewport','392','810')
+  await ab('wait','.veille[aria-pressed=true]')
+  await ab('fill','.conversation textarea','Ajoute un bouton jour et nuit')
+  await ab('press','Enter')
+  await ab('wait','.assistant')
+  const question=await ab('get','text','.assistant')
+  assert.match(question,/Où/)
+  await ab('fill','.conversation textarea','en haut à droite')
+  await ab('click','.discussion')
+  await ab('click','.prise')
+  await ab('wait','800')
+  assert.match(await ab('get','text','.micro > output'),/Maintenez le micro/)
+  assert.equal(await ab('get','count','.precision'),'0')
+  assert.equal(await ab('get','value','.conversation textarea'),'en haut à droite')
+  assert.doesNotMatch(trace.join(''),/ajouter_audio|terminer_prise|interpreter_prise/)
+  assert.equal(await ab('eval',`document.querySelector('.veille').getBoundingClientRect().top>=document.querySelector('.onglets').getBoundingClientRect().bottom&&document.querySelector('.conversation textarea').getBoundingClientRect().bottom<=document.querySelector('.permanente').getBoundingClientRect().top`),'true')
+  await ab('screenshot','/tmp/a2-bref.png')
+  await ab('wait','2200')
+  assert.equal(await ab('get','text','.micro > output'),'')
+  await ab('focus','.conversation textarea')
+  await ab('press','Enter')
+  await ab('wait','550')
+  assert.equal((await appel('lire_surface')).components.filter(c=>c.mode==='jourNuit').length,1)
+  console.log('Micro simulé, clic bref sans envoi audio, conseil temporaire, brouillon conservé, réponse par Entrée appliquée.')
+},{A2UI_TRACE:'1'},true)

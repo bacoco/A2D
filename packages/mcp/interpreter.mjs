@@ -31,7 +31,7 @@ export const changement=z.discriminatedUnion('operation',[
   z.object({operation:z.literal('retirer_composant'),id:z.string()}),
   z.object({operation:z.literal('deplacer_composant'),id:z.string(),parent:z.string(),position:z.number().int().nonnegative()})
 ])
-export async function interpreter({modele,capturer,lireContexte,coeur,prises,doc,propositions},{surfaceId,prise,consigne}){
+export async function interpreter({commandeCatalogue,modele,capturer,lireContexte,coeur,prises,doc,propositions},{surfaceId,prise,consigne,discussion=[]}){
   const p=prises.get(surfaceId)
   if(!p?.transcription||p.prise!==prise)throw Error('La transcription absente.')
   const ancienne=propositions?.get(surfaceId)
@@ -41,6 +41,13 @@ export async function interpreter({modele,capturer,lireContexte,coeur,prises,doc
   const version=coeur.versions(surfaceId).at(-1)?.numero
   if(!version||version!==p.version||p.evenements.some(e=>e.version!==version))throw Error('Écran absent ou modifié depuis les gestes.')
   const etat=coeur.lire(surfaceId)
+  const messagesRecents=discussion.length?discussion:(p.historique??[]).map(h=>({role:'user',content:h.texte}))
+  const precision=consigne.match(/(?:^|\n)Réponse de l’utilisateur — ([^\n]+)$/)?.[1]
+  const operation=commandeCatalogue?.(etat.components,precision||p.transcription.texte,messagesRecents)
+  if(operation&&(!consigne||precision)){
+    p.interpretation={operations:operation.question?[]:[changement.parse(operation)],question:operation.question??'',version,consigne,tour,vision:false,modele:'catalogue'}
+    return p.interpretation
+  }
   const gestes=p.evenements.filter(e=>['click','selection','dessin','dragstart','drop'].includes(e.type))
     .map(({ms,type,cible,selection,dessin})=>({ms,type,cible,selection,cibles:dessin?.cibles}))
   const choix={}
@@ -70,6 +77,7 @@ export async function interpreter({modele,capturer,lireContexte,coeur,prises,doc
 Pour déplacer par rapport à un autre élément, utilise {"operation":"placer","id":"…","repere":"…","cote":"droite"} avec gauche, droite, avant ou apres. Pour redimensionner utilise retoucher avec largeurPct ou hauteurMin.
 Pour insérer un composant du catalogue, utilise {"operation":"ajouter_composant","component":"nom du catalogue","parent":"root","position":0,"proprietes":{}}. Le serveur crée les identifiants. Pour ajouter en fin de liste ou en bas de page, omets le champ position. Pour une composition, fournis dans proprietes.enfants une liste de nouveaux objets {"component":"…","proprietes":{...}} récursivement, sans identifiant. Ne fournis jamais de références sous forme de chaînes dans cette liste. Utilise les enfants et parents autorisés indiqués à la fin de chaque entrée. Pour une action simple, utilise {"event":{"name":"nom_action"}}. Si aucun composant ne convient, utilise le fragment HTML nettoyé pour un contenu statique, sans script. Ne promets pas de comportement interactif absent du catalogue. Le catalogue liste nom, usage et propriétés, ? indique une propriété facultative. Si le catalogue décrit un emplacement automatique, ajoute directement à root sans créer de conteneur. Pour un emplacement automatique, ne réutilise un réglage que s’il est déjà un enfant direct de root. Si la personne donne seulement une position et demande « un composant » sans préciser son rôle, demande toujours ce qu’il doit faire. Une position seule ne permet jamais de déduire une fonctionnalité du catalogue.
 Ne demande jamais d’identifiant, de nom technique, de type de composant, de clé ni de JSON. Choisis toi-même dans le catalogue. Si le besoin reste ambigu, parle des éléments visibles ou demande à la personne de cliquer sur sa cible. Ne transforme pas une demande de nouveau composant en renommage.`},
+    ...discussion,
     {role:'user',content:JSON.stringify({historique:p.historique,contexte:annotations(lireContexte(surfaceId)),catalogue,texte:p.transcription.texte,segments:associer(p).map(({question,...segment})=>segment),selectionInitiale:p.selection,gestes,consigne,choix,composants:etat.components})}
   ]
   const config={...modele}

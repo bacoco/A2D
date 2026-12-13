@@ -17,6 +17,13 @@
             "component": {
               "const": "Page"
             },
+            "composition": {
+              "type": "string",
+              "enum": [
+                "revue",
+                "guide"
+              ]
+            },
             "enfants": {
               "oneOf": [
                 {
@@ -65,6 +72,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -159,6 +171,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -260,6 +277,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -354,6 +376,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -437,6 +464,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -576,6 +608,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -675,6 +712,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -783,6 +825,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -874,6 +921,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -984,6 +1036,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1080,6 +1137,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1158,6 +1220,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1229,6 +1296,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -1324,6 +1396,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1399,6 +1476,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1464,6 +1546,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -1536,6 +1623,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1607,6 +1699,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1677,6 +1774,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -1752,6 +1854,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1814,6 +1921,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -1883,6 +1995,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -1946,6 +2063,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2007,6 +2129,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -2070,6 +2197,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -2155,6 +2287,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2238,6 +2375,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -2327,6 +2469,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2386,6 +2533,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -2467,6 +2619,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2541,6 +2698,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2608,6 +2770,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -2686,6 +2853,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2749,6 +2921,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2811,6 +2988,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -2884,6 +3066,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -2954,6 +3141,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3018,6 +3210,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3086,6 +3283,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3152,6 +3354,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3235,6 +3442,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3301,6 +3513,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3370,6 +3587,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3438,6 +3660,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3501,6 +3728,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3568,6 +3800,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3640,6 +3877,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3705,6 +3947,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3768,6 +4015,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -3830,6 +4082,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3897,6 +4154,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -3967,6 +4229,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -4025,6 +4292,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -4082,6 +4354,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -4144,6 +4421,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -4212,6 +4494,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -4279,6 +4566,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -4369,6 +4661,11 @@
                 "menthe"
               ]
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
             "largeurPct": {
               "type": "integer",
               "minimum": 0,
@@ -4441,6 +4738,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",
@@ -4523,6 +4825,11 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
             },
             "largeurPct": {
               "type": "integer",

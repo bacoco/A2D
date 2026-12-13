@@ -1,3 +1,4 @@
+import {lireImage,tailleMax,maxReferences,referencesValides} from '../chatbot/piece.mjs'
 import {connecter} from './telecommande.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
@@ -14,7 +15,7 @@ export async function clientLocal(options){
   await client.connect(b)
   return client
 }
-const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
+const types={jpg:'image/jpeg',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
 export function http(options,client,conversation){
   const {coeur}=options
   return createServer(async(req,res)=>{
@@ -23,9 +24,21 @@ export function http(options,client,conversation){
       return res.writeHead(403).end()
     const {pathname}=new URL(req.url,origine)
     try{
+      if(req.method==='GET'&&pathname==='/planche.png'&&options.images){
+        const image=await options.images('planche')
+        return res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-cache'}).end(Buffer.from(image,'base64'))
+      }
       if(req.method==='GET'&&pathname==='/atelier')
-        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!options.cle,modele:options.modele?.modele,vision:options.modele?.vision}))
+        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!options.cle,modele:options.modele?.modele,fichiers:true,multiImages:true,vision:options.modele?.vision}))
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,new URL(req.url,origine))
+      if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
+        res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
+        const envoyer=()=>res.write('data: '+JSON.stringify(options.theme)+'\n\n')
+        options.abonnesTheme.add(envoyer)
+        res.on('close',()=>options.abonnesTheme.delete(envoyer))
+        envoyer()
+        return
+      }
       if(req.method==='GET'&&pathname==='/flux'){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
         const envoyer=messages=>res.write('data: '+JSON.stringify(messages)+'\n\n')
@@ -42,14 +55,20 @@ export function http(options,client,conversation){
       }
       if(req.method!=='POST')return res.writeHead(404).end()
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return res.writeHead(415).end()
+      const chat=pathname==='/conversation'&&conversation
+      const limite=262144+(chat?maxReferences*(4*Math.ceil(tailleMax/3)+128):0)
       const blocs=[]
       let taille=0
       for await(const b of req){
-        if((taille+=b.length)>262144)return res.writeHead(413).end()
+        if((taille+=b.length)>limite)return res.writeHead(413).end()
         blocs.push(b)
       }
       const corps=JSON.parse(Buffer.concat(blocs).toString())
-      borner(corps)
+      if(chat&&(Object.hasOwn(corps,'fichier')||Object.hasOwn(corps,'references'))){
+        const {fichier,references,...reste}=corps
+        borner(reste)
+        if(references!==undefined?fichier!==undefined||!referencesValides(references):!lireImage(fichier))return res.writeHead(400).end()
+      }else borner(corps)
       if(pathname==='/mcp'){
         const m=serveurMcp(options)
         const t=new StreamableHTTPServerTransport({sessionIdGenerator:undefined})

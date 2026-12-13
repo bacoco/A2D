@@ -1,3 +1,7 @@
+import {CarteParcours} from './packages/editeur/Parcours'
+import {Apercu,exemple} from './packages/chatbot/Apercu'
+import {palette} from './catalogues/dsfr/palette'
+import {ThemePrototype} from './catalogues/dsfr/Theme'
 import {Micro} from './packages/editeur/Micro'
 import {createRoot} from 'react-dom/client'
 import {startReactDsfr} from '@codegouvfr/react-dsfr/spa'
@@ -13,15 +17,18 @@ const racine=createRoot(document.getElementById('root')!)
 import {Editeur} from './packages/editeur/Editeur'
 import {Atelier} from './packages/chatbot/Atelier'
 import './packages/editeur/bureau.css'
-import './packages/editeur/telecommande.css'
-if(!params.has('voix'))startReactDsfr({defaultColorScheme:'light'})
-if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · A2DSFR'
-if(params.has('voix')){
-  racine.render(<Micro catalogue={catalogueDsfr}/>)
+import './packages/editeur/telecommande.css';import './packages/editeur/pupitre.css'
+if(!params.has('carte')&&!params.has('voix')&&!params.has('catalogue'))startReactDsfr({defaultColorScheme:'light'})
+if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · A2D — Agent to Design'
+if(params.has('carte')){document.title='Parcours · A2D';racine.render(<CarteParcours/>)}else if(params.has('catalogue')){
+  document.title='Exemple du catalogue · A2D'
+  racine.render(<Apercu piece={exemple}/>)
+}else if(params.has('voix')){
+  racine.render(<Micro modeleStyle={palette} catalogue={catalogueDsfr}/>)
 }else if(params.has('direct')||params.has('capture')){
-  racine.render(<><Display/><Direct catalogue={catalogueDsfr} capture={params.get('capture')} reperes={params.has('reperes')}/></>)
+  racine.render(<><Display/><ThemePrototype/><Direct catalogue={catalogueDsfr} capture={params.get('capture')} reperes={params.has('reperes')}/></>)
 }else if(params.has('editeur')||(!params.has('vue')&&document.documentElement.hasAttribute('data-autonome'))){
-  racine.render(<><Display/><Editeur catalogue={catalogueDsfr}/></>)
+  racine.render(<><Display/><ThemePrototype/><Editeur catalogue={catalogueDsfr}/></>)
 }else if(!params.has('vue')){
   racine.render(<><Display/><Atelier catalogue={catalogueDsfr}/></>)
 }else{

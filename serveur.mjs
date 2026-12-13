@@ -1,3 +1,7 @@
+import {oeuvres} from './catalogues/dsfr/page.mjs'
+import {restaurerCouleurs} from './catalogues/dsfr/fonds.mjs'
+import {commande as commandeCatalogue} from './catalogues/dsfr/commande.mjs'
+import {nouvellePage,navigable} from './catalogues/dsfr/page.mjs'
 import {configuration} from './packages/modele.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
@@ -10,12 +14,12 @@ import {Coeur} from './packages/coeur/index.mjs'
 import {http,clientLocal} from './packages/mcp/http.mjs'
 import doc from './catalogues/dsfr/catalogue.json' with {type:'json'}
 import {exemples,creation} from './catalogues/dsfr/exemples.mjs'
-import {disposer} from './catalogues/dsfr/disposition.mjs'
+import {disposer,reorganiser} from './catalogues/dsfr/disposition.mjs'
 import {controle} from './catalogues/dsfr/controle.mjs'
 
 const port=Number(process.env.A2UI_PORT??5187)
 const origine='http://127.0.0.1:'+port
-const coeur=new Coeur(doc,controle)
+const coeur=new Coeur(doc,controle,reorganiser)
 async function capturer({surfaceId,reperes}){
   const dir=await mkdtemp(tmpdir()+'/a2dsfr-')
   const fichier=dir+'/surface.png'
@@ -34,7 +38,7 @@ async function capturer({surfaceId,reperes}){
     await rm(dir,{recursive:true,force:true})
   }
 }
-const options={disposer,modele:configuration(process.env),cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+const options={visuels:oeuvres,template:exemples.suivi,navigable,restaurerCouleurs,commandeCatalogue,nouvellePage,disposer,modele:configuration(process.env),cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
@@ -44,6 +48,6 @@ const client=await clientLocal(options)
 let conversation
 if(!process.argv.includes('--mcp')){
   const {agent}=await import('./packages/chatbot/agent.mjs')
-  conversation=await agent(client,options.modele)
+  conversation=await agent(client,options.modele,commandeCatalogue)
 }
 http(options,client,conversation).listen(port,'127.0.0.1',()=>console.log(origine))

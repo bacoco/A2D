@@ -1,3 +1,5 @@
+import {themes} from '../themes/theme.mjs'
+import {pages} from './pages.mjs'
 import {telecommande} from './telecommande.mjs'
 import {variantes} from './variantes.mjs'
 import {propositions} from './propositions.mjs'
@@ -30,7 +32,7 @@ const ressource=(uri,messages)=>({uri,mimeType:'application/a2ui+json',text:JSON
 export function serveurMcp(options){
   const {coeur,doc,exemples,images,capturer,retour}=options
   options.contextes??=new Map()
-  const m=new McpServer({name:'a2dsfr',version:'0.0.0'})
+  const m=new McpServer({name:'a2d',version:'0.0.0'})
   m.server.registerCapabilities({extensions:{'org.a2ui/ui':{}}})
   function outil(nom,inputSchema,description,fn,interne=false){
     m.registerTool(nom,{inputSchema,description,...(interne?{_meta:{ui:{visibility:['app']}}}:{})},async args=>{
@@ -38,6 +40,7 @@ export function serveurMcp(options){
         borner(args)
         const r=await (options.executer?options.executer(nom,()=>fn(args)):fn(args))
         if(process.env.A2UI_TRACE==='1')console.log('outil',nom,...(r.proposition?[r.proposition,r.version]:[]))
+        if(['modifier_theme','restaurer_theme','importer_theme','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
         if(r.content)return r
         if(!r.messages)return {content:[texte(r)]}
         const {messages,...bilan}=r
@@ -47,6 +50,8 @@ export function serveurMcp(options){
       }
     })
   }
+  if(options.nouvellePage)themes(outil,options,chaine)
+  if(options.nouvellePage)pages(outil,options,chaine)
   telecommande(outil,options,chaine)
   variantes(outil,options,chaine)
   propositions(outil,options,chaine)

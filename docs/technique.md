@@ -1,121 +1,133 @@
-# Guide technique
+# A2D technical guide
 
-Pour les deux fenêtres, voir le [lancement par Claude Code](lancement.md). Les commandes suivantes concernent le mode intégré et les vues séparées sur le port 5187.
+## Architecture
 
-## Démarrer en local
+An agent describes a surface as A2UI components and data. A2D validates each change against the component catalog and its composition rules. The MCP server owns surface state, versions and annotations. The React renderer listens for changes. Chat, dictation and external agents work on the same surfaces.
 
-Avec Node 24 et npm, depuis la racine du dépôt, exécuter les commandes suivantes. Le serveur lit ALBERT_API_KEY dans son environnement. Sans clé, les outils et gestes restent utilisables. Ne jamais placer la clé dans le code ou dans une variable destinée au navigateur.
+The shared implementation lives in `packages/`. The [default example template](../catalogues/dsfr/README.md) supplies component contracts, React bindings, layout constraints and sample surfaces. The browser and server entry points currently import this template directly. Adding another template requires wiring both entry points.
+
+The project uses A2UI 1.0, including `@a2ui/web_core` for state and bindings, `@a2ui/react` for rendering and `@a2ui/agent` for agent integration. See [package.json](../package.json) and the [lockfile](../package-lock.json) for exact versions.
+
+## Launch modes
+
+For the two-window workspace, follow [the launch guide](lancement.md). For development, run these commands after installing dependencies and the browser.
 
 ```sh
-npm install --ignore-scripts --save-exact
-npm run preparer
 npm test
 npm run build
 npm start
 ```
 
-Ouvrir [l’atelier local](http://127.0.0.1:5187/), [la planche](http://127.0.0.1:5187/?vue=planche), [le dossier](http://127.0.0.1:5187/?vue=dossier) ou [les préférences](http://127.0.0.1:5187/?vue=preferences). Les trois dernières pages sont des exemples statiques. Le [rendu direct](http://127.0.0.1:5187/?direct) suit toutes les surfaces. Un client MCP peut utiliser le transport HTTP sans session à l’adresse `http://127.0.0.1:5187/mcp`. Utiliser l’identifiant `ecran` pour ouvrir directement dans l’atelier.
+| Command | Default port | Purpose |
+| --- | --- | --- |
+| `npm run atelier` | 5310 | Preview and remote with a persistent server |
+| `npm start` | 5187 | Integrated editor and chat |
+| `npm run mcp` | 5187 | MCP server and editor without built-in chat |
 
-- Demander « Crée un écran avec un titre et un paragraphe », puis « Remplace uniquement le titre ». Le numéro de version indique les modifications appliquées.
-- En mode Montrer, sélectionner un composant, modifier ses propriétés ou double-cliquer sur du texte simple. Dans Structure, glisser avant une cible ou utiliser Alt + flèche verticale. En mode Annoter, regrouper les remarques, les relire puis les envoyer.
-- Le chat et la dictée partagent le [modèle configuré](#choisir-le-modèle). Pour la simulation isolée sans clé, après construction, lancer `node essais/produit/simulation.mjs`.
+On port 5187, open the [workspace](http://127.0.0.1:5187/), [editor](http://127.0.0.1:5187/?editeur), [chat](http://127.0.0.1:5187/?chat), [voice controls](http://127.0.0.1:5187/?voix) or [live surfaces](http://127.0.0.1:5187/?direct). The standalone editor defaults to `ecran`. Static examples include the [component sheet](http://127.0.0.1:5187/?vue=planche), [case file](http://127.0.0.1:5187/?vue=dossier) and [preferences](http://127.0.0.1:5187/?vue=preferences).
 
-## Déplacer et redimensionner
+The HTTP MCP endpoint is `/mcp`. Local clients share project state without per-user authentication. Keep the server on loopback. Persistent sessions use `.atelier/<port>`, ignored by Git. Set `A2UI_DOSSIER` to a separate directory per instance or an empty string to disable persistence.
 
-Dans la maquette, activez **Montrer** puis **Déplacer**. Glissez sur le bord gauche ou droit d’un élément pour partager sa ligne. Pour en intercaler un troisième, visez le bord commun. Pour empiler, déposez au centre de la moitié supérieure ou inférieure.
+<a id="choisir-le-modèle"></a>
+## Model configuration
 
-Pour déposer un bloc sous un autre dans sa colonne, visez le bas du bloc ou le vide juste en dessous. **Sous la ligne, pleine largeur** sort le bloc de sa colonne et le place après la grille. Une seule annulation restaure la position et la taille.
+The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and voice interpretation default to `gemma-4-31b-it`. Audio transcription uses Albert's `whisper-large-v3` even when chat uses another provider.
 
-Après le dépôt, la sélection reste sur le bloc déplacé. Tirez la poignée bleue ou saisissez sa largeur en pourcentage du parent et sa hauteur minimale en pixels. Le contenu peut dépasser cette hauteur pour rester lisible. **Taille auto** rétablit les dimensions naturelles. Pour un conteneur difficile à viser, choisissez-le dans **Propriétés → Structure**.
-
-Quand la poignée dépasse la colonne, le cadre indique la nouvelle part sur 12 et les voisins se réajustent au relâchement. Utilisez la poignée gauche pour élargir le dernier bloc vers la gauche. La colonne entière change de largeur, y compris les éléments empilés qu’elle contient. Une hauteur minimale déjà saisie reste active pendant un déplacement. Si un grand vide subsiste, choisissez **Taille auto**.
-
-**Part de ligne** règle la place de la colonne sur 12 unités. **Ajuster la ligne** distribue le reste entre ses voisines. **Équilibrer** partage les 12 unités au plus près de l’égalité. Un changement d’ordre sans ajout ni retrait de colonne conserve les parts. Les boutons groupés et les onglets gardent leur structure propre.
-
-Le MCP autonome expose ces gestes dans `composer`. Fournir la version affichée pour refuser une modification concurrente. Utiliser `placer` avec `id`, `repere` et `cote` (gauche, droite, avant, apres), `repartir` avec l’identifiant de colonne et `largeur` (0 pour équilibrer), ou `retoucher` avec `largeurPct` et `hauteurMin` (0 pour réinitialiser). Le catalogue contrôle les parents autorisés et exige au moins une unité par colonne. Un lot invalide ne publie aucune modification.
-
-## Utiliser les fenêtres indépendantes
-
-- Pour travailler sans chatbot, lancer `npm run mcp` à la place de `npm start`. Le serveur expose les outils et l’éditeur sans charger la conversation. Une clé est nécessaire pour les appels à Albert.
-- Depuis [l’écran](http://127.0.0.1:5187/?editeur), utiliser les boutons de fenêtre pour détacher les vues. Avec la conversation activée, ouvrir [la discussion](http://127.0.0.1:5187/?chat). Chaque vue peut s’ouvrir séparément. Autoriser les fenêtres dans le navigateur.
-- En mode Montrer, déplacer les éléments avant un autre élément ou utiliser la structure. En mode Annoter, choisir un tracé, dessiner et commenter. Maj + clic ajoute une cible. Pour comparer deux écrans, dupliquer, ouvrir la variante et choisir une branche à copier. Les liaisons utilisent les données de destination.
-- Ouvrir [le micro](http://127.0.0.1:5187/?voix). Sélectionner la cible avant la dictée. Maintenir le bouton ou, avec le bouton ciblé, la touche Espace ou Entrée pendant la phrase. Relâcher pour envoyer. Une perte de focus annule la prise. Le MCP peut demander ou abandonner une prise. Seul le relâchement local envoie la commande. La télécommande ne transmet aucun extrait pendant la prise.
-- Un autre client MCP peut appeler `terminer_prise` puis `interpreter_prise` avec la prise et la consigne. Si une question revient, transmettre la précision écrite avec la question dans la consigne, ou démarrer une prise avec `reponseA` égal à l’identifiant de la prise précédente. Le serveur rattache la réponse à la demande initiale avec ses sélections, gestes et questions. Un abandon de la réponse restaure la prise précédente. Un changement de version invalide la réponse. Passer la prise, la version et le tour retournés à `appliquer_dictee`. Une question, une interprétation remplacée ou une version périmée bloque la modification. Les outils de proposition manuelle restent disponibles.
-- Les commandes npm conservent les écrans, versions et annotations sous `.atelier/<port>`, ignoré par Git. Une instance par dossier. A2UI_DOSSIER permet de choisir le dossier, une valeur vide désactive la sauvegarde. Le son reste en mémoire pendant le traitement. La dernière transcription et les gestes restent accessibles aux clients locaux jusqu’à remplacement, abandon ou arrêt du serveur.
-
-Le processus partage ses surfaces et leur historique entre clients locaux. Il n’authentifie pas les utilisateurs. Ne pas l’exposer sur le réseau. La demande, la surface, la sélection et les annotations sont transmises au modèle, avec les images autorisées par la configuration. Utiliser uniquement des exemples sans données personnelles.
-
-**Projet non officiel.** Il n'émane ni du Service d'information du Gouvernement ni de l'équipe du DSFR, et n'a pas été validé par eux.
-
-## L'idée
-
-A2UI est un protocole ouvert : un agent décrit une interface en JSON, à partir d'un **catalogue** de composants permis, et l'application l'affiche avec ses propres composants. A2UI prévoit qu'on apporte le catalogue de son système de design. Ce dépôt fournit celui du DSFR.
-
-On ne récrit rien de ce qu'A2UI fournit déjà : protocole, validation, moteur de rendu, SDK d'agent.
-
-## Organisation
-
-1. **Le catalogue DSFR** (`catalogues/dsfr/catalogue.json`), au format A2UI : pour chaque composant, ses propriétés, ses règles de composition, sa description pour le modèle, et la correspondance avec le DSFR (classe, composant `@codegouvfr/react-dsfr`, fiche, version).
-2. **Les composants React** qui réalisent ce catalogue avec `@codegouvfr/react-dsfr`, enregistrés auprès du moteur React d'A2UI.
-3. **Un serveur MCP** qui encapsule le tout : il tient l'état des surfaces, connaît le catalogue et valide chaque changement. Ses outils : lister et décrire les composants, créer une surface (toute la liste de composants en un appel), modifier des composants par leur identifiant, valider, capturer. Le client du SDK reçoit les erreurs de validation et peut demander une correction. Le serveur n'affiche rien : il pousse les changements au moteur de rendu.
-4. **Un chatbot de démonstration**, branché sur [Albert](https://albert.api.etalab.gouv.fr), l'API d'IA de l'État : on décrit l'interface ou la maquette voulue, elle s'affiche en composants DSFR, et chaque message suivant la modifie composant par composant. Albert est le modèle par défaut ; l'adresse et le modèle se règlent (API compatible OpenAI), et la clé reste dans une variable d'environnement, jamais dans le dépôt.
-5. **Générés à partir du catalogue** : la planche des composants (un exemple par contrat) et des écrans types (messages A2UI + capture).
-
-**Tout ce qui est propre au DSFR vit dans `catalogues/dsfr/`** : le catalogue et ses composants. Le serveur MCP, le chatbot et le moteur de rendu ne connaissent que le catalogue qu'on leur donne.
-
-**Images de design pour le modèle** : la planche peut être jointe aux consignes d'un modèle de vision. Les écrans types sont des ressources MCP. Leur utilité n'est pas acquise ; la comparaison reste à mener.
-
-## Ce qu'il ne contient pas
-
-La validation A2UI est complétée par les règles de composition du catalogue. Rien qui dépende d'une application particulière. Aucune clé d'accès.
-
-## À qui il sert
-
-À tout assistant d'un service de l'État qui doit afficher, dans une conversation, une interface conforme au DSFR.
-
-## Périmètre d'usage du DSFR
-
-Le DSFR est réservé aux sites en `.gouv.fr` et aux applications mobiles de l'État ; chaque site doit être approuvé par le SIG, et un usage hors cadre qui crée une confusion avec un service public expose à des sanctions pénales (modalités d'utilisation du 20 juillet 2026, [systeme-de-design.gouv.fr](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants)). Ce dépôt est destiné aux projets des services de l'État : s'en servir ne donne aucun droit d'employer le DSFR hors de ce cadre. Le bloc-marque « République française » n'est à employer que si le service y a droit.
-
-## Briques reprises
-
-Versions figées dans package.json et package-lock.json.
-
-| Paquet | Version | Licence | Rôle |
-| --- | --- | --- | --- |
-| `@a2ui/web_core` | 0.18.0 | Apache-2.0 | État des surfaces, liaisons de données, validation |
-| `@a2ui/react` | 0.17.1 | Apache-2.0 | Moteur de rendu React |
-| `@a2ui/agent` | 0.4.0 | Apache-2.0 | SDK d'agent : enseigne le catalogue au modèle, compile sa réponse en messages |
-| `@codegouvfr/react-dsfr` | 1.36.2 | MIT | Composants React du DSFR |
-
-A2UI 1.0. La version 1.36.2 de react-dsfr embarque le DSFR 1.14.2. Voir les [lectures de licences](../essais/etape-0/dsfr/RAPPORT.md).
-
-## Licence
-
-[Licence Ouverte 2.0 (Etalab 2.0)](../LICENSE.md) : réutilisation libre, y compris commerciale, à condition de citer la source.
-
-Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'usage reste réservé aux services de l'État (voir plus haut), ni sur les polices Marianne et la marque de l'État.
-
-
-Le chat et la dictée utilisent la sélection comme repère. Une demande explicite peut aussi viser la page entière ou plusieurs éléments. L’outil MCP `composer` reçoit une liste `operations` de retouches, ajouts, déplacements et retraits. Il valide le résultat du lot avant de publier une version. Pour une proposition, le panneau permet d’annuler ensemble les changements acceptés, notamment deux largeurs de colonnes qui doivent totaliser douze.
-
-Chaque contrat propose `fond` avec onze teintes DSFR et `standard` pour retrouver le fond habituel. Pour la page entière, viser `root`. Les couleurs suivent le thème. Un composant peut conserver des zones internes opaques. Les propriétés et les emplacements admis dépendent du contrat. Pour du contenu statique hors catalogue, utiliser `Libre` avec du HTML nettoyé.
-
-Pour ajouter un composant, `proposer_modifications` et la dictée acceptent l’opération `ajouter_composant` avec `component`, `proprietes`, un parent (par défaut `root`) et une position facultative. Le serveur attribue l’identifiant puis vérifie la composition. Le mode `jourNuit` de `ParametresAffichage` se place à la racine. Il rejoint l’en-tête du service ou crée une rangée en haut de page. Le thème DSFR est une préférence du navigateur, distincte du contenu enregistré de la maquette.
-
-## Choisir le modèle
-
-Au démarrage du serveur, le chat et l’interprétation des dictées utilisent par défaut `gemma-4-31b-it` sur Albert. La transcription audio reste sur Albert avec `whisper-large-v3` et nécessite `ALBERT_API_KEY`. Le serveur lit ces variables dans son environnement. Changer de configuration nécessite un nouveau démarrage.
-
-| Variable | Rôle |
+| Environment variable | Purpose |
 | --- | --- |
-| `A2UI_BASE_URL` | Base de confiance de l’API compatible OpenAI, par exemple `http://127.0.0.1:8000/v1`. Le serveur ajoute `/chat/completions`. HTTPS obligatoire hors boucle locale. |
-| `A2UI_MODEL` | Nom exact du modèle, obligatoire pour une autre API. Le chat utilise les appels d’outils et la dictée demande une réponse JSON. |
-| `A2UI_API_KEY` | Clé dédiée à l’autre API. Omettre pour un serveur local sans authentification. La clé Albert ne lui est jamais envoyée. |
-| `A2UI_VISION` | `auto` par défaut, activé seulement pour Gemma 4 sur Albert. `0` interdit toute image, planche comprise. `1` active les images pour un modèle compatible. |
+| `ALBERT_API_KEY` | Server-side key for Albert requests |
+| `A2UI_BASE_URL` | Trusted OpenAI-compatible base URL, such as `http://127.0.0.1:8000/v1`. The client appends `/chat/completions`. Use HTTPS outside loopback. |
+| `A2UI_MODEL` | Required for a custom endpoint. Chat needs tool calling and voice interpretation needs JSON output. |
+| `A2UI_API_KEY` | Separate credential for a custom endpoint. Optional for an unauthenticated local server. |
+| `A2UI_VISION` | `auto` enables images for the default Gemma model on Albert. Use `0` for text only or `1` for another vision model. |
 
-Les anciens noms `ALBERT_MODEL` et `ALBERT_BASE_URL` restent acceptés en second choix. Une autre adresse doit avoir sa propre clé si elle exige une authentification.
+The older `ALBERT_BASE_URL` and `ALBERT_MODEL` settings remain fallbacks. A custom endpoint does not receive the Albert key.
 
-En mode visuel, le serveur rend la surface dans un navigateur séparé de 1 440 pixels de large et joint un PNG pleine page. Le bureau, la télécommande et les autres fenêtres restent hors champ. Les états locaux comme le défilement et les panneaux ouverts ne sont pas reproduits. La planche facultative sert de référence distincte. Après une modification par outil, le chat joint le nouveau rendu au tour suivant pour demander un contrôle. La dictée envoie le rendu avant la modification et applique directement le lot validé par le MCP.
+Vision mode renders a full-page PNG in a separate browser at 1,440 pixels wide. It excludes the desktop and remote. Local scroll position and expanded controls may differ. Chat can include a component sheet and numbered user images and send a fresh rendering after a tool call. Dictation uses the initial rendering. If capture fails, the component tree remains available. A recognized image rejection with HTTP 400, 415 or 422 can trigger one text-only retry for an optional image.
 
-Sans capture disponible, la structure des composants reste utilisable. Si le service refuse explicitement les images avec une erreur HTTP 400, 415 ou 422 reconnue, le serveur répète la requête une seule fois sans image et poursuit ce tour de conversation en texte. Le modèle peut se tromper sur le résultat visuel.
+<a id="piloter-les-deux-fenêtres-avec-mcp"></a>
+## Control the remote over MCP
+
+Keep the original window ID, usually `maquette`, for `etat_telecommande` and `commander_telecommande`. Use the reported `active` ID for operations on the current page. An acknowledgment confirms receipt. Read the resulting state and inspect the preview to verify the change.
+
+| Task | Tools and arguments |
+| --- | --- |
+| Switch tabs | Send `Conversation`, `Édition`, `Pages` or `Style` as the action. The first tab is labeled Chat. |
+| Send text | Send `saisir` with `valeur`, then `envoyer`. Read the directive, response and error fields. |
+| Attach an image | Use `joindre_image` with a base64 PNG, JPEG or WebP data URL of up to 240,000 characters. Repeat for up to four files. The browser picker allows 5 MiB per file. Use `joindre_planche` for the reference sheet or `retirer_piece` with a number as a string to remove one file. Omit the value to clear attachments. |
+| Choose an input | Send `choisir_micro` with a listed device ID or an empty string for the system default. `demander_micro` requests local activation. `abandonner` cancels a take and `couper_micro` releases the input. |
+| Edit a page | `piloter_page` sets the active page, mode, drawing tool, markers and selection options. Use `lire_contexte` before `enregistrer_contexte`. Use `annuler` and `retablir` for component history. |
+
+### Voice and annotations
+
+Activate the microphone locally if prompted. It can remain open between takes. Hold the button or use Space or Enter while it has focus. Release to send. A question keeps the selection and gestures associated with the take. Use **Nouvelle demande** to start over.
+
+MCP clients can call `terminer_prise` and `interpreter_prise`. For a clarification, include the question and written answer in the instruction, or start a new take with `reponseA` set to the previous take ID. Canceling a reply restores the previous take. Pass the returned take, version and turn to `appliquer_dictee`. A pending question, superseded interpretation or stale version blocks application.
+
+<a id="déplacer-et-redimensionner"></a>
+## Move and resize
+
+In **Édition**, select **Déplacer**. Drop on a side edge to share a row, or on the top or bottom edge to stack blocks. Drop just below a block to stay in its column. **Sous la ligne, pleine largeur** moves the block below the whole row. Drag a blue handle to resize. Extending beyond a column adjusts its share of the row and redistributes the remaining space.
+
+For MCP, pass the displayed version to `composer`. A rejected batch publishes no changes.
+
+| Operation | Arguments |
+| --- | --- |
+| `placer` | `id`, `repere` and `cote` set to `gauche`, `droite`, `avant` or `apres` |
+| `repartir` | Column ID and `largeur` in a 12-unit row. Zero rebalances the row. Each column needs at least one unit. |
+| `retoucher` | `largeurPct` and `hauteurMin` in pixels for minimum height. Zero resets the respective setting. |
+
+To propose a new component, use `ajouter_composant` in `proposer_modifications` with `component`, `proprietes`, a parent (default `root`) and an optional position. The server assigns an ID and checks the composition.
+
+## Pages and interactions
+
+[Watch the remote walkthrough](media/a2d.mp4) · [Four-page brief](../README.md#generate-from-one-brief)
+
+An external agent can build an entire prototype without asking a second model. Read the catalog with `lister_composants` and `decrire_composant`. Each new page in `valider_plan` accepts one content source.
+
+| Source | Fields | Example |
+| --- | --- | --- |
+| Agent-designed tree | `id`, `nom`, `composants` with a `root` node, optional `donnees` | [Three linked custom layouts](../examples/review.mjs) |
+| Simple screen | `id`, `nom`, `description`, `boutons` | [Generate a flow from a brief](../examples/from-prompt.mjs) |
+| Copy | `id`, `nom`, `copie` containing an existing page ID | Duplicate a layout under a fresh ID |
+
+Call `piloter_page` with `active` and `mode` set to `Utiliser` to show the start page. A project may already contain the starter page. A new four-page flow adds four pages and leaves that starter in place. The film used an empty session.
+
+Read `lire_projet` for page IDs, links and the current revision. Pass a description or product requirements document to `preparer_plan`. The remote accepts pasted text or text, Markdown and JSON files. To review a proposal, send `afficher_plan` with the serialized plan in `valeur`. Read `brouillonPlan` for edits. Use `fermer_plan` to dismiss it.
+
+`valider_plan` takes the revision, pages to create or rename and the **complete list of links to retain**. Each link has `source`, `element` and `destination`. New buttons receive IDs such as `action_0`. Invalid targets or a stale revision reject the plan. Test links in **Utiliser** mode.
+
+## Themes
+
+Read `lire_theme` for the active settings and revision. `proposer_palettes` lists the [42 bundled tweakcn presets](../packages/themes/README.md). Pass `{"palette":"nature","aspect":"dark"}` to `modifier_theme`. Omit the target for a project-wide change. Add `surfaceId` for a page and `id` for an element. Pass the current revision to guard against concurrent writes. `restaurer_theme` clears the specified override or resets the whole project when called without a target. The default template button in Style calls `restaurer_theme` with `{"complet":true}` to also clear explicit component colors across all pages. The reset keeps the selected light, dark or system appearance, content, layout, actions and navigation. Use `complet: false` to preserve local colors. The template supplies its own palette, typeface and color reset function.
+
+`importer_theme` reads supported variables in `:root` and `.dark`. It ignores arbitrary CSS rules and remote assets. `exporter_theme` produces one CSS file with variables and scoped overrides. Reimporting that file only reads the global blocks. The template supplies its own styles and maps supported variables to components. The contrast indicator checks the main text and button color pairs only.
+
+The remote recognizes explicit requests such as `Applique la palette Nature` after typing or transcription. The preview receives updates over `/theme`. Persistent sessions save themes with the workspace.
+
+## Verification
+
+Run `npm test` and `npm run build`. The browser checks in `essais/atelier/prototype.mjs` and `essais/atelier/themes.mjs` exercise the two-window flow and theme changes. The isolated `node essais/produit/simulation.mjs` test does not establish live model behavior.
+
+After building, run `node essais/atelier/remote-flow.mjs` to test component validation, links, live edits and remote tabs. The separate `node essais/atelier/prompt-flow.mjs` check sends the photography brief and a follow-up to Albert using an existing server key in `ALBERT_API_KEY`. It expects a particular four-page order and five links. Its result depends on the model. Set `PORT_ESSAI` to a free port and ensure agent-browser is on PATH.
+
+### Conversation continuity
+
+The remote keeps typed messages, voice transcripts and replies in browser session storage, separately for each surface. Reloading the same tab restores the text. The conversation log contains no audio or attachment bytes. The model receives up to twelve messages from the active topic, retaining the opening message and the latest eleven in longer conversations. Voice follow-ups also carry the original gesture context while the recording reference remains valid. **Nouvelle demande** starts a fresh topic and leaves previous messages visible.
+
+
+### Reproduce the gallery
+
+The planner can return a section label (`rubrique`), ordered `sections` with `titre` and `texte`, and `visuels` containing catalog asset keys. The example template resolves `wave` and `wheat` locally. Inspect [the returned plan](../examples/gallery.json) and [the remote workflow](../essais/atelier/gallery.mjs).
+
+After building, run `PLAN=examples/gallery.json node essais/atelier/gallery.mjs` to replay the saved plan in an isolated workspace. This skips model generation. Omit PLAN with Albert configured to request a fresh plan. The test checks four pages, the five required connections and the home layout at three widths. The recorded plan also includes two return links.
+
+### Image attachments
+
+Choose **+ Add → Reference images** in Chat. The browser reads up to four PNG, JPEG or WebP files of up to 5 MiB each as data URLs. It decodes them for preview and sends the original bytes with the next typed message. It does not recompress them. The catalog opens in a separate window. Choose **Joindre au message** to attach the component sheet.
+
+`POST /conversation` accepts an ordered `references` array of `{numero,url}` objects. Each numbered label immediately precedes its image in the vision request. When available, the current page capture and optional catalog sheet have separate labels outside that numbering. These inputs leave the local app for the configured provider. An explicit attachment blocks text-only fallback. A provider may impose smaller limits.
+
+**Received by model** means the vision endpoint returned HTTP success. Inspect the preview to check how the model used the files. Unconfirmed delivery keeps the draft and attachments available. Open a thumbnail in History to inspect it. Local image bytes stay in tab memory until reload. Later turns carry text history, so attach the references again to reuse them.
+
+Run `node essais/atelier/references.mjs` without a key to check ordering and failure recovery. With Albert configured, `node essais/atelier/references.mjs --albert` sends both artworks for identification. The separate `node essais/atelier/visual-style.mjs` test sends [two button studies](../examples/button-studies.html) to Albert and checks computed styles, the untouched sibling, the component tree and navigation. Live runs consume model requests and results can vary.

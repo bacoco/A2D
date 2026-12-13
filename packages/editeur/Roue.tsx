@@ -7,6 +7,11 @@ export function Roue({niveaux,active}:Etat){
   const largeur=active?4:3.5
   return <svg viewBox="-240 -240 480 480" aria-hidden="true" fill="currentColor">
     <defs>
+      <linearGradient id="relief" x2="0" y2="1">
+        <stop stopColor="white" stopOpacity=".32"/>
+        <stop offset=".46" stopColor="white" stopOpacity="0"/>
+        <stop offset="1" stopColor="black" stopOpacity=".18"/>
+      </linearGradient>
       <radialGradient id="halo">
         <stop stopColor="currentColor"/>
         <stop offset="1" stopColor="currentColor" stopOpacity="0"/>
@@ -26,7 +31,7 @@ export function Roue({niveaux,active}:Etat){
     </g>
     {active&&<circle className="souffle" r="73" opacity=".14"/>}
     <g className="coeur">
-      <circle r="56"/>
+      <circle r="56"/><circle r="56" fill="url(#relief)"/>
         <g stroke="var(--p-action-ink)" fill="none" strokeWidth="6" strokeLinecap="round">
           <rect x="-9.5" y="-31" width="19" height="40" rx="9.5"/>
           <path d="M-22 -6v4a22 22 0 0 0 44 0v-4M0 20v11"/>

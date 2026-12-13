@@ -35,7 +35,7 @@ export function Variantes({surfaceId,surfaces,version,cible}:{surfaceId:string,s
     }catch{dire('Copie impossible. Vérifiez le conteneur et la version de destination.')}
     finally{patienter(false)}
   }
-  return <details className="variantes"><summary>Variantes</summary>
+  return <details className="variantes"><summary>{new URLSearchParams(location.search).get('lang')==='en'?'Variants':'Variantes'}</summary>
     <form className="outils" onSubmit={e=>{e.preventDefault();if(!attente)void dupliquer()}}>
       <input aria-label="Nom de la copie" placeholder={'Nom facultatif · '+suggestion} value={nom} disabled={attente}
         onChange={e=>{nommer(e.target.value);dire('')}}/>

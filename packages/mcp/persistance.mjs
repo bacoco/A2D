@@ -17,17 +17,24 @@ export function persister(options,dossier){
     coeur.restaurer(sauvegarde.historique)
     options.contextes=new Map(sauvegarde.contextes)
     options.propositions=new Map(sauvegarde.propositions)
+    options.projet=sauvegarde.projet
+    options.archives=sauvegarde.archives
+    options.derniere=sauvegarde.derniere
+    options.theme=sauvegarde.theme
     generation=sauvegarde.generation
   }
-  const mutations=new Set(['creer_surface','composer','modifier_composants','retoucher','deplacer_composant',
+  const mutations=new Set(['modifier_theme','restaurer_theme','importer_theme','placer_page','valider_plan','historique_plan','reinitialiser_projet','retablir','creer_surface','composer','modifier_composants','retoucher','deplacer_composant',
     'retirer_composant','modifier_donnees','annuler','enregistrer_contexte','proposer_modifications',
     'appliquer_dictee','appliquer_modifications','rejeter_modifications','annuler_modifications','dupliquer_surface','copier_branche'])
   options.executer=(nom,fn)=>{
     if(!mutations.has(nom))return fn()
+    const {projet,theme,navigation,archives,derniere}=options
     const avant=structuredClone([options.contextes,options.propositions])
     try{
       return coeur.transaction(fn,enregistrer)
     }catch(e){
+      Object.assign(options,{projet,navigation,archives,derniere})
+      options.theme=theme
       for(const [i,table] of [options.contextes,options.propositions].entries()){
         table.clear()
         for(const [k,v] of avant[i])table.set(k,v)
@@ -45,7 +52,7 @@ export function persister(options,dossier){
     if(lire()?.generation!==generation)throw Error('Autre instance active.')
     const suivante=randomUUID()
     const temporaire=chemin+'.'+suivante
-    const etat={generation:suivante,format:1,historique:coeur.exporter(),
+    const etat={generation:suivante,format:1,archives:options.archives,derniere:options.derniere,theme:options.theme,projet:options.projet,historique:coeur.exporter(),
       contextes:[...options.contextes],propositions:[...options.propositions].filter(([,p])=>!p.prise)}
     writeFileSync(temporaire,JSON.stringify(etat),{mode:0o600,flag:'wx',flush:true})
     renameSync(temporaire,chemin)

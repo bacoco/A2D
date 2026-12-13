@@ -86,7 +86,7 @@ export function voix(outil,options,chaine){
       return {...p.transcription,associations:p.associations}
     }finally{delete p.blocs;delete p.envoi}
   })
-  outil('interpreter_prise',{...session,consigne:z.string().max(6000)},'Interpréter avec le modèle configuré sans modifier la page.',a=>interpreter(options,a))
+  outil('interpreter_prise',{...session,consigne:z.string().max(6000),discussion:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).optional()},'Interpréter avec le modèle configuré sans modifier la page.',a=>interpreter(options,a))
   outil('lire_prise',ref,'Lire la dernière prise et sa transcription.',a=>{
     const p=prises.get(a.surfaceId)
     if(!p)return {active:false}

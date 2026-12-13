@@ -1,0 +1,126 @@
+{
+  "pages": [
+    {
+      "description": "Discover iconic masterpieces and their dynamic energy.",
+      "id": "home",
+      "nom": "Art in Motion",
+      "rubrique": "Gallery",
+      "sections": [
+        {
+          "titre": "Featured Artworks",
+          "texte": "Explore these legendary works of art."
+        }
+      ],
+      "visuels": [
+        "wave"
+      ],
+      "boutons": [
+        "The Great Wave",
+        "Wheat Field"
+      ]
+    },
+    {
+      "description": "Analysis of Hokusai's masterpiece.",
+      "id": "wave_detail",
+      "nom": "The Great Wave",
+      "rubrique": "Gallery",
+      "sections": [
+        {
+          "titre": "Composition",
+          "texte": "The towering wave creates a powerful sense of movement and danger."
+        },
+        {
+          "titre": "Symbolism",
+          "texte": "The small boats represent human vulnerability against the force of nature."
+        }
+      ],
+      "visuels": [
+        "wave"
+      ],
+      "boutons": [
+        "Compare",
+        "Home"
+      ]
+    },
+    {
+      "description": "Analysis of Van Gogh's vision.",
+      "id": "wheat_detail",
+      "nom": "Wheat Field",
+      "rubrique": "Gallery",
+      "sections": [
+        {
+          "titre": "Brushwork",
+          "texte": "Swirling patterns in the sky evoke a feeling of intense emotional turbulence."
+        },
+        {
+          "titre": "Color Palette",
+          "texte": "The contrast between golden yellow and deep blue creates vibrant energy."
+        }
+      ],
+      "visuels": [
+        "wheat"
+      ],
+      "boutons": [
+        "Compare",
+        "Home"
+      ]
+    },
+    {
+      "description": "Visual synthesis of two styles.",
+      "id": "compare",
+      "nom": "Compare",
+      "rubrique": "Gallery",
+      "sections": [
+        {
+          "titre": "Dynamic Flow",
+          "texte": "Both artists use curved lines to express motion and organic power."
+        }
+      ],
+      "visuels": [
+        "wave",
+        "wheat"
+      ],
+      "boutons": [
+        "Home"
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "source": "home",
+      "element": "action_0",
+      "destination": "wave_detail"
+    },
+    {
+      "source": "home",
+      "element": "action_1",
+      "destination": "wheat_detail"
+    },
+    {
+      "source": "wave_detail",
+      "element": "action_0",
+      "destination": "compare"
+    },
+    {
+      "source": "wave_detail",
+      "element": "action_1",
+      "destination": "home"
+    },
+    {
+      "source": "wheat_detail",
+      "element": "action_0",
+      "destination": "compare"
+    },
+    {
+      "source": "wheat_detail",
+      "element": "action_1",
+      "destination": "home"
+    },
+    {
+      "source": "compare",
+      "element": "action_0",
+      "destination": "home"
+    }
+  ],
+  "revision": 0
+}

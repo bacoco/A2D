@@ -19,6 +19,7 @@ import {Card} from '@codegouvfr/react-dsfr/Card';
 import {Breadcrumb} from '@codegouvfr/react-dsfr/Breadcrumb';
 import * as C from './contrats';
 import {creerComposantParent} from '../../packages/rendu/enfants';
+import './revue.css'
 import {Libre} from './libre';
 import {versAlerte, versBouton, versChampSaisie, versFilAriane, versGroupeBoutons, versOnglets, versTableau} from './adaptateur';
 
@@ -26,7 +27,7 @@ const jetons = (enfants: unknown): string[] => (Array.isArray(enfants) ? (enfant
 const TAILLE = {chapeau: 'fr-text--lead', normal: undefined, petit: 'fr-text--sm'} as const;
 
 const debut=['LiensEvitement','Entete','EnteteConnectee','NavigationPrincipale']
-export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
+export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})=>{
   const id='contenu-'+useId()
   const estOutil=(e:typeof enfants[number])=>e.type==='ParametresAffichage'&&e.props.mode==='jourNuit'
   const outils=enfants.filter(estOutil)
@@ -36,12 +37,16 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
     {automatiques.map(e=>buildChild(e.jeton))}
   </div>:null
   const afficher=(type:string)=>enfants.filter(e=>e.type===type).map(e=>buildChild(e.jeton))
+  const contenu=enfants.filter(e=>!estOutil(e)&&!debut.includes(e.type)&&e.type!=='PiedPage')
+  const visuels=contenu.filter(e=>e.type==='ContenuMedias')
   return <Ancre.Provider value={id}>
     {!entete&&actions&&<header className="fr-container fr-pt-2w">{actions}</header>}
     {debut.map(type=>enfants.filter(e=>e.type===type).map(e=>
       <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}
-    <main id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
-      {enfants.filter(e=>!estOutil(e)&&!debut.includes(e.type)&&e.type!=='PiedPage').map(e=>{
+    <main data-composition={props.composition} id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
+      {props.composition&&visuels.length>0&&<div className="gravures">{visuels.map(e=>buildChild(e.jeton))}</div>}
+      <div style={props.composition?undefined:{display:'contents'}} className={props.composition?'notice-oeuvre':undefined}>
+      {contenu.filter(e=>!props.composition||!visuels.includes(e)).map(e=>{
         const alignes=outils.filter(o=>o.props.alignerAvec===e.id)
         if(!alignes.length)return buildChild(e.jeton)
         return <div key={e.id} className="ligne-outils">
@@ -49,6 +54,7 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
           {alignes.map(o=>buildChild(o.jeton))}
         </div>
       })}
+      </div>
     </main>
     {afficher('PiedPage')}
   </Ancre.Provider>
@@ -148,7 +154,7 @@ const reperables=[...COMPOSANTS_DSFR,...suite].map(c=>{
   function Noeud(p:React.ComponentProps<typeof Vue>){
     const props=useSignalValue(p.node.props)
     const fond=teinte(props.fond)
-    const dimensionne=c!==Bouton&&!!(props.largeurPct||props.hauteurMin)
+    const dimensionne=c!==Bouton&&!!(props.rotation||props.largeurPct||props.hauteurMin)
     const backgroundColor=c===Bouton?undefined:fond
     return <div data-dimensionne={dimensionne?true:undefined}
       style={backgroundColor||dimensionne?{display:'flow-root',backgroundColor,...taille(props)}:{display:'contents'}}

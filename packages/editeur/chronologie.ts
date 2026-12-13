@@ -28,13 +28,14 @@ export function ecouter(surfaceId:string,depart:Promise<string>,debut:number){
       await appeler('ajouter_gestes',{surfaceId,prise:id,evenements:liste.slice(i,i+8)})
   }}
 }
-export function useChronologie(surfaceId:string,version:number|undefined){
+export function useChronologie(surfaceId:string,version:number|undefined,commandes=false){
   const [dictee,signaler]=useState(false)
   const zone=useRef<HTMLDivElement>(null)
   const envoyer=useRef<(type:string,detail:object)=>void>(()=>{})
   const courant=useRef(version)
   courant.current=version
   useEffect(()=>{
+    if(commandes)return
     const scene=zone.current!
     const bus=new BroadcastChannel(canal)
     signaler(false)
@@ -88,6 +89,6 @@ export function useChronologie(surfaceId:string,version:number|undefined){
       visualViewport?.removeEventListener('resize',geste)
       bus.close()
     }
-  },[surfaceId])
+  },[surfaceId,commandes])
   return {zone,envoyer,dictee}
 }

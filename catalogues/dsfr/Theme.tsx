@@ -1,0 +1,65 @@
+// @ts-expect-error culori est livré sans déclarations TypeScript.
+import {wcagContrast} from 'culori'
+import {useEffect} from 'react'
+import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
+import {useTheme,type Variables} from '../../packages/themes/suivre'
+
+const alias:Record<string,string[]>={
+  background:['background-default-grey','background-raised-grey'],
+  foreground:['text-default-grey','text-title-grey','text-label-grey'],
+  primary:['background-action-high-blue-france','text-action-high-blue-france','text-active-blue-france','border-action-high-blue-france','border-active-blue-france','background-active-blue-france'],
+  'primary-foreground':['text-inverted-blue-france'],
+  border:['border-default-grey','border-plain-grey'],
+  secondary:['background-alt-grey','background-contrast-grey'],
+  card:['background-lifted-grey'],
+  accent:['background-action-low-blue-france','border-default-blue-france'],
+  destructive:['text-default-error','border-plain-error']
+}
+function lisible(fond:string,encre?:string,repli?:string){
+  return [encre,repli,'#101318','#000'].find(c=>c&&wcagContrast(c,fond)>=4.5)??'#fff'
+}
+function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
+  const v={...source}
+  if(v.background&&v.foreground)v.foreground=lisible(v.background,v.foreground)
+  for(const nom of ['primary','secondary','card','accent']){
+    if(v[nom])v[nom+'-foreground']=lisible(v[nom],v[nom+'-foreground'],v.foreground)
+  }
+  const regles=Object.entries(v).flatMap(([k,val])=>[k,...alias[k]??[]].map(n=>'--'+n+':'+val))
+  if(v.background)regles.push('background-color:var(--background)!important')
+  if(v.foreground)regles.push('color:var(--foreground)')
+  if(v.background&&v.foreground)regles.push('--text-mention-grey:'+lisible(v.background,v['muted-foreground'],v.foreground))
+  const blocs=[]
+  if(v.primary){
+    for(const etat of ['hover','active'])regles.push('--background-action-high-blue-france-'+etat+':color-mix(in srgb,var(--primary) '+(etat==='hover'?85:70)+'%,var(--primary-foreground,white))')
+    blocs.push(sel+' .fr-btn:not(.fr-btn--secondary,.fr-btn--tertiary,.fr-btn--tertiary-no-outline){background-color:var(--primary);color:var(--primary-foreground,white)}',
+      sel+' .fr-btn:not(:disabled):hover{background-color:var(--background-action-high-blue-france-hover)}')
+  }
+  if(v.secondary)blocs.push(sel+' .fr-callout{background-color:var(--secondary);color:var(--secondary-foreground);--text-title-grey:var(--secondary-foreground);--text-default-grey:var(--secondary-foreground);--text-mention-grey:var(--secondary-foreground);--text-label-grey:var(--secondary-foreground)}')
+  if(v.card)blocs.push(sel+' .fr-card{background-color:var(--card);color:var(--card-foreground);--text-title-grey:var(--card-foreground);--text-default-grey:var(--card-foreground);--text-mention-grey:var(--card-foreground);--text-label-grey:var(--card-foreground)}')
+  if(v.accent)blocs.push(sel+' .fr-accordion__btn[aria-expanded=true]{background-color:var(--accent);color:var(--accent-foreground,inherit)}')
+  if(libre){
+    if(v['font-sans'])blocs.push(sel+','+sel+' :is(h1,h2,h3,h4,p,button,input,label,select,textarea){font-family:var(--font-sans)}')
+    if(v.spacing)blocs.push(sel+' :is(.fr-callout,.fr-card__body){padding:calc(4 * var(--spacing))}')
+  }
+  if(libre||cible){
+    const formes=sel+' :is(.fr-btn,.fr-input,.fr-card,.fr-callout,.fr-select)'
+    if(v.radius)blocs.push(formes+'{border-radius:var(--radius)}')
+    if(v['shadow-sm'])blocs.push(formes+'{box-shadow:var(--shadow-sm)}')
+  }
+  return sel+'{'+regles.join(';')+'}'+blocs.join('')
+}
+export function ThemePrototype(){
+  const t=useTheme()
+  const {isDark,setIsDark}=useIsDark()
+  useEffect(()=>{
+    if(t?.aspect)setIsDark(t.aspect==='system'?'system':t.aspect==='dark')
+  },[t?.aspect,t?.revision])
+  if(!t||t.mode==='officiel')return null
+  const css=Object.entries(t.styles).sort(([a],[b])=>a.split('/').length-b.split('/').length||a.localeCompare(b)).map(([cle,v])=>{
+    const [page,id]=cle.split('/')
+    const sel=(page==='*'?'[data-surface]':'[data-surface="'+page+'"]')+' [data-noeud="'+(id??'root')+'"]'
+    const vars={...v.light,...(isDark?v.dark:{})}
+    return (!id&&vars.background?sel.split(' ')[0]+'{background:'+vars.background+';min-height:100dvh}':'')+traduire(sel,vars,t.mode==='libre',!!id)
+  }).join('\n')
+  return <style data-theme-prototype="">{css}</style>
+}

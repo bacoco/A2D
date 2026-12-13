@@ -32,7 +32,7 @@ export function propositions(outil,options,chaine){
   }
   function simuler(p,indices){
     // Deux changements de largeur peuvent être valides uniquement ensemble.
-    const c=new Coeur(doc)
+    const c=new Coeur(doc,undefined,coeur.reorganiser)
     const {surfaceId,components,dataModel}=p.initial
     c.appliquer('creer_surface',{surfaceId,composants:components,donnees:dataModel})
     p.operations.forEach(({operation,...args},i)=>{
@@ -40,7 +40,7 @@ export function propositions(outil,options,chaine){
       if(operation==='placer'||operation==='repartir'){
         if(!options.disposer)throw Error('Disposition indisponible pour ce catalogue.')
         const composants=options.disposer(c.lire(surfaceId).components,{operation,...args})
-        c.appliquer('remplacer_arbre',{surfaceId,composants})
+        c.appliquer('remplacer_arbre',{surfaceId,composants,deplacement:operation==='placer'})
       }else c.appliquer(operation,{...args,surfaceId})
     })
     const resultat=c.lire(surfaceId)
