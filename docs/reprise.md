@@ -4,16 +4,15 @@
 
 ## Où on en est
 
-- Le dépôt existe. Il contient **le cadre du projet, sans code** : README, licence, étude, plan, consignes pour les agents, plan du premier essai.
+- Le dépôt existe et il est **public**. Il contient **le cadre du projet, sans code** : README, licence, étude, plan, consignes pour les agents, plan du premier essai.
 - **Rien n'a été installé ni exécuté.** Les API d'A2UI, de `react-dsfr`, du SDK MCP et d'Albert sont connues par leur documentation seulement.
 - Tout ce contenu est dans la demande de fusion nº 1 (branche `squelette-initial`). Tant qu'elle n'est pas fusionnée, `main` ne contient qu'un README de deux lignes.
 
 ## Ce qui attend le propriétaire
 
 1. Relire et fusionner la demande de fusion nº 1.
-2. Passer le dépôt en public (réglages du dépôt, ou `gh repo edit bacoco/A2DSFR --visibility public --accept-visibility-change-consequences`).
-3. Fournir un accès à Albert pour l'essai (variable d'environnement, hors dépôt).
-4. Trancher les questions ouvertes de [`etude.md`](etude.md), section 7.
+2. Fournir un accès à Albert pour l'essai (variable d'environnement, hors dépôt).
+3. Trancher les questions ouvertes de [`etude.md`](etude.md), section 7.
 
 ## Prochaine action
 

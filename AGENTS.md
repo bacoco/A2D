@@ -15,7 +15,7 @@ Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une inte
 - **Ne pas réinventer la roue** : reprendre A2UI, `react-dsfr` et le SDK MCP. N'écrire que ce qui manque.
 - **Le design est interchangeable** : aucun nom de composant ni classe d'un design hors de `catalogues/`.
 - **Albert** est le modèle par défaut. La clé d'accès vit dans une variable d'environnement : jamais dans le dépôt, les journaux, une issue ou une demande de fusion.
-- **Le dépôt est public** (ou va l'être) : rien de privé, pas de détails du dépôt Intention.
+- **Le dépôt est public** : rien de privé, pas de détails du dépôt Intention.
 - **DSFR** : rappeler son périmètre d'usage (services de l'État) ; projet non officiel ; le bloc-marque seulement si le service y a droit.
 - **Licence** : Licence Ouverte 2.0 (Etalab 2.0).
 - **Écrire en français**, simplement : documentation, messages de commit, issues.
