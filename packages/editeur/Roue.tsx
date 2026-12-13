@@ -34,3 +34,23 @@ export function Roue({niveaux,active}:Etat){
     </g>
   </svg>
 }
+
+export function Traitement(){
+  return <svg className="traitement" viewBox="-240 -240 480 480" aria-hidden="true" fill="currentColor">
+    <circle r="137" opacity=".055"/>
+    <circle r="128" fill="none" stroke="currentColor" strokeWidth="2" opacity=".18"/>
+    <g className="orbite">
+      {Array.from({length:nombre},(_,i)=>{
+        const intensite=(i/(nombre-1))**3
+        const hauteur=14+38*intensite
+        return <rect key={i} x="-2.5" y={-157.5-hauteur} rx="2.5" width="5" height={hauteur}
+          opacity={.12+.88*intensite} transform={`rotate(${i*360/nombre})`}/>
+      })}
+      <circle cy="-128" r="9"/>
+    </g>
+    <circle r="56"/>
+    <g fill="var(--p-action-ink)">
+      <circle cx="-24" r="7"/><circle r="7"/><circle cx="24" r="7"/>
+    </g>
+  </svg>
+}

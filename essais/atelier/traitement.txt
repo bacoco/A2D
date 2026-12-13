@@ -1,0 +1,13 @@
+Signal simulé, même cadre, micro remplacé au relâchement. Rotation active true
+Sans clé, retour au micro après erreur de transcription.
+Signal simulé, même cadre, micro remplacé au relâchement. Rotation active false
+Sans clé, retour au micro après erreur de transcription.
+Étapes et présence de l’animation [
+  [ 'En cours de transcription', true ],
+  [ 'Analyse de la demande', true ],
+  [ 'Mise à jour', true ],
+  [ 'Prêt', false ]
+]
+Maintien relâché, voix simulée et Albert réel  Mais le titre en bleu. {"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"couleur":"bleu"}}],"version":1,"consigne":"","tour":1,"vision":true,"modele":"gemma-4-31b-it"}
+Titre après relâchement "rgb(0, 0, 145)"
+Annulation et abandon sans nouvelle modification.

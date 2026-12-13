@@ -91,7 +91,7 @@ body:has(.micro){background:var(--p-bg)}
 .micro .entrees{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 0}
 .micro .source{width:fit-content}
 .micro .veille{flex:none;padding:6px 10px;font-size:13px;color:var(--accent);background:white}
-.micro .veille[aria-pressed=true]{background:var(--p-ink);color:white}
+.micro .veille[aria-pressed=true]{background:var(--p-ink)!important;color:white}
 .micro .source svg{position:absolute;left:8px;pointer-events:none;color:var(--accent)}
 .micro .source select{padding-left:32px;field-sizing:content}
 .micro select{
@@ -152,3 +152,9 @@ body:has(.micro){background:var(--p-bg)}
   .micro:not(:has(.precision)) .entrees{margin-top:-34px;max-width:43%}
   .micro>header span{visibility:hidden}
 }
+
+.micro .commande .prise[aria-busy=true]{cursor:progress;opacity:1;color:var(--p-action)}
+@media(prefers-reduced-motion:no-preference){
+  .traitement .orbite{transform-origin:0 0;animation:traitement 1.45s linear infinite}
+}
+@keyframes traitement{to{transform:rotate(360deg)}}

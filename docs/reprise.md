@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Traitement après relâchement · 13 décembre 2026
+
+Sur 4ad2318, le micro restait dessiné pendant le traitement. Une [couronne](../essais/atelier/traitement.png) le remplace maintenant dès le relâchement. Elle reste fixe si la réduction des animations est demandée.
+
+**Observé avec agent-browser**. Le [test](../essais/atelier/traitement.mjs) sur signal simulé vérifie la position, la rotation, le mode réduit et le retour au micro après erreur. Avec une voix synthétique et Albert réel, la [dictée](../essais/atelier/dictee.mjs) vérifie la présence de l’indicateur pendant la transcription, l’analyse et la mise à jour, puis son retrait et le titre bleu. Voir les [résultats](../essais/atelier/traitement.txt).
+
 ## Démarrage du micro · 13 décembre 2026
 
 Sur 42c81b3, la télécommande indiquait « Prêt » avant l’ouverture du micro. Elle le prépare désormais au chargement si le navigateur a déjà donné accès au périphérique. Sinon, utiliser Activer. Couper libère le micro et garde ce choix au rechargement dans la fenêtre. La synchronisation entre fenêtres utilise BroadcastChannel. L’enregistreur démarre localement avant la demande de prise au MCP. L’audio part après le relâchement.

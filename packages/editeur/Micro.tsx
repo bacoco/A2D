@@ -1,4 +1,4 @@
-import {Roue} from './Roue'
+import {Roue,Traitement} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
 import {Icone} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
@@ -277,6 +277,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       else afficher(String(e).includes('prise est en cours')?'Une prise est déjà en cours.':'Micro indisponible. Vérifiez les autorisations et la connexion.')}
   }
   const actif=etat==='Enregistrement'
+  const traitement=['En cours de transcription','Analyse de la demande','Mise à jour'].includes(etat)
   const pret=etat==='Prêt'&&!autorisation
   const statut=etat!=='Prêt'?etat:autorisation?'Ouverture':chaud?'Prêt':'Micro coupé'
   const mode='maintien'
@@ -342,8 +343,8 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
     {erreurEntree&&<p role="alert">{erreurEntree}</p>}
     {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
     <div className="commande" data-actif={actif}>
-      <button className="prise" disabled={!chaud||(!actif&&!pret)} aria-pressed={actif}
-        aria-label={question?'Maintenir pour répondre':'Maintenir pour parler'}
+      <button className="prise" disabled={!chaud||(!actif&&!pret)} aria-pressed={actif} aria-busy={traitement}
+        aria-label={traitement?etat:question?'Maintenir pour répondre':'Maintenir pour parler'}
         onPointerDown={e=>{if(e.button===0&&e.isPrimary&&!tenu.current){e.currentTarget.setPointerCapture(e.pointerId);presser('p'+e.pointerId)}}}
         onPointerUp={e=>{relacher('p'+e.pointerId)}} onPointerCancel={e=>relacher('p'+e.pointerId,true)}
         onLostPointerCapture={e=>relacher('p'+e.pointerId,true)}
@@ -351,7 +352,7 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
         onKeyUp={e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();relacher(e.key)}}}
         onBlur={()=>relacher(tenu.current,true)}
         >
-        <Roue niveaux={onde} active={actif}/>
+        {traitement?<Traitement/>:<Roue niveaux={onde} active={actif}/>}
       </button>
       <div className="signal"><strong role="status">{statut}</strong>
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}

@@ -35,8 +35,17 @@ try{
     await ab('eval','parler();true')
     await ab('wait','meter')
     await ab('wait','3000')
+    await ab('eval',`window.etapes=[]
+      new MutationObserver(()=>{
+        const etat=document.querySelector('.signal strong').innerText
+        if(etapes.at(-1)?.[0]!==etat)etapes.push([etat,!!document.querySelector('.traitement')])
+      }).observe(document.querySelector('.commande'),{subtree:true,childList:true,characterData:true});true`)
     await ab('mouse','up')
     await ab('wait','--text','Prêt')
+    const etapes=JSON.parse(await ab('eval','etapes'))
+    console.log('Étapes et présence de l’animation',etapes)
+    assert.deepEqual(etapes.filter(([etat])=>etat!=='Enregistrement'),[
+      ['En cours de transcription',true],['Analyse de la demande',true],['Mise à jour',true],['Prêt',false]])
     const p=await appel('lire_prise')
     console.log('Maintien relâché, voix simulée et Albert réel',p.transcription.texte,JSON.stringify(p.interpretation))
     assert.equal((await appel('versions')).length,2)
