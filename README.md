@@ -69,3 +69,11 @@ Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'
 | 2 | Autres designs | `catalogues/<design>/` |
 
 Le détail des lots est dans [`catalogues/dsfr/README.md`](catalogues/dsfr/README.md).
+
+## Documents
+
+- [`docs/etude.md`](docs/etude.md) : les décisions, ce qu'A2UI fournit, toutes les idées d'interaction, les risques, les sources.
+- [`docs/plan.md`](docs/plan.md) : le plan global d'implémentation (architecture, serveur MCP, chatbot, étapes).
+- [`docs/essai-0a.md`](docs/essai-0a.md) : le premier essai sur Albert.
+- [`docs/reprise.md`](docs/reprise.md) : l'état du projet et la consigne pour reprendre le travail.
+- [`AGENTS.md`](AGENTS.md) : les consignes pour les agents.
