@@ -112,3 +112,45 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){
   :is(.inspecteur,.outils,.fenetres,.variantes,.conversation,.decisions) button{transition:none}
 }
+
+/* Commandes de la maquette. La scène conserve les styles du catalogue. */
+.apercu{
+  --r-md:16px;--r-lg:24px;--r-btn:999px;
+  --relief:0 2px 4px #0b0c0e0a,0 6px 20px #0b0c0e08
+}
+.apercu>header{padding:10px 20px 6px;border:0}
+.apercu .fenetres{background:transparent;padding:0}
+.apercu :is(.inspecteur,.outils,.fenetres,.variantes,.decisions) :is(button,select,summary,input:not([type=checkbox])){
+  border-radius:var(--r-btn);border-color:transparent
+}
+.apercu :is(.inspecteur,.outils,.variantes) select{appearance:auto;padding-inline:14px;cursor:pointer}
+.apercu .fenetres button{padding:9px 16px;box-shadow:var(--relief)}
+.apercu nav.outils{
+  margin:8px 16px 0;padding:6px;gap:4px;
+  background:var(--p-accent-ink);border:0;border-radius:var(--r-lg);box-shadow:var(--relief)
+}
+.apercu nav.outils :is(button,select){padding:9px 15px}
+.apercu nav.outils select,.apercu .inspecteur .note input{background:var(--fond)}
+.apercu nav.outils span{margin-right:8px}
+.apercu .variantes{padding:7px 16px}
+.apercu .variantes summary{width:fit-content;padding:5px 12px;cursor:pointer}
+.apercu .variantes .outils{padding:8px 0}
+.apercu .variantes button{background:white}
+.apercu .inspecteur{padding-inline:18px}
+.apercu .inspecteur :is(input:not([type=checkbox]),select,textarea){padding:9px 13px;border-radius:var(--r-md)}
+.apercu .inspecteur :is(input[type=checkbox],.raccourci kbd){border-radius:8px}
+.apercu .inspecteur .note,.apercu .decisions{
+  border:0;border-radius:var(--r-lg);padding:16px;box-shadow:var(--relief);margin:0 0 12px
+}
+.apercu .inspecteur .note>button{margin-bottom:10px;text-transform:capitalize}
+.apercu .note form{gap:7px;align-items:center}
+.apercu .note form button{flex:none}
+.apercu .note form input{border-radius:var(--r-btn)}
+.apercu .note .indice{width:25px;height:25px}
+.apercu .inspecteur li button{padding:6px 10px}
+.apercu .inspecteur h3{margin-top:22px}
+.apercu .ancre{border-radius:12px}
+.apercu .ancre b{right:12px;width:28px;height:28px}
+.apercu .decisions{margin-inline:16px}
+.apercu .decisions .outils{background:transparent;padding:5px 0}
+.apercu .decisions button{background:var(--fond)}

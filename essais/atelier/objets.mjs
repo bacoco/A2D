@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 await essai(async({ab,url,appel:outil})=>{
   const appel=(nom,args)=>outil(nom,{...args,surfaceId:'maquette'})
   await appel('creer_surface',{composants:suivi,donnees:{}})
-  const styles=async()=>ab('eval',`['main h1','main p','main [data-noeud=valider] button'].map(sel=>{
+  const styles=async()=>ab('eval',`['main h1','main p','main [data-noeud=valider] button','main nav a','main input','main h3,main h2'].map(sel=>{
     const s=getComputedStyle(document.querySelector(sel))
-    return [s.fontFamily,s.fontSize,s.color,s.backgroundColor]
+    return [s.fontFamily,s.fontSize,s.color,s.backgroundColor,s.borderRadius,s.padding,s.textDecoration]
   })`)
   await ab('open',url+'/?vue=suivi')
   await ab('set','viewport','1290','780')
@@ -45,6 +45,7 @@ await essai(async({ab,url,appel:outil})=>{
   await ab('mouse','move','10','5')
   assert.equal(await ab('get','count','.ancre'),'2')
   assert.equal(await ab('get','count','.note .indice'),'2')
+  assert.equal(await ab('eval',`['nav.outils','nav.outils button','select[aria-label=Tracé]','.note','.note form button','.note input'].every(sel=>parseFloat(getComputedStyle(document.querySelector(sel)).borderRadius)>=16)`),'true')
   await capture('annotation')
   const notes=(await appel('lire_contexte')).dessins
   assert.deepEqual(notes.map(n=>n.cibles[0].id),['titre','alerte'])
