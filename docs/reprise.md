@@ -2,6 +2,15 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Captures et démarrage avec Claude Code
+
+Le [README](../README.md#piloter-la-maquette-depuis-claude-code) propose le pilotage direct, avec le chatbot en option.
+L’ajout local et la connexion ont été vérifiés avec une configuration temporaire isolée sur le port 5301.
+Sur ce même serveur sans chatbot, Claude Code lancé avec une configuration explicite a créé la surface maquette à partir de l’exemple du dossier.
+Le message de retouche du README a été exécuté tel quel. Le titre a changé dans la page ouverte, puis la nouvelle valeur a été relue après rechargement.
+Les trois captures proviennent de Chromium par agent-browser. L’entrée du micro a été simulée et la prise abandonnée.
+Le premier message complet reste à essayer dans une session interactive vierge, notamment pour la disponibilité immédiate des outils et l’ouverture de la fenêtre.
+
 ## Deuxième cycle · état du 13 décembre 2026
 
 Travail local sur main. Le plan du deuxième cycle est dans 44abe95.

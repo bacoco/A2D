@@ -4,6 +4,69 @@ Catalogue DSFR et composants React pour [A2UI](https://github.com/google/A2UI) :
 
 **État au 13 décembre 2026.** Démonstrateur local sur grand écran. Le [plan](docs/plan.md) couvre le catalogue puis l’atelier piloté par MCP. Voir les [preuves et limites](docs/reprise.md).
 
+## Piloter la maquette depuis Claude Code
+
+Ouvrez Claude Code à la racine du dépôt sur votre ordinateur. **Copiez ce message** pour ouvrir une maquette et continuer à la modifier depuis la même discussion. Ce parcours fonctionne sans clé Albert.
+
+```text
+Lis le README d’A2DSFR, suis la procédure « Lancement par Claude Code » et ouvre la maquette pour que je la pilote ici via MCP, sans chatbot.
+```
+
+### Lancement par Claude Code
+
+```text
+Si nécessaire, installe les dépendances avec npm install --ignore-scripts --save-exact
+et construis l’application avec npm run build.
+Démarre npm run mcp en arrière-plan sur le port 5187 s’il est libre.
+Si le port est occupé, réutilise uniquement un serveur A2DSFR vérifié et compatible.
+Sinon, choisis un port libre avec A2UI_PORT et adapte les deux adresses ci-dessous.
+Ajoute le MCP à ce projet s’il manque, sans remplacer une configuration existante.
+claude mcp add --transport http --scope local a2dsfr http://127.0.0.1:5187/mcp
+Vérifie avec claude mcp get a2dsfr que le serveur est connecté et que le port
+correspond à celui de l’éditeur. En cas de conflit, garde la configuration
+existante et utilise un nouveau nom local pour ce serveur. Vérifie son URL
+avant de créer ou de modifier une surface.
+Avec les outils MCP, ouvre la surface maquette ou, si elle n’existe pas,
+crée une page DSFR de suivi de dossier avec un titre, une alerte et un bouton.
+Ouvre http://127.0.0.1:5187/?editeur&surface=maquette dans une fenêtre séparée.
+Garde le serveur actif et utilise ce MCP pour mes prochaines retouches.
+```
+
+Si les outils ne sont pas encore visibles dans la session, vérifiez `/mcp`, puis reprenez la discussion dans ce dossier avec `claude --continue` si nécessaire. L’[ajout local du serveur](https://code.claude.com/docs/en/mcp#local-scope) reste privé à votre compte dans ce projet.
+
+**Pour travailler aussi avec le chatbot**, fournissez `ALBERT_API_KEY` dans l’environnement du serveur et utilisez cette variante du message initial.
+
+```text
+Lis le README d’A2DSFR et suis « Lancement par Claude Code » avec npm start à la place de npm run mcp. Ouvre la maquette et la discussion sur la même surface maquette. Garde le MCP connecté pour mes retouches ici.
+```
+
+La discussion s’ouvre aussi depuis la maquette avec **Discussion ↗**.
+
+### De l’annotation au résultat
+
+Dans **Annoter**, choisissez **Cercle**, entourez le titre, écrivez votre consigne sous le repère numéroté puis cliquez sur **Commenter**.
+
+![Le titre Suivi du dossier est entouré. Le commentaire demande de le remplacer par Suivi de ma demande.](docs/captures/annotation.png)
+
+Revenez dans Claude Code et collez ce message.
+
+```text
+Sur la surface maquette, lis la dernière annotation avec lire_contexte, vérifie la cible avec lire_surface, applique uniquement la demande avec retoucher puis relis la surface pour vérifier le résultat.
+```
+
+La page se met à jour en direct. Dans **Montrer**, vous pouvez vérifier le texte et le niveau du titre. Ces deux captures viennent d’un essai avec Claude Code connecté au serveur MCP sans chatbot.
+
+![Après la retouche, le titre Suivi de ma demande est sélectionné et son niveau reste à 1.](docs/captures/edition.png)
+
+<details>
+<summary>Voir la télécommande vocale</summary>
+
+La transcription exige `ALBERT_API_KEY` côté serveur. Cliquez sur **Micro ↗**, lancez la prise puis désignez les éléments dans la maquette. **Arrêter et envoyer** lance la transcription avec Albert. **Abandonner** annule la prise. La capture montre un enregistrement avec une entrée audio simulée.
+
+![Télécommande pendant la prise avec bouton rouge Arrêter et envoyer et commande Abandonner.](docs/captures/micro.png)
+
+</details>
+
 ## Démarrer en local
 
 Avec Node 22.16 et agent-browser disponible pour les captures, depuis la racine du dépôt, exécuter les commandes suivantes. Le serveur lit ALBERT_API_KEY dans son environnement. Sans clé, les outils et gestes restent utilisables. Ne jamais placer la clé dans le code ou dans une variable destinée au navigateur.
