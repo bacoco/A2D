@@ -16,10 +16,13 @@ On ne récrit rien de ce qu'A2UI fournit déjà : protocole, validation, moteur 
 
 1. **Le catalogue DSFR** (`catalogues/dsfr/catalogue.json`), au format A2UI : pour chaque composant, ses propriétés, ses règles de composition, sa description pour le modèle, et la correspondance avec le DSFR (classe, composant `@codegouvfr/react-dsfr`, fiche, version).
 2. **Les composants React** qui réalisent ce catalogue avec `@codegouvfr/react-dsfr`, enregistrés auprès du moteur React d'A2UI.
-3. **Un chatbot de démonstration**, branché sur [Albert](https://albert.api.etalab.gouv.fr), l'API d'IA de l'État : on décrit l'interface ou la maquette voulue, elle s'affiche en composants DSFR, et chaque message suivant la modifie composant par composant. Albert est le modèle par défaut ; l'adresse et le modèle se règlent (API compatible OpenAI), et la clé reste dans une variable d'environnement, jamais dans le dépôt.
-4. **Générés à partir du catalogue** : la planche des composants (chaque composant, ses variantes, son nom exact) et des écrans types (messages A2UI + capture).
+3. **Un serveur MCP** qui encapsule le tout : il tient l'état des surfaces, connaît le catalogue et valide chaque changement. Ses outils : lister et décrire les composants, créer une surface (toute la liste de composants en un appel), modifier des composants par leur identifiant, valider, capturer. N'importe quel agent compatible MCP peut ainsi créer et retoucher une interface ; une erreur de validation lui revient comme résultat d'outil, et il se corrige. Le serveur n'affiche rien : il pousse les changements au moteur de rendu.
+4. **Un chatbot de démonstration**, branché sur [Albert](https://albert.api.etalab.gouv.fr), l'API d'IA de l'État : on décrit l'interface ou la maquette voulue, elle s'affiche en composants DSFR, et chaque message suivant la modifie composant par composant. Albert est le modèle par défaut ; l'adresse et le modèle se règlent (API compatible OpenAI), et la clé reste dans une variable d'environnement, jamais dans le dépôt.
+5. **Générés à partir du catalogue** : la planche des composants (chaque composant, ses variantes, son nom exact) et des écrans types (messages A2UI + capture).
 
-D'autres designs pourront suivre, chacun dans `catalogues/<design>/`.
+**Le design est interchangeable.** Le DSFR est le premier module ; chaque design vit dans `catalogues/<design>/` avec son catalogue et ses composants. Le serveur MCP, le chatbot et le moteur de rendu ne connaissent que le catalogue qu'on leur donne.
+
+**Images de design pour le modèle** : la planche et les écrans types peuvent être joints aux consignes d'un modèle de vision. Leur utilité n'est pas acquise ; l'essai la mesure (avec et sans).
 
 ## Ce qu'il ne contient pas
 
@@ -59,8 +62,8 @@ Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'
 
 | Étape | Contenu | Sortie |
 | --- | --- | --- |
-| **0a** | Un modèle d'Albert écrit-il de l'A2UI valide avec le SDK et le catalogue de base ? Voir [`docs/essai-0a.md`](docs/essai-0a.md) | Un taux de réponses valides. Si c'est un échec, on s'arrête là. |
-| **0b** | Lot 1 : 18 composants (catalogue + React), planche, deux écrans types, chatbot de démonstration sur Albert | Une interface générée et retouchée en parlant |
+| **0a** | Un modèle d'Albert écrit-il de l'A2UI valide, en texte et par appels d'outils ? Voir [`docs/essai-0a.md`](docs/essai-0a.md) | Un taux de réponses valides. Si c'est un échec, on s'arrête là. |
+| **0b** | Lot 1 : 18 composants (catalogue + React), serveur MCP, planche, deux écrans types, chatbot de démonstration sur Albert | Une interface générée et retouchée en parlant |
 | **0c** | Mesures comparées au kit actuel d'Intention | Rapport et décision |
 | 1 | Lots 2 à 4 du catalogue, règles de composition | Catalogue versionné |
 | 2 | Autres designs | `catalogues/<design>/` |

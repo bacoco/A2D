@@ -18,12 +18,12 @@ Avec le SDK d'agent d'A2UI et le **catalogue de base** (sans DSFR), les modèles
 2. Envoyer à chaque modèle une dizaine de demandes d'écran simples et variées : une liste avec filtres, un formulaire, une fiche, un écran d'accueil. Pas de scénario de quantités ni de calculs.
 3. Compiler et valider chaque réponse avec le SDK.
 4. Sur chaque réponse invalide, renvoyer **une fois** l'erreur exacte au modèle et valider de nouveau.
-5. Faire l'essai dans les deux formats d'écriture : JSON direct, puis A2UI Express.
+5. Faire l'essai dans trois modes : JSON direct, A2UI Express, puis **appels d'outils** (le modèle appelle « créer une surface » et « modifier des composants », comme il le fera avec le serveur MCP). Vérifier d'abord, modèle par modèle, qu'Albert accepte les appels d'outils.
 6. Sur trois écrans valides, demander une retouche d'un seul composant et vérifier que seul ce composant est renvoyé.
 
 ## Mesures
 
-Par modèle et par format :
+Par modèle et par mode :
 
 - part de réponses valides du premier coup, puis après une correction ;
 - types d'erreurs (composant inconnu, propriété inconnue, parent non permis, JSON mal formé) ;
