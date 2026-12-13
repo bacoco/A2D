@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Commandes des variantes · 13 décembre 2026
+
+La [fiche locale](../.agents/skills/atelier-a2dsfr/SKILL.md) guide la conception des commandes. Elle ne modifie ni le catalogue DSFR ni les consignes du modèle.
+
+**Observé avec agent-browser**. Sur 5f1aa12, le menu proposait un sélecteur sans destination. Le [test 14](../essais/atelier/14.mjs) vérifie désormais la [première copie](../essais/atelier/variantes-vides.png), la [sélection](../essais/atelier/variantes-creees.png), le doublon, la comparaison et la copie d’un groupe. Une panne simulée vérifie la conservation de la saisie. Voir les [résultats](../essais/atelier/variantes.txt). La génération de trois variantes par axe reste à développer.
+
 ## Traitement après relâchement · 13 décembre 2026
 
 Sur 4ad2318, le micro restait dessiné pendant le traitement. Une [couronne](../essais/atelier/traitement.png) le remplace maintenant dès le relâchement. Elle reste fixe si la réduction des animations est demandée.

@@ -28,3 +28,7 @@ Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une inte
 - **Une seule branche : `main`** (décision du propriétaire, 13 décembre 2026). Y pousser seulement ce qui a été exécuté et relu. **Ne pas changer les réglages du dépôt** sans demande du propriétaire.
 - Figer les versions des dépendances ; installer avec `--ignore-scripts`.
 - Ordinateur, grand écran ; pas de travail pour le téléphone à ce stade.
+
+## Interface de l’atelier
+
+Pour les commandes de la maquette et de la télécommande, lire et appliquer la [fiche de l’atelier](.agents/skills/atelier-a2dsfr/SKILL.md). Son périmètre s’arrête au bord de la page DSFR générée.

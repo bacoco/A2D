@@ -133,8 +133,8 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 .apercu nav.outils select,.apercu .inspecteur .note input{background:var(--fond)}
 .apercu nav.outils span{margin-right:8px}
 .apercu .variantes{padding:7px 16px}
-.apercu .variantes summary{width:fit-content;padding:5px 12px;cursor:pointer}
-.apercu .variantes .outils{padding:8px 0}
+.apercu .variantes summary{width:fit-content;padding:11px 12px;cursor:pointer}
+.apercu .variantes .outils{padding:8px 0;gap:8px}
 .apercu .variantes button{background:white}
 .apercu .inspecteur{padding-inline:18px}
 .apercu .inspecteur :is(input:not([type=checkbox]),select,textarea){padding:9px 13px;border-radius:var(--r-md)}
@@ -185,3 +185,10 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
   .apercu nav.outils button:not(.volet) .icone{display:none}
   .apercu nav.outils :is(button,select){font-size:13px;padding:8px}
 }
+
+.apercu .variantes :is(summary,input,select,button){box-sizing:border-box;min-height:44px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.apercu .variantes .outils label{min-width:0}
+.apercu .variantes form input{width:220px}
+.apercu .variantes input::placeholder,.apercu .variantes small{color:var(--doux);font-size:14px}
+.apercu .variantes .creer{background:var(--accent);color:var(--p-action-ink);padding-inline:16px}
+.apercu .variantes output:not(:empty){display:block;padding:8px 0}

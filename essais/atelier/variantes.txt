@@ -1,0 +1,5 @@
+Panne simulée, second envoi bloqué et saisie conservée.
+Aucun sélecteur vide. Entrée crée une copie et la sélectionne.
+Nom déjà pris signalé. Commandes dans la fenêtre à 400 px et hautes de 44 px au moins.
+Copie [ 'groupe_1', 'b_valider_1', 'b_brouillon_1', 'b_annuler_1' ]
+Mode deux fenêtres, seconde copie indépendante créée à la souris.
