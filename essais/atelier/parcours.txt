@@ -1,0 +1,67 @@
+Micro · ecran
+
+Enregistrement 0 s
+
+Arrêter et envoyer
+Abandonner
+
+À l’arrêt, le serveur envoie le son à Albert pour transcription.
+Amplitude 11
+Micro simulé par fichier, Albert réel Ça, renomme le titre mes demandes.Et ça, renomme le bouton confirmer.
+[
+  'pointerdown', 'pointerup',
+  'click',       'selection',
+  'pointermove', 'scroll',
+  'pointerdown', 'pointerup',
+  'click',       'selection',
+  'scroll',      'scroll',
+  'pointerdown', 'pointerup',
+  'dessin',      'click'
+] [
+  {
+    instant: 1797154786024.5999,
+    type: 'click',
+    version: 1,
+    fenetre: '1b55a82c-918e-4367-81f3-5aef4339e557',
+    largeur: 1015,
+    hauteur: 1204,
+    gauche: 0,
+    haut: 206.5,
+    zoom: 1,
+    x: 507,
+    y: 123.5,
+    cible: { id: 'titre', chemin: 'dom/0' },
+    ms: 998
+  },
+  {
+    instant: 1797154788748.0999,
+    type: 'click',
+    version: 1,
+    fenetre: '1b55a82c-918e-4367-81f3-5aef4339e557',
+    largeur: 1015,
+    hauteur: 1204,
+    gauche: 0,
+    haut: -229.5,
+    zoom: 1,
+    x: 67,
+    y: 517.5,
+    cible: { id: 'b_valider' },
+    ms: 3721
+  }
+]
+Cibles à vérifier
+
+212–3433 ms · Ça, renomme le titre mes demandes. · 998 ms · titre
+Confirmer la cible et la consigne.
+
+3473–5647 ms · Et ça, renomme le bouton confirmer. · 3721 ms · b_valider · 3793 ms · titre
+Préciser les cibles et la consigne.
+
+Précisions
+Interpréter sans appliquer
+
+{"operation":"retoucher","id":"titre","proprietes":{"texte":"mes demandes"}}
+
+{"operation":"retoucher","id":"b_valider","proprietes":{"libelle":"confirmer"}}
+[{"operation":"retoucher","id":"titre","proprietes":{"texte":"mes demandes"}},{"operation":"retoucher","id":"b_valider","proprietes":{"libelle":"confirmer"}}]
+Deux fenêtres, deux clics, cercle, confirmation, deux retouches et annulation de la première.

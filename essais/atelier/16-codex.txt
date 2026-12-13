@@ -1,0 +1,2 @@
+codex conversation 404 [ 'outil lire_contexte', 'outil retoucher', 'outil lire_surface' ]
+Version 2, composants comparés, titre observé dans la page.

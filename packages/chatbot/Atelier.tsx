@@ -1,3 +1,4 @@
+import {appeler} from '../rendu/direct'
 import {Fenetres} from '../editeur/Fenetres'
 import {useState,useCallback} from 'react'
 import {Gestes} from '../editeur/Gestes'
@@ -15,6 +16,15 @@ export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
   const [image,illustrer]=useState(false)
   const [etat,afficher]=useState('')
   const action=useCallback((m:any)=>afficher(m.action?'Action reçue · '+m.action.name:'Erreur de rendu'),[])
+  async function reprendre(voix:boolean){
+    try{
+      const r=await appeler(voix?'lire_prise':'lire_contexte',{surfaceId})
+      const texte=voix?r.transcription?.texte:Object.entries(r.remarques).map(([id,t])=>id+' · '+t).join('\n')
+      if(!texte)throw Error()
+      saisir(ancien=>[ancien,texte].filter(Boolean).join('\n'))
+      afficher('')
+    }catch{afficher(voix?'Aucune dictée disponible.':'Aucune remarque disponible.')}
+  }
   async function envoyer(){
     if(!demande.trim()||attente)return
     patienter(true)
@@ -30,7 +40,12 @@ export function Atelier({catalogue}:{catalogue:Catalog<any,any>}){
     finally{patienter(false)}
   }
   return <div className={seul?"atelier seule":"atelier"}>
-    {seul&&<Fenetres surface={surfaceId}/>}
+    {seul&&<div><Fenetres surface={surfaceId}/>
+      <div className="outils">
+        <button disabled={attente} onClick={()=>reprendre(true)}>Insérer la dictée</button>
+        <button disabled={attente} onClick={()=>reprendre(false)}>Insérer les remarques</button>
+        <output>{etat}</output>
+      </div></div>}
     <aside className="conversation">
       <header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>
       <section aria-live="polite">

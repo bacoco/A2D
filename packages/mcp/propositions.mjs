@@ -23,7 +23,7 @@ export function propositions(outil,options,chaine){
   function ecarts(avant,apres){
     return apres.flatMap((c,i)=>isDeepStrictEqual(c,avant[i])?[]:[{avant:avant[i],apres:c}])
   }
-  outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier.',a=>{
+  outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier. Omettre prise pour votre propre proposition. Ce champ est réservé à la reprise exacte du résultat de interpreter_prise.',a=>{
     if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
     if(a.prise){
       const p=options.prises.get(a.surfaceId)

@@ -36,6 +36,7 @@ export function serveurMcp(options){
       try{
         borner(args)
         const r=await (options.executer?options.executer(nom,()=>fn(args)):fn(args))
+        if(process.env.A2UI_TRACE==='1')console.log('outil',nom,...(r.proposition?[r.proposition,r.version]:[]))
         if(r.content)return r
         if(!r.messages)return {content:[texte(r)]}
         const {messages,...bilan}=r

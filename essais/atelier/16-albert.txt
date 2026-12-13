@@ -1,0 +1,8 @@
+albert avec conversation [
+  'outil versions',
+  'outil lire_surface',
+  'outil lire_contexte',
+  'outil retoucher',
+  'outil versions'
+]
+Version 2, composants comparés, titre observé dans la page.

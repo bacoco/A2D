@@ -1,0 +1,10 @@
+Sur place { id: 'titre', component: 'Titre', texte: 'Sur place', niveau: 1 }
+Après glissement [
+  'fil',    'chapeau',
+  'titre',  'alerte',
+  'grille', 'groupe',
+  'seul',   'onglets',
+  'libre'
+]
+Versions [{"operation":"creer_surface","touches":["root","fil","titre","chapeau","alerte","grille","col1","champ","col2","carte","groupe","b_valider","b_brouillon","b_annuler","seul","onglets","o1","o1_texte","tableau","o2","o2_texte","champ_note","libre"],"horsCible":[],"numero":1},{"operation":"retoucher","touches":["titre"],"horsCible":[],"numero":2},{"operation":"retoucher","touches":["titre"],"horsCible":[],"numero":3},{"operation":"retoucher","touches":["chapeau"],"horsCible":[],"numero":4},{"operation":"deplacer_composant","touches":["root"],"horsCible":[],"numero":5},{"operation":"deplacer_composant","touches":["root"],"horsCible":[],"numero":6},{"operation":"retirer_composant","touches":["root","chapeau"],"horsCible":[],"numero":7},{"operation":"annuler","touches":["root","chapeau"],"horsCible":[],"numero":8}]
+Deux écarts annulés séparément. Suppression limitée au second écran.

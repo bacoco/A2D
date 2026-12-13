@@ -1,3 +1,4 @@
+import {ouvrir} from './Fenetres'
 import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import {useChronologie} from './chronologie'
@@ -165,7 +166,11 @@ export function Gestes({catalogue,afficher,action,cible,viser:principal,surfaceI
         {choix&&<><b>{choix.component} · {choix.id}</b>
           {mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
             <div className="outils">
-              <button onClick={()=>document.querySelector<HTMLTextAreaElement>('.conversation textarea')?.focus()}>Demander…</button>
+              {!document.documentElement.hasAttribute('data-autonome')&&<button onClick={()=>{
+                const champ=document.querySelector<HTMLTextAreaElement>('.conversation textarea')
+                if(champ)champ.focus()
+                else if(!ouvrir('chat',surfaceId))afficher('Autorisez les fenêtres pour cet atelier.')
+              }}>Demander…</button>}
               {parent(choix.id)&&<>
                 <button onClick={()=>bouger(choix.id,-1)}>Monter</button><button onClick={()=>bouger(choix.id,1)}>Descendre</button>
                 <button onClick={()=>faire('retirer_composant',{id:cible})}>Supprimer</button></>}

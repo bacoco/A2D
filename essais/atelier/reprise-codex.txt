@@ -1,0 +1,11 @@
+Albert réel, son synthétique et clics rejoués  Ça, remplace le texte par mes demandes.Et ça, remplace le texte par suivant.
+Cibles des deux segments [ 'titre', 'b_valider' ]
+codex conversation 404 [
+  'outil lire_prise',
+  'outil lire_surface',
+  'outil proposer_modifications 2d1aad57-4329-4373-8e1b-c388e427b7f7 1',
+  'outil appliquer_modifications 2d1aad57-4329-4373-8e1b-c388e427b7f7 2',
+  'outil annuler_modifications 2d1aad57-4329-4373-8e1b-c388e427b7f7 3',
+  'outil lire_surface'
+]
+Version 3, titre restauré et bouton renommé observés dans la page.

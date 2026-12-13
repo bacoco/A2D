@@ -2,7 +2,48 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
-## État et preuves
+## Deuxième cycle · état du 13 décembre 2026
+
+Travail local sur main. Le plan du deuxième cycle est dans 44abe95.
+Chaque étape a reçu une relecture indépendante. Les essais, scripts et sorties
+se trouvent dans [essais/atelier](../essais/atelier/). Voir le [démarrage](../README.md).
+La démonstration de cette session a utilisé le port 5298 et la surface demo.
+Une ancienne instance sur 5187 a été laissée intacte. Vérifier les processus
+avant de reprendre. Les pages servies depuis dist changent à la compilation.
+
+| Étapes | Révisions et résultats |
+| --- | --- |
+| 1 et 2 | f6ecd17 et 492b076. MCP sans conversation, découverte par le SDK, lectures du chatbot par outils et ressources. Création et retouche avec Albert réel. Correction d’erreur et mode JSON simulés. |
+| 3 et 4 | 197aaab et ba707f4. Éditeur autonome, fenêtres ouvertes depuis l’interface et actualisation de deux vues après fermeture de la discussion. |
+| 5 et 6 | 3233bb1 et 10ece62. Bouton groupé, cellule, onglet, parent, sélection multiple et chemins dans Libre. Déplacement dans la page, repère calculé et retour au clavier. |
+| 7 et 8 | b479eb1 et badcb3b. Cinq tracés, fil de commentaires, sélection et révision partagées. Conflit refusé et relecture après réouverture. |
+| 9 à 12 | 51ac918, 463aa82, 23fe14a et 3c4d595. Transcription et interprétation réelles sur Albert. Entrée synthétique. Abandon, changement de vue, clics et demande de précision. |
+| 13 à 15 | 057af25, 3583119 et 7f09618. Aperçu des propriétés, acceptation groupée et individuelle, rejet et annulation ciblée. Copie entre variantes. Trois démarrages, conflit de sauvegarde et refus de validation détaillé. |
+| 16 | [Albert](../essais/atelier/16-albert.txt), [Codex](../essais/atelier/16-codex.txt) et [Claude Code](../essais/atelier/16-claude.txt) ont modifié le titre à partir de la remarque. Comparaison des composants et données, puis lecture du titre dans Chromium. Pour les deux clients externes, serveur sans chatbot et route de conversation absente. |
+
+### Voix et gestes
+
+Le [parcours](../essais/atelier/parcours-final.txt) emploie la commande agent-browser.
+Un flux audio de synthèse remplace le micro physique. Les clics, le cercle,
+l’enregistrement, la transcription, les propositions et le rendu sont exécutés.
+Le titre et le bouton ont changé après accord. L’annulation du premier a gardé le
+second. La discussion a repris la dictée sans envoi automatique.
+Les essais [Codex](../essais/atelier/reprise-codex.txt) et
+[Claude Code](../essais/atelier/reprise-claude.txt) ont chacun relu une prise
+avec deux « ça » et deux clics rejoués, proposé, appliqué et annulé sur le même
+identifiant de proposition. Les versions 2 et 3 et le rendu final
+sont contrôlés. L’accord porte sur ces écrans d’essai uniquement.
+
+### Rejouer et limites
+
+- npm test et npm run build. Depuis la racine, lancer chaque script numéroté avec Node. Pour 02, voir simulation.mjs et albert.sh du premier cycle. Pour 16.mjs, passer albert, codex ou claude. Pour reprise-voix.mjs, passer codex ou claude. Ces essais appellent les services réels avec des comptes déjà connectés. Utiliser uniquement des données de démonstration. Les scripts vocaux nécessitent macOS, say, afconvert et ALBERT_API_KEY côté serveur. Le micro physique reste à essayer.
+- Un seul écran par prise. Les gestes sont collectés dans les vues de cet écran et transmis au serveur à l’arrêt. Déplacement physique entre moniteurs, précision au mot, interactions sur toutes les variantes et longues prises non vérifiés. Les dessins sont proportionnels à la scène de leur version. Un changement de largeur peut déplacer le contenu sous le tracé.
+- Le passage silencieux de 1 802 ms a donné 40 ms entre segments. [Erreur observée](../essais/atelier/homophone.txt) sur « Confirmer », transcrit « confirmé ». Vérifier les cibles et le texte. Les segments ambigus restent à préciser. L’[essai de deux extraits](../essais/atelier/extraits.txt) avec Python 3 et Albert a séparé deux phrases synthétiques en coupant au milieu de deux clics simulés, dans le silence connu. Cette mesure ne garantit rien en parole continue. Le produit garde le fichier entier pendant le traitement. La proposition vocale couvre les propriétés et déplacements sur un écran existant. La dictée libre passe par la discussion. La parité ne couvre pas toutes les combinaisons d’outils.
+- Le serveur local n’authentifie personne. Un seul processus par dossier de sauvegarde. Un arrêt brutal pendant l’écriture peut laisser un verrou. Les 50 versions, sélections, annotations et propositions ordinaires sont locales. Le fichier audio n’est pas écrit sur disque par le serveur. Les prises et les propositions liées à une prise ne sont pas restaurées. Les changements acceptés le sont. Ne pas publier les données locales.
+- Le test historique des gestes a révélé une sélection perdue après déplacement. Corrigé et rejoué avec [contrôle de la sélection](../essais/atelier/fenetres.txt). Une cible interne avec chemin doit être resélectionnée après changement de version.
+- Le compte rendu non suivi dans le dossier de jonction précède ce cycle. Il est resté hors des commits.
+
+## Premier cycle · état historique et preuves
 
 Chaque étape a été relue par un agent neuf. Les essais produit sont dans [essais/produit](../essais/produit/). Les sorties de l’étape 0 restent historiques.
 
@@ -26,7 +67,7 @@ Depuis la racine, suivre [le démarrage local](../README.md). Utiliser exclusive
 - Avec npm start sur 5187, lancer node essais/produit/gestes.mjs sur une instance vide puis node essais/produit/mcp.mjs. Les scripts reconnexion.mjs, affichage.mjs et simulation.mjs montent leurs propres serveurs.
 - Uniquement pour un essai réel autorisé, fournir ALBERT_API_KEY au serveur, hors dépôt. Avec une instance vide sur 5187, sh essais/produit/albert.sh envoie deux demandes au modèle. Les sorties privées de la sonde de capacité sont ignorées par Git. Ne pas les publier.
 
-## Limites à conserver dans le prochain bilan
+## Limites observées à la fin du premier cycle
 
 - Serveur local sans authentification ni persistance. Historique de 50 versions par écran. Listes d’enfants statiques. Entrées limitées à 256 Kio, 512 entrées par collection et 32 niveaux. npm a signalé cinq alertes élevées dans l’arbre de dépendances figé. Les limites ne constituent pas une preuve de correction de ces alertes.
 - L’essai réel établit un parcours simple, sans taux de réussite généralisable. Les mesures de la campagne 0a, l’effet comparé de la planche, la diversité de trois propositions et les performances sur grandes surfaces restent à étudier. Le mode JSON direct est essayé en simulation. Les actions du rendu sont reçues et signalées sans déclencher seules un appel au modèle.

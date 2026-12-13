@@ -2,7 +2,7 @@
 
 Catalogue DSFR et composants React pour [A2UI](https://github.com/google/A2UI) : un agent pilote en direct une interface faite de vrais composants du Système de Design de l'État.
 
-**État au 13 décembre 2026.** Démonstrateur local sur grand écran. Les six étapes du [plan](docs/plan.md) ont un parcours exécuté. Voir les [preuves et limites](docs/reprise.md).
+**État au 13 décembre 2026.** Démonstrateur local sur grand écran. Le [plan](docs/plan.md) couvre le catalogue puis l’atelier piloté par MCP. Voir les [preuves et limites](docs/reprise.md).
 
 ## Démarrer en local
 
@@ -21,7 +21,15 @@ Ouvrir [l’atelier local](http://127.0.0.1:5187/), [la planche](http://127.0.0.
 - En mode Montrer, sélectionner un composant, modifier ses propriétés ou double-cliquer sur du texte simple. Dans Structure, glisser avant une cible ou utiliser Alt + flèche verticale. En mode Annoter, regrouper les remarques, les relire puis les envoyer.
 - Le serveur utilise Albert avec gpt-oss-120b pour le texte. ALBERT_MODEL et ALBERT_BASE_URL (adresse de confiance terminée par /v1) sont réglables au lancement. La case de planche nécessite un modèle qui accepte les images. Pour la simulation isolée sans clé, après construction, lancer `node essais/produit/simulation.mjs`.
 
-Le processus partage en mémoire ses surfaces et leur historique entre clients locaux. Il n’authentifie pas les utilisateurs. Ne pas l’exposer sur le réseau. Les demandes et le contenu de la surface sont transmis au modèle lors d’un envoi, avec la planche si elle est cochée. Utiliser uniquement des exemples sans données personnelles.
+## Utiliser les fenêtres indépendantes
+
+- Pour travailler sans chatbot, lancer `npm run mcp` à la place de `npm start`. Le serveur expose les outils et l’éditeur sans charger la conversation. Une clé est nécessaire pour les appels à Albert.
+- Depuis [l’écran](http://127.0.0.1:5187/?editeur), utiliser les boutons de fenêtre pour détacher les vues. Avec la conversation activée, ouvrir [la discussion](http://127.0.0.1:5187/?chat). Chaque vue peut s’ouvrir séparément. Autoriser les fenêtres dans le navigateur.
+- En mode Montrer, déplacer les éléments avant un autre élément ou utiliser la structure. En mode Annoter, choisir un tracé, dessiner et commenter. Maj + clic ajoute une cible. Pour comparer deux écrans, dupliquer, ouvrir la variante et choisir une branche à copier. Les liaisons utilisent les données de destination.
+- Ouvrir [le micro](http://127.0.0.1:5187/?voix) sur le même écran, démarrer, parler et cliquer en mode Montrer ou Annoter. Arrêter et envoyer pour transcrire. Abandonner supprime la prise en cours. Aucun son de réponse. Pour une page existante, vérifier les associations, préciser si nécessaire puis interpréter et accepter les opérations souhaitées. Pour dicter une demande libre, utiliser Insérer la dictée dans la discussion et relire avant envoi. Le bouton Envoyer de la discussion peut modifier directement la page.
+- Les commandes npm conservent les écrans, versions et annotations sous `.atelier/<port>`, ignoré par Git. Une instance par dossier. A2UI_DOSSIER permet de choisir le dossier, une valeur vide désactive la sauvegarde. Le son reste en mémoire pendant le traitement. La dernière transcription et les gestes restent accessibles aux clients locaux jusqu’à remplacement, abandon ou arrêt du serveur.
+
+Le processus partage ses surfaces et leur historique entre clients locaux. Il n’authentifie pas les utilisateurs. Ne pas l’exposer sur le réseau. Les demandes et le contenu de la surface sont transmis au modèle lors d’un envoi, avec la planche si elle est cochée. Utiliser uniquement des exemples sans données personnelles.
 
 **Projet non officiel.** Il n'émane ni du Service d'information du Gouvernement ni de l'équipe du DSFR, et n'a pas été validé par eux.
 

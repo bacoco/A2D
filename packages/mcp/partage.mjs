@@ -11,7 +11,9 @@ export function partage(outil,{coeur,contextes=new Map()},chaine){
     const v=coeur.versions(surfaceId).at(-1)?.numero
     if(!v)throw Error('Écran absent')
     const ancien=contextes.get(surfaceId)
-    return {version:v,revision:ancien?.revision??0,selection:ancien?.version===v?ancien.selection:[],remarques:ancien?.remarques??{},dessins:ancien?.dessins??[]}
+    const ids=new Set(coeur.lire(surfaceId).components.map(c=>c.id))
+    const selection=(ancien?.selection??[]).filter(c=>ids.has(c.id)&&(ancien.version===v||!c.chemin))
+    return {version:v,revision:ancien?.revision??0,selection,remarques:ancien?.remarques??{},dessins:ancien?.dessins??[]}
   }
   outil('lire_contexte',surface,'Lire la sélection et les annotations.',a=>lire(a.surfaceId))
   outil('enregistrer_contexte',{...surface,version,revision:z.number().int(),remarques:z.record(chaine,z.string()).optional(),selection:cibles.optional(),dessins:z.array(note).optional()},

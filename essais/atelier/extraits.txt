@@ -1,0 +1,2 @@
+Albert réel, extrait synthétique en ms 0 2050  Renomme ce titre.
+Albert réel, extrait synthétique en ms 2050 4050  Déplace ce bouton.
