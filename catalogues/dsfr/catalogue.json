@@ -2,11 +2,11 @@
   "protocolVersion": "1.0",
   "title": "Catalogue DSFR 1.14.2",
   "catalogId": "https://a2dsfr.example/catalogues/dsfr/v1/catalogue.json",
-  "instructions": "Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
+  "instructions": "La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
   "components": {
     "Page": {
       "type": "object",
-      "description": "Racine de l’écran : conteneur centré de largeur fixe.",
+      "description": "Racine de l’écran. Pour changer la couleur du fond de page, retoucher fond sur root. Une demande de fond sans cible désigne la page.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -48,6 +48,23 @@
                 }
               ],
               "description": "Les composants de la page, de haut en bas."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -115,6 +132,23 @@
                 }
               ],
               "description": "Des Colonne uniquement."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -188,6 +222,23 @@
                 }
               ],
               "description": "Le contenu de la colonne."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -255,6 +306,23 @@
               "minimum": 1,
               "maximum": 6,
               "description": "Niveau du titre, de 1 (le plus haut) à 6."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -312,6 +380,23 @@
                 "petit"
               ],
               "description": "« chapeau » pour une phrase d’introduction."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -423,6 +508,23 @@
                 "tertiaire"
               ],
               "description": "Un seul bouton « primaire » par écran."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -495,6 +597,23 @@
                 "gauche",
                 "centre",
                 "droite"
+              ]
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
               ]
             }
           },
@@ -576,6 +695,23 @@
                 }
               ],
               "description": "Texte d’aide sous l’intitulé."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -641,6 +777,23 @@
                 }
               ],
               "description": "Des Onglet uniquement."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -723,6 +876,23 @@
                 }
               ],
               "description": "Le contenu affiché quand l’onglet est choisi."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -792,6 +962,23 @@
                 }
               },
               "description": "Les lignes ; chaque ligne est la liste de ses cellules."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -843,6 +1030,23 @@
             "description": {
               "$ref": "common_types.json#/$defs/DynamicString",
               "description": "Represents a string"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -888,6 +1092,23 @@
             "lien": {
               "type": "string",
               "description": "Adresse ouverte au clic sur le titre."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -955,6 +1176,23 @@
                 }
               ],
               "description": "Le nom de la page affichée."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1003,6 +1241,23 @@
                 }
               ],
               "description": "Fragment HTML. Il est nettoyé avant affichage : scripts et attributs on… sont retirés."
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1042,6 +1297,23 @@
             },
             "lien": {
               "type": "string"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1086,6 +1358,23 @@
                 "type": "string"
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1130,6 +1419,23 @@
                 "type": "string"
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1174,6 +1480,23 @@
                 "type": "string"
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1221,6 +1544,23 @@
                 "warning",
                 "new"
               ]
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1257,6 +1597,23 @@
             "texte": {
               "$ref": "common_types.json#/$defs/DynamicString",
               "description": "Represents a string"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1298,6 +1655,23 @@
             "page": {
               "type": "integer",
               "minimum": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1334,6 +1708,23 @@
             },
             "enfants": {
               "$ref": "common_types.json#/$defs/ChildList"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1369,6 +1760,23 @@
             },
             "enfants": {
               "$ref": "common_types.json#/$defs/ChildList"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1405,6 +1813,23 @@
             "titre": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1462,6 +1887,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1519,6 +1961,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1580,6 +2039,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1613,6 +2089,23 @@
           "properties": {
             "component": {
               "const": "BlocMarque"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1666,6 +2159,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1713,6 +2223,23 @@
             "total": {
               "type": "integer",
               "minimum": 2
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1754,6 +2281,23 @@
             },
             "enfants": {
               "$ref": "common_types.json#/$defs/ChildList"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1804,6 +2348,23 @@
             "libelle": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1840,6 +2401,23 @@
             "libelle": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1876,6 +2454,23 @@
             "libelle": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1921,6 +2516,23 @@
               },
               "minItems": 1,
               "maxItems": 5
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -1964,6 +2576,23 @@
             },
             "max": {
               "type": "number"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2002,6 +2631,23 @@
             "libelle": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2042,6 +2688,23 @@
             "texte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2082,6 +2745,23 @@
             },
             "enfants": {
               "$ref": "common_types.json#/$defs/ChildList"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2137,6 +2817,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2177,6 +2874,23 @@
             "texte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2218,6 +2932,23 @@
             "lien": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2259,6 +2990,23 @@
             "texte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2296,6 +3044,23 @@
             "texte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2336,6 +3101,23 @@
             "auteur": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2380,6 +3162,23 @@
             "legende": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2418,6 +3217,23 @@
             "titre": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2454,6 +3270,23 @@
             "texte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2490,6 +3323,23 @@
             "titre": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2530,6 +3380,23 @@
                 "minLength": 1
               },
               "minItems": 2
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2572,6 +3439,23 @@
                 "jourNuit",
                 "dialogue"
               ]
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2603,6 +3487,23 @@
           "properties": {
             "component": {
               "const": "FranceConnect"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2634,6 +3535,23 @@
           "properties": {
             "component": {
               "const": "ProConnect"
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2669,6 +3587,23 @@
             "texte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2709,6 +3644,23 @@
             "lien": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2750,6 +3702,23 @@
             "compte": {
               "type": "string",
               "minLength": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2812,6 +3781,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2858,6 +3844,23 @@
               },
               "minItems": 1,
               "maxItems": 5
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [
@@ -2913,6 +3916,23 @@
                 "additionalProperties": false
               },
               "minItems": 1
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "creme",
+                "beige",
+                "gris",
+                "bleu",
+                "vert",
+                "rouge",
+                "rose",
+                "violet",
+                "jaune",
+                "orange",
+                "menthe"
+              ]
             }
           },
           "required": [

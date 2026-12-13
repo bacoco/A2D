@@ -30,19 +30,24 @@ export function Decisions({surfaceId}:{surfaceId:string}){
     try{
       montrer(await appeler(nom+'_modifications',{surfaceId,version:p.version,proposition:p.proposition,indices}))
       signaler('')
-    }catch{signaler('La page a changé. Vérifiez la dernière version.')}
+    }catch{
+      signaler(indices.length===1&&p.operations.length>1
+        ? 'Modification refusée. Vérifiez la version ou traitez ensemble les changements liés.'
+        : 'Modification refusée. Vérifiez la version et les propriétés proposées.')
+    }
   }
   if(p.direct&&!p.acceptes.length)return null
   return <section className="decisions">
     <strong>{p.direct?'Modifications vocales':'Proposition'}</strong>
     {!p.direct&&<details><summary>Comparer avant et après le lot entier</summary>
-      {p.ecarts.map(({avant,apres}:any)=>!avant?<p key={apres.id}>Ajout de {apres.component}</p>:<div key={avant.id}>{avant.id}
+      {p.ecarts.map(({avant,apres}:any)=>!apres?<p key={avant.id}>Retrait de {avant.component} · {avant.id}</p>:!avant?<p key={apres.id}>Ajout de {apres.component}</p>:<div key={avant.id}>{avant.id}
         {Object.keys({...avant,...apres}).filter(k=>JSON.stringify(avant[k])!==JSON.stringify(apres[k])).map(k=>
           <p key={k}>{k} · <del>{valeur(avant[k])}</del> → <ins>{valeur(apres[k])}</ins></p>)}
       </div>)}
     </details>}
     {p.operations.map((op:any,i:number)=>p.direct&&!p.acceptes.includes(i)?null:<div className="outils" key={i}>
-      <span>{op.operation==='ajouter_composant'?'Ajout · '+op.component:op.id+' · '+(op.operation==='retoucher'?Object.entries(op.proprietes).map(([k,v])=>k+' → '+valeur(v)).join(', '):
+      <span>{op.operation==='retirer_composant'?'Retrait · '+op.id:
+        op.operation==='ajouter_composant'?'Ajout · '+op.component:op.id+' · '+(op.operation==='retoucher'?Object.entries(op.proprietes).map(([k,v])=>k+' → '+valeur(v)).join(', '):
         'déplacement dans '+op.parent+' au rang '+(op.position+1))}</span>
       {p.acceptes.includes(i)?<button onClick={()=>decider('annuler',[i])}>Annuler ce changement</button>:
         p.rejetes.includes(i)?'Rejeté':<>
@@ -53,6 +58,7 @@ export function Decisions({surfaceId}:{surfaceId:string}){
       <button onClick={()=>decider('appliquer',restants)}>Tout accepter</button>
       <button onClick={()=>decider('rejeter',restants)}>Tout rejeter</button>
     </div>}
+    {p.acceptes.length>1&&<button className="annuler-lot" onClick={()=>decider('annuler',p.acceptes)}>Annuler tous les changements acceptés</button>}
     <output>{erreur}</output>
   </section>
 }

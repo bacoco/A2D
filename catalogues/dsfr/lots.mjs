@@ -1,3 +1,4 @@
+import {fond} from './fonds.mjs'
 import {z} from 'zod'
 import {CommonSchemas,spec} from '@a2ui/web_core/v1_0'
 const texte=z.string().min(1)
@@ -50,7 +51,7 @@ const lignes=[
   ['NavigationTertiaire','Navigation tertiaire','nav','MainNavigation','Bêta. Troisième niveau de navigation.',liens,rubriques]
 ]
 export const lots=lignes.map(([name,fiche,classe,react,description,forme,exemple])=>({
-  api:{name,schema:spec(z.object(/** @type {any} */(forme)).strict().describe(description),{mixins:['ComponentCommon']}),
+  api:{name,schema:spec(z.object(/** @type {any} */({...forme,fond})).strict().describe(description),{mixins:['ComponentCommon']}),
     ...(['Entete','PiedPage','LiensEvitement','EnteteConnectee','NavigationPrincipale'].includes(name)?{allowedParents:['Page']}:{}),
     ...(name==='Formulaire'?{allowedChildren:['MotDePasse','ChampSaisie','CaseACocher','BoutonRadio','ListeDeroulante','AjoutFichier','Bouton','Interrupteur','ControleSegmente','Curseur','Texte']}:{} )},
   fiche,classe,react,exemple:{id:'demo_'+name,component:name,...exemple},

@@ -114,7 +114,10 @@ export function Micro({catalogue}:{catalogue:Catalog<any,any>}){
       demanderSuite('')
       resumer(lot.inchange?'Aucun changement appliqué.':'Maquette mise à jour. Vous pouvez annuler dans la maquette.')
     }catch(e){
-      if(/modifi|périm|introuvable/i.test(String(e))){
+      if(String(e).includes('Réponse du modèle invalide')){
+        deplier(false)
+        demanderSuite('Je n’ai pas pu interpréter la commande. Pouvez-vous la reformuler ?')
+      }else if(/modifi|périm|introuvable/i.test(String(e))){
         demanderSuite('')
         resumer('La page ou la prise a changé. Refaites la demande.')
       }else if(/refusée|timeout|fetch|indisponible|sauvegarde|connexion|outil inconnu/i.test(String(e))){

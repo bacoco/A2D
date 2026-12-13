@@ -1,3 +1,4 @@
+import {fond} from './fonds.mjs'
 // LA source unique du mini-catalogue : les contrats (nom + schéma Zod + parents/enfants permis), SANS React.
 // Tout le reste en découle :
 //   - les composants React du catalogue DSFR enveloppent ces contrats par createComponentImplementation ;
@@ -16,11 +17,11 @@ const {DynamicString, ChildList, Action} = CommonSchemas;
  * des propriétés, elles, passent toujours.
  */
 const composant = <T extends z.ZodRawShape>(description: string, forme: T) =>
-  spec(z.object(forme).strict().describe(description), {mixins: ['ComponentCommon']});
+  spec(z.object({...forme,fond}).strict().describe(description), {mixins: ['ComponentCommon']});
 
 export const PageApi = {
   name: 'Page',
-  schema: composant('Racine de l’écran : conteneur centré de largeur fixe.', {enfants: ChildList.describe('Les composants de la page, de haut en bas.')}),
+  schema: composant('Racine de l’écran. Pour changer la couleur du fond de page, retoucher fond sur root. Une demande de fond sans cible désigne la page.', {enfants: ChildList.describe('Les composants de la page, de haut en bas.')}),
   allowedParents: ['Surface'],
 };
 
@@ -146,6 +147,7 @@ export const BASE: ComponentApi[] = [
 ];
 
 export const INSTRUCTIONS =
+  'La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. '+
   'Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. '+
   'Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. '+
   'Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. '+

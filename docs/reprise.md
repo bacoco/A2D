@@ -2,6 +2,14 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Modifier la page et ses composants · 13 décembre 2026
+
+**Lu sur 74ffe52**. La page ne déclarait aucune propriété de fond. Une sélection limitait le chat à la retouche du seul élément sélectionné. Une question sans liste d’opérations pouvait apparaître comme une panne.
+
+**Observé avec agent-browser**. L’essai [fond](../essais/atelier/fond.mjs) avec `--voix` utilise une voix synthétique et Albert réel. Au relâchement, « couleur du fond en couleur crème » a donné une retouche de la racine. Le navigateur a affiché #fbf6ed en thème clair. Après annulation, avec le titre sélectionné, une demande écrite a changé le fond, renommé le titre et ajouté un paragraphe en une version. Voir la [capture](../essais/atelier/fond.png) et la [sortie Albert](../essais/atelier/fond.txt).
+
+**Test exécuté sans chatbot**. Le [parcours MCP](../essais/atelier/fond-mcp.txt) contrôle aussi le retrait et le retour du bouton, puis l’annulation groupée des largeurs de deux colonnes. Les 16 tests automatisés passent. Les réponses invalides du modèle sont simulées dans les tests. Le micro physique et toutes les combinaisons des 60 composants restent à vérifier.
+
 ## Saisie permanente de la télécommande · 13 décembre 2026
 
 Le champ reste accessible sous le micro. La bulle affiche la discussion et les options. Les commandes MCP ouvrir_chat et fermer_chat pilotent ce volet. Une question vocale en attente propose le champ de réponse en priorité. Le mode MCP autonome conserve son fonctionnement sans chat.

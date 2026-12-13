@@ -83,6 +83,10 @@ A2UI 1.0. La version 1.36.2 de react-dsfr embarque le DSFR 1.14.2. Voir les [lec
 Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'usage reste réservé aux services de l'État (voir plus haut), ni sur les polices Marianne et la marque de l'État.
 
 
+Le chat et la dictée utilisent la sélection comme repère. Une demande explicite peut aussi viser la page entière ou plusieurs éléments. L’outil MCP `composer` reçoit une liste `operations` de retouches, ajouts, déplacements et retraits. Il valide le résultat du lot avant de publier une version. Pour une proposition, le panneau permet d’annuler ensemble les changements acceptés, notamment deux largeurs de colonnes qui doivent totaliser douze.
+
+Chaque contrat propose `fond` avec onze teintes DSFR et `standard` pour retrouver le fond habituel. Pour la page entière, viser `root`. Les couleurs suivent le thème. Un composant peut conserver des zones internes opaques. Les propriétés et les emplacements admis dépendent du contrat. Pour du contenu statique hors catalogue, utiliser `Libre` avec du HTML nettoyé.
+
 Pour ajouter un composant, `proposer_modifications` et la dictée acceptent l’opération `ajouter_composant` avec `component`, `proprietes`, un parent (par défaut `root`) et une position facultative. Le serveur attribue l’identifiant puis vérifie la composition. Le mode `jourNuit` de `ParametresAffichage` se place à la racine. Il rejoint l’en-tête du service ou crée une rangée en haut de page. Le thème DSFR est une préférence du navigateur, distincte du contenu enregistré de la maquette.
 
 ## Choisir le modèle

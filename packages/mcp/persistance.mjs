@@ -19,7 +19,7 @@ export function persister(options,dossier){
     options.propositions=new Map(sauvegarde.propositions)
     generation=sauvegarde.generation
   }
-  const mutations=new Set(['creer_surface','modifier_composants','retoucher','deplacer_composant',
+  const mutations=new Set(['creer_surface','composer','modifier_composants','retoucher','deplacer_composant',
     'retirer_composant','modifier_donnees','annuler','enregistrer_contexte','proposer_modifications',
     'appliquer_dictee','appliquer_modifications','rejeter_modifications','annuler_modifications','dupliquer_surface','copier_branche'])
   options.executer=(nom,fn)=>{

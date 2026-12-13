@@ -108,3 +108,45 @@ test('Une opération sans question explicite reste soumise à la validation MCP'
   await client.callTool({name:'appliquer_dictee',arguments:{surfaceId,prise,tour:resultat.tour,version:1}})
   assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mon dossier')
 })
+
+test('Une question seule est lisible, une réponse vide ou invalide ne modifie rien',async t=>{
+  const coeur=new Coeur(doc,controle)
+  const surfaceId='ecran',prise=randomUUID()
+  coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
+  const prises=new Map([[surfaceId,{prise,version:1,evenements:[],transcription:{texte:'Change le fond',segments:[]}}]])
+  const client=await clientLocal({doc,coeur,prises,exemples:{},modele:configuration({A2UI_SIMULATION:'1'})})
+  t.after(()=>client.close())
+  const question='Quelle teinte voulez-vous ?'
+  const contenus=[JSON.stringify({question}),'{}','invalide']
+  t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{content:contenus.shift()}}]}))
+  const demander=()=>client.callTool({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
+  const r=JSON.parse((await demander()).content[0].text)
+  assert.equal(r.question,question)
+  assert.deepEqual(r.operations,[])
+  for(let i=0;i<2;i++){
+    const refus=await demander()
+    assert.ok(refus.isError)
+    assert.match(refus.content[0].text,/Réponse du modèle invalide/)
+  }
+  assert.equal(coeur.versions(surfaceId).length,1)
+})
+
+test('Composer valide les largeurs ensemble et ne publie jamais un lot invalide',async t=>{
+  const coeur=new Coeur(doc,controle)
+  const surfaceId='ecran'
+  coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
+  const client=await clientLocal({doc,coeur,exemples:{}})
+  t.after(()=>client.close())
+  const composer=operations=>client.callTool({name:'composer',arguments:{surfaceId,operations}})
+  const largeur=id=>({operation:'retoucher',id,proprietes:{largeur:6}})
+  const retirer={operation:'retirer_composant',id:'intro'}
+  assert.ok((await composer([retirer,largeur('principal')])).isError)
+  assert.deepEqual(coeur.lire(surfaceId).components,suivi)
+  assert.ok(!(await composer([largeur('principal'),largeur('aide'),retirer])).isError)
+  const resultat=coeur.lire(surfaceId).components
+  assert.deepEqual(resultat.filter(c=>c.component==='Colonne').map(c=>c.largeur),[6,6])
+  assert.ok(!resultat.some(c=>c.id==='intro'))
+  assert.equal(coeur.versions(surfaceId).length,2)
+  coeur.appliquer('annuler',{surfaceId})
+  assert.deepEqual(coeur.lire(surfaceId).components,suivi)
+})

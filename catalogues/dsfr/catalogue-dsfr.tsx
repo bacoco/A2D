@@ -1,3 +1,5 @@
+import {teinte} from './fonds.mjs'
+import {useSignalValue} from '@a2ui/react'
 import {autres,Ancre,OutilsEntete} from './suite'
 // Les composants React du mini-catalogue DSFR : les contrats de ../contrats.ts rendus par les vrais composants
 // @codegouvfr/react-dsfr 1.36.2. Parades retenues pour l'élément hôte de @a2ui/react :
@@ -142,6 +144,12 @@ const suite=C.CONTRATS.slice(C.BASE.length).map(api=>createComponentImplementati
   <>{vues[api.name](props,()=>jetons((props as any).enfants).map(e=>buildChild(e)))}</>))
 const reperables=[...COMPOSANTS_DSFR,...suite].map(c=>{
   const Vue=c.view!
-  return {...c,view:(p:React.ComponentProps<typeof Vue>)=><div style={{display:'contents'}} data-noeud={p.node.componentId} data-matrice={c===Tableau?'oui':undefined}><Vue {...p}/></div>}
+  function Noeud(p:React.ComponentProps<typeof Vue>){
+    const fond=teinte(useSignalValue(p.node.props).fond)
+    const backgroundColor=c===Bouton?undefined:fond
+    return <div style={backgroundColor?{display:'flow-root',backgroundColor}:{display:'contents'}}
+      data-fond={backgroundColor?true:undefined} data-noeud={p.node.componentId} data-matrice={c===Tableau?'oui':undefined}><Vue {...p}/></div>
+  }
+  return {...c,view:Noeud}
 })
 export const catalogueDsfr=new Catalog(C.ID_CATALOGUE,'1.0',reperables,[],C.OPTIONS_CATALOGUE)

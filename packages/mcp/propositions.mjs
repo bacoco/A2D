@@ -31,17 +31,34 @@ export function propositions(outil,options,chaine){
     return operations.map(op=>op.operation==='ajouter_composant'?attribuer(op):op)
   }
   function simuler(p,indices){
-    const c=new Coeur(doc,coeur.controle)
+    // Deux changements de largeur peuvent être valides uniquement ensemble.
+    const c=new Coeur(doc)
     const {surfaceId,components,dataModel}=p.initial
     c.appliquer('creer_surface',{surfaceId,composants:components,donnees:dataModel})
     p.operations.forEach(({operation,...args},i)=>{
       if(indices.includes(i))c.appliquer(operation,{...args,surfaceId})
     })
-    return c.lire(surfaceId).components
+    const resultat=c.lire(surfaceId)
+    coeur.appliquer('valider',{surfaceId,composants:resultat.components,donnees:resultat.dataModel})
+    return resultat.components
   }
   function ecarts(avant,apres){
-    return apres.flatMap((c,i)=>isDeepStrictEqual(c,avant[i])?[]:[{avant:avant[i],apres:c}])
+    const anciens=new Map(avant.map(c=>[c.id,c]))
+    const changements=[]
+    for(const c of apres){
+      const initial=anciens.get(c.id)
+      anciens.delete(c.id)
+      if(!isDeepStrictEqual(c,initial))changements.push({avant:initial,apres:c})
+    }
+    return changements.concat([...anciens.values()].map(avant=>({avant})))
   }
+  outil('composer',{...ref,operations:z.array(changement).min(1)},
+    'Ajouter des composants ou combiner plusieurs opérations en une version. Les identifiants des ajouts sont automatiques.',a=>{
+      const initial=coeur.lire(a.surfaceId)
+      const operations=identifier(a.operations,initial,numero(a.surfaceId))
+      const composants=simuler({...a,initial,operations},operations.map((_,i)=>i))
+      return coeur.appliquer('remplacer_arbre',{surfaceId:a.surfaceId,composants})
+    })
   outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier. Omettre prise pour votre propre proposition. Ce champ est réservé à la reprise exacte du résultat de interpreter_prise.',a=>{
     if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
     if(a.prise){

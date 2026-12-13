@@ -1,3 +1,4 @@
+import {teinte} from './fonds.mjs'
 // L'ADAPTATEUR : contrat du catalogue (JSON sérialisable, déjà résolu par le moteur) → propriétés react-dsfr.
 // Fonctions pures, sans JSX : c'est la seule traduction « noms du catalogue → noms de react-dsfr ».
 import {createElement,type ChangeEvent} from 'react';
@@ -15,14 +16,14 @@ const PRIORITE = {primaire: 'primary', secondaire: 'secondary', tertiaire: 'tert
 const ALIGNEMENT = {gauche: 'left', centre: 'center', droite: 'right'} as const;
 export const SEVERITE = {info: 'info', succes: 'success', avertissement: 'warning', erreur: 'error'} as const;
 
-type BoutonResolu = {libelle?: string; priorite?: keyof typeof PRIORITE; action: () => void};
+type BoutonResolu = {fond?:string; libelle?: string; priorite?: keyof typeof PRIORITE; action: () => void};
 
 /** Bouton : `action` (déjà une fonction liée au composant) → `onClick`. */
 export const versBouton = (p: BoutonResolu,id?:string): ButtonProps => ({
   children: p.libelle ?? '',
   priority: PRIORITE[p.priorite ?? 'primaire'],
   onClick: () => p.action(),
-  nativeButtonProps: {'data-enfant':id},
+  nativeButtonProps: {'data-enfant':id,...(teinte(p.fond)?{style:{backgroundColor:teinte(p.fond),color:'var(--text-default-grey)'}}:{})},
 });
 
 /** GroupeBoutons : les enfants Bouton du catalogue → le tableau `buttons`. */
@@ -48,7 +49,7 @@ export const versChampSaisie = (
 
 /** Onglets : les enfants Onglet → le tableau `tabs` ; le contenu de chaque onglet est rendu par le moteur. */
 export const versOnglets = (enfants: Enfant[], contenu: (jeton: string) => ReactNode): TabsProps.Uncontrolled => ({
-  tabs: enfants.map(e => ({label: createElement('span',{'data-enfant':e.id},e.props.libelle ?? ''), content: contenu(e.jeton)})),
+  tabs: enfants.map(e => ({label: createElement('span',{'data-enfant':e.id,style:{backgroundColor:teinte(e.props.fond)}},e.props.libelle ?? ''), content: contenu(e.jeton)})),
 });
 
 /** FilAriane : `segments` [{libelle, lien}] → [{label, linkProps}]. */

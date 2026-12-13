@@ -1,0 +1,9 @@
+Fond initial "rgba(0, 0, 0, 0)"
+Fond demandé "rgb(251, 246, 237)"
+Annulation vérifiée.
+bleu "rgb(245, 245, 254)" Mes justificatifs 17
+Trois changements annulés ensemble.
+[data-noeud=alerte] .fr-callout "rgb(251, 246, 237)"
+[data-noeud=valider] button "rgb(251, 246, 237)"
+Retrait annoncé, bouton retiré puis rétabli.
+Deux largeurs liées annulées ensemble dans le panneau.

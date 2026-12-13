@@ -4,3 +4,8 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 .ligne-outils { display: flex; align-items: center; gap: 1rem; }
 .ligne-outils .fr-breadcrumb { margin-block: 0; }
 .ligne-outils .fr-breadcrumb__link { vertical-align: baseline; }
+
+/* Le fond explicite doit apparaître aussi sur les blocs qui ont leur propre aplat. */
+[data-fond] > :is(.fr-callout,.fr-card,.fr-notice,.fr-header,.fr-footer,.fr-tile) {
+  background-color: inherit;
+}
