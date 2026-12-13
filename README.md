@@ -45,13 +45,15 @@ Versions publiées sur npm le 13 décembre 2026 ; rien n'est encore installé ic
 | `@a2ui/agent` | 0.4.0 | Apache-2.0 | SDK d'agent : enseigne le catalogue au modèle, compile sa réponse en messages |
 | `@copilotkit/a2ui-renderer` | 1.92.1 | MIT | Autre moteur React, avec `createCatalog` (solution de repli) |
 | `@codegouvfr/react-dsfr` | 1.36.2 | MIT | Composants React du DSFR |
-| `@gouvfr/dsfr` | 1.15.4 | etalab-2.0 (selon npm) | Le DSFR lui-même |
+| `@gouvfr/dsfr` | 1.15.4 | Etalab 2.0, polices Marianne exclues | Le DSFR lui-même |
 
 Point à trancher pendant l'essai : la version du protocole (la spécification affiche la v1.0 comme courante ; le guide des moteurs de rendu classe la v0.9.1 « en production » et la v1.0 « candidate »).
 
 ## Licence
 
-**Pas encore choisie.** Tant qu'aucune licence n'est publiée ici, le contenu du dépôt est consultable mais n'est pas réutilisable.
+[Licence Ouverte 2.0 (Etalab 2.0)](LICENSE.md), la même que le code du DSFR : réutilisation libre, y compris commerciale, à condition de citer la source.
+
+Elle ne porte que sur ce dépôt. Elle ne donne aucun droit sur le DSFR, dont l'usage reste réservé aux services de l'État (voir plus haut), ni sur les polices Marianne et la marque de l'État.
 
 ## Feuille de route
 
