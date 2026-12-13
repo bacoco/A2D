@@ -12,6 +12,8 @@ const traits={
   Structure:'M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5',
   Discussion:'M3 4h18v13H9l-6 4zM8 10h.2M12 10h.2M16 10h.2',
   Pause:'M9 5v14M15 5v14',
+  Image:'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 6M10 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  Voix:'M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4',
   Plus:'M5 12h14M12 5v14',
   Moins:'M5 12h14',
   Envoyer:'M12 20V4m-7 7 7-7 7 7'

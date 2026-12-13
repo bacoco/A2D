@@ -1,0 +1,85 @@
+{
+  "revision": 0,
+  "pages": [
+    {
+      "id": "artwork",
+      "nom": "Pick artwork",
+      "studio": "artwork",
+      "rubrique": "Forma",
+      "description": "Choose a painting for your poster.",
+      "boutons": [
+        "Next: edit type"
+      ]
+    },
+    {
+      "id": "type",
+      "nom": "Edit type",
+      "studio": "type",
+      "rubrique": "Forma",
+      "description": "Write your headline and subtitle.",
+      "boutons": [
+        "Next: choose colors",
+        "Back"
+      ]
+    },
+    {
+      "id": "color",
+      "nom": "Choose colors",
+      "studio": "color",
+      "rubrique": "Forma",
+      "description": "Pick the ink and paper colors.",
+      "boutons": [
+        "Next: export PNG",
+        "Back"
+      ]
+    },
+    {
+      "id": "export",
+      "nom": "Export PNG",
+      "studio": "export",
+      "rubrique": "Forma",
+      "description": "Download your poster as a PNG.",
+      "boutons": [
+        "Start over",
+        "Back"
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "source": "artwork",
+      "element": "action_0",
+      "destination": "type"
+    },
+    {
+      "source": "type",
+      "element": "action_0",
+      "destination": "color"
+    },
+    {
+      "source": "type",
+      "element": "action_1",
+      "destination": "artwork"
+    },
+    {
+      "source": "color",
+      "element": "action_0",
+      "destination": "export"
+    },
+    {
+      "source": "color",
+      "element": "action_1",
+      "destination": "type"
+    },
+    {
+      "source": "export",
+      "element": "action_0",
+      "destination": "artwork"
+    },
+    {
+      "source": "export",
+      "element": "action_1",
+      "destination": "color"
+    }
+  ]
+}

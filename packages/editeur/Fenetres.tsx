@@ -1,3 +1,4 @@
+import {english} from './langue'
 import {Icone} from './Icone'
 import {useState} from 'react'
 
@@ -27,7 +28,7 @@ export function ouvrir(vue:string,surface:string){
       'a2dsfr_'+surface,`popup=yes,resizable=yes,width=${largeur},height=${hauteur},left=${gauche},top=${y+16}`)
     if(distante){
       if(distante.location.href==='about:blank')
-        distante.location.replace('/?voix&duo&surface='+encodeURIComponent(surface)+(vue==='chat'?'&discussion':''))
+        distante.location.replace('/?voix&duo&surface='+encodeURIComponent(surface)+(english?'&lang=en':'')+(vue==='chat'?'&discussion':''))
       else reprendre(distante,vue)
     }
     associee=surface

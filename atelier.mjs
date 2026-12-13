@@ -7,7 +7,10 @@ import {setTimeout as attendre} from 'node:timers/promises'
 const port=Number(process.env.A2UI_PORT??5310)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('Port incorrect.')
 const origine='http://127.0.0.1:'+port
-const surfaceId='maquette'
+const agent=['claude','codex'].includes(process.argv[2])?process.argv[2]:null
+const brief=process.argv.slice(3).join(' ').trim()
+if(agent&&!brief)throw Error('Describe the app in quotes.')
+let surfaceId='maquette'
 const piloter=process.argv[2]==='--piloter'
 const {ALBERT_API_KEY}=process.env
 const env=environnement()
@@ -64,11 +67,12 @@ async function appel(name,args={}){
 }
 async function ouvrir(){
   const {suivi}=await import("./catalogues/dsfr/exemples.mjs")
-  if(!(await appel('versions')).length)await appel('creer_surface',{composants:suivi,donnees:{}})
+  if(!agent&&!(await appel('versions')).length)await appel('creer_surface',{composants:suivi,donnees:{}})
   const ab=(...args)=>executer(process.execPath,[navigateur,'--session','a2dsfr-duo-'+port,...args])
   const liste=()=>JSON.parse(ab('tab','list','--json')).data.tabs
-  const page=origine+'/?editeur&duo&surface='+surfaceId
-  const micro=origine+'/?voix&duo&surface='+surfaceId
+  const suffix=encodeURIComponent(surfaceId)+(agent?'&lang=en':'')
+  const page=origine+'/?editeur&duo&surface='+suffix
+  const micro=origine+'/?voix&duo&surface='+suffix
   const onglets=JSON.parse(ab('--headed','--args','--app='+page+',--disable-infobars','tab','list','--json')).data.tabs
   const principal=onglets.find(t=>t.url===page)
   const commande=onglets.find(t=>t.url===micro||t.url===micro+'&discussion')
@@ -98,6 +102,11 @@ async function ouvrir(){
       ab('wait','.prise')
       const etat=await appel('etat_telecommande')
       if(etat.connectee&&etat.statut){
+        if(agent){
+          await appel('commander_telecommande',{action:'Pages'})
+          console.log('Preview and remote open · '+origine+'/mcp')
+          return
+        }
         console.log('Maquette ouverte',page,'\nTélécommande ouverte',micro,etat.onglet,etat.statut)
         console.log(A2UI_SIMULATION==='1'?'Simulation active.':info.modele+' · '+(info.vision?'Capture activée':'Texte seul')+(info.albert?' · Transcription configurée':' · Sans transcription Albert'))
         console.log('MCP',origine+'/mcp','· Pour piloter ici, npm run piloter liste les outils puis npm run piloter -- nom_outil \'{}\' appelle le MCP sur maquette par défaut.')
@@ -110,5 +119,15 @@ async function ouvrir(){
 }
 try{
   if(piloter)console.log(JSON.stringify(process.argv[3]?await appel(process.argv[3],JSON.parse(process.argv[4]??'{}')):outils,null,2))
-  else await ouvrir()
+  else {
+    if(agent){
+      const {design,verify}=await import('./agent-cli.mjs')
+      const {oeuvres}=await import('./catalogues/dsfr/page.mjs')
+      if((await appel('lire_projet')).pages.length)throw Error('This project already has pages. Choose an unused A2UI_PORT for a new project.')
+      console.log('A2D MCP · '+origine+'/mcp')
+      await design(agent,origine+'/mcp',brief,oeuvres)
+      surfaceId=await verify(appel)
+    }
+    await ouvrir()
+  }
 }finally{await client.close()}

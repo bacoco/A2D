@@ -20,6 +20,7 @@ import {Breadcrumb} from '@codegouvfr/react-dsfr/Breadcrumb';
 import * as C from './contrats';
 import {creerComposantParent} from '../../packages/rendu/enfants';
 import './revue.css'
+import {Studio} from './Studio'
 import {Libre} from './libre';
 import {versAlerte, versBouton, versChampSaisie, versFilAriane, versGroupeBoutons, versOnglets, versTableau} from './adaptateur';
 
@@ -39,6 +40,9 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})
   const afficher=(type:string)=>enfants.filter(e=>e.type===type).map(e=>buildChild(e.jeton))
   const contenu=enfants.filter(e=>!estOutil(e)&&!debut.includes(e.type)&&e.type!=='PiedPage')
   const visuels=contenu.filter(e=>e.type==='ContenuMedias')
+  if(props.studio)return <Studio id={id} outil={props.studio}
+    entete={enfants.filter(e=>e.type!=='Bouton').map(e=>buildChild(e.jeton))}
+    actions={afficher('Bouton')}/>
   return <Ancre.Provider value={id}>
     {!entete&&actions&&<header className="fr-container fr-pt-2w">{actions}</header>}
     {debut.map(type=>enfants.filter(e=>e.type===type).map(e=>

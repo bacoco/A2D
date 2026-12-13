@@ -60,7 +60,7 @@ export function voix(outil,options,chaine){
     else prises.delete(a.surfaceId)
     return {supprime:true}
   })
-  outil('terminer_prise',{...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.tuple([z.number(),z.number()])).default([])},'Transcrire le fichier avec Albert.',async a=>{
+  outil('terminer_prise',{...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.array(z.number()).length(2)).default([])},'Transcrire le fichier avec Albert.',async a=>{
     const p=trouver(a)
     if(!p.taille||!p.blocs||p.envoi||a.fin<p.debut)throw Error('Prise non disponible.')
     if(a.debut!==undefined){

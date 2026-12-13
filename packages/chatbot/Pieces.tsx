@@ -53,11 +53,11 @@ export function Pieces({choisir,bloque,vision,fichiers,erreur,lire,total,inserer
     }}/>
     {ouvert&&<div className="menu-pieces">
       {vision?<>
-        {fichiers?<button type="button" onClick={()=>fichier.current?.click()}>{tr('Images de référence','Reference images')}<small>{tr('Jusqu’à 4 images · 5 Mo chacune','Up to 4 images · 5 MB each')}</small></button>:<span>Ce serveur ne gère pas les fichiers.</span>}
-        <button type="button" className="joindre-planche" onClick={()=>{montrer(false);if(!ouvrirImage(exemple,()=>choisir([exemple])))erreur('Autorisez les fenêtres pour ouvrir le catalogue.')}}><img src="/planche.png" alt=""/>{tr('Voir le catalogue ↗','View catalog ↗')}</button>
+        {fichiers?<button type="button" title={tr('Jusqu’à 4 images · 5 Mo chacune','Up to 4 images · 5 MB each')} onClick={()=>fichier.current?.click()}><Icone nom="Image"/>{tr('Images de référence','Reference images')}</button>:<span>Ce serveur ne gère pas les fichiers.</span>}
+        <button type="button" className="joindre-planche" onClick={()=>{montrer(false);if(!ouvrirImage(exemple,()=>choisir([exemple])))erreur('Autorisez les fenêtres pour ouvrir le catalogue.')}}><Icone nom="Fenêtre"/>{tr('Voir le catalogue','View catalog')}</button>
       </>:<span>{tr('Modèle texte seul. Choisissez un modèle avec vision pour joindre des images.','Text-only model. Choose a vision model for images.')}</span>}
-      <button type="button" onClick={()=>{montrer(false);inserer(true)}}>{tr('Insérer la dictée','Insert dictation')}</button>
-      <button type="button" onClick={()=>{montrer(false);inserer(false)}}>{tr('Insérer les remarques','Insert notes')}</button>
+      <button type="button" onClick={()=>{montrer(false);inserer(true)}}><Icone nom="Voix"/>{tr('Insérer la dictée','Insert dictation')}</button>
+      <button type="button" onClick={()=>{montrer(false);inserer(false)}}><Icone nom="Annoter"/>{tr('Insérer les remarques','Insert notes')}</button>
     </div>}
   </div>
 }

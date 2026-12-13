@@ -11,6 +11,7 @@ export function Pages({projet,plan,proposer,preparer,occupe}:{projet:Projet,plan
   const modal=useRef<HTMLDialogElement>(null)
   const [action,confirmer]=useState('')
   useEffect(()=>{if(action)modal.current?.showModal()},[action])
+  const [complet,indiquerComplet]=useState(false)
   const [suggestions,listerChoix]=useState<{source:string,element:string,nom:string,destination?:string}[]>([])
   const [retenus,cocher]=useState<string[]>([])
   const [menu,ouvrirMenu]=useState('')
@@ -66,10 +67,10 @@ export function Pages({projet,plan,proposer,preparer,occupe}:{projet:Projet,plan
     try{
       const points=(await appeler('lire_parcours',{})).filter((p:any)=>!p.destination||p.destination.startsWith('#'))
       listerChoix(points);cocher(points.map((p:any)=>p.source+'/'+p.element))
-      dire(points.length?'':'Tous les boutons et liens ont déjà une destination.')
+      indiquerComplet(!points.length);dire('')
     }catch(e){dire(String(e))}finally{patienter(false)}
   }
-  useEffect(()=>{confirmer('');ouvrirMenu('');listerChoix([])},[active,revision])
+  useEffect(()=>{confirmer('');ouvrirMenu('');listerChoix([]);indiquerComplet(false)},[active,revision])
   function ajouter(copie?:Fiche){
     const id='page_'+crypto.randomUUID().replaceAll('-','')
     const page={id,nom:copie?copie.nom+' · copie':nom.trim()||'Écran '+(pages.length+1),copie:copie?.id}
@@ -132,6 +133,7 @@ export function Pages({projet,plan,proposer,preparer,occupe}:{projet:Projet,plan
       <button className="primaire" onClick={()=>ajouter()} aria-label="+ Nouvelle page" title="Nouvelle page">+</button></div>
       <button onClick={()=>proposer({pages:[],liens,revision})} className="relations">Interactions ({liens.length})</button>
       <button className="primaire" onClick={analyser}>{tr('✦ Compléter le parcours','✦ Complete flow')}</button>
+      {complet&&<p role="status">{tr('Tous les boutons et liens ont déjà une destination.','All buttons and links already have a destination.')}</p>}
       {suggestions.length>0&&<div className="fiche"><h3>Destinations à proposer</h3>
         {suggestions.map(p=>{
           const k=p.source+'/'+p.element

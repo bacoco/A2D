@@ -4,11 +4,11 @@ export const oeuvres={
 }
 
 // Each section, image, and action remains addressable in the editor.
-export function nouvellePage({nom,description,boutons=[],rubrique,sections=[],visuels=[]}){
-  const composition=visuels.length?'revue':sections.length||rubrique?'guide':undefined
+export function nouvellePage({nom,description,boutons=[],rubrique,studio,sections=[],visuels=[]}){
+  const composition=studio?undefined:visuels.length?'revue':sections.length||rubrique?'guide':undefined
   const blocs=[]
   if(rubrique)blocs.push({id:'rubrique',component:'Texte',texte:rubrique,taille:'petit'})
-  if(description!==undefined||composition){
+  if(description!==undefined||composition||studio){
     blocs.push({id:'titre',component:'Titre',texte:nom,niveau:1})
     if(description)blocs.push({id:'intro',component:'Texte',texte:description})
   }
@@ -22,7 +22,7 @@ export function nouvellePage({nom,description,boutons=[],rubrique,sections=[],vi
       {id:'detail_'+i,component:'Texte',texte})
   })
   boutons.forEach((libelle,i)=>blocs.push({id:'action_'+i,component:'Bouton',libelle,action:{event:{name:'action_'+i}}}))
-  return [{id:'root',component:'Page',enfants:blocs.map(c=>c.id),...(composition?{composition}:{})},...blocs]
+  return [{id:'root',component:'Page',enfants:blocs.map(c=>c.id),...(studio?{studio}:{}),...(composition?{composition}:{})},...blocs]
 }
 
 export function navigable(c){

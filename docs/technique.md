@@ -8,6 +8,12 @@ The shared implementation lives in `packages/`. The [default example template](.
 
 The project uses A2UI 1.0, including `@a2ui/web_core` for state and bindings, `@a2ui/react` for rendering and `@a2ui/agent` for agent integration. See [package.json](../package.json) and the [lockfile](../package-lock.json) for exact versions.
 
+## Agent generation
+
+`atelier.mjs` starts the local server. In Claude or Codex mode, `agent-cli.mjs` exposes three A2D tools to the generation step. The agent reads the revision with `lire_projet`, submits the pages and complete link list with `valider_plan`, then inspects `lire_parcours`. The launcher independently checks reachability and destinations, calls `piloter_page` in Run mode and opens the remote on Pages. This graph check cannot judge visual quality or test every interaction. Register the server in your client for the broader editing toolset.
+
+The [Forma plan](../examples/forma.json) uses the example template’s optional `studio` field. Each page selects one of `artwork`, `type`, `color` and `export`. The preview shares a draft in session storage across these pages on the same origin. The canvas exports a local PNG. Its draft is separate from the MCP project. Run `npm run build` then `PORT_ESSAI=5883 node essais/atelier/forma.mjs` to replay the saved plan in an isolated browser and compare the download with the canvas.
+
 ## Launch modes
 
 For the two-window workspace, follow [the launch guide](lancement.md). For development, run these commands after installing dependencies and the browser.

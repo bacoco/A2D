@@ -17,6 +17,15 @@
             "component": {
               "const": "Page"
             },
+            "studio": {
+              "type": "string",
+              "enum": [
+                "artwork",
+                "type",
+                "color",
+                "export"
+              ]
+            },
             "composition": {
               "type": "string",
               "enum": [

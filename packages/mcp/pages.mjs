@@ -8,6 +8,7 @@ export function schemaPlan(chaine){
   const section=z.object({titre:nom,texte:z.string().min(1).max(900)})
   const page=z.object({id:chaine,nom,
     rubrique:nom.optional(),sections:z.array(section).max(8).optional(),
+    studio:z.enum(['artwork','type','color','export']).optional(),
     visuels:z.array(chaine).max(2).optional(),
     composants:z.array(z.object({id:chaine,component:chaine}).passthrough()).min(1).max(512).optional(),
     donnees:z.record(z.unknown()).optional(),description:z.string().max(4000).optional(),boutons:z.array(nom).optional(),copie:chaine.optional()})
@@ -63,7 +64,7 @@ export function pages(outil,options,chaine){
       if(ids.has(p.id))throw Error('Identifiant de page répété.')
       ids.add(p.id)
       noms.set(p.id,p.nom)
-      if((p.rubrique||p.sections||p.visuels)&&(existants.has(p.id)||p.composants||p.copie))
+      if((p.rubrique||p.sections||p.visuels||p.studio)&&(existants.has(p.id)||p.composants||p.copie))
         throw Error('Les sections sont réservées aux nouvelles pages générées.')
       if(existants.has(p.id)){
         if(p.composants||p.donnees||p.description!==undefined||p.copie||p.boutons)throw Error('Cette page existe déjà.')

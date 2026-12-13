@@ -1,24 +1,79 @@
 # A2D — Agent to Design
 
-**Turn one prompt into a clickable prototype.** Describe the pages and how they connect in Codex, Claude Code or another MCP client. Use the A2D remote to refine the result by voice, text or visual reference while the prototype stays open.
+**Build a clickable app from Claude Code or Codex via MCP.** Describe the screens and how they connect. A2D opens the prototype and its remote side by side. Keep editing from the same agent or switch to the remote for selection, voice and visual references.
 
-[![A2D builds an art guide, connects four pages and styles a button from two reference images](docs/media/a2d.webp)](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4)
+## Paste this once to install
 
-[Download the film with sound · 1 min 18 sec · 3.26 MB](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [Connect an agent](#connect-an-agent) · [Try the same prompt](#generate-from-one-brief)
+In a local Claude Code or Codex session with terminal access, paste this sentence.
 
-## One guide, two ways to explore it
+> Set up A2D from https://github.com/bacoco/A2D using docs/lancement.md, reuse an existing checkout or clone it, install dependencies and the browser, run `npm run atelier`, register http://127.0.0.1:5310/mcp as `a2d` in your own MCP client if absent, and verify the connection by calling `lire_projet`.
 
-| Time | What to watch for |
+You need a desktop, Git, Node.js 24 and npm. Approve local installation or MCP prompts if asked. If your client needs a restart to see the server, reopen the chat and ask it to call `lire_projet` before continuing.
+
+## Paste this into Claude Code
+
+With the A2D MCP server connected, paste this in the Claude Code terminal chat. The same request works as a brief for Codex.
+
+```text
+Use A2D MCP to build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start. Read lire_projet, preserve the current pages and links, then call valider_plan with one studio tool per page (artwork, type, color, export). Check the links with lire_parcours and use piloter_page to open the first page in Run mode.
+```
+
+## Exact prompt from the video
+
+```text
+Build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start.
+```
+
+**Exact terminal command at 0:05.** Run it from the A2D checkout with Claude Code signed in. Use a fresh port if 5881 already has a project.
+
+```sh
+A2UI_PORT=5881 npm run -s claude -- "Build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start."
+```
+
+[![From a Claude Code command to four connected screens, a downloadable poster and a live edit](docs/media/a2d.webp)](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4)
+
+[Watch with sound · 78 seconds](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [See the generated plan](examples/forma.json) · [Manual setup](#start-a-session)
+
+<details>
+<summary>Full prompt sent to Claude Code, including A2D’s MCP instructions</summary>
+
+The [launcher](agent-cli.mjs) adds the tool names and template options before your brief. Here is the full message from the recorded run.
+
+```text
+Use only the A2D MCP tools. Build this interactive UI now in the empty project.
+Read lire_projet, then call valider_plan once with its revision and the full pages and liens.
+Each page has id (ASCII letters and underscores), nom, rubrique, description, sections [{titre,texte}], boutons (label strings) and optional visuels (keys from the catalog below).
+For a print or poster maker only, use the built-in poster tools: on each page set studio to artwork (painting picker), type (headline and subtitle inputs), color (ink and paper choices) or export (PNG download). Use the same short brand as rubrique throughout. Omit sections and visuels for these tools. Use a short title, one short instruction and up to two navigation buttons, next first. The download control is built in.
+For every button add a link {source:page id,element:action_0 for the first button, action_1 for the second etc.,destination:target page id}. Put the home page first. Use English unless requested otherwise.
+Check lire_parcours. The launcher handles the windows. Reply in one short line.
+Available artwork keys: {"wave":["Katsushika Hokusai","Under the Wave off Kanagawa","ca. 1830–32"],"wheat":["Vincent van Gogh","Wheat Field with Cypresses","1889"]}
+Build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start.
+```
+
+</details>
+
+## One command from the terminal
+
+Use the [Claude Code command above](#exact-prompt-from-the-video) or run the Codex version below from the checkout after installing dependencies and the browser. Sign in to your chosen CLI first. These commands connect A2D for a single run without a separate model key or permanent MCP registration.
+
+```sh
+A2UI_PORT=5882 npm run -s codex -- "Build Forma, a poster maker. Link four steps: pick artwork, edit type, choose colors, export PNG. Link back to the start."
+```
+
+Choose an unused port for each new project. The launcher refuses to generate over existing pages. It checks that every page is reachable and each button has a destination before opening both windows. Connect your client to the printed MCP URL for further changes.
+
+| In the film | What happens |
 | --- | --- |
-| 0:06 | A single MCP brief asks for an art guide with a shared comparison page. |
-| 0:14 | The remote shows the proposed pages, button labels and destinations. Review them and click **Apply plan**. |
-| 0:24 | The map reveals all **four pages and seven links**. Follow The Great Wave, return home and try Wheat Field. Both routes reach Compare. |
-| 0:44 | In Chat, attach two images. Ask the vision model to combine the shape of one button with the shadow of another. |
-| 1:02 | Compare the buttons before and after the edit. The restyled button still opens the artwork. |
+| 0:05 | Claude Code receives the brief. The terminal prints the four pages and seven links. |
+| 0:18 | The preview opens beside the remote. Pages lists the screens and interactions. |
+| 0:24 | Choose Van Gogh, type “Golden hour”, select Midnight and download the poster. |
+| 0:44 | Switch to Edit and select the heading in the prototype. |
+| 0:52 | In a separate gallery project, send two reference images to a vision model and check which button changes. |
+| 1:07 | See the actual PNG downloaded from Forma. |
 
-The film uses real app captures, an abridged brief and animated click cues. We replayed the [saved model output](examples/gallery.json) in an empty workspace to film the review step. Processing time is shortened.
+The film uses a condensed terminal transcript, a browser replay of [Claude’s plan](examples/forma.json) and animated pointer cues. The agent chose the layout tools, labels and routes. The example template supplies the painting picker, type controls, palettes and PNG exporter. The poster draft stays in the preview tab. Other applications can use full component trees. A2D builds interactive front ends. Operations such as processing payments need a backend.
 
-A2D builds interactive front-end prototypes. A checkout button can lead to a confirmation screen. Processing payments and storing orders require a separate backend.
+![Forma’s live palette preview](docs/media/forma.png)
 
 ## Start a session
 
@@ -52,6 +107,8 @@ For another local client, use Streamable HTTP at `http://127.0.0.1:5310/mcp`. Th
 
 ## Generate from one brief
 
+The earlier Art in Motion gallery used this separate brief.
+
 **Automatic creation.** Paste or dictate this in your connected agent's chat.
 
 > Use A2D MCP. Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home. Preserve existing pages and links. Open Home in Run mode and check the destinations.
@@ -72,19 +129,25 @@ This [MCP client](examples/from-prompt.mjs) asks `preparer_plan` for titles, tex
 
 ## Use reference images
 
-In **Chat → + Add → Reference images**, select both files below. Open a thumbnail to inspect it. Each number stays with its image if you remove another file. Type the instruction and press Enter.
-
-| Image 1 · Color and shape | Image 2 · Raised shadow |
-| --- | --- |
-| ![Terracotta pill](docs/media/shape.png) | ![Blue raised button](docs/media/depth.png) |
+**Exact prompt from the second demo at 0:52**
 
 > Style only The Great Wave button. Use the color and shape from Image 1 and the raised shadow from Image 2. Keep the rest unchanged.
+
+In **Chat → + Add → Reference images**, select both files below. Open a thumbnail to inspect it. Each number stays with its image if you remove another file. Type the instruction and press Enter.
+
+[Image 1 · Color and shape](docs/media/shape.png) · [Image 2 · Raised shadow](docs/media/depth.png)
+
+<details>
+<summary>Compare the gallery button before and after the edit</summary>
+
 
 | Before sending | After the visual edit |
 | --- | --- |
 | ![Two rectangular buttons](docs/media/before.png) | ![The first button is rounded and raised](docs/media/after.png) |
 
 In the recorded run, the vision model chose terracotta, a 24 px radius and a 4 px shadow. The second button stayed blue. Clicking the first still opened [The Great Wave](docs/media/clicked.png). [Inspect the attachments](docs/media/attached.png) or [read the outgoing message](docs/media/ask.png).
+
+</details>
 
 The remote sends the actual images with their numbers to the configured vision model. Choose up to four PNG, JPEG or WebP files, each up to 5 MiB. Use **History** to reopen them before reloading. Reattach files for later turns. Check [model settings and data handling](docs/technique.md#image-attachments) before sending sensitive material.
 

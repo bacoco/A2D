@@ -216,9 +216,19 @@ body:has(.micro){background:var(--p-bg)}
   height:44px;padding:0 8px;border-radius:12px;color:var(--p-action);font-size:13px;
   background:transparent;white-space:nowrap;margin:0
 }
-.micro .conversation .actions-chat .menu-pieces{bottom:100%;width:min(252px,100vw - 48px)}
-.micro .actions-chat .menu-pieces button{margin:0;color:var(--encre);background:white;font-weight:550}
-.micro .actions-chat .menu-pieces button:hover,.micro .actions-chat button.ajouter:hover{background:var(--fond)}
+.micro .conversation .actions-chat .menu-pieces{
+  bottom:calc(100% + 4px);width:min(206px,100vw - 40px);padding:4px;
+  border:1px solid var(--ligne);border-radius:13px;box-shadow:0 6px 22px #172f601c,0 1px 3px #172f6010;
+  max-height:max(96px,100dvh - 260px);overflow:auto
+}
+.micro .conversation .actions-chat .menu-pieces button{
+  display:flex;align-items:center;gap:9px;min-height:36px;margin:0;padding:6px 9px;
+  color:var(--encre);background:white;font:500 13px/1.3 var(--font-text);border-radius:8px
+}
+.micro .conversation .actions-chat .menu-pieces button svg{width:16px;height:16px;color:var(--doux)}
+.micro .conversation .actions-chat .menu-pieces button:hover,.micro .actions-chat button.ajouter:hover{
+  background:var(--fond);color:var(--accent)
+}
 .micro .pli .conversation form button.envoi{inset:auto 8px 8px auto;width:44px;height:44px}
 .micro .pli .conversation form button.envoi:disabled{background:var(--p-muted);opacity:.5}
 .micro .conversation form :is(output,[role=alert],[role=status],small){order:-1;padding:0 8px}
