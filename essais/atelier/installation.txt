@@ -1,0 +1,30 @@
+2.1.346 (Claude Code)
+Récupère https://github.com/bacoco/A2DSFR dans ce dossier si nécessaire, suis docs/lancement.md pour installer localement tout ce qui manque, ouvre la maquette et la télécommande en deux fenêtres sans barre d’adresse, vérifie leur connexion et garde la main via MCP pour mes prochaines demandes.
+e6b1c2d1efa6801183c5358665313dcb68f38c91
+{"success":true,"data":{"tabs":[{"active":false,"label":null,"tabId":"t1","title":"Maquette · A2DSFR","type":"page","url":"http://127.0.0.1:5311/?editeur&duo&surface=maquette"},{"active":true,"label":null,"tabId":"t2","title":"Télécommande · A2DSFR","type":"page","url":"http://127.0.0.1:5311/?voix&duo&surface=maquette"}]},"error":null}
+✓ Maquette · A2DSFR
+  http://127.0.0.1:5311/?editeur&duo&surface=maquette
+[
+  "Maquette · A2DSFR",
+  32,
+  "Compléter ma demande"
+]
+✓ Télécommande · A2DSFR
+  http://127.0.0.1:5311/?voix&duo&surface=maquette
+[
+  "Télécommande · A2DSFR",
+  32,
+  "Prêt"
+]
+
+> a2dsfr@0.0.0 piloter
+> node atelier.mjs --piloter etat_telecommande
+
+{
+  "connectee": true,
+  "invitation": false,
+  "mode": "maintien",
+  "statut": "Prêt",
+  "chat": false,
+  "discussionDisponible": true
+}

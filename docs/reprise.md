@@ -2,6 +2,10 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Installation par Claude Code · 13 décembre 2026
+
+**Essai réel sur macOS depuis un dossier vide.** La phrase du README a suffi à Claude Code pour récupérer e6b1c2d et lancer l’atelier sur un port libre. Git, Node 24, npm et Claude Code étaient déjà disponibles. Claude Code a signalé une coupure de connexion au premier lancement puis a relancé la commande sans intervention. La cause reste inconnue. [Contrôle indépendant après lancement](../essais/atelier/installation.txt) avec agent-browser et le MCP, deux fenêtres, titre visible et télécommande prête en mode maintien. Cette installation a été testée sans clé Albert.
+
 ## Fenêtres en mode application · 13 décembre 2026
 
 Le [guide de lancement](lancement.md) indique comment préparer une installation locale depuis le dépôt. Le navigateur est téléchargé séparément par la commande du projet. Aucune installation globale d’agent-browser requise. L’accès à Albert reste facultatif et séparé.
