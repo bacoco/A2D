@@ -1,0 +1,19 @@
+✓ A2DSFR · Atelier non officiel
+  http://127.0.0.1:5187/
+✓ Done
+Crée un écran avec un titre de niveau 1 « Mes démarches » et un paragraphe « Retrouvez vos dossiers. » uniquement.
+✓ Done
+✓ Done
+gpt-oss-120b · Version 1 · creer_surface Réponse du modèle ou du serveur · L’écran a été créé avec le titre “Mes démarches” (niveau 1) et le paragraphe “Retrouvez vos dossiers.”.
+Mes démarches
+
+Retrouvez vos dossiers.
+true
+Remplace uniquement le titre par « Mes demandes ».
+✓ Done
+✓ Done
+gpt-oss-120b · Version 2 · retoucher Réponse du modèle ou du serveur · Le titre a été remplacé par « Mes demandes ».
+Mes demandes
+
+Retrouvez vos dossiers.
+Même paragraphe, même nœud.

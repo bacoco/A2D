@@ -30,7 +30,7 @@ export function http(options,client,conversation){
         res.on('close',oublier)
         return
       }
-      if(req.method==='GET'&&(pathname==='/'||/^\/assets\/[\w.-]+$/.test(pathname))){
+      if(req.method==='GET'&&(pathname==='/'||pathname==='/illustration.svg'||/^\/assets\/[\w.-]+$/.test(pathname))){
         const f=pathname==='/'?'index.html':pathname.slice(1)
         const donnees=await readFile('dist/'+f)
         return res.writeHead(200,{'Content-Type':types[f.split('.').pop()]??'application/octet-stream'}).end(donnees)

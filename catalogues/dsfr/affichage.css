@@ -1,0 +1,2 @@
+/* Une modale en train de disparaître ne doit plus intercepter les clics. */
+dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}

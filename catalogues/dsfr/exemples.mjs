@@ -49,3 +49,12 @@ export const exemples={dossier:COMPOSANTS,preferences:formulaire,planche}
 export function creation(nom,surfaceId,catalogId){
   return {version:/** @type {const} */ ('1.0'),createSurface:{surfaceId,catalogId,components:exemples[nom],dataModel:DONNEES}}
 }
+
+import {lots} from './lots.mjs'
+const directs=lots.filter(l=>l.api.allowedParents)
+const elements=lots.filter(l=>!l.api.allowedParents&&l.api.name!=='MotDePasse')
+planche[0].enfants.unshift(...directs.filter(l=>l.api.name!=='PiedPage').map(l=>l.exemple.id))
+planche[0].enfants.push('parcours','demo_PiedPage')
+planche.push(...lots.map(l=>l.exemple),
+  {id:'piece',component:'Texte',texte:'Pièce au format PDF.'},
+  {id:'parcours',component:'Pile',enfants:elements.map(l=>l.exemple.id)})

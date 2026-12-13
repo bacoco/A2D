@@ -168,4 +168,5 @@ const ajouts = [
   {name:'Pile',schema:composant('Éléments espacés verticalement.',{enfants:ChildList})},
   {name:'Conteneur',schema:composant('Centrer une section.',{enfants:ChildList})}
 ]
-export const CONTRATS:ComponentApi[]=[...BASE,...ajouts]
+import {lots} from './lots.mjs'
+export const CONTRATS:ComponentApi[]=[...BASE,...ajouts,...lots.map(l=>l.api)]

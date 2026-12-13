@@ -1,3 +1,4 @@
+import {autres,Ancre} from './suite'
 // Les composants React du mini-catalogue DSFR : les contrats de ../contrats.ts rendus par les vrais composants
 // @codegouvfr/react-dsfr 1.36.2. Parades retenues pour l'élément hôte de @a2ui/react :
 //   - Grille : elle rend ELLE-MÊME le <div class="fr-col-N"> autour de chaque Colonne (la largeur est lue chez l'enfant) ;
@@ -21,9 +22,18 @@ import {versAlerte, versBouton, versChampSaisie, versFilAriane, versGroupeBouton
 const jetons = (enfants: unknown): string[] => (Array.isArray(enfants) ? (enfants as string[]) : []);
 const TAILLE = {chapeau: 'fr-text--lead', normal: undefined, petit: 'fr-text--sm'} as const;
 
-export const Page = createComponentImplementation(C.PageApi, ({props, buildChild}) => (
-  <main className={fr.cx('fr-container', 'fr-my-4w')}>{jetons(props.enfants).map(e => buildChild(e))}</main>
-));
+const debut=['LiensEvitement','Entete','EnteteConnectee','NavigationPrincipale']
+export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
+  const id='contenu-'+useId()
+  const afficher=(type:string)=>enfants.filter(e=>e.type===type).map(e=>buildChild(e.jeton))
+  return <Ancre.Provider value={id}>
+    {debut.map(afficher)}
+    <main id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
+      {enfants.filter(e=>!debut.includes(e.type)&&e.type!=='PiedPage').map(e=>buildChild(e.jeton))}
+    </main>
+    {afficher('PiedPage')}
+  </Ancre.Provider>
+})
 
 // Parade (i) : la Grille pose le <div class="fr-col-N"> ; la Colonne ne rend que son contenu.
 export const Grille = creerComposantParent(C.GrilleApi, ({enfants, buildChild}) => (
@@ -89,7 +99,7 @@ import {Badge} from '@codegouvfr/react-dsfr/Badge'
 import {Tag} from '@codegouvfr/react-dsfr/Tag'
 import {Pagination} from '@codegouvfr/react-dsfr/Pagination'
 
-import {useState} from 'react'
+import {useState,useId} from 'react'
 function Pages({page,nombre}:{page:number,nombre:number}){
   const [active,choisir]=useState(page)
   return <Pagination count={nombre} defaultPage={active} getPageLinkProps={i=>({
@@ -99,6 +109,7 @@ function Pages({page,nombre}:{page:number,nombre:number}){
 
 const options=(p:string[])=>p.map(label=>({label,nativeInputProps:{value:label}}))
 const vues:Record<string,(p:any,contenu:()=>React.ReactNode)=>React.ReactNode>={
+  ...autres,
   Lien:p=><a className="fr-link" href={p.lien}>{p.libelle}</a>,
   ListeDeroulante:p=><SelectNext label={p.libelle} options={p.options.map((label:string)=>({label,value:label}))}/>,
   CaseACocher:p=><Checkbox legend={p.libelle} options={options(p.options)}/>,

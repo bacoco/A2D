@@ -1,0 +1,76 @@
+✓ Done
+✓ A2DSFR · Atelier non officiel
+  http://127.0.0.1:5186/?vue=planche
+✓ Done
+✓ Done
+[
+  "demo_LiensEvitement",
+  "demo_Entete",
+  "demo_EnteteConnectee",
+  "demo_NavigationPrincipale",
+  "demo_MenuLateral",
+  "demo_BlocMarque",
+  "demo_IndicateurEtapes",
+  "demo_Formulaire",
+  "demo_MotDePasse",
+  "demo_AjoutFichier",
+  "demo_Interrupteur",
+  "demo_ControleSegmente",
+  "demo_Curseur",
+  "demo_BarreRecherche",
+  "demo_Modale",
+  "demo_Accordeon",
+  "demo_Sommaire",
+  "demo_Infobulle",
+  "demo_Tuile",
+  "demo_MiseEnAvant",
+  "demo_MiseEnExergue",
+  "demo_Citation",
+  "demo_ContenuMedias",
+  "demo_BandeauInformation",
+  "demo_Transcription",
+  "demo_Partage",
+  "demo_SelecteurLangues",
+  "demo_ParametresAffichage",
+  "demo_FranceConnect",
+  "demo_ProConnect",
+  "demo_GestionConsentement",
+  "demo_LettreInformation",
+  "demo_MenuDeroulant",
+  "demo_ListeRiche",
+  "demo_NavigationTertiaire",
+  "demo_PiedPage"
+]
+✓ Done
+✓ Done
+Évitement au clavier vers le contenu
+✓ Done
+✓ Done
+Fermer
+Voir les conditions
+Les pièces doivent être lisibles.
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+Fermer
+Paramètres d'affichage
+Choisissez un thème pour personnaliser l'apparence du site.
+Thème clair
+Thème sombre
+Système
+Utilise les paramètres système.
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+✓ Done
+[
+  "[data-noeud=demo_Accordeon] [aria-expanded=true]",
+  "[data-noeud=demo_MotDePasse] input[type=text]",
+  "[data-noeud=demo_Interrupteur] input:checked"
+]
+Déclencheur a ouverture et fermeture de la modale unique
+Déclencheur b ouverture et fermeture de la modale unique

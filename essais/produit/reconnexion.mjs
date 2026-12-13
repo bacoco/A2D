@@ -31,7 +31,7 @@ const surfaceId='test'
 coeur.appliquer('creer_surface',{surfaceId,composants:COMPOSANTS,donnees:DONNEES})
 try{
   await ab('open','http://127.0.0.1:'+s.address().port+'/?direct')
-  await ab('wait','h1')
+  await ab('wait','main h1')
   await ab('eval','window.temoin=73')
   const premier=canal
   canal.destroy()
@@ -40,6 +40,6 @@ try{
     await ab('wait','--text',texte)
     assert.notEqual(canal,premier)
     assert.equal(await ab('eval','window.temoin'),'73')
-    console.log('Sans rechargement',await ab('get','text','h1'))
+    console.log('Sans rechargement',await ab('get','text','main h1'))
   }
 }finally{s.close();s.closeAllConnections()}

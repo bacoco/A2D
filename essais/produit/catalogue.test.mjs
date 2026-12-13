@@ -21,3 +21,20 @@ test('Le code partagé ne nomme aucun composant ni classe du catalogue',()=>{
     assert.doesNotMatch(readFileSync('packages/'+f,'utf8'),regle,f)
   }
 })
+test('Les règles des lots et leurs exemples sont vérifiés dans le cœur',()=>{
+  const coeur=new Coeur(doc,controle)
+  function valider(component,props){
+    return coeur.appliquer('valider',{surfaceId:'controle',composants:[
+      {id:'root',component:'Page',enfants:['c']},{id:'c',component,...props}
+    ]})
+  }
+  assert.equal(valider('Curseur',{libelle:'Hauteur',min:0,max:10}).valide,true)
+  assert.throws(()=>valider('Curseur',{libelle:'Hauteur',min:10,max:0}),/Bornes/)
+  assert.throws(()=>valider('IndicateurEtapes',{titre:'Fin',etape:3,total:2}),/Étape/)
+  assert.throws(()=>valider('Lien',{libelle:'Lire',lien:'javascript:void(0)'}),/Lien/)
+  assert.throws(()=>valider('ContenuMedias',{source:'//exemple.invalid/a.svg',legende:'Test',alternative:''}),/Image/)
+  const etats=Object.values(doc.components).map(c=>c.metadata.extensions.dsfr.etat)
+  assert.equal(etats.filter(e=>e==='bêta').length,4)
+  assert.equal(etats.filter(e=>e==='réservé').length,1)
+  assert.equal(etats.length,60)
+})

@@ -22,13 +22,14 @@ a2ui://exemples/preferences application/a2ui+json
 a2ui://images/preferences image/png
 a2ui://exemples/planche application/a2ui+json
 a2ui://images/planche image/png
-a2ui://surfaces/demo_1797150717988 application/a2ui+json
+a2ui://surfaces/ecran application/a2ui+json
+a2ui://surfaces/second application/a2ui+json
 lister_composants accepté
 decrire_composant accepté
 valider accepté
 creer_surface accepté
 retoucher accepté
-retoucher {"erreur":{"code":"VALIDATION_FAILED","surfaceId":"demo_1797150748447","path":"/components/2/niveau","message":"Validation failed for component 'Titre' (titre): niveau: Number must be less than or equal to 6","composantId":"titre"}}
+retoucher {"erreur":{"code":"VALIDATION_FAILED","surfaceId":"demo_1797151698768","path":"/components/2/niveau","message":"Validation failed for component 'Titre' (titre): niveau: Number must be less than or equal to 6","composantId":"titre"}}
 lire_surface accepté
 modifier_composants accepté
 deplacer_composant accepté

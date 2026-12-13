@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client'
 import {startReactDsfr} from '@codegouvfr/react-dsfr/spa'
+import {Display} from './catalogues/dsfr/suite'
 import {catalogueDsfr} from './catalogues/dsfr/catalogue-dsfr'
 import {creerMoteur} from './packages/rendu/moteur'
 import {Surfaces} from './packages/rendu/Surfaces'
@@ -12,13 +13,13 @@ const params=new URLSearchParams(location.search)
 const racine=createRoot(document.getElementById('root')!)
 import {Atelier} from './packages/chatbot/Atelier'
 if(params.has('direct')||params.has('capture')){
-  racine.render(<Direct catalogue={catalogueDsfr} capture={params.get('capture')} reperes={params.has('reperes')}/>)
+  racine.render(<><Display/><Direct catalogue={catalogueDsfr} capture={params.get('capture')} reperes={params.has('reperes')}/></>)
 }else if(!params.has('vue')){
-  racine.render(<Atelier catalogue={catalogueDsfr}/>)
+  racine.render(<><Display/><Atelier catalogue={catalogueDsfr}/></>)
 }else{
 const moteur=creerMoteur([catalogueDsfr],m=>console.log(JSON.stringify(m)))
 const vue=new URLSearchParams(location.search).get('vue')??'planche'
 const nom=Object.hasOwn(exemples,vue)?vue:'planche'
 moteur.processMessages(creation(nom,'ecran',catalogueDsfr.id))
-racine.render(<Surfaces processor={moteur}/>)
+racine.render(<><Display/><Surfaces processor={moteur}/></>)
 }

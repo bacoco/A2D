@@ -1378,6 +1378,1540 @@
           }
         }
       }
+    },
+    "Entete": {
+      "type": "object",
+      "description": "Identifier le service, sans bloc-marque.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Entete"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Page"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-header",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/en-tete",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "PiedPage": {
+      "type": "object",
+      "description": "Liens de fin de page, sans bloc-marque.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "PiedPage"
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "liens"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Page"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-footer",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/pied-de-page",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "NavigationPrincipale": {
+      "type": "object",
+      "description": "Accéder aux rubriques principales.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "NavigationPrincipale"
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "liens"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Page"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-nav",
+            "react": "MainNavigation",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/navigation-principale",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "MenuLateral": {
+      "type": "object",
+      "description": "Naviguer dans une rubrique.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "MenuLateral"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "liens"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-sidemenu",
+            "react": "SideMenu",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/menu-lateral",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "BlocMarque": {
+      "type": "object",
+      "description": "Emplacement réservé. Marque désactivée sans autorisation.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "BlocMarque"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": null,
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/bloc-marque",
+            "etat": "réservé"
+          }
+        }
+      }
+    },
+    "LiensEvitement": {
+      "type": "object",
+      "description": "Accéder directement au contenu au clavier.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "LiensEvitement"
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "liens"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Page"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-skiplinks",
+            "react": "SkipLinks",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/liens-d-evitement",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "IndicateurEtapes": {
+      "type": "object",
+      "description": "Situer une étape du parcours.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "IndicateurEtapes"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "etape": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 2
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "etape",
+            "total"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-stepper",
+            "react": "Stepper",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/indicateur-d-etapes",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Formulaire": {
+      "type": "object",
+      "description": "Regrouper des champs sans envoi externe.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Formulaire"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "enfants": {
+              "$ref": "common_types.json#/$defs/ChildList"
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "enfants"
+          ]
+        }
+      ],
+      "allowedChildren": [
+        "MotDePasse",
+        "ChampSaisie",
+        "CaseACocher",
+        "BoutonRadio",
+        "ListeDeroulante",
+        "AjoutFichier",
+        "Bouton",
+        "Interrupteur",
+        "ControleSegmente",
+        "Curseur",
+        "Texte"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-fieldset",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/formulaire",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "MotDePasse": {
+      "type": "object",
+      "description": "Saisie masquée de démonstration.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "MotDePasse"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-password",
+            "react": "Input",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/mot-de-passe",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "AjoutFichier": {
+      "type": "object",
+      "description": "Choisir une pièce locale sans transfert.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "AjoutFichier"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-upload-group",
+            "react": "Upload",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/ajout-de-fichier",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Interrupteur": {
+      "type": "object",
+      "description": "Activer un réglage.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Interrupteur"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-toggle",
+            "react": "ToggleSwitch",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/interrupteur",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "ControleSegmente": {
+      "type": "object",
+      "description": "Choisir une vue.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ControleSegmente"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "options"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-segmented",
+            "react": "SegmentedControl",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/controle-segmente",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Curseur": {
+      "type": "object",
+      "description": "Choisir une valeur entre deux bornes.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Curseur"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "min",
+            "max"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-range",
+            "react": "Range",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/curseur",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "BarreRecherche": {
+      "type": "object",
+      "description": "Saisir une recherche.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "BarreRecherche"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-search-bar",
+            "react": "SearchBar",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/barre-de-recherche",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Modale": {
+      "type": "object",
+      "description": "Ouvrir une boîte de dialogue.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Modale"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-modal",
+            "react": "Modal",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/modale",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Accordeon": {
+      "type": "object",
+      "description": "Déplier un complément.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Accordeon"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "enfants": {
+              "$ref": "common_types.json#/$defs/ChildList"
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "enfants"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-accordion",
+            "react": "Accordion",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/accordeon",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Sommaire": {
+      "type": "object",
+      "description": "Accéder aux sections de la page.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Sommaire"
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "liens"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-summary",
+            "react": "Summary",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/sommaire",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Infobulle": {
+      "type": "object",
+      "description": "Préciser un terme.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Infobulle"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-tooltip",
+            "react": "Tooltip",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/infobulle",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Tuile": {
+      "type": "object",
+      "description": "Donner accès à une démarche.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Tuile"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lien": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "lien"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-tile",
+            "react": "Tile",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/tuile",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "MiseEnAvant": {
+      "type": "object",
+      "description": "Faire ressortir une information.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "MiseEnAvant"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-callout",
+            "react": "CallOut",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/mise-en-avant",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "MiseEnExergue": {
+      "type": "object",
+      "description": "Souligner un extrait.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "MiseEnExergue"
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-highlight",
+            "react": "Highlight",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/mise-en-exergue",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Citation": {
+      "type": "object",
+      "description": "Citer une personne.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Citation"
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            },
+            "auteur": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "texte",
+            "auteur"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-quote",
+            "react": "Quote",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/citation",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "ContenuMedias": {
+      "type": "object",
+      "description": "Illustrer avec une image du service.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ContenuMedias"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alternative": {
+              "type": "string"
+            },
+            "legende": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "source",
+            "alternative",
+            "legende"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-content-media",
+            "react": "ContentMedia",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/contenu-medias",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "BandeauInformation": {
+      "type": "object",
+      "description": "Signaler une information importante.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "BandeauInformation"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-notice",
+            "react": "Notice",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/bandeau-d-information-importante",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Transcription": {
+      "type": "object",
+      "description": "Déplier la transcription du média.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Transcription"
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-transcription",
+            "react": "Accordion",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/transcription",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "Partage": {
+      "type": "object",
+      "description": "Proposer un partage par courriel.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Partage"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-share",
+            "react": "Share",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/partage",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "SelecteurLangues": {
+      "type": "object",
+      "description": "Choisir une langue dans la maquette.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "SelecteurLangues"
+            },
+            "langues": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "component",
+            "langues"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-translate",
+            "react": "LanguageSelect",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/selecteur-de-langues",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "ParametresAffichage": {
+      "type": "object",
+      "description": "Choisir le thème du DSFR.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ParametresAffichage"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-display",
+            "react": "Display",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/parametres-d-affichage",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "FranceConnect": {
+      "type": "object",
+      "description": "Présenter la connexion des particuliers sans authentification.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "FranceConnect"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-connect",
+            "react": "FranceConnectButton",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/boutons-franceconnect-et-proconnect",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "ProConnect": {
+      "type": "object",
+      "description": "Présenter la connexion professionnelle sans authentification.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ProConnect"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-connect",
+            "react": "ProConnectButton",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/boutons-franceconnect-et-proconnect",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "GestionConsentement": {
+      "type": "object",
+      "description": "Présenter un choix local sans traceurs.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "GestionConsentement"
+            },
+            "texte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "texte"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-consent-banner",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/gestionnaire-de-consentement",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "LettreInformation": {
+      "type": "object",
+      "description": "Présenter une invitation à la lettre.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "LettreInformation"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lien": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "lien"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-follow",
+            "react": "Follow",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/lettre-d-information-et-reseaux-sociaux",
+            "etat": "composant"
+          }
+        }
+      }
+    },
+    "EnteteConnectee": {
+      "type": "object",
+      "description": "Bêta. Espace du compte sans marque.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EnteteConnectee"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "compte": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "compte"
+          ]
+        }
+      ],
+      "allowedParents": [
+        "Page"
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-header",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/en-tete-connectee",
+            "etat": "bêta"
+          }
+        }
+      }
+    },
+    "MenuDeroulant": {
+      "type": "object",
+      "description": "Bêta. Déplier des choix de navigation.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "MenuDeroulant"
+            },
+            "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "titre",
+            "liens"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-menu",
+            "react": "MainNavigation",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/menu-deroulant",
+            "etat": "bêta"
+          }
+        }
+      }
+    },
+    "ListeRiche": {
+      "type": "object",
+      "description": "Bêta. Filtrer des options par saisie.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ListeRiche"
+            },
+            "libelle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "component",
+            "libelle",
+            "options"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-select",
+            "react": null,
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/liste-deroulante-riche",
+            "etat": "bêta"
+          }
+        }
+      }
+    },
+    "NavigationTertiaire": {
+      "type": "object",
+      "description": "Bêta. Troisième niveau de navigation.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "NavigationTertiaire"
+            },
+            "liens": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "component",
+            "liens"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "dsfr": {
+            "version": "1.14.2",
+            "classe": "fr-nav",
+            "react": "MainNavigation",
+            "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/navigation-tertiaire",
+            "etat": "bêta"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -1454,6 +2988,114 @@
         },
         {
           "$ref": "#/components/Conteneur"
+        },
+        {
+          "$ref": "#/components/Entete"
+        },
+        {
+          "$ref": "#/components/PiedPage"
+        },
+        {
+          "$ref": "#/components/NavigationPrincipale"
+        },
+        {
+          "$ref": "#/components/MenuLateral"
+        },
+        {
+          "$ref": "#/components/BlocMarque"
+        },
+        {
+          "$ref": "#/components/LiensEvitement"
+        },
+        {
+          "$ref": "#/components/IndicateurEtapes"
+        },
+        {
+          "$ref": "#/components/Formulaire"
+        },
+        {
+          "$ref": "#/components/MotDePasse"
+        },
+        {
+          "$ref": "#/components/AjoutFichier"
+        },
+        {
+          "$ref": "#/components/Interrupteur"
+        },
+        {
+          "$ref": "#/components/ControleSegmente"
+        },
+        {
+          "$ref": "#/components/Curseur"
+        },
+        {
+          "$ref": "#/components/BarreRecherche"
+        },
+        {
+          "$ref": "#/components/Modale"
+        },
+        {
+          "$ref": "#/components/Accordeon"
+        },
+        {
+          "$ref": "#/components/Sommaire"
+        },
+        {
+          "$ref": "#/components/Infobulle"
+        },
+        {
+          "$ref": "#/components/Tuile"
+        },
+        {
+          "$ref": "#/components/MiseEnAvant"
+        },
+        {
+          "$ref": "#/components/MiseEnExergue"
+        },
+        {
+          "$ref": "#/components/Citation"
+        },
+        {
+          "$ref": "#/components/ContenuMedias"
+        },
+        {
+          "$ref": "#/components/BandeauInformation"
+        },
+        {
+          "$ref": "#/components/Transcription"
+        },
+        {
+          "$ref": "#/components/Partage"
+        },
+        {
+          "$ref": "#/components/SelecteurLangues"
+        },
+        {
+          "$ref": "#/components/ParametresAffichage"
+        },
+        {
+          "$ref": "#/components/FranceConnect"
+        },
+        {
+          "$ref": "#/components/ProConnect"
+        },
+        {
+          "$ref": "#/components/GestionConsentement"
+        },
+        {
+          "$ref": "#/components/LettreInformation"
+        },
+        {
+          "$ref": "#/components/EnteteConnectee"
+        },
+        {
+          "$ref": "#/components/MenuDeroulant"
+        },
+        {
+          "$ref": "#/components/ListeRiche"
+        },
+        {
+          "$ref": "#/components/NavigationTertiaire"
         }
       ],
       "discriminator": {
