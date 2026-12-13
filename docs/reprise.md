@@ -2,6 +2,12 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Déplacement et dimensions · 13 décembre 2026
+
+Sur 6ffdb04, le MCP refusait l’opération `placer`. Le [guide](technique.md#déplacer-et-redimensionner) décrit les nouveaux gestes, accessibles dans Montrer puis Déplacer. Les 60 contrats exposent la largeur et la hauteur minimale. Le rendu peut dépendre de la taille naturelle du contenu.
+
+**Test exécuté et observé avec agent-browser**, serveur MCP autonome sans modèle. Après construction, lancer `node essais/atelier/dimensions-page.mjs`. Le [test](../essais/atelier/dimensions-page.mjs) mesure trois blocs de 408 px puis 306, 612 et 306 px. En omettant le dépôt à droite, le test échoue avec deux colonnes au lieu de quatre dans la page. Voir la [capture](../essais/atelier/dimensions-page.png) et les [résultats](../essais/atelier/dimensions-page.txt). La poignée et la saisie ont été essayées sur des exemples, sans revue visuelle exhaustive des 60 composants. La dictée de ces nouveaux gestes reste à vérifier avec Albert.
+
 ## Commandes des variantes · 13 décembre 2026
 
 La [fiche locale](../.agents/skills/atelier-a2dsfr/SKILL.md) guide la conception des commandes. Elle ne modifie ni le catalogue DSFR ni les consignes du modèle.

@@ -1,3 +1,4 @@
+import {taille} from './dimensions.mjs'
 import {teinte} from './fonds.mjs'
 import {useSignalValue} from '@a2ui/react'
 import {autres,Ancre,OutilsEntete} from './suite'
@@ -57,7 +58,7 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild})=>{
 export const Grille = creerComposantParent(C.GrilleApi, ({enfants, buildChild}) => (
   <div className={fr.cx('fr-grid-row', 'fr-grid-row--gutters')}>
     {enfants.map(e => (
-      <div key={e.jeton} className={`fr-col-${e.props.largeur}`}>{buildChild(e.jeton)}</div>
+      <div key={e.jeton} data-case={e.id} className={`fr-col-${e.props.largeur}`}>{buildChild(e.jeton)}</div>
     ))}
   </div>
 ));
@@ -145,9 +146,12 @@ const suite=C.CONTRATS.slice(C.BASE.length).map(api=>createComponentImplementati
 const reperables=[...COMPOSANTS_DSFR,...suite].map(c=>{
   const Vue=c.view!
   function Noeud(p:React.ComponentProps<typeof Vue>){
-    const fond=teinte(useSignalValue(p.node.props).fond)
+    const props=useSignalValue(p.node.props)
+    const fond=teinte(props.fond)
+    const dimensionne=c!==Bouton&&!!(props.largeurPct||props.hauteurMin)
     const backgroundColor=c===Bouton?undefined:fond
-    return <div style={backgroundColor?{display:'flow-root',backgroundColor}:{display:'contents'}}
+    return <div data-dimensionne={dimensionne?true:undefined}
+      style={backgroundColor||dimensionne?{display:'flow-root',backgroundColor,...taille(props)}:{display:'contents'}}
       data-fond={backgroundColor?true:undefined} data-noeud={p.node.componentId} data-matrice={c===Tableau?'oui':undefined}><Vue {...p}/></div>
   }
   return {...c,view:Noeud}

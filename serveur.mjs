@@ -10,6 +10,7 @@ import {Coeur} from './packages/coeur/index.mjs'
 import {http,clientLocal} from './packages/mcp/http.mjs'
 import doc from './catalogues/dsfr/catalogue.json' with {type:'json'}
 import {exemples,creation} from './catalogues/dsfr/exemples.mjs'
+import {disposer} from './catalogues/dsfr/disposition.mjs'
 import {controle} from './catalogues/dsfr/controle.mjs'
 
 const port=Number(process.env.A2UI_PORT??5187)
@@ -33,7 +34,7 @@ async function capturer({surfaceId,reperes}){
     await rm(dir,{recursive:true,force:true})
   }
 }
-const options={modele:configuration(process.env),cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+const options={disposer,modele:configuration(process.env),cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')

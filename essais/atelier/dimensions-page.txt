@@ -1,0 +1,13 @@
+MCP autonome · 6/6 puis 4/4/4 puis 3/6/3. Refus sans mutation, sortie et annulations vérifiées.
+Déplacement vertical au sein de la ligne, puis annulation du lot.
+Ordre des boutons et onglets, conservation du 8/4 puis insertion devant une colonne.
+Insertion verticale dans l’espace entre le titre et le texte.
+Après dépôt à droite 4 Version 14 · root, bloc_1, bloc_2, bloc_3
+Après insertion 5
+Largeurs en pixels [ 408, 408, 408 ] [ 306, 612, 306 ]
+Poignée 85 110
+Taille automatique et répartition égale restaurées.
+Bouton redimensionné au clavier 517.484375 88
+Barre de dimensions à 640 px et annulation vérifiées.
+Poignée de la colonne sélectionnée dans Structure vérifiée.
+La poignée de page englobe aussi le contenu suivant le titre.

@@ -36,5 +36,5 @@ export function usePartage(surfaceId:string,version:number|undefined,principal:(
       canal.revision=r.revision
     }).catch(e=>{afficher(String(e));canal.revision=-1}).finally(()=>{canal.envois--})
   }
-  return {etat,modifier}
+  return {etat,modifier,pret:canal.revision>=0}
 }

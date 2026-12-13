@@ -36,7 +36,12 @@ export function propositions(outil,options,chaine){
     const {surfaceId,components,dataModel}=p.initial
     c.appliquer('creer_surface',{surfaceId,composants:components,donnees:dataModel})
     p.operations.forEach(({operation,...args},i)=>{
-      if(indices.includes(i))c.appliquer(operation,{...args,surfaceId})
+      if(!indices.includes(i))return
+      if(operation==='placer'||operation==='repartir'){
+        if(!options.disposer)throw Error('Disposition indisponible pour ce catalogue.')
+        const composants=options.disposer(c.lire(surfaceId).components,{operation,...args})
+        c.appliquer('remplacer_arbre',{surfaceId,composants})
+      }else c.appliquer(operation,{...args,surfaceId})
     })
     const resultat=c.lire(surfaceId)
     coeur.appliquer('valider',{surfaceId,composants:resultat.components,donnees:resultat.dataModel})
@@ -52,8 +57,9 @@ export function propositions(outil,options,chaine){
     }
     return changements.concat([...anciens.values()].map(avant=>({avant})))
   }
-  outil('composer',{...ref,operations:z.array(changement).min(1)},
-    'Ajouter des composants ou combiner plusieurs opérations en une version. Les identifiants des ajouts sont automatiques.',a=>{
+  outil('composer',{...ref,version:version.optional(),operations:z.array(changement).min(1)},
+    'Combiner des opérations en une version. placer déplace autour du repère, repartir ajuste une colonne sur 12 ou égalise la ligne avec 0. Les identifiants des ajouts sont automatiques.',a=>{
+      if(a.version!==undefined&&a.version!==numero(a.surfaceId))throw Error('Version périmée.')
       const initial=coeur.lire(a.surfaceId)
       const operations=identifier(a.operations,initial,numero(a.surfaceId))
       const composants=simuler({...a,initial,operations},operations.map((_,i)=>i))

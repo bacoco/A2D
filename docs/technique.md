@@ -20,6 +20,16 @@ Ouvrir [l’atelier local](http://127.0.0.1:5187/), [la planche](http://127.0.0.
 - En mode Montrer, sélectionner un composant, modifier ses propriétés ou double-cliquer sur du texte simple. Dans Structure, glisser avant une cible ou utiliser Alt + flèche verticale. En mode Annoter, regrouper les remarques, les relire puis les envoyer.
 - Le chat et la dictée partagent le [modèle configuré](#choisir-le-modèle). Pour la simulation isolée sans clé, après construction, lancer `node essais/produit/simulation.mjs`.
 
+## Déplacer et redimensionner
+
+Dans la maquette, activez **Montrer** puis **Déplacer**. Glissez sur le bord gauche ou droit d’un élément pour partager sa ligne. Pour en intercaler un troisième, visez le bord commun. Pour empiler, déposez au centre de la moitié supérieure ou inférieure.
+
+Après le dépôt, la sélection reste sur le bloc déplacé. Tirez la poignée bleue ou saisissez sa largeur en pourcentage du parent et sa hauteur minimale en pixels. Le contenu peut dépasser cette hauteur pour rester lisible. **Taille auto** rétablit les dimensions naturelles. Pour un conteneur difficile à viser, choisissez-le dans **Propriétés → Structure**.
+
+**Part de ligne** règle la place de la colonne sur 12 unités. **Ajuster la ligne** distribue le reste entre ses voisines. **Équilibrer** partage les 12 unités au plus près de l’égalité. Un changement d’ordre sans ajout ni retrait de colonne conserve les parts. Les boutons groupés et les onglets gardent leur structure propre.
+
+Le MCP autonome expose ces gestes dans `composer`. Fournir la version affichée pour refuser une modification concurrente. Utiliser `placer` avec `id`, `repere` et `cote` (gauche, droite, avant, apres), `repartir` avec l’identifiant de colonne et `largeur` (0 pour équilibrer), ou `retoucher` avec `largeurPct` et `hauteurMin` (0 pour réinitialiser). Le catalogue contrôle les parents autorisés et exige au moins une unité par colonne. Un lot invalide ne publie aucune modification.
+
 ## Utiliser les fenêtres indépendantes
 
 - Pour travailler sans chatbot, lancer `npm run mcp` à la place de `npm start`. Le serveur expose les outils et l’éditeur sans charger la conversation. Une clé est nécessaire pour les appels à Albert.

@@ -46,7 +46,9 @@ export function Decisions({surfaceId}:{surfaceId:string}){
       </div>)}
     </details>}
     {p.operations.map((op:any,i:number)=>p.direct&&!p.acceptes.includes(i)?null:<div className="outils" key={i}>
-      <span>{op.operation==='retirer_composant'?'Retrait · '+op.id:
+      <span>{op.operation==='placer'?op.id+' · '+op.cote+' · '+op.repere:
+        op.operation==='repartir'?op.id+' · '+(op.largeur?op.largeur+'/12':'Répartition égale'):
+        op.operation==='retirer_composant'?'Retrait · '+op.id:
         op.operation==='ajouter_composant'?'Ajout · '+op.component:op.id+' · '+(op.operation==='retoucher'?Object.entries(op.proprietes).map(([k,v])=>k+' → '+valeur(v)).join(', '):
         'déplacement dans '+op.parent+' au rang '+(op.position+1))}</span>
       {p.acceptes.includes(i)?<button onClick={()=>decider('annuler',[i])}>Annuler ce changement</button>:

@@ -9,3 +9,6 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 [data-fond] > :is(.fr-callout,.fr-card,.fr-notice,.fr-header,.fr-footer,.fr-tile) {
   background-color: inherit;
 }
+
+[data-dimensionne] { box-sizing: border-box; overflow-wrap: anywhere; }
+[data-dimensionne] > :is(.fr-card,.fr-callout,.fr-tile,.fr-alert,.fr-notice) { min-height: inherit; }

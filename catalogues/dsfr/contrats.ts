@@ -1,3 +1,4 @@
+import {dimensions} from './dimensions.mjs'
 import {fond} from './fonds.mjs'
 // LA source unique du mini-catalogue : les contrats (nom + schéma Zod + parents/enfants permis), SANS React.
 // Tout le reste en découle :
@@ -17,7 +18,7 @@ const {DynamicString, ChildList, Action} = CommonSchemas;
  * des propriétés, elles, passent toujours.
  */
 const composant = <T extends z.ZodRawShape>(description: string, forme: T) =>
-  spec(z.object({...forme,fond}).strict().describe(description), {mixins: ['ComponentCommon']});
+  spec(z.object({...forme,fond,...dimensions}).strict().describe(description), {mixins: ['ComponentCommon']});
 
 export const PageApi = {
   name: 'Page',
@@ -147,6 +148,7 @@ export const BASE: ComponentApi[] = [
 ];
 
 export const INSTRUCTIONS =
+  'largeurPct règle la largeur en pourcentage du parent, hauteurMin la hauteur minimale en pixels. Zéro rétablit la taille naturelle. Pour juxtaposer deux éléments, utiliser placer avec un repere et un cote gauche ou droite. '+
   'La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. '+
   'Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. '+
   'Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. '+

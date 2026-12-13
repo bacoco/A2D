@@ -75,7 +75,7 @@ nav.outils{border-block:1px solid var(--trait);background:var(--p-surface)}
 .apercu .scene [contenteditable=plaintext-only]{background:var(--p-bg);outline:2px solid var(--p-accent);outline-offset:3px;border-radius:4px}
 .apercu .scene [contenteditable]::selection{background:var(--p-surface);color:var(--p-ink)}
 .apercu .reperes [data-numero]::before{background:var(--p-accent);border-radius:8px;font:600 12px/22px system-ui}
-.apercu .scene .depot>*,.apercu .scene [data-enfant].depot{box-shadow:0 -4px 0 var(--p-accent)}
+
 .inspecteur .insertion{border-color:var(--accent)}
 .note form input{flex:1}
 :is(.inspecteur,.conversation) :is(input,textarea)::placeholder{color:var(--p-muted)}
@@ -192,3 +192,20 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 .apercu .variantes input::placeholder,.apercu .variantes small{color:var(--doux);font-size:14px}
 .apercu .variantes .creer{background:var(--accent);color:var(--p-action-ink);padding-inline:16px}
 .apercu .variantes output:not(:empty){display:block;padding:8px 0}
+
+.apercu .dimensions,.dimensions form,.dimensions label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.apercu .dimensions{padding:8px 16px}
+.apercu .dimensions :is(input,button){min-height:44px;box-sizing:border-box;background:white}
+.apercu .dimensions input{width:84px}
+.apercu .dimensions form button:first-of-type{background:var(--accent);color:white}
+.cadre-taille{position:absolute;z-index:5;pointer-events:none;outline:2px solid var(--p-action)}
+.apercu .scene .cadre-taille button.poignee{
+  position:absolute;bottom:-12px;right:-12px;pointer-events:auto;touch-action:none;cursor:nwse-resize;
+  width:44px;height:44px;border-radius:50%;background:var(--p-action);color:white;font-size:23px;border:2px solid white
+}
+.cadre-taille output{position:absolute;right:32px;bottom:0;background:var(--p-ink);color:white;padding:6px 12px;border-radius:18px;white-space:nowrap}
+.apercu .scene :is(.depot>*,[data-enfant].depot){box-shadow:var(--trait-depot,0 -4px 0) var(--p-accent)}
+
+.apercu .scene[data-glisse] .cadre-taille button.poignee{pointer-events:none}
+.apercu .scene:has(.cadre-taille) .choisi>*{outline:none}
+.apercu .indication-depot{position:fixed;bottom:16px;left:16px;z-index:100;background:var(--p-ink);color:white;padding:8px 16px;border-radius:24px;pointer-events:none}

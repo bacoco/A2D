@@ -2,7 +2,7 @@
   "protocolVersion": "1.0",
   "title": "Catalogue DSFR 1.14.2",
   "catalogId": "https://a2dsfr.example/catalogues/dsfr/v1/catalogue.json",
-  "instructions": "La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
+  "instructions": "largeurPct règle la largeur en pourcentage du parent, hauteurMin la hauteur minimale en pixels. Zéro rétablit la taille naturelle. Pour juxtaposer deux éléments, utiliser placer avec un repere et un cote gauche ou droite. La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
   "components": {
     "Page": {
       "type": "object",
@@ -65,6 +65,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -149,6 +159,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -239,6 +259,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -323,6 +353,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -397,6 +437,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -525,6 +575,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -615,6 +675,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -712,6 +782,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -794,6 +874,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -893,6 +983,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -979,6 +1079,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1047,6 +1157,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1109,6 +1229,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1193,6 +1323,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1258,6 +1398,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1314,6 +1464,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1375,6 +1535,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1436,6 +1606,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1497,6 +1677,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1561,6 +1751,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1614,6 +1814,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1672,6 +1882,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1725,6 +1945,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1777,6 +2007,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1830,6 +2070,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1904,6 +2154,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -1978,6 +2238,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2056,6 +2326,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2106,6 +2386,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2176,6 +2466,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2240,6 +2540,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2298,6 +2608,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2365,6 +2685,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2418,6 +2748,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2471,6 +2811,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2533,6 +2883,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2593,6 +2953,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2648,6 +3018,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2705,6 +3085,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2762,6 +3152,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2834,6 +3234,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2891,6 +3301,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -2949,6 +3369,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3007,6 +3437,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3061,6 +3501,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3118,6 +3568,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3179,6 +3639,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3234,6 +3704,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3287,6 +3767,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3340,6 +3830,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3397,6 +3897,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3456,6 +3966,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3504,6 +4024,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3552,6 +4082,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3604,6 +4144,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3661,6 +4211,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3719,6 +4279,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3798,6 +4368,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3861,6 +4441,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
@@ -3933,6 +4523,16 @@
                 "orange",
                 "menthe"
               ]
+            },
+            "largeurPct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hauteurMin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
             }
           },
           "required": [
