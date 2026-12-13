@@ -1,12 +1,22 @@
 # A2D — Agent to Design
 
-**Describe an app once. Your agent builds the pages, connects them and opens a clickable prototype.** Use Codex, Claude Code or another MCP client. Keep the preview open while you refine the result by voice, chat or direct selection on the A2D remote.
+**Turn one prompt into a clickable prototype.** Describe the pages and how they connect in Codex, Claude Code or another MCP client. Use the A2D remote to refine the result by voice, text or visual reference while the prototype stays open.
 
-[![Two reference images and the A2D remote. Play the demo](docs/media/poster.jpg)](docs/media/a2d.mp4)
+[![A2D builds an art guide, connects four pages and styles a button from two reference images](docs/media/a2d.webp)](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4)
 
-[Watch the 42-second walkthrough](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [Connect an agent](#connect-an-agent) · [Use reference images](#use-reference-images)
+[Download the film with sound · 1 min 18 sec · 3.26 MB](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [Connect an agent](#connect-an-agent) · [Try the same prompt](#generate-from-one-brief)
 
-A single MCP brief produced **four pages and seven links** in a blank project. At 0:12 the remote switches to Chat. At 0:16 you can see both button references. At 0:28 the film zooms in on the edit, then opens the artwork through the restyled button. The walkthrough uses captures from the running app, animated click cues and shortened waits. The opening line summarizes the brief.
+## One guide, two ways to explore it
+
+| Time | What to watch for |
+| --- | --- |
+| 0:06 | A single MCP brief asks for an art guide with a shared comparison page. |
+| 0:14 | The remote shows the proposed pages, button labels and destinations. Review them and click **Apply plan**. |
+| 0:24 | The map reveals all **four pages and seven links**. Follow The Great Wave, return home and try Wheat Field. Both routes reach Compare. |
+| 0:44 | In Chat, attach two images. Ask the vision model to combine the shape of one button with the shadow of another. |
+| 1:02 | Compare the buttons before and after the edit. The restyled button still opens the artwork. |
+
+The film uses real app captures, an abridged brief and animated click cues. We replayed the [saved model output](examples/gallery.json) in an empty workspace to film the review step. Processing time is shortened.
 
 A2D builds interactive front-end prototypes. A checkout button can lead to a confirmation screen. Processing payments and storing orders require a separate backend.
 
