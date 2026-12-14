@@ -19,4 +19,4 @@ await essai(async({creer,ab,url,appel})=>{
   assert.match(await ab('get','text','[data-noeud='+ajout.id+']'),/lundi/i)
   assert.equal(await ab('is','visible','[data-noeud='+ajout.enfants[0]+'] p'),'true')
   console.log('Accordéon ouvert et contenu visible, sans validation ni saisie.')
-},{ALBERT_API_KEY})
+},{ALBERT_API_KEY},true)

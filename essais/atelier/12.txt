@@ -1,11 +1,13 @@
 Parole synthétique, clics simulés, Albert réel {"texte":" Renomme ce titre.Déplace ce bouton.","segments":[{"texte":"Renomme ce titre.","debut":252,"fin":3028},{"texte":"Déplace ce bouton.","debut":3068,"fin":3953}],"associations":[{"texte":"Renomme ce titre.","debut":252,"fin":3028,"candidats":[{"ms":500,"type":"click","cible":{"id":"titre"},"version":1}],"question":"Confirmer la cible et la consigne."},{"texte":"Déplace ce bouton.","debut":3068,"fin":3953,"candidats":[{"ms":3600,"type":"click","cible":{"id":"b_valider"},"version":1}],"question":"Confirmer la cible et la consigne."}]}
 {
-  question: 'Quel texte doit être donné au titre ?',
+  question: 'Quel texte pour le titre et où faut-il déplacer le bouton ?',
   operations: [],
   version: 1,
   consigne: '',
-  tour: 1
+  tour: 1,
+  vision: true,
+  modele: 'gemma-4-31b-it'
 }
-{"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}}],"version":1,"consigne":"Renomme uniquement le titre en « Mes demandes ». Ignore le déplacement.","tour":2}
+{"question":"","operations":[{"operation":"retoucher","id":"titre","proprietes":{"texte":"Mes demandes"}}],"version":1,"consigne":"Renomme uniquement le titre en « Mes demandes ». Ignore le déplacement.","tour":2,"vision":true,"modele":"gemma-4-31b-it"}
 Ancienne proposition vocale refusée après précision.
-MCP sans chatbot. Précision remplacée refusée, dernière consigne appliquée, répétition refusée.
+Module LLM pour la transcription et l’interprétation, MCP pour le reste. Précision remplacée refusée, dernière consigne appliquée, répétition refusée.

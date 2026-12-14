@@ -1,10 +1,10 @@
 import {designGuidance,referenceDesign} from '../mcp/design.mjs'
 import {A2uiGenerator,CatalogConfig,DirectJsonFormatFactory,readRendererCapabilities} from '@a2ui/agent'
 import {Catalog} from '@a2ui/web_core'
-import {referencesValides,joindreReferences} from './piece.mjs'
+import {referencesValides,joindreReferences} from '../chatbot/piece.mjs'
 import {borner} from '../bornes.mjs'
 
-import {configuration,demander,joindre,annotations} from '../modele.mjs'
+import {configuration,demander,joindre,annotations} from './modele.mjs'
 const permis=new Set('modifier_design modifier_theme lister_composants decrire_composant valider creer_surface lire_surface composer retoucher modifier_composants deplacer_composant modifier_donnees retirer_composant annuler versions lire_contexte'.split(' '))
 export async function agent(client,parametres=configuration({}),commandeCatalogue=undefined){
   const {modele,cle,simulation=false,albert}=parametres

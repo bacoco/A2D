@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process'
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
-import {transcrire} from '../../packages/mcp/transcrire.mjs'
+import {transcrire} from '../../packages/llm/transcrire.mjs'
 
 const dir=await mkdtemp(tmpdir()+'/extraits-')
 try{

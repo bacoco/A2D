@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {agent} from '../../packages/chatbot/agent.mjs'
+import {agent} from '../../packages/llm/agent.mjs'
 import {Coeur} from '../../packages/coeur/index.mjs'
 import {clientLocal} from '../../packages/mcp/http.mjs'
 import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}

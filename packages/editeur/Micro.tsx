@@ -63,7 +63,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     signalerAttente(demande)
     choisirOnglet('Conversation')
     try{
-      const p=await appeler('preparer_plan',{surfaceId,demande,prd})
+      const p=await appeler('preparer_plan',{surfaceId,demande,prd},'/llm')
       proposer(p)
       ajouter('assistant',tr('Plan à valider dans l’onglet Pages.','Review the proposed flow in Pages.'))
       choisirOnglet('Pages')
@@ -219,7 +219,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     resumer('')
     indiquer('Analyse de la demande')
     try{
-      const r=await appeler('interpreter_prise',{surfaceId,prise,consigne,discussion})
+      const r=await appeler('interpreter_prise',{surfaceId,prise,consigne,discussion},'/llm')
       if(!r.operations.length||r.question.trim()){
         const suite=r.question.trim()||'Quel élément voulez-vous modifier et comment ?'
         precisions.current=consigne+'\nQuestion précédente — '+suite
@@ -347,7 +347,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
               const data=encoder(octets)
               await appeler('ajouter_audio',{...ref,index:i/120000,data})
             }
-            const resultat=await appeler('terminer_prise',{...ref,debut,fin,pauses:[]})
+            const resultat=await appeler('terminer_prise',{...ref,debut,fin,pauses:[]},'/llm')
             session.current=prise!
             precisions.current=''
             preciser('')

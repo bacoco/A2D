@@ -52,5 +52,5 @@ try{
     assert.match(await ab('get','text','main h1'),/^Mes demandes$/i)
     assert.match(await ab('get','text','[data-enfant=b_valider]'),/^Confirmer$/i)
     console.log('Modifications observées dans la maquette après application directe.')
-  },{ALBERT_API_KEY})
+  },{ALBERT_API_KEY},true)
 }finally{await rm(dir,{recursive:true,force:true})}

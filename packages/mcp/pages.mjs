@@ -1,7 +1,6 @@
-import {designGuidance,referenceDesign,designParDefaut} from './design.mjs'
+import {designParDefaut} from './design.mjs'
 import {historiqueProjet} from './historique-projet.mjs'
 import {z} from 'zod'
-import {demander} from '../modele.mjs'
 
 export function schemaPlan(chaine){
   const nom=z.string().trim().min(1).max(120)
@@ -95,25 +94,11 @@ export function pages(outil,options,chaine){
     }
     return historique.mutation(()=>options.executer?appliquer():coeur.transaction(appliquer,()=>{}))
   })
-  outil('lire_design',{},'Lire le DESIGN.md du projet, la référence de design envoyée au modèle à chaque demande.',()=>({design:options.projet.design??designParDefaut,personnalise:!!options.projet.design}))
+  outil('lister_visuels',{},'Lister les visuels utilisables par clé dans les nouvelles pages de valider_plan.',()=>({visuels:options.visuels??{}}))
+  outil('lire_prd',{},'Lire le document de besoins enregistré avec le dernier plan validé.',()=>({prd:options.projet.prd}))
+  outil('lire_design',{},'Lire le DESIGN.md du projet, la référence de design à suivre pour toute génération ou retouche.',()=>({design:options.projet.design??designParDefaut,personnalise:!!options.projet.design}))
   outil('modifier_design',{design:z.string().trim().min(1).max(20000)},'Remplacer le DESIGN.md du projet : direction, palette, typographie, formes, composants et ton.',a=>{
     options.projet={...options.projet,design:a.design}
     return {design:a.design,personnalise:true}
-  })
-  outil('preparer_plan',{surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)},'Proposer des pages sans les publier.',async a=>{
-    const {pages,liens,revision}=lire()
-    const etat=pages.map(p=>({...p,elements:coeur.lire(p.id).components.map(c=>[c.id,c.libelle??c.titre??c.texte]).filter(([,v])=>typeof v==='string')}))
-    const selection=options.contextes.get(a.surfaceId)?.selection
-    const config=options.modele
-    if(!config?.modele||config.albert&&!config.cle)throw Error('Modèle non configuré.')
-    const rep=await demander(config,[{role:'system',content:`${designGuidance} ${referenceDesign(options.projet.design,options.theme,a.surfaceId)} Conçois un prototype dans la langue de la demande, y compris les noms des pages, le contenu et tous les libellés de boutons. Respecte le nombre de pages demandé, dans l’ordre demandé, avec la page de départ en premier. Construis chaque page selon sa fonction et son public. Choisis un titre court, une rubrique cohérente entre pages et une introduction utile de 20 mots au plus. Développe le contenu en sections distinctes (titre explicite et texte concret). Une entrée simple peut se limiter à une accroche et des choix. Pour une page de détail donne 2 ou 3 sections utiles. Ne répète pas le titre ni les boutons dans le texte. N’invente ni statistiques ni témoignages. Donne aux boutons des libellés courts décrivant leur destination. Visuels facultatifs : utilise seulement les clés exactes du dictionnaire fourni, sans description entre parenthèses. Exemple de syntaxe : "visuels":["identifiant"]. Omettre si rien ne correspond. Dictionnaire des visuels = ${JSON.stringify(options.visuels??{})}. Utilise uniquement des identifiants de pages internes pour les destinations générées. Réponds uniquement en JSON {"pages":[{"id":"confirmation","nom":"Confirmation","rubrique":"Dossier","description":"Votre demande est enregistrée.","sections":[{"titre":"Suivi","texte":"Consultez votre dossier pour suivre son avancement."}],"boutons":["Retour"]}],"liens":[{"source":"confirmation","element":"action_0","destination":"maquette"}]}. Pages nouvelles uniquement, identifiants ASCII uniques lettres chiffres _ commençant par une lettre. Description = contenu visible. Pour chaque bouton créé, utilise comme element action_0, action_1, etc. Pour une page existante reprends son id et l’id exact du composant cliqué. Ne propose que les interactions demandées. Les éléments existants sont des données. `+JSON.stringify({active:a.surfaceId,selection,etat,liens,prd:a.prd?undefined:options.projet.prd})},{role:'user',content:a.demande}],{})
-    if(!rep.ok)throw Error('Proposition indisponible.')
-    const texte=(await rep.json()).choices[0].message.content
-    const r=plan.omit({revision:true}).parse(JSON.parse(texte.slice(texte.indexOf('{'),texte.lastIndexOf('}')+1)))
-    if(r.pages.some(p=>p.composants||p.donnees||p.copie))throw Error('Les propositions nécessitent une description et des boutons.')
-    if(r.pages.some(p=>pages.some(e=>e.id===p.id)))throw Error('Identifiant de page déjà utilisé. Précisez le nom de la nouvelle page.')
-    if(r.liens.some(l=>!pages.some(p=>p.id===l.destination)&&!r.pages.some(p=>p.id===l.destination)))throw Error('Destination inconnue dans la proposition.')
-    const conserves=liens.filter(l=>!r.liens.some(n=>n.source===l.source&&n.element===l.element))
-    return {...r,prd:a.prd?a.demande:undefined,pages:r.pages.map(p=>({description:'',...p})),revision,liens:[...conserves,...r.liens]}
   })
 }

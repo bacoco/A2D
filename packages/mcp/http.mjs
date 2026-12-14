@@ -16,7 +16,8 @@ export async function clientLocal(options){
   return client
 }
 const types={jpg:'image/jpeg',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
-export function http(options,client,conversation){
+export function http(options,client,llm){
+  const conversation=llm?.conversation
   const {coeur}=options
   return createServer(async(req,res)=>{
     const origine='http://127.0.0.1:'+req.socket.localPort
@@ -29,7 +30,7 @@ export function http(options,client,conversation){
         return res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-cache'}).end(Buffer.from(image,'base64'))
       }
       if(req.method==='GET'&&pathname==='/atelier')
-        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!options.cle,modele:options.modele?.modele,fichiers:true,multiImages:true,vision:options.modele?.vision}))
+        return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!llm?.etat.albert,modele:llm?.etat.modele,fichiers:true,multiImages:true,vision:llm?.etat.vision}))
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,new URL(req.url,origine))
       if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
@@ -79,6 +80,7 @@ export function http(options,client,conversation){
       let resultat
       if(pathname==='/outil') resultat=await client.callTool(corps,undefined,{timeout:130000})
       else if(pathname==='/conversation'&&conversation) resultat=await conversation(corps)
+      else if(pathname==='/llm'&&llm) resultat=await llm.appeler(corps)
       else return res.writeHead(404).end()
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(resultat))
     }catch{

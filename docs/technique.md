@@ -4,6 +4,8 @@
 
 An agent describes a surface as A2UI components and data. A2D validates each change against the component catalog and its composition rules. The MCP server owns surface state, versions and annotations. The React renderer listens for changes. Chat, dictation and external agents work on the same surfaces.
 
+The MCP server never calls a model and needs no key. Its tools only read, validate, record and apply. Everything that needs a model lives in the LLM module, `packages/llm/`: chat (`POST /conversation`), audio transcription, voice interpretation and plan drafts (`POST /llm`). That module is an MCP client like any other agent. It asks the model, then reads and acts only through MCP tools. An external agent such as Claude Code uses the same tools without the LLM module.
+
 The shared implementation lives in `packages/`. The [default example template](../catalogues/dsfr/README.md) supplies component contracts, React bindings, layout constraints and sample surfaces. The browser and server entry points currently import this template directly. Adding another template requires wiring both entry points.
 
 The project uses A2UI 1.0, including `@a2ui/web_core` for state and bindings, `@a2ui/react` for rendering and `@a2ui/agent` for agent integration. See [package.json](../package.json) and the [lockfile](../package-lock.json) for exact versions.
@@ -32,7 +34,7 @@ npm start
 | --- | --- | --- |
 | `npm run atelier` | 5310 | Preview and remote with a persistent server |
 | `npm start` | 5187 | Integrated editor and chat |
-| `npm run mcp` | 5187 | MCP server and editor without built-in chat |
+| `npm run mcp` | 5187 | MCP server and editor only: no model, no key, no chat, dictation or plan drafts |
 
 On port 5187, open the [workspace](http://127.0.0.1:5187/), [editor](http://127.0.0.1:5187/?editeur), [chat](http://127.0.0.1:5187/?chat), [voice controls](http://127.0.0.1:5187/?voix) or [live surfaces](http://127.0.0.1:5187/?direct). The standalone editor defaults to `ecran`. Static examples include the [component sheet](http://127.0.0.1:5187/?vue=planche), [case file](http://127.0.0.1:5187/?vue=dossier) and [preferences](http://127.0.0.1:5187/?vue=preferences).
 
@@ -72,7 +74,7 @@ Keep the original window ID, usually `maquette`, for `etat_telecommande` and `co
 
 Activate the microphone locally if prompted. It can remain open between takes. Hold the button or use Space or Enter while it has focus. Release to send. A question keeps the selection and gestures associated with the take. Use **Nouvelle demande** to start over.
 
-MCP clients can call `terminer_prise` and `interpreter_prise`. For a clarification, include the question and written answer in the instruction, or start a new take with `reponseA` set to the previous take ID. Canceling a reply restores the previous take. Pass the returned take, version and turn to `appliquer_dictee`. A pending question, superseded interpretation or stale version blocks application.
+The MCP server records takes but never transcribes or interprets them. `terminer_prise` closes a take and returns its audio. In the atelier, the remote sends `terminer_prise` and `interpreter_prise` to `POST /llm`: the LLM module transcribes and asks the model, then stores the results with the MCP tools `enregistrer_transcription` and `enregistrer_interpretation`. An external agent can instead read `lire_prise` and propose its own changes with `proposer_modifications`. For a clarification, include the question and written answer in the instruction, or start a new take with `reponseA` set to the previous take ID. Canceling a reply restores the previous take. Pass the recorded take, version and turn to `appliquer_dictee`. A pending question, superseded interpretation or stale version blocks application.
 
 <a id="déplacer-et-redimensionner"></a>
 ## Move and resize
@@ -103,7 +105,7 @@ An external agent can build an entire prototype without asking a second model. R
 
 Call `piloter_page` with `active` and `mode` set to `Utiliser` to show the start page. A project may already contain the starter page. A new four-page flow adds four pages and leaves that starter in place. The film used an empty session.
 
-Read `lire_projet` for page IDs, links and the current revision. Pass a description or product requirements document to `preparer_plan`. The remote accepts pasted text or text, Markdown and JSON files. To review a proposal, send `afficher_plan` with the serialized plan in `valeur`. Read `brouillonPlan` for edits. Use `fermer_plan` to dismiss it.
+Read `lire_projet` for page IDs, links and the current revision. The MCP server does not draft plans: an external agent writes its own. In the atelier, the LLM module drafts one from a description or product requirements document with `POST /llm` and `preparer_plan`. The remote accepts pasted text or text, Markdown and JSON files. To review a proposal, send `afficher_plan` with the serialized plan in `valeur`. Read `brouillonPlan` for edits. Use `fermer_plan` to dismiss it.
 
 `valider_plan` takes the revision, pages to create or rename and the **complete list of links to retain**. Each link has `source`, `element` and `destination`. New buttons receive IDs such as `action_0`. Invalid targets or a stale revision reject the plan. Test links in **Utiliser** mode.
 

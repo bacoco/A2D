@@ -15,13 +15,13 @@ try{
   execFileSync('say',['-v','Thomas','-o',a,'Ça, remplace le texte par Mes demandes. [[slnc 1200]] Et ça, remplace le texte par Suivant.'])
   execFileSync('afconvert',['-f','WAVE','-d','LEI16@16000','-c','1',a,w])
   const audio=await readFile(w)
-  await essai(async({trace,creer,ab,url,appel})=>{
+  await essai(async({trace,creer,ab,url,appel,llm})=>{
     await creer()
     const {prise}=await appel('demarrer_prise',{debut:0,type:'audio/wav'})
     const evenements=['titre','b_valider'].map((id,i)=>({instant:i?4450:1085,cible:{id},type:'click',version:1,fenetre:'essai'}))
     await appel('ajouter_gestes',{prise,evenements})
     for(let i=0;i<audio.length;i+=120000)await appel('ajouter_audio',{prise,index:i/120000,data:audio.subarray(i,i+120000).toString('base64')})
-    const t=await appel('terminer_prise',{prise,fin:audio.length/32})
+    const t=await llm('terminer_prise',{prise,fin:audio.length/32})
     console.log('Albert réel, son synthétique et clics rejoués',t.texte)
     assert.match(t.texte,/demandes.*suivant/is)
     assert.deepEqual(t.associations.map(s=>s.candidats.map(c=>c.cible.id)),[['titre'],['b_valider']])
@@ -39,7 +39,7 @@ try{
     execution.child.stdin.end()
     await execution.catch(()=>{throw Error('Échec du client '+nom)})
     const appels=trace.join('').trim()
-    console.log(nom,'conversation 404',appels.split('\n'))
+    console.log(nom,'appels MCP',appels.split('\n'))
     assert.match(appels,/lire_prise.*proposer_modifications.*appliquer_modifications.*annuler_modifications/s)
     const p=await appel('lire_proposition')
     const versions=await appel('versions')
@@ -56,5 +56,5 @@ try{
     assert.equal(await ab('get','text','main h1'),'Suivi du dossier')
     assert.match(await ab('get','text','[data-enfant=b_valider]'),/^suivant$/i)
     console.log('Version 3, titre restauré et bouton renommé observés dans la page.')
-  },{A2UI_TRACE:'1',ALBERT_API_KEY})
+  },{A2UI_TRACE:'1',ALBERT_API_KEY},true)
 }finally{await rm(cwd,{recursive:true,force:true})}

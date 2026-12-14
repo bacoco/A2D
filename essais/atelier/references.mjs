@@ -2,7 +2,7 @@ import {essai} from './local.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {joindreReferences,referencesValides} from '../../packages/chatbot/piece.mjs'
-import {joindre} from '../../packages/modele.mjs'
+import {joindre} from '../../packages/llm/modele.mjs'
 const live=process.argv.includes('--albert')
 const fichiers=['wave','wheat'].map(n=>process.cwd()+'/catalogues/dsfr/public/assets/'+n+'.jpg')
 const references=await Promise.all(fichiers.map(async(f,i)=>({numero:i+1,url:'data:image/jpeg;base64,'+await readFile(f,'base64')})))

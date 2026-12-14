@@ -4,6 +4,7 @@ import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/st
 import {pathToFileURL} from 'node:url'
 
 // Add a new flow. Never replace an existing page or one of its links.
+// preparer_plan asks the configured model through the atelier's LLM module (/llm). Every other call is an MCP tool.
 export async function generate(call,demande){
   if(!demande.trim())throw Error('Provide a brief in quotes.')
   const before=await call('lire_projet')
@@ -23,7 +24,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   await client.connect(new StreamableHTTPClientTransport(url))
   try{
     const project=await generate(async(name,args={})=>{
-      const r=await client.callTool({name,arguments:args},undefined,{timeout:120000})
+      const r=name==='preparer_plan'?await (await fetch(new URL('/llm',url),{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,arguments:args})})).json():await client.callTool({name,arguments:args},undefined,{timeout:120000})
       if(r.isError)throw Error(r.content[0].text)
       return JSON.parse(r.content[0].text)
     },process.argv.slice(2).join(' '))

@@ -72,5 +72,5 @@ try{
     await ab('wait','--text','Prêt')
     assert.equal((await appel('versions')).length,3)
     console.log('Annulation et abandon sans nouvelle modification.')
-  },{ALBERT_API_KEY})
+  },{ALBERT_API_KEY},true)
 }finally{await rm(dir,{recursive:true,force:true})}

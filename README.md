@@ -95,7 +95,7 @@ An agent can use `lister_composants` and `decrire_composant` to design each scre
 node examples/from-prompt.mjs "Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home."
 ```
 
-This [MCP client](examples/from-prompt.mjs) asks `preparer_plan` for titles, text, buttons and destinations, applies the new flow automatically, opens its first page and prints the project’s pages and links. It adds pages alongside the starter or existing project. It stops on conflicting IDs. Model output can vary.
+This [client](examples/from-prompt.mjs) asks the atelier's LLM module (`POST /llm`, `preparer_plan`) for titles, text, buttons and destinations, applies the new flow through MCP automatically, opens its first page and prints the project’s pages and links. It adds pages alongside the starter or existing project. It stops on conflicting IDs. Model output can vary.
 
 **Review first.** Send the brief in the remote's Chat tab or ask your agent to show the draft with `commander_telecommande`, action `afficher_plan`. Review the text and destinations in Pages, then choose **Apply plan**. The default UI is French. To use English for Chat and Pages, open the [English remote](http://127.0.0.1:5310/?voix&duo&surface=maquette&lang=en). Some controls and model replies may still appear in French.
 

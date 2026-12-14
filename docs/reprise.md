@@ -2,6 +2,16 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## MCP sans modèle et module LLM · 14 décembre 2026
+
+Le serveur MCP n’appelle plus aucun modèle et ne demande aucune clé : ses outils lisent, valident, enregistrent et appliquent. Le chat, la transcription, l’interprétation des dictées et la proposition de plans vivent dans `packages/llm/`, un client du MCP comme Claude Code. La télécommande les appelle par `POST /conversation` et `POST /llm`. `npm run mcp` lance le MCP seul, sans chat ni dictée.
+
+- **Tests exécutés.** `npm test` : 26 sur 26. `essais/produit/llm.test.mjs` vérifie qu’aucun fichier de `packages/mcp` n’appelle le réseau ni n’importe le module LLM, qu’une dictée complète s’enregistre et s’applique par le MCP sans aucun appel réseau, et que le module LLM ne passe que par les outils MCP.
+- **Même requête au modèle.** Pour une même prise, la requête d’interprétation envoyée par l’ancien code et par le nouveau est identique octet pour octet (27 372 octets, capture comprise).
+- **Voix synthétique et Albert réel.** [12](../essais/atelier/12.txt) : transcription, question, précision, refus de l’ancienne proposition, application, refus de la répétition. `reponse.mjs` dans le navigateur : réussi au second essai ; au premier, le modèle avait omis `mode:"jourNuit"` pour le bouton jour/nuit.
+- **Observé.** Serveur `--mcp` lancé avec une adresse de modèle invalide : il démarre, `/llm` et `/conversation` répondent 404. Atelier complet : le chat a renommé le titre avec Albert ; `preparer_plan` par `/llm` a proposé une page sans la publier.
+- **Non vérifié.** La proposition de plan déclenchée depuis la télécommande dans le navigateur, et les autres essais vocaux de `essais/atelier` passés en mode complet (`10`, `11`, `dictee`, `survol`, `composition`, `reprise-voix`, `gallery`).
+
 ## Apparence et identité
 
 Le dépôt GitHub a été renommé en [A2D](https://github.com/bacoco/A2D). Le catalogue DSFR sert d’exemple par défaut. L’identité de la télécommande est indépendante du thème du prototype. Les identifiants internes des anciennes sessions restent compatibles.

@@ -45,5 +45,5 @@ try{
     const prise=await appel('lire_prise')
     assert.match(prise.transcription.texte,/titre.*bouton/is)
     assert.ok(prise.fin-prise.debut>=5100)
-  },{ALBERT_API_KEY})
+  },{ALBERT_API_KEY},true)
 }finally{await rm(dir,{recursive:true,force:true})}

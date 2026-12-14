@@ -1,0 +1,100 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readdir,readFile} from 'node:fs/promises'
+import {clientLocal} from '../../packages/mcp/http.mjs'
+import {Coeur} from '../../packages/coeur/index.mjs'
+import {llm} from '../../packages/llm/index.mjs'
+import {configuration} from '../../packages/llm/modele.mjs'
+import {navigable,nouvellePage} from '../../catalogues/dsfr/page.mjs'
+import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}
+import {controle} from '../../catalogues/dsfr/controle.mjs'
+import {suivi} from '../../catalogues/dsfr/exemples.mjs'
+
+const surfaceId='ecran'
+async function preparer(t){
+  const coeur=new Coeur(doc,controle)
+  coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
+  const client=await clientLocal({doc,coeur,exemples:{},navigable,nouvellePage})
+  t.after(()=>client.close())
+  const appel=async(name,args={})=>{
+    const r=await client.callTool({name,arguments:{surfaceId,...args}})
+    if(r.isError)throw Error(r.content[0].text)
+    return JSON.parse(r.content[0].text)
+  }
+  return {coeur,client,appel}
+}
+
+test('Le code du MCP n’appelle aucun modèle et n’importe pas le module LLM',async()=>{
+  for(const f of await readdir('packages/mcp')){
+    const code=await readFile('packages/mcp/'+f,'utf8')
+    assert.doesNotMatch(code,/\bfetch\(|from '\.\.\/llm\/|modele\.mjs|ALBERT_API_KEY|albert\.api/,f)
+  }
+})
+
+test('Sans réseau, le MCP enregistre une dictée transcrite et interprétée par un client, puis l’applique',async t=>{
+  const reseau=t.mock.method(global,'fetch',async()=>{throw Error('Aucun appel réseau attendu.')})
+  const {coeur,client,appel}=await preparer(t)
+  const noms=(await client.listTools()).tools.map(o=>o.name)
+  for(const nom of ['preparer_plan','interpreter_prise','apercu_audio'])assert.ok(!noms.includes(nom),nom)
+  for(const nom of ['terminer_prise','enregistrer_transcription','enregistrer_interpretation','appliquer_dictee'])assert.ok(noms.includes(nom),nom)
+  const {prise}=await appel('demarrer_prise',{debut:1000,type:'audio/wav'})
+  await appel('ajouter_gestes',{prise,evenements:[{instant:1200,type:'click',version:1,fenetre:'maquette',cible:{id:'titre'}}]})
+  const son=Buffer.from('audio de la prise')
+  await appel('ajouter_audio',{prise,index:0,data:son.toString('base64')})
+  await assert.rejects(appel('enregistrer_transcription',{prise,texte:'Trop tôt',segments:[{texte:'Trop tôt',debut:0,fin:10}]}),/Prise non disponible/)
+  const close=await appel('terminer_prise',{prise,fin:2000})
+  assert.deepEqual(Buffer.from(close.audio,'base64'),son)
+  assert.equal(close.type,'audio/wav')
+  assert.equal((await appel('lire_prise')).active,false)
+  const transcription=await appel('enregistrer_transcription',{prise,texte:'Renomme ce titre',segments:[{texte:'Renomme ce titre',debut:0,fin:900}]})
+  assert.deepEqual(transcription.associations[0].candidats.map(c=>c.cible.id),['titre'])
+  await assert.rejects(appel('enregistrer_interpretation',{prise,version:1,modele:'client'}),/Question ou opérations attendues/)
+  const operations=[{operation:'retoucher',id:'titre',proprietes:{texte:'Mon dossier'}}]
+  const interpretation=await appel('enregistrer_interpretation',{prise,version:1,modele:'client',operations})
+  assert.equal(coeur.versions(surfaceId).length,1)
+  await appel('appliquer_dictee',{prise,version:1,tour:interpretation.tour})
+  assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mon dossier')
+  assert.equal(reseau.mock.calls.length,0)
+})
+
+test('Le module LLM transcrit, interprète et propose un plan en passant uniquement par le MCP',async t=>{
+  const {coeur,client,appel}=await preparer(t)
+  const transcrits=[]
+  const transcrire=async(audio,type,cle)=>{
+    transcrits.push({audio:audio.toString(),type,cle})
+    return {texte:'Renomme le titre Mes démarches',segments:[{texte:'Renomme le titre Mes démarches',debut:0,fin:800}]}
+  }
+  const requetes=[]
+  const reponses=[
+    {operations:[{operation:'retoucher',id:'titre',proprietes:{texte:'Mes démarches'}}]},
+    {pages:[{id:'confirmation',nom:'Confirmation',description:'Votre demande est enregistrée.',boutons:['Retour']}],
+      liens:[{source:'confirmation',element:'action_0',destination:surfaceId}]}]
+  t.mock.method(global,'fetch',async(url,init)=>{
+    requetes.push({url,corps:JSON.parse(init.body)})
+    return Response.json({choices:[{message:{content:JSON.stringify(reponses.shift())}}]})
+  })
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{cle:'cle-essai',transcrire})
+  const action=async(name,args)=>{
+    const r=await module.appeler({name,arguments:{surfaceId,...args}})
+    assert.ok(!r.isError,r.content[0].text)
+    return JSON.parse(r.content[0].text)
+  }
+  const {prise}=await appel('demarrer_prise',{debut:0,type:'audio/webm'})
+  await appel('ajouter_audio',{prise,index:0,data:Buffer.from('voix').toString('base64')})
+  const transcription=await action('terminer_prise',{prise,fin:900})
+  assert.deepEqual(transcrits,[{audio:'voix',type:'audio/webm',cle:'cle-essai'}])
+  assert.equal(transcription.texte,'Renomme le titre Mes démarches')
+  assert.equal((await appel('lire_prise')).transcription.texte,'Renomme le titre Mes démarches')
+  const interpretation=await action('interpreter_prise',{prise})
+  assert.equal(interpretation.modele,'simulation')
+  assert.equal((await appel('lire_prise')).interpretation.tour,interpretation.tour)
+  assert.match(JSON.stringify(requetes[0].corps.messages),/Design guide, applied to every request/)
+  await appel('appliquer_dictee',{prise,version:1,tour:interpretation.tour})
+  assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mes démarches')
+  const plan=await action('preparer_plan',{demande:'Ajoute une page de confirmation'})
+  assert.deepEqual(plan.pages.map(p=>p.id),['confirmation'])
+  assert.equal(plan.revision,(await appel('lire_projet')).revision)
+  assert.equal(requetes.length,2)
+  const refus=await module.appeler({name:'creer_surface',arguments:{surfaceId}})
+  assert.match(refus.content[0].text,/Action LLM inconnue/)
+})

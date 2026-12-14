@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
-import {configuration} from '../../packages/modele.mjs'
-import {agent} from '../../packages/chatbot/agent.mjs'
+import {configuration} from '../../packages/llm/modele.mjs'
+import {agent} from '../../packages/llm/agent.mjs'
+import {llm} from '../../packages/llm/index.mjs'
 import {clientLocal} from '../../packages/mcp/http.mjs'
 import {Coeur} from '../../packages/coeur/index.mjs'
 import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}
@@ -56,12 +57,13 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
     }
     const prise=randomUUID()
     const prises=new Map([[surfaceId,{prise,version:2,evenements:[],transcription:{texte:'Quelle couleur',segments:[]}}]])
-    const client=await clientLocal({doc,coeur,modele,prises,exemples:{},capturer})
+    const client=await clientLocal({doc,coeur,prises,exemples:{},capturer})
     t.after(()=>client.close())
     const note={forme:'Objet',cibles:[{id:'titre'}],points:[],version:1,fil:['Repère initial']}
     const contexte=await client.callTool({name:'enregistrer_contexte',arguments:{surfaceId,version:1,revision:0,dessins:[note]}})
     assert.ok(!contexte.isError)
     const chat=await agent(client,modele)
+    const module=await llm(client,modele)
     if(choix==='0'){
       const refus=await chat({demande:'Utilise la planche',image:true})
       assert.match(refus.texte,/ne lit pas les images/)
@@ -72,7 +74,7 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
     assert.equal(resultat.vision,false)
     assert.equal(resultat.modifie,true)
     assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mon dossier')
-    const r=await client.callTool({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
+    const r=await module.appeler({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
     assert.equal(JSON.parse(r.content[0].text).question,'Quelle couleur ?')
     assert.equal(captures,choix==='0'?0:2)
     assert.equal(recus.length,3+captures)
@@ -105,7 +107,7 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
 })
 
 test('Une erreur de révision ne provoque aucune seconde requête',async t=>{
-  const {demander,joindre}=await import('../../packages/modele.mjs')
+  const {demander,joindre}=await import('../../packages/llm/modele.mjs')
   const demande={role:'user',content:'Déplacer'}
   joindre(demande,await readFile('docs/captures/edition.png','base64'),'Maquette')
   const appels=t.mock.method(global,'fetch',async()=>new Response('Invalid model revision',{status:400}))
@@ -119,11 +121,12 @@ test('Une opération sans question explicite reste soumise à la validation MCP'
   const surfaceId='ecran',prise=randomUUID()
   coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
   const prises=new Map([[surfaceId,{prise,version:1,evenements:[],transcription:{texte:'Renomme',segments:[]}}]])
-  const client=await clientLocal({doc,coeur,prises,exemples:{},modele:configuration({A2UI_SIMULATION:'1'})})
+  const client=await clientLocal({doc,coeur,prises,exemples:{}})
   t.after(()=>client.close())
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}))
   const operations=[{operation:'retoucher',id:'titre',proprietes:{texte:'Mon dossier'}}]
   t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{content:JSON.stringify({operations})}}]}))
-  const r=await client.callTool({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
+  const r=await module.appeler({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
   const resultat=JSON.parse(r.content[0].text)
   assert.equal(resultat.question,'')
   assert.deepEqual(resultat.operations,operations)
@@ -137,12 +140,13 @@ test('Une question seule est lisible, une réponse vide ou invalide ne modifie r
   const surfaceId='ecran',prise=randomUUID()
   coeur.appliquer('creer_surface',{surfaceId,composants:suivi})
   const prises=new Map([[surfaceId,{prise,version:1,evenements:[],transcription:{texte:'Change le fond',segments:[]}}]])
-  const client=await clientLocal({doc,coeur,prises,exemples:{},modele:configuration({A2UI_SIMULATION:'1'})})
+  const client=await clientLocal({doc,coeur,prises,exemples:{}})
   t.after(()=>client.close())
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}))
   const question='Quelle teinte voulez-vous ?'
   const contenus=[JSON.stringify({question}),'{}','invalide']
   t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{content:contenus.shift()}}]}))
-  const demander=()=>client.callTool({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
+  const demander=()=>module.appeler({name:'interpreter_prise',arguments:{surfaceId,prise,consigne:''}})
   const r=JSON.parse((await demander()).content[0].text)
   assert.equal(r.question,question)
   assert.deepEqual(r.operations,[])

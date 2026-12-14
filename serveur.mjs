@@ -2,7 +2,6 @@ import {oeuvres} from './catalogues/dsfr/page.mjs'
 import {restaurerCouleurs} from './catalogues/dsfr/fonds.mjs'
 import {commande as commandeCatalogue} from './catalogues/dsfr/commande.mjs'
 import {nouvellePage,navigable} from './catalogues/dsfr/page.mjs'
-import {configuration} from './packages/modele.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
@@ -38,16 +37,17 @@ async function capturer({surfaceId,reperes}){
     await rm(dir,{recursive:true,force:true})
   }
 }
-const options={visuels:oeuvres,template:exemples.suivi,navigable,restaurerCouleurs,commandeCatalogue,nouvellePage,disposer,modele:configuration(process.env),cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+const options={visuels:oeuvres,template:exemples.suivi,navigable,restaurerCouleurs,nouvellePage,disposer,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
 options.profil=profil(dossier)
 if(dossier)persister(options,dossier)
 const client=await clientLocal(options)
-let conversation
+// Le MCP n'appelle aucun modèle. Le module LLM, absent avec --mcp, est un client du MCP comme un autre.
+let moduleLlm
 if(!process.argv.includes('--mcp')){
-  const {agent}=await import('./packages/chatbot/agent.mjs')
-  conversation=await agent(client,options.modele,commandeCatalogue)
+  const [{llm},{configuration}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
+  moduleLlm=await llm(client,configuration(process.env),{commandeCatalogue,cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY})
 }
-http(options,client,conversation).listen(port,'127.0.0.1',()=>console.log(origine))
+http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

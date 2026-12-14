@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {associer} from '../../packages/mcp/interpreter.mjs'
+import {associer} from '../../packages/mcp/dictee.mjs'
 test('Un pointeur posé reste une indication, un clic prime et une sortie invalide le survol',()=>{
   const survol={type:'pointermove',ms:3419,instant:3419,cible:{id:'valider'}}
   const cibles=(suite=[],pauses=[])=>associer({transcription:{segments:[{debut:3467,fin:5678}]},

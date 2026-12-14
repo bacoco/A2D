@@ -58,5 +58,5 @@ try{
     assert.equal(prise.evenements.filter(e=>e.type==='selection').length,2)
     assert.match(prise.transcription.texte,/titre.*bouton/is)
     assert.ok(prise.fin-prise.debut>=4000)
-  },{ALBERT_API_KEY})
+  },{ALBERT_API_KEY},true)
 }finally{await rm(dir,{recursive:true,force:true})}

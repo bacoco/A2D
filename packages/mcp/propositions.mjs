@@ -2,7 +2,7 @@ import {z} from 'zod'
 import {randomUUID} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {Coeur} from '../coeur/index.mjs'
-import {changement} from './interpreter.mjs'
+import {changement} from './dictee.mjs'
 
 export function propositions(outil,options,chaine){
   const {coeur,doc}=options
@@ -65,7 +65,7 @@ export function propositions(outil,options,chaine){
       const composants=simuler({...a,initial,operations},operations.map((_,i)=>i))
       return coeur.appliquer('remplacer_arbre',{surfaceId:a.surfaceId,composants})
     })
-  outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier. Omettre prise pour votre propre proposition. Ce champ est réservé à la reprise exacte du résultat de interpreter_prise.',a=>{
+  outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier. Omettre prise pour votre propre proposition. Ce champ est réservé à la reprise exacte de l’interprétation enregistrée avec enregistrer_interpretation.',a=>{
     if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
     if(a.prise){
       const p=options.prises.get(a.surfaceId)

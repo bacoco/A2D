@@ -3,8 +3,9 @@ import {creerMoteur} from './moteur'
 import {Surfaces} from './Surfaces'
 import type {Catalog} from '@a2ui/web_core'
 
-export async function appeler(name:string,args:object){
-  const rep=await fetch('/outil',{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
+// Les outils passent par /outil (MCP, sans modèle) ; transcription, interprétation et plans par /llm, le module qui appelle le modèle.
+export async function appeler(name:string,args:object,route:'/outil'|'/llm'='/outil'){
+  const rep=await fetch(route,{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
   if(!rep.ok)throw Error('Outil indisponible')
   const r=await rep.json()
   if(r.isError){
