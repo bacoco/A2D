@@ -594,11 +594,16 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}
         generer={async(png,remarques)=>{
           const page=surfaceId,nom=pages.find(p=>p.id===surfaceId)?.nom??surfaceId
+          const autres=pages.filter(p=>p.id!==page&&!p.id.startsWith('esquisse_')).map(p=>p.nom)
           const envoyer=async(chronologie='')=>{
             choisirOnglet('Conversation')
-            await controle.current?.('envoyer_esquisse',JSON.stringify({page,nom,remarques,chronologie,url:'data:image/png;base64,'+png}))
+            // Ce qui reste à la racine de la page d'esquisse est le cadre recopié d'une autre page.
+            const {components:c=[]}=await appeler('lire_surface',{surfaceId:page})
+            const cadre=(c.find((x:any)=>x.id==='root')?.enfants??[]).map((e:string)=>e+' ('+c.find((x:any)=>x.id===e)?.component+')')
+            await controle.current?.('envoyer_esquisse',JSON.stringify({page,nom,remarques,chronologie,cadre,autres,url:'data:image/png;base64,'+png}))
             await projet.piloter({mode:'Utiliser'})
           }
+          afficher('')
           if(!esquisseEnregistree.current)return envoyer()
           esquisseEnregistree.current=false
           esquisseFinie.current=envoyer

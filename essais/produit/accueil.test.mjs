@@ -70,3 +70,19 @@ test('Une page créée directement par un agent avec creer_surface retire aussi 
   assert.deepEqual(projet.pages.map(p=>p.id),['home'])
   assert.equal(projet.active,'home')
 })
+
+test('Supprimer une page retire ses liens dans les deux sens ; l’annulation la rend ; la dernière page reste',async t=>{
+  const {appel,nouveau,page,valider}=await projetNeuf(t)
+  await nouveau()
+  await valider([page('a'),page('b'),page('c')],[{source:'a',element:'action_0',destination:'b'},{source:'b',element:'action_0',destination:'c'}])
+  const avant=await appel('lire_projet')
+  const apres=await appel('supprimer_page',{revision:avant.revision,surfaceId:'b',confirmer:true})
+  assert.deepEqual(apres.pages.map(p=>p.id),['a','c'])
+  assert.deepEqual(apres.liens,[])
+  const rendu=await appel('historique_plan',{revision:apres.revision,sens:'annuler'})
+  assert.deepEqual(rendu.pages.map(p=>p.id),['a','b','c'])
+  assert.equal(rendu.liens.length,2)
+  let r=rendu
+  for(const id of ['a','b'])r=await appel('supprimer_page',{revision:r.revision,surfaceId:id,confirmer:true})
+  await assert.rejects(appel('supprimer_page',{revision:r.revision,surfaceId:'c',confirmer:true}),/au moins une page/)
+})

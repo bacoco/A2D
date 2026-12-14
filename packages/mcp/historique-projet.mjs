@@ -99,6 +99,23 @@ export function historiqueProjet(outil,o,lire,chaine){
         o.navigation={active:id,mode:'Utiliser',numeros:false,deplacement:false,multiple:false,forme:'Objet'}
       })
     })
+  outil('supprimer_page',{revision,surfaceId:chaine,confirmer:z.literal(true)},
+    'Après confirmation, supprimer une page, son historique et les liens qui partent d’elle ou y mènent. Annulable par historique_plan.',a=>{
+      verifier(a.revision)
+      const id=a.surfaceId
+      coeur.lire(id)
+      if(coeur.surfaces().length<2)throw Error('Un projet garde au moins une page.')
+      if(o.prises?.get(id)?.blocs)throw Error('Terminez la dictée avant de supprimer la page.')
+      return mutation(()=>{
+        // Un bouton qui menait à la page supprimée redevient sans destination : « Compléter le parcours » le signalera.
+        const {accueil,...reste}=o.projet
+        o.projet={...(accueil?.id===id?reste:o.projet),liens:o.projet.liens.filter(l=>l.source!==id&&l.destination!==id)}
+        retirerPage(o,id)
+        o.projet={...o.projet,revision:a.revision+1,session:a.revision+1}
+        const pile=(o.navigation?.pile??[]).filter(p=>p!==id)
+        o.navigation={...o.navigation,pile,...(o.navigation?.active===id?{active:coeur.surfaces()[0]}:{})}
+      })
+    })
   return {mutation,etat:()=>({
     session:o.projet.session??0,archives:(o.archives??[]).map(({id,date,avant})=>({id,date,total:avant.historique.journal.length})),
     annulable:o.derniere?.sens==='annuler'&&o.derniere.signature===signature(),

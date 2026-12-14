@@ -5,6 +5,34 @@ import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import type {Projet,Plan,Fiche} from './projet'
 
+// Le cadre du site (en-tête, navigation, pied de page) : les enfants directs de la page que le catalogue réserve à ce niveau.
+// Il est recopié depuis la première page qui en a un, pour que l'esquisse ne dessine que le contenu.
+async function cadreCommun(candidates:string[]){
+  const contrats=new Map<string,string[]|undefined>()
+  for(const surfaceId of candidates){
+    const {components:c=[]}=await appeler('lire_surface',{surfaceId}).catch(()=>({}))
+    const racine=c.find((x:any)=>x.id==='root')
+    if(!racine?.enfants?.length)continue
+    const garder=[]
+    for(const e of racine.enfants){
+      const nom=c.find((x:any)=>x.id===e)?.component
+      if(!nom)continue
+      if(!contrats.has(nom))contrats.set(nom,(await appeler('decrire_composant',{nom}).catch(()=>({})))?.contrat?.allowedParents)
+      if(contrats.get(nom)?.includes(racine.component))garder.push(e)
+    }
+    if(!garder.length)continue
+    // Chaque élément du cadre avec ses descendants : tout identifiant cité dans ses propriétés.
+    const parId=new Map(c.map((x:any)=>[x.id,x]))
+    const pris=new Set<string>()
+    const prendre=(id:string)=>{
+      if(pris.has(id)||!parId.has(id))return
+      pris.add(id)
+      JSON.stringify(parId.get(id),(k,v)=>{if(k!=='id'&&typeof v==='string')prendre(v);return v})
+    }
+    garder.forEach(prendre)
+    return [{id:'root',component:racine.component,enfants:garder},...c.filter((x:any)=>x.id!=='root'&&pris.has(x.id))]
+  }
+}
 export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,annoter:(page:string)=>void,occupe:boolean,nouveau?:number}){
   const {etat,piloter,dire}=projet
   const {active,pages,liens,revision}=etat
@@ -58,6 +86,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
       await piloter({active:destination??(r.pages.some((x:{id:string})=>x.id===active)?active:r.active),mode:'Utiliser'})
     }catch(e){dire(String(e))}finally{patienter(false)}
   }
+  const [suppression,supprimer]=useState('')
   async function reset(){
     patienter(true)
     try{
@@ -131,6 +160,17 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
           <input aria-label="Nouveau nom" value={nouveauNom} onChange={e=>renommer(e.target.value)}/>
           <button disabled={!nouveauNom.trim()||nouveauNom.trim()===p.nom} onClick={()=>valider({pages:[{id:p.id,nom:nouveauNom.trim()}],liens,revision},p.id)}>Renommer</button>
           <button onClick={()=>ajouter(p)}>Dupliquer</button>
+          {pages.length>1&&(suppression===p.id?<>
+            <p role="alert">Supprimer « {p.nom} », son historique et ses liens ? Le bouton Annuler la rétablit.</p>
+            <button onClick={()=>supprimer('')}>{tr('Garder','Keep')}</button>
+            <button className="danger" onClick={async()=>{
+              patienter(true)
+              try{
+                await appeler('supprimer_page',{revision,surfaceId:p.id,confirmer:true})
+                supprimer('');ouvrirMenu('');dire('« '+p.nom+' » supprimée.');await piloter()
+              }catch(e){dire(String(e))}finally{patienter(false)}
+            }}>{tr('Supprimer','Delete')}</button>
+          </>:<button onClick={()=>supprimer(p.id)}>{tr('Supprimer…','Delete…')}</button>)}
         </div>}
       </div>)}
       <div className="creation"><input aria-label="Nom de page" placeholder={tr('Nom de page','New page name')} value={nom} onChange={e=>nommer(e.target.value)}/>
@@ -138,7 +178,8 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
       <button className="esquisser" disabled={occupe||envoi} onClick={async()=>{
         // Une page blanche, ouverte dans l'aperçu en mode Annoter : on y dessine à la taille réelle.
         const id='esquisse_'+crypto.randomUUID().replaceAll('-','')
-        await valider({pages:[{id,nom:nom.trim()||'Esquisse '+(pages.length+1)}],liens,revision},id)
+        const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))
+        await valider({pages:[{id,nom:nom.trim()||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision},id)
         // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
         annoter(id)
         await piloter({active:id,mode:'Annoter',forme:'Rectangle'})

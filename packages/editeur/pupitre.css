@@ -342,10 +342,18 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   padding:26px 8px max(5px,env(safe-area-inset-bottom));
   border:0;
   background:transparent;
+  /* La bande au-dessus des onglets est transparente : le contenu défile dessous au lieu d'y être coupé. */
+  margin-top:-26px;
+  pointer-events:none;
 }
+.remote-dock .permanente > * {pointer-events:auto}
+.remote-dock .defilement {padding-bottom:26px}
 .remote-dock .statut-dock {
   position:absolute;
   top:0;
+  padding:2px 6px;
+  border-radius:8px;
+  background:rgb(240 239 251 / .92);
   inset-inline-start:14px;
   max-width:calc(50% - 44px);
   text-align:start;
@@ -492,3 +500,4 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
     from {opacity:0;transform:scale(.88)}
   }
 }
+.pupitre .options-page .danger{color:#b3261e}

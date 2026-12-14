@@ -76,8 +76,15 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   if(controle)controle.current=(action,texte)=>{
     if(action==='envoyer_dictee')return envoyer(texte)
     if(action==='envoyer_esquisse'){
-      const {page,nom,remarques,chronologie,url}=JSON.parse(texte!)
-      return envoyer('Construis la page « '+nom+' » d’après l’esquisse jointe (image 1), de haut en bas, avec les composants du catalogue. Chaque forme porte un numéro rouge.'+(chronologie?' Pendant qu’il dessinait, l’utilisateur a décrit chaque forme à voix haute :\n'+chronologie:'')+(remarques?'\nRemarques écrites par numéro de forme :\n'+remarques:'')+'\nSans description, un rectangle est un bloc, un trait une ligne de texte, un rectangle barré d’une croix une image. Lis d’abord decrire_composant pour chaque composant que tu utilises, puis remplace toute la page par un seul appel modifier_composants contenant root et tous ses descendants. Rédige des textes adaptés au projet.',{page,url})
+      const {page,nom,remarques,chronologie,cadre=[],autres=[],url}=JSON.parse(texte!)
+      return envoyer(['Construis la page « '+nom+' » d’après l’esquisse jointe (image 1), de haut en bas, avec les composants du catalogue. Chaque forme porte un numéro rouge.',
+        autres.length&&'Elle fait partie du même site que les pages : '+autres.join(', ')+'. Garde leur ton et leur vocabulaire.',
+        cadre.length&&'Le cadre commun du site est déjà sur la page : '+cadre.join(', ')+'. Ne le redéfinis pas : garde ces identifiants à leur place dans root.enfants (en-tête avant le contenu, pied après) et construis le contenu de l’esquisse entre eux.',
+        chronologie&&'Pendant qu’il dessinait, l’utilisateur a décrit chaque forme à voix haute :\n'+chronologie,
+        remarques&&'Remarques écrites par numéro de forme :\n'+remarques,
+        'Sans description, un rectangle est un bloc, un trait une ligne de texte, un rectangle barré d’une croix une image.',
+        'Si le rôle de la page ou d’une forme reste trop vague pour construire quelque chose d’utile, ne construis rien : pose une seule question courte.',
+        'Sinon, lis d’abord decrire_composant pour chaque composant que tu utilises, puis fais un seul appel modifier_composants contenant root et tous les nouveaux composants. Rédige des textes adaptés au projet.'].filter(Boolean).join('\n'),{page,url})
     }
     if(indisponible)throw Error('Envoi en cours.')
     if(action==='saisir')saisir(texte??'')
@@ -143,14 +150,17 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
       const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'
       if(piece){
         confirmer(index,imageAcceptee?tr('Reçue par le modèle','Received by model'):tr('Envoi non confirmé','Delivery unconfirmed'))
-        if(imageAcceptee&&!esquisse)joindre([])
-        else saisir(actuel=>actuel||message)
+        // Une esquisse est une demande composée par l'atelier : elle ne revient jamais dans la saisie.
+        if(!esquisse){
+          if(imageAcceptee)joindre([])
+          else saisir(actuel=>actuel||message)
+        }
       }
       ajouter('assistant',compact?texte:(simulation?'Simulation':modele)+' · '+(modifie?'Version '+version:'Aucun changement appliqué')+' · '+details+'\nRéponse du modèle ou du serveur · '+texte)
     }catch{
       if(piece)confirmer(index,'Envoi non confirmé')
       ajouter('assistant','Envoi impossible.')
-      saisir(actuel=>actuel||message)
+      if(!esquisse)saisir(actuel=>actuel||message)
       signaler('Envoi impossible. Vérifiez la connexion et réessayez.')
     }
     finally{patienter(false);signalerAttente?.('')}
@@ -173,7 +183,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
         enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40
       }}>
         {!compact&&!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
-        {dialogue.map((m,i)=><p key={i} className={m.role}>{compact&&couple&&m.role==='assistant'&&<span className="avatar-a2d"><Signature/></span>}{(m.pieces??(m.piece?[m.piece]:[])).map(p=>miniature(p,m.statut||'Envoi non confirmé'))}{m.content}</p>)}
+        {dialogue.map((m,i)=><p key={i} className={m.role}>{compact&&couple&&m.role==='assistant'&&<span className="avatar-a2d"><Signature/></span>}{(m.pieces??(m.piece?[m.piece]:[])).map(p=>miniature(p,m.statut||tr('Envoi en cours…','Sending…')))}{m.content}</p>)}
         {attente&&!compact&&<p>Réponse en cours…</p>}
       </section>
       <form onSubmit={e=>{e.preventDefault();envoyer()}}>
