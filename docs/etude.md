@@ -85,6 +85,16 @@ A2UI (Google, Apache 2.0) : un agent décrit une interface en JSON à partir d'u
 13. **Demande hors catalogue** : un composant `Libre` (fragment HTML/CSS limité à lui-même et nettoyé). L'écran s'affiche ; le fragment est signalé « hors catalogue ». Le compte des passages par `Libre` désigne les composants à ajouter.
 14. **Image vers surface** : une capture d'application existante ou un croquis est transcrit en composants du catalogue ; ce qui n'a pas d'équivalent est signalé.
 
+### Backlog — Sélection et déplacement à la manière de HyperFrames
+
+**Étude à planifier.** Peut-on sélectionner directement n’importe quel élément d’une page A2D, même imbriqué, puis le déplacer à la souris en voyant immédiatement où il sera déposé et comment les éléments voisins se réorganiseront ?
+
+- Examiner le dépôt GitHub de HyperFrames et d’autres éditeurs open source. Repérer dans le code comment ils identifient l’objet sous le pointeur, dessinent le cadre de sélection et prévisualisent le déplacement.
+- Comparer le placement libre à l’insertion dans une grille responsive sur trois cas concrets — déposer sous un bloc, entre deux éléments ou sur plusieurs colonnes.
+- Évaluer comment traduire le geste en une opération A2UI réversible, également accessible par MCP, sans laisser de commandes d’édition sur la page générée.
+
+**Livrable attendu** — une courte note avec liens vers les fichiers étudiés, licences, idées transposables et limites pour A2D. Toute reprise de code ou réalisation d’un prototype fera l’objet d’une décision séparée.
+
 ## 5. Le DSFR
 
 - Une cinquantaine de composants ; version courante 1.15 (`@gouvfr/dsfr` 1.15.4). Composants React : `@codegouvfr/react-dsfr` 1.36.2 (MIT).
