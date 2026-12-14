@@ -7,19 +7,22 @@ import type {Projet,Plan,Fiche} from './projet'
 
 // Le cadre du site (en-tête, navigation, pied de page) : les enfants directs de la page que le catalogue réserve à ce niveau.
 // Il est recopié depuis la première page qui en a un, pour que l'esquisse ne dessine que le contenu.
+const contrats=new Map<string,string[]|undefined>()
+async function lireCadre(surfaceId:string){
+  const {components:c=[]}=await appeler('lire_surface',{surfaceId}).catch(()=>({}))
+  const racine=c.find((x:any)=>x.id==='root')
+  const garder:string[]=[]
+  for(const e of racine?.enfants??[]){
+    const nom=c.find((x:any)=>x.id===e)?.component
+    if(!nom)continue
+    if(!contrats.has(nom))contrats.set(nom,(await appeler('decrire_composant',{nom}).catch(()=>({})))?.contrat?.allowedParents)
+    if(contrats.get(nom)?.includes(racine.component))garder.push(e)
+  }
+  return {c,racine,garder,vide:!!racine&&garder.length===(racine.enfants?.length??0)}
+}
 async function cadreCommun(candidates:string[]){
-  const contrats=new Map<string,string[]|undefined>()
   for(const surfaceId of candidates){
-    const {components:c=[]}=await appeler('lire_surface',{surfaceId}).catch(()=>({}))
-    const racine=c.find((x:any)=>x.id==='root')
-    if(!racine?.enfants?.length)continue
-    const garder=[]
-    for(const e of racine.enfants){
-      const nom=c.find((x:any)=>x.id===e)?.component
-      if(!nom)continue
-      if(!contrats.has(nom))contrats.set(nom,(await appeler('decrire_composant',{nom}).catch(()=>({})))?.contrat?.allowedParents)
-      if(contrats.get(nom)?.includes(racine.component))garder.push(e)
-    }
+    const {c,racine,garder}=await lireCadre(surfaceId)
     if(!garder.length)continue
     // Chaque élément du cadre avec ses descendants : tout identifiant cité dans ses propriétés.
     const parId=new Map(c.map((x:any)=>[x.id,x]))
@@ -188,7 +191,8 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
           <button onClick={()=>ajouter()}>{tr('Nouvelle page','New page')}</button>
           <button className="primaire esquisser" disabled={occupe||envoi} onClick={async()=>{
             // On dessine dans l'aperçu, à la taille réelle. Une page encore vide sert d'esquisse ; sinon une page neuve reprend le cadre du site.
-            const vide=active&&!(await appeler('lire_surface',{surfaceId:active}).catch(()=>({}))).components?.find((c:any)=>c.id==='root')?.enfants?.length
+            // Vide : rien d'autre que le cadre du site (en-tête, pied de page).
+            const vide=!!active&&(await lireCadre(active)).vide
             const id=vide?active:'esquisse_'+crypto.randomUUID().replaceAll('-','')
             if(!vide){
               const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))

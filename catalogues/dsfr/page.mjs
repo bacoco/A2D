@@ -22,6 +22,8 @@ export function nouvellePage({nom,description,boutons=[],rubrique,studio,section
       {id:'detail_'+i,component:'Texte',texte})
   })
   boutons.forEach((libelle,i)=>blocs.push({id:'action_'+i,component:'Bouton',libelle,action:{event:{name:'action_'+i}}}))
+  // Toute page DSFR porte le bloc-marque : en-tête au début, pied de page à la fin (hors studio).
+  if(!studio)blocs.unshift({id:'marque_entete',component:'Entete'}),blocs.push({id:'marque_pied',component:'PiedPage'})
   return [{id:'root',component:'Page',enfants:blocs.map(c=>c.id),...(studio?{studio}:{}),...(composition?{composition}:{})},...blocs]
 }
 

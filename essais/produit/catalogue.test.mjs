@@ -35,6 +35,7 @@ test('Les règles des lots et leurs exemples sont vérifiés dans le cœur',()=>
   assert.throws(()=>valider('ContenuMedias',{source:'//exemple.invalid/a.svg',legende:'Test',alternative:''}),/Image/)
   const etats=Object.values(doc.components).map(c=>c.metadata.extensions.dsfr.etat)
   assert.equal(etats.filter(e=>e==='bêta').length,4)
-  assert.equal(etats.filter(e=>e==='réservé').length,1)
+  // Le bloc-marque DSFR est actif : plus aucun composant réservé.
+  assert.equal(etats.filter(e=>e==='réservé').length,0)
   assert.equal(etats.length,60)
 })

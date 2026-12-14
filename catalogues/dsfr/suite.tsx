@@ -1,5 +1,6 @@
 import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
 import './affichage.css'
+import {ministere} from './marque.mjs'
 import {createContext,useContext,useId,useMemo,useState,type ReactNode} from 'react'
 import {MainNavigation} from '@codegouvfr/react-dsfr/MainNavigation'
 import {SideMenu} from '@codegouvfr/react-dsfr/SideMenu'
@@ -71,11 +72,16 @@ function JourNuit(){
     title={isDark?'Passer en mode jour':'Passer en mode nuit'} onClick={()=>setIsDark(!isDark)}/>
 }
 export const OutilsEntete=createContext<ReactNode>(null)
-function Entete(p:{titre:string,compte?:string}){
+function Logo({ministere:texte=ministere}:{ministere?:string}){
+  return <p className="fr-logo">{texte.split('\n').flatMap((ligne,i)=>i?[<br key={i}/>,ligne]:[ligne])}</p>
+}
+function Entete(p:{titre?:string,compte?:string,ministere?:string}){
   return <header className="fr-header"><div className="fr-header__body"><div className="fr-container">
-    <div className="fr-header__body-row"><div className="fr-header__service"><p className="fr-header__service-title">{p.titre}</p></div>
-    {p.compte&&<span className="fr-icon-account-line">{p.compte}</span>}
-    {useContext(OutilsEntete)}</div>
+    <div className="fr-header__body-row">
+      <div className="fr-header__brand"><div className="fr-header__brand-top"><div className="fr-header__logo"><Logo ministere={p.ministere}/></div></div>
+        {p.titre&&<div className="fr-header__service"><p className="fr-header__service-title">{p.titre}</p></div>}</div>
+      {p.compte&&<span className="fr-icon-account-line">{p.compte}</span>}
+      {useContext(OutilsEntete)}</div>
   </div></div></header>
 }
 export const Ancre=createContext('demarches')
@@ -86,12 +92,13 @@ function Evitement({liens}:{liens:Liens}){
 export {Display} from '@codegouvfr/react-dsfr/Display/Display'
 export const autres:Record<string,(p:any,contenu:()=>ReactNode)=>ReactNode>={
   Entete:p=><Entete {...p}/>,EnteteConnectee:p=><Entete {...p}/>,
-  PiedPage:p=><footer className="fr-footer"><div className="fr-container"><div className="fr-footer__bottom">
-    <ul className="fr-footer__bottom-list">{items(p.liens).map((l,i)=><li className="fr-footer__bottom-item" key={i}>
-    <a className="fr-footer__bottom-link" {...l.linkProps}>{l.text}</a></li>)}</ul></div></div></footer>,
+  PiedPage:p=><footer className="fr-footer"><div className="fr-container">
+    <div className="fr-footer__body"><div className="fr-footer__brand"><Logo ministere={p.ministere}/></div></div>
+    {p.liens?.length>0&&<div className="fr-footer__bottom"><ul className="fr-footer__bottom-list">{items(p.liens).map((l,i)=><li className="fr-footer__bottom-item" key={i}>
+    <a className="fr-footer__bottom-link" {...l.linkProps}>{l.text}</a></li>)}</ul></div>}</div></footer>,
   NavigationPrincipale:p=><MainNavigation items={items(p.liens)}/>,
   MenuLateral:p=><SideMenu title={p.titre} burgerMenuButtonText={p.titre} items={items(p.liens)}/>,
-  BlocMarque:()=> <small>Bloc-marque réservé aux services autorisés</small>,
+  BlocMarque:p=><Logo ministere={p.ministere}/>,
   LiensEvitement:p=><Evitement liens={p.liens}/>,
   IndicateurEtapes:p=><Stepper title={p.titre} stepCount={p.total} currentStep={p.etape}/>,
   Formulaire:(p,contenu)=><form onSubmit={e=>e.preventDefault()}><fieldset className="fr-fieldset">

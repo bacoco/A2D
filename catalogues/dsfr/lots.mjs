@@ -4,6 +4,8 @@ import {z} from 'zod'
 import {CommonSchemas,spec} from '@a2ui/web_core/v1_0'
 const texte=z.string().min(1)
 const titre={titre:texte}
+// Le bloc-marque prend l'intitulé officiel par défaut (marque.mjs) ; le nom du service est facultatif.
+const marque={titre:texte.optional(),ministere:texte.optional()}
 const contenu={texte}
 const libelle={libelle:texte}
 const liens={liens:z.array(z.object({...libelle,lien:texte}).strict()).min(1)}
@@ -13,11 +15,11 @@ const enfants={enfants:CommonSchemas.ChildList}
 const bouton='Boutons FranceConnect et ProConnect'
 /** @type {Array<[string,string,string|null,string|null,string,import("zod").ZodRawShape,Record<string,unknown>]>} */
 const lignes=[
-  ['Entete','En-tête','header',null,'Identifier le service, sans bloc-marque.',titre,{titre:'Mes démarches'}],
-  ['PiedPage','Pied de page','footer',null,'Liens de fin de page, sans bloc-marque.',liens,rubriques],
+  ['Entete','En-tête','header',null,'Bloc-marque (Marianne, ministère, devise) puis nom du service. Toujours premier enfant de la page.',marque,{titre:'Mes démarches'}],
+  ['PiedPage','Pied de page','footer',null,'Bloc-marque et liens de fin de page. Toujours dernier enfant de la page.',{ministere:texte.optional(),liens:liens.liens.optional()},rubriques],
   ['NavigationPrincipale','Navigation principale','nav','MainNavigation','Accéder aux rubriques principales.',liens,rubriques],
   ['MenuLateral','Menu latéral','sidemenu','SideMenu','Naviguer dans une rubrique.',{...titre,...liens},{titre:'Mon espace',...rubriques}],
-  ['BlocMarque','Bloc marque',null,null,'Emplacement réservé. Marque désactivée sans autorisation.',{},{}],
+  ['BlocMarque','Bloc marque',null,null,'Marianne, intitulé du ministère et devise, seuls.',{ministere:texte.optional()},{}],
   ['LiensEvitement',"Liens d'évitement",'skiplinks','SkipLinks','Accéder directement au contenu au clavier.',liens,{liens:[{libelle:'Contenu',lien:'#demarches'}]}],
   ['IndicateurEtapes','Indicateur d’étapes','stepper','Stepper','Situer une étape du parcours.',
     {...titre,etape:z.number().int().positive(),total:z.number().int().min(2)},{titre:'Mes informations',etape:2,total:3}],
@@ -56,5 +58,5 @@ export const lots=lignes.map(([name,fiche,classe,react,description,forme,exemple
     ...(['Entete','PiedPage','LiensEvitement','EnteteConnectee','NavigationPrincipale'].includes(name)?{allowedParents:['Page']}:{}),
     ...(name==='Formulaire'?{allowedChildren:['MotDePasse','ChampSaisie','CaseACocher','BoutonRadio','ListeDeroulante','AjoutFichier','Bouton','Interrupteur','ControleSegmente','Curseur','Texte']}:{} )},
   fiche,classe,react,exemple:{id:'demo_'+name,component:name,...exemple},
-  etat:description.startsWith('Bêta')?'bêta':name==='BlocMarque'?'réservé':'composant'
+  etat:description.startsWith('Bêta')?'bêta':'composant'
 }))

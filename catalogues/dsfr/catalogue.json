@@ -2,7 +2,7 @@
   "protocolVersion": "1.0",
   "title": "Catalogue DSFR 1.14.2",
   "catalogId": "https://a2dsfr.example/catalogues/dsfr/v1/catalogue.json",
-  "instructions": "largeurPct règle la largeur en pourcentage du parent, hauteurMin la hauteur minimale en pixels. Zéro rétablit la taille naturelle. Pour juxtaposer deux éléments, utiliser placer avec un repere et un cote gauche ou droite. La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue A2DSFR. La racine est toujours une Page. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
+  "instructions": "largeurPct règle la largeur en pourcentage du parent, hauteurMin la hauteur minimale en pixels. Zéro rétablit la taille naturelle. Pour juxtaposer deux éléments, utiliser placer avec un repere et un cote gauche ou droite. La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue A2DSFR. La racine est toujours une Page. Chaque page commence par un Entete (bloc-marque avec Marianne et ministère) et finit par un PiedPage : garde-les, ne les redéfinis pas. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
   "components": {
     "Page": {
       "type": "object",
@@ -2176,7 +2176,7 @@
     },
     "Entete": {
       "type": "object",
-      "description": "Identifier le service, sans bloc-marque.",
+      "description": "Bloc-marque (Marianne, ministère, devise) puis nom du service. Toujours premier enfant de la page.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -2188,6 +2188,10 @@
               "const": "Entete"
             },
             "titre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ministere": {
               "type": "string",
               "minLength": 1
             },
@@ -2225,8 +2229,7 @@
             }
           },
           "required": [
-            "component",
-            "titre"
+            "component"
           ]
         }
       ],
@@ -2247,7 +2250,7 @@
     },
     "PiedPage": {
       "type": "object",
-      "description": "Liens de fin de page, sans bloc-marque.",
+      "description": "Bloc-marque et liens de fin de page. Toujours dernier enfant de la page.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -2257,6 +2260,10 @@
           "properties": {
             "component": {
               "const": "PiedPage"
+            },
+            "ministere": {
+              "type": "string",
+              "minLength": 1
             },
             "liens": {
               "type": "array",
@@ -2314,8 +2321,7 @@
             }
           },
           "required": [
-            "component",
-            "liens"
+            "component"
           ]
         }
       ],
@@ -2516,7 +2522,7 @@
     },
     "BlocMarque": {
       "type": "object",
-      "description": "Emplacement réservé. Marque désactivée sans autorisation.",
+      "description": "Marianne, intitulé du ministère et devise, seuls.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -2526,6 +2532,10 @@
           "properties": {
             "component": {
               "const": "BlocMarque"
+            },
+            "ministere": {
+              "type": "string",
+              "minLength": 1
             },
             "fond": {
               "type": "string",
@@ -2572,7 +2582,7 @@
             "classe": null,
             "react": null,
             "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/bloc-marque",
-            "etat": "réservé"
+            "etat": "composant"
           }
         }
       }
