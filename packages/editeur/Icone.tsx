@@ -27,7 +27,8 @@ export function Icone({nom}:{nom:keyof typeof traits}){
 }
 export function Signature(){
   return <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-    <path d="M3 24 12 5h6L9 24Z" fill="var(--p-accent)"/>
-    <path d="m15 17 4-9 8 16h-7l-2-4h-5Z" fill="var(--p-ink)"/>
+    {/* Signe de Shape : un S fait de deux blocs, l'esquisse au-dessus, la page construite dessous. */}
+    <path d="M12 4h13v10H12a5 5 0 0 1 0-10Z" fill="var(--p-accent)"/>
+    <path d="M5 16h13a5 5 0 0 1 0 10H5Z" fill="var(--p-ink)"/>
   </svg>
 }

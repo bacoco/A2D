@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" role="img" aria-label="Shape">
   <rect width="800" height="900" fill="#eef1fb"/>
   <g transform="translate(90 366) scale(5.79)">
-    <path d="M3 24 12 5h6L9 24Z" fill="#1f2de6"/>
-    <path d="m15 17 4-9 8 16h-7l-2-4h-5Z" fill="#14213b"/>
+    <path d="M12 4h13v10H12a5 5 0 0 1 0-10Z" fill="#1f2de6"/>
+    <path d="M5 16h13a5 5 0 0 1 0 10H5Z" fill="#14213b"/>
   </g>
   <text x="270" y="505" font-family="Arial, Helvetica, sans-serif" font-size="130" font-weight="700" letter-spacing="-3" fill="#14213b">Shape</text>
 </svg>
