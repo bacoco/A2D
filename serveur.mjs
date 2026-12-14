@@ -42,6 +42,8 @@ const options={visuels:oeuvres,template:exemples.suivi,accueil,navigable,restaur
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
 options.profil=profil(dossier)
+// Sans dossier de projet, les images ajoutées vivent le temps de la session.
+options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/a2d-images-')
 if(dossier)persister(options,dossier)
 const client=await clientLocal(options)
 // Le MCP n'appelle aucun modèle. Le module LLM, absent avec --mcp, est un client du MCP comme un autre.

@@ -6,6 +6,7 @@ import {variantes} from './variantes.mjs'
 import {propositions} from './propositions.mjs'
 import {voix} from './voix.mjs'
 import {partage} from './partage.mjs'
+import {images as fichiersImages} from './images.mjs'
 import {z} from 'zod'
 import {McpServer,ResourceTemplate} from '@modelcontextprotocol/sdk/server/mcp.js'
 import {borner} from '../coeur/index.mjs'
@@ -61,6 +62,7 @@ export function serveurMcp(options){
   propositions(outil,options,chaine)
   voix(outil,options,chaine)
   partage(outil,options,chaine)
+  if(options.dossierImages)fichiersImages(outil,options)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>{
       const nouvelle=nom==='creer_surface'&&!coeur.surfaces().includes(a.surfaceId)

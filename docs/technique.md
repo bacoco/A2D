@@ -55,6 +55,8 @@ The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and vo
 
 The older `ALBERT_BASE_URL` and `ALBERT_MODEL` settings remain fallbacks. A custom endpoint does not receive the Albert key.
 
+To add an image without rebuilding, call the MCP tool `ajouter_image` with an absolute file path. It returns a `/images/…` source served at once. [Images, rôles de modèles et réglages](roles-et-images.md) describes this tool and the planned model roles and settings screen.
+
 Vision mode renders a full-page PNG in a separate browser at 1,440 pixels wide. It excludes the desktop and remote. Local scroll position and expanded controls may differ. Chat can include a component sheet and numbered user images and send a fresh rendering after a tool call. Dictation uses the initial rendering. If capture fails, the component tree remains available. A recognized image rejection with HTTP 400, 415 or 422 can trigger one text-only retry for an optional image.
 
 <a id="piloter-les-deux-fenêtres-avec-mcp"></a>

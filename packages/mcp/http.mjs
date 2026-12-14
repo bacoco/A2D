@@ -2,6 +2,8 @@ import {lireImage,tailleMax,maxReferences,referencesValides} from '../chatbot/pi
 import {connecter} from './telecommande.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {cheminImage} from './images.mjs'
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js'
@@ -47,6 +49,12 @@ export function http(options,client,llm){
         const oublier=coeur.ecouter(envoyer)
         res.on('close',oublier)
         return
+      }
+      const image=req.method==='GET'&&options.dossierImages&&cheminImage.exec(pathname)?.[1]
+      if(image){
+        const donnees=await readFile(join(options.dossierImages,image)).catch(()=>undefined)
+        if(!donnees)return res.writeHead(404).end()
+        return res.writeHead(200,{'Content-Type':types[image.split('.').pop()],'Cache-Control':'public, max-age=31536000, immutable'}).end(donnees)
       }
       if(req.method==='GET'&&(pathname==='/'||pathname==='/illustration.svg'||/^\/assets\/[\w.-]+$/.test(pathname))){
         const f=pathname==='/'?'index.html':pathname.slice(1)
