@@ -11,7 +11,7 @@ await essai(async({ab,url,creer})=>{
       const rect=s=>document.querySelector(s).getBoundingClientRect()
       const boutons=['.prise','.conversation textarea','.envoi','.ajouter']
       const actions=[...document.querySelectorAll('.actions-projet>button,.actions-projet .audio summary')].map(e=>e.getBoundingClientRect())
-      const remplie=actions.length===5&&actions.every(r=>r.width>=36&&r.height>=44&&r.top===actions[0].top&&Math.abs(r.width-actions[0].width)<1)&&actions[4].right-actions[0].left>=innerWidth-36
+      const remplie=actions.length===4&&actions.every(r=>r.width>=36&&r.height>=44&&r.top===actions[0].top&&Math.abs(r.width-actions[0].width)<1)&&actions[3].right-actions[0].left>=innerWidth-36
       const micro=rect('.prise')
       return {remplie,largeur:document.documentElement.scrollWidth,micro:micro.width,
         centre:Math.round(micro.x+micro.width/2),etat:rect('.signal').width,

@@ -216,7 +216,7 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 }
 .remote-dock .actions-projet {
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   border:1px solid var(--ligne);
   border-radius:14px;
   background:#fff;
@@ -240,12 +240,13 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   color:var(--accent);
 }
 .remote-dock .actions-projet .retablir svg {transform:scaleX(-1)}
-.remote-dock .defilement {min-height:0}
+.remote-dock .defilement {position:relative;min-height:0}
 .remote-dock .defilement[data-onglet=Conversation] {
   display:flex;
   flex-direction:column;
+  overflow:hidden;
 }
-.remote-dock .micro {flex:1;min-height:0;width:100%;max-width:none;padding:0 16px 8px}
+.remote-dock .micro {flex:1;min-height:0;width:100%;max-width:none;padding:0 16px 72px}
 .remote-dock .micro .pli,
 .remote-dock .micro .pli .atelier.seule,
 .remote-dock .micro .pli .conversation {
@@ -294,9 +295,12 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 }
 .remote-dock .avatar-a2d svg {width:20px;height:20px}
 .remote-dock .micro .pli .conversation form {
-  flex:none;
+  position:absolute;
+  inset:auto 16px 8px;
+  height:56px;
   display:grid;
   grid-template-columns:44px minmax(0,1fr) 44px;
+  grid-template-rows:44px;
   align-items:end;
   gap:4px;
   padding:5px;
@@ -307,8 +311,10 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   grid-column:2;
   grid-row:1;
   padding:11px 6px;
-  height:auto;
-  field-sizing:content;
+  height:44px;
+  max-height:44px;
+  field-sizing:fixed;
+  overflow:auto;
   resize:none;
 }
 .remote-dock .micro .pli .conversation form .actions-chat {
@@ -423,20 +429,6 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   color:var(--encre);
 }
 .remote-dock .actions-projet .audio .veille {width:auto;padding-inline:8px}
-.remote-dock .defilement[data-onglet=Conversation] {position:relative;overflow:hidden}
-.remote-dock .micro {padding-bottom:72px}
-.remote-dock .micro .pli .conversation form {
-  position:absolute;
-  inset:auto 16px 8px;
-  height:56px;
-  grid-template-rows:44px;
-}
-.remote-dock .micro .pli .conversation form textarea {
-  height:44px;
-  max-height:44px;
-  field-sizing:fixed;
-  overflow:auto;
-}
 .remote-dock .micro .pli .conversation form .annexes-chat {
   position:absolute;
   inset:auto 0 calc(100% + 4px);
@@ -457,7 +449,6 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .remote-dock .defilement > .micro:not([hidden]) {animation:none}
 
 /* Un aperçu visuel du micro du dock, sans cible interactive ni redimensionnement du fil. */
-.remote-dock .defilement {position:relative}
 .remote-dock .surimpression-micro {
   position:absolute;
   inset:0 12px 76px;

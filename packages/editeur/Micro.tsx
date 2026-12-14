@@ -518,11 +518,6 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       <div className="actions-projet" role="group" aria-label={tr('Commandes du projet','Project controls')}>
         <button aria-label={tr('Annuler','Undo')} title={tr('Annuler','Undo')} disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
         <button aria-label={tr('Rétablir','Redo')} title={tr('Rétablir','Redo')} className="retablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>
-        <button className="discussion" type="button" aria-label={tr('Historique','History')} title={tr('Historique','History')}
-          onClick={()=>{
-            choisirOnglet('Conversation');deplier(true)
-            requestAnimationFrame(()=>defilement.current?.querySelector('.conversation section')?.scrollTo(0,0))
-          }}><Icone nom="Discussion"/></button>
         <button aria-label={tr('Utiliser','Run')} title={tr('Utiliser la page','Run the prototype')} aria-pressed={outil==='Utiliser'} disabled={!pret}
           onClick={()=>projet.piloter({mode:'Utiliser',numeros:false})}><Icone nom="Utiliser"/></button>
         {reglagesAudio}

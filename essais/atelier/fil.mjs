@@ -31,7 +31,6 @@ await essai(async({appel,ab,url})=>{
   assert.equal(await ab('eval',`document.querySelector('.conversation p:last-child').getBoundingClientRect().bottom<=document.querySelector('.permanente').getBoundingClientRect().top`),'true')
   await photo('fil')
   assert.equal(await ab('get','count','.pli .nouvelle'),'0')
-  await ab('click','.actions-projet .discussion')
   await pause()
   await photo('creme')
   await ab('tab','t1')
