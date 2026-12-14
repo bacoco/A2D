@@ -77,7 +77,8 @@ async function candidats(role,c){
   return essais.get(cle)
 }
 
-const tailles={paysage:'1344x768',portrait:'768x1344',carre:'1024x1024'}
+// Sans format demandé, l'image est un carré de 512 px : plus rapide à générer et assez grand pour une maquette.
+const tailles={paysage:'1344x768',portrait:'768x1344',carre:'512x512'}
 
 export async function llm(client,modele,{ecoute,image,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
@@ -95,13 +96,13 @@ export async function llm(client,modele,{ecoute,image,commandeCatalogue,transcri
   }
   const doc=JSON.parse((await client.readResource({uri:'a2ui://catalogue'})).contents[0].text)
   // Rôle Dessiner : l'image générée est rangée par ajouter_image, et seule son adresse revient au modèle.
-  async function generer({description,format='paysage'}){
+  async function generer({description,format='carre'}){
     const c=roles.image
     if(!c?.cle)throw Error('Aucune connexion d’images configurée.')
     c.modele??=(await proposes('image',c))[0]
     if(!c.modele)throw Error('Aucun modèle d’images sur cette connexion.')
     const r=await fetch(c.adresse+'/images/generations',{method:'POST',headers:{Authorization:'Bearer '+c.cle,'Content-Type':'application/json'},
-      redirect:'error',signal:AbortSignal.timeout(180000),body:JSON.stringify({model:c.modele,prompt:description,n:1,size:tailles[format]??tailles.paysage})})
+      redirect:'error',signal:AbortSignal.timeout(180000),body:JSON.stringify({model:c.modele,prompt:description,n:1,size:tailles[format]??tailles.carre})})
     if(!r.ok)throw Error('Génération d’image refusée, HTTP '+r.status+'.')
     const d=(await r.json()).data?.[0]
     const octets=d?.b64_json?Buffer.from(d.b64_json,'base64'):/^https:\/\//.test(d?.url??'')?

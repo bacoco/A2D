@@ -8,7 +8,7 @@ import type {Projet,Plan,Fiche} from './projet'
 // Le cadre du site (en-tête, navigation, pied de page) : les enfants directs de la page que le catalogue réserve à ce niveau.
 // Il est recopié depuis la première page qui en a un, pour que l'esquisse ne dessine que le contenu.
 const contrats=new Map<string,string[]|undefined>()
-async function lireCadre(surfaceId:string){
+export async function lireCadre(surfaceId:string){
   const {components:c=[]}=await appeler('lire_surface',{surfaceId}).catch(()=>({}))
   const racine=c.find((x:any)=>x.id==='root')
   const garder:string[]=[]

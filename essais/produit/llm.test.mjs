@@ -162,11 +162,11 @@ test('Le rôle Dessiner prend le modèle d’images de la connexion, range l’i
   })
   const relais='https://relais.invalid/v1'
   const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{image:{adresse:relais,cle:'cle-essai'}})
-  const r=JSON.parse((await module.appeler({name:'generer_image',arguments:{description:'Un bureau partagé',format:'carre'}})).content[0].text)
+  const r=JSON.parse((await module.appeler({name:'generer_image',arguments:{description:'Un bureau partagé'}})).content[0].text)
   assert.match(r.source,/^\/images\/[0-9a-f]{16}\.png$/)
   assert.equal(r.modele,'images')
   const generation=appels.find(a=>a.url===relais+'/images/generations')
-  assert.deepEqual(generation.corps,{model:'images',prompt:'Un bureau partagé',n:1,size:'1024x1024'})
+  assert.deepEqual(generation.corps,{model:'images',prompt:'Un bureau partagé',n:1,size:'512x512'}) // format par défaut
   assert.equal((await readdir(dossierImages)).length,1)
   const modeles=JSON.parse((await module.appeler({name:'lire_modeles',arguments:{}})).content[0].text)
   assert.deepEqual(modeles.image.modeles,['images'])

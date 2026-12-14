@@ -539,3 +539,9 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   font-weight:600;
 }
 .remote-dock .actions-projet .audio .nouvelle-conversation:disabled {color:var(--doux);background:#f6f6fb}
+/* Carte d'esquisse dans le fil : le nom de la page puis une ligne par forme décrite. */
+.carte-esquisse {display:flex;flex-direction:column;gap:4px}
+.carte-esquisse > span {color:inherit;opacity:.86}
+/* Pendant une esquisse, le micro devient un bouton d'arrêt rouge : un clic termine et lance la génération. */
+.prise[data-esquisse] {background:#d6334a !important;display:grid;place-items:center}
+.prise[data-esquisse] .stop {width:16px;height:16px;border-radius:3px;background:#fff}

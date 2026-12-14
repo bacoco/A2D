@@ -19,10 +19,24 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
     return ()=>window.removeEventListener('ouvrir-telecommande',lancer)
   },[surfaceId])
   if(couple)return <div className="apercu prototype">
+    {projet.etat.esquisse?.page===projet.etat.active&&<PastilleEsquisse debut={projet.etat.esquisse.debut} finir={fin=>void projet.piloter({finEsquisse:fin})}/>}
     <Gestes key={projet.etat.active+':'+projet.etat.session} projet={projet} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>
   </div>
   return <div className="apercu">
     <header><b><Signature/> Shape <span className="chemin">{surfaceId}</span></b><small role="status">{etat}</small><Fenetres surface={surfaceId}/></header>
     <Gestes {...{catalogue,action,afficher,cible,viser,surfaceId,surface}} demander={afficher}/>
+  </div>
+}
+
+// Pendant une esquisse, l'aperçu montre qu'on enregistre et permet de terminer sans passer par la télécommande.
+function PastilleEsquisse({debut,finir}:{debut:number,finir:(fin:'terminer'|'annuler')=>void}){
+  const [maintenant,battre]=useState(Date.now())
+  useEffect(()=>{const t=setInterval(()=>battre(Date.now()),1000);return ()=>clearInterval(t)},[])
+  const s=Math.max(0,Math.floor((maintenant-debut)/1000))
+  return <div className="pastille-esquisse" role="status">
+    <span className="point" aria-hidden="true"/>
+    <span>Esquisse · {Math.floor(s/60)}:{String(s%60).padStart(2,'0')}</span>
+    <button className="terminer" onClick={()=>finir('terminer')}>Terminer</button>
+    <button onClick={()=>finir('annuler')}>Annuler</button>
   </div>
 }

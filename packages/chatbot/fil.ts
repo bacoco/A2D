@@ -1,7 +1,8 @@
 import type {Piece} from './Pieces'
 import {useSyncExternalStore} from 'react'
 
-type Message={role:'user'|'assistant',content:string,piece?:Piece,pieces?:Piece[],statut?:string}
+// affiche : ce que le fil montre à la place de content, par exemple une esquisse résumée au lieu de la consigne envoyée au modèle.
+type Message={role:'user'|'assistant',content:string,piece?:Piece,pieces?:Piece[],statut?:string,affiche?:string[]}
 type Fil={messages:Message[],debut:number,brouillon?:string}
 const fils=new Map<string,Fil>()
 const abonnements=new Set<()=>void>()
@@ -58,9 +59,9 @@ export function useFil(surfaceId:string,espace='',projet=false){
     try{persister(cle,v,projet)}catch{}
     publier()
   }
-  function ajouter(role:Message['role'],content:string,pieces?:Piece[]){
+  function ajouter(role:Message['role'],content:string,pieces?:Piece[],affiche?:string[]){
     const avant=lireFil()
-    if(content.trim())sauver({...avant,messages:[...avant.messages,{role,content:content.trim(),pieces}]})
+    if(content.trim())sauver({...avant,messages:[...avant.messages,{role,content:content.trim(),pieces,affiche}]})
     return avant.messages.length
   }
   function confirmer(index:number,statut:string){

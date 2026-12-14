@@ -7,7 +7,7 @@ import {Roue,Traitement} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
 import {useCallback} from 'react'
 import {couple,initial,useProjet,demandePages,demandeNouveauProjet,type Plan} from './projet'
-import {Pages} from './Pages'
+import {Pages,lireCadre} from './Pages'
 import {Gestes} from './Gestes'
 import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
@@ -214,6 +214,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const [esquisseEnCours,esquisser]=useState(()=>sessionStorage.getItem('a2d-esquisse')??'')
   useEffect(()=>{sessionStorage.setItem('a2d-esquisse',esquisseEnCours)},[esquisseEnCours])
   const esquisseEnregistree=useRef(false)
+  // Sur une page vide en mode Annoter, le micro lance une esquisse au lieu d'une dictée.
+  const pageVide=useRef(false)
   const esquisseFinie=useRef<((chronologie:string)=>Promise<void>)|undefined>(undefined)
   // Sans voix exploitable, l'esquisse part quand même, avec le dessin et les remarques écrites.
   async function esquisseSansVoix(){
@@ -300,6 +302,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     if(!esquisseAttendue||surfaceId!==esquisseAttendue)return
     attendreEsquisse('')
     void (async()=>{
+      // L'esquisse se dessine toujours à main levée, quel que soit l'outil choisi avant.
+      if(couple&&projet.etat.forme!=='Dessin')await projet.piloter({mode:'Annoter',forme:'Dessin'})
       if(!reserve.current?.active)await preparer()
       esquisseEnregistree.current=true
       await lancer()
@@ -453,6 +457,28 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   }
   useEffect(()=>{reinitialiserPrise();viser(undefined)},[surfaceId,projet.etat.session])
   const actif=etat==='Enregistrement'
+  useEffect(()=>{
+    pageVide.current=false
+    if(couple&&outil==='Annoter')void lireCadre(surfaceId).then(r=>{pageVide.current=r.vide})
+  },[surfaceId,outil])
+  // La pastille de l'aperçu suit l'enregistrement de l'esquisse : elle apparaît quand il démarre et disparaît quand il s'arrête.
+  useEffect(()=>{
+    if(!couple)return
+    if(actif&&esquisseEnregistree.current)void projet.piloter({esquisse:{page:surfaceId,debut:Date.now()},finEsquisse:null})
+    else if(!actif&&projet.etat.esquisse)void projet.piloter({esquisse:null})
+  },[actif])
+  // « Terminer » ou « Annuler » touchés dans la pastille de l'aperçu.
+  useEffect(()=>{
+    const fin=projet.etat.finEsquisse
+    if(!couple||!fin)return
+    void projet.piloter({finEsquisse:null})
+    if(!esquisseEnregistree.current)return
+    if(fin==='terminer'){void terminerEsquisse();return}
+    esquisseEnregistree.current=false
+    esquisseFinie.current=undefined
+    quitter.current(true)
+    afficher('Esquisse abandonnée. Les traits restent sur la page.')
+  },[projet.etat.finEsquisse])
   const traitement=attenteChat||['En cours de transcription','Analyse de la demande','Mise à jour'].includes(etat)
   const directive=directiveChat||(traitement&&etat!=='En cours de transcription'?texte:'')
   const pret=!attenteChat&&etat==='Prêt'&&!autorisation
@@ -527,6 +553,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   function presser(geste:string){
     // Pendant une esquisse, le micro tourne déjà : un clic la termine et lance la génération.
     if(esquisseEnregistree.current){void terminerEsquisse();return}
+    if(couple&&outil==='Annoter'&&pageVide.current&&pret&&!occupe.current){esquisser(surfaceId);attendreEsquisse(surfaceId);return}
     if(!chaud||!pret||tenu.current||occupe.current)return
     if(couple)choisirOnglet('Conversation')
     tenu.current=geste
@@ -584,7 +611,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const commande=
     <div className="commande" data-actif={actif}>
       <button className={couple?"prise micro-fixe":"prise"} disabled={!actif&&!pret} onClick={()=>{if(!chaud)void preparer()}} aria-pressed={actif} aria-busy={traitement}
-        aria-label={!chaud&&!traitement?'Activer le micro central':traitement?statut:question?'Maintenir pour répondre':'Maintenir pour parler'}
+        data-esquisse={actif&&esquisseEnregistree.current||undefined}
+        aria-label={actif&&esquisseEnregistree.current?'Terminer l’esquisse et générer la page':!chaud&&!traitement?'Activer le micro central':traitement?statut:question?'Maintenir pour répondre':'Maintenir pour parler'}
         onPointerDown={e=>{if(e.button===0&&e.isPrimary&&!tenu.current){e.currentTarget.setPointerCapture(e.pointerId);presser('p'+e.pointerId)}}}
         onPointerUp={e=>{relacher('p'+e.pointerId)}} onPointerCancel={e=>relacher('p'+e.pointerId,true)}
         onLostPointerCapture={e=>relacher('p'+e.pointerId,true)}
@@ -592,7 +620,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         onKeyUp={e=>{if(chaud&&[' ','Enter'].includes(e.key)){e.preventDefault();relacher(e.key)}}}
         onBlur={()=>relacher(tenu.current,true)}
         >
-        {traitement?<Traitement compact={couple}/>:<Roue niveaux={onde} active={actif} compact={couple}/>}
+        {actif&&esquisseEnregistree.current?<span className="stop" aria-hidden="true"/>:traitement?<Traitement compact={couple}/>:<Roue niveaux={onde} active={actif} compact={couple}/>}
       </button>
       <div className="signal"><strong role="status">{statut}</strong>
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}
@@ -618,7 +646,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       </div>
     </header>}
     <div ref={defilement} className={couple?'defilement':undefined} data-onglet={onglet}>
-    {couple&&(actif||traitement)&&<div className="surimpression-micro" aria-hidden="true" data-actif={actif}>
+    {couple&&(actif&&!esquisseEnregistree.current||traitement)&&<div className="surimpression-micro" aria-hidden="true" data-actif={actif}>
       {traitement?<Traitement/>:<Roue niveaux={onde} active={actif}/>}
     </div>}
     {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}

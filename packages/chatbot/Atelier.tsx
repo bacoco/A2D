@@ -77,6 +77,8 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     if(action==='envoyer_dictee')return envoyer(texte)
     if(action==='envoyer_esquisse'){
       const {page,nom,remarques,chronologie,cadre=[],autres=[],url}=JSON.parse(texte!)
+      // Le fil montre la page et ce qui a été dit ou écrit pour chaque forme, jamais la consigne technique.
+      const affiche=['Esquisse de « '+nom+' »',...(chronologie||remarques||'').split('\n').map((l:string)=>l.replace(/^Forme (\d+) : /,'$1 · ')).filter(Boolean)]
       return envoyer(['Construis la page « '+nom+' » d’après l’esquisse jointe (image 1), de haut en bas, avec les composants du catalogue. Chaque forme porte un numéro rouge.',
         autres.length&&'Elle fait partie du même site que les pages : '+autres.join(', ')+'. Garde leur ton et leur vocabulaire.',
         cadre.length&&'Le cadre commun du site est déjà sur la page : '+cadre.join(', ')+'. Ne le redéfinis pas : garde ces identifiants à leur place dans root.enfants (en-tête avant le contenu, pied après) et construis le contenu de l’esquisse entre eux.',
@@ -84,7 +86,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
         remarques&&'Remarques écrites par numéro de forme :\n'+remarques,
         'Sans description, un rectangle est un bloc, un trait une ligne de texte, un rectangle barré d’une croix une image.',
         'Si le rôle de la page ou d’une forme reste trop vague pour construire quelque chose d’utile, ne construis rien : pose une seule question courte.',
-        'Sinon, lis d’abord decrire_composant pour chaque composant que tu utilises, puis fais un seul appel modifier_composants contenant root et tous les nouveaux composants. Rédige des textes adaptés au projet.'].filter(Boolean).join('\n'),{page,url})
+        'Sinon, lis d’abord decrire_composant pour chaque composant que tu utilises, puis fais un seul appel modifier_composants contenant root et tous les nouveaux composants. Rédige des textes adaptés au projet.'].filter(Boolean).join('\n'),{page,url,affiche})
     }
     if(indisponible)throw Error('Envoi en cours.')
     if(action==='saisir')saisir(texte??'')
@@ -114,7 +116,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     for(const e of [zone,...zone.children])suivre.observe(e)
     return ()=>suivre.disconnect()
   },[])
-  async function envoyer(transcription?:string,esquisse?:{page:string,url:string}){
+  async function envoyer(transcription?:string,esquisse?:{page:string,url:string,affiche:string[]}){
     // Une esquisse part avec sa propre image, vers la page créée pour elle : les pièces jointes en cours restent en place.
     const pieces=esquisse?[{nom:'Esquisse',numero:1,url:esquisse.url}]:jointes
     const piece=pieces.length>0,refs=pieces.filter(p=>p.url),surface=esquisse?.page??surfaceId
@@ -132,7 +134,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
       return
     }
     const historique=contexte()
-    const index=ajouter('user',message,piece?pieces:undefined)
+    const index=ajouter('user',message,piece?pieces:undefined,esquisse?.affiche)
     if(preparer&&!piece&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
       // Le message est déjà dans le fil : la saisie se vide aussi quand le plan échoue.
       vider()
@@ -183,7 +185,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
         enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40
       }}>
         {!compact&&!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
-        {dialogue.map((m,i)=><p key={i} className={m.role}>{compact&&couple&&m.role==='assistant'&&<span className="avatar-a2d"><Signature/></span>}{(m.pieces??(m.piece?[m.piece]:[])).map(p=>miniature(p,m.statut||tr('Envoi en cours…','Sending…')))}{m.content}</p>)}
+        {dialogue.map((m,i)=><p key={i} className={m.role}>{compact&&couple&&m.role==='assistant'&&<span className="avatar-a2d"><Signature/></span>}{(m.pieces??(m.piece?[m.piece]:[])).map(p=>miniature(p,m.statut||tr('Envoi en cours…','Sending…')))}{m.affiche?<span className="carte-esquisse"><strong>{m.affiche[0]}</strong>{m.affiche.slice(1).map((l,j)=><span key={j}>{l}</span>)}</span>:m.content}</p>)}
         {attente&&!compact&&<p>Réponse en cours…</p>}
       </section>
       <form onSubmit={e=>{e.preventDefault();envoyer()}}>

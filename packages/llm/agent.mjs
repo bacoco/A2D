@@ -33,7 +33,7 @@ export function sansReferences(racine){
   }
   return copier(racine,[])
 }
-const outilImage={name:'generer_image',description:'Générer une image d’illustration à partir d’une description précise, sans texte ni logo dans l’image. Renvoie sa source, à donner ensuite à un composant image du catalogue.',
+const outilImage={name:'generer_image',description:'Générer une image d’illustration à partir d’une description précise, sans texte ni logo dans l’image. Renvoie sa source, à donner ensuite à un composant image du catalogue. Format carré de 512 px par défaut ; paysage ou portrait seulement si la mise en page l’exige.',
   inputSchema:{type:'object',properties:{description:{type:'string',minLength:1,maxLength:2000},format:{type:'string',enum:['paysage','portrait','carre']}},required:['description']}}
 export async function agent(client,parametres=configuration({}),commandeCatalogue=undefined,generer=undefined){
   const {modele,cle,simulation=false,albert}=parametres

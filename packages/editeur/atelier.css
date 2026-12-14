@@ -38,3 +38,17 @@
 .note p{margin:.25rem}
 .decisions{padding:.75rem;border-left:4px solid #000091;overflow-wrap:anywhere;text-align:left}.decisions code{white-space:normal}
 .variantes summary{padding:.4rem 1rem;color:#000091;cursor:pointer}.variantes input{border:1px solid #666;padding:.25rem}
+/* Pastille d'esquisse : en haut de l'aperçu, au-dessus du dessin, sans masquer la page. */
+.pastille-esquisse {
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1000;
+  display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;
+  background:#14213b;color:#fff;border-radius:999px;box-shadow:0 6px 20px #14213b40;
+  font:500 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.pastille-esquisse .point {width:8px;height:8px;border-radius:50%;background:#ff4d4f;animation:pastille-battement 1.2s ease-in-out infinite}
+@keyframes pastille-battement {50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pastille-esquisse .point{animation:none}}
+.pastille-esquisse button {min-height:30px;padding:0 12px;border:0;border-radius:999px;background:#ffffff1f;color:#fff;font:inherit;cursor:pointer}
+.pastille-esquisse button:hover {background:#ffffff33}
+.pastille-esquisse .terminer {background:#fff;color:#14213b;font-weight:600}
+.pastille-esquisse .terminer:hover {background:#e9e7fc}
