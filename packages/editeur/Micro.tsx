@@ -13,7 +13,8 @@ import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
 import type {Catalog} from '@a2ui/web_core'
 import {usePilotage} from './pilotage'
-import {decrireFormes} from './esquisse.mjs'
+import {esquissePng} from './Calque'
+import {decrireFormes,repartirParoles} from './esquisse.mjs'
 import {ecouter} from './chronologie'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
@@ -209,7 +210,9 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const occupe=useRef(false)
   // Esquisse : l'enregistrement court pendant le dessin ; « Terminer et générer » le clôt et envoie dessin et paroles.
   const [esquisseAttendue,attendreEsquisse]=useState('')
-  const [esquisseEnCours,esquisser]=useState('')
+  // La page en cours d'esquisse survit à un rechargement de la télécommande.
+  const [esquisseEnCours,esquisser]=useState(()=>sessionStorage.getItem('a2d-esquisse')??'')
+  useEffect(()=>{sessionStorage.setItem('a2d-esquisse',esquisseEnCours)},[esquisseEnCours])
   const esquisseEnregistree=useRef(false)
   const esquisseFinie=useRef<((chronologie:string)=>Promise<void>)|undefined>(undefined)
   // Sans voix exploitable, l'esquisse part quand même, avec le dessin et les remarques écrites.
@@ -408,7 +411,13 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
               const {dessins=[]}=await appeler('lire_contexte',{surfaceId})
               const numero=(d:any)=>dessins.findIndex((n:any)=>JSON.stringify(n.points)===JSON.stringify(d?.points))+1
               const tracees=evenements.filter((e:any)=>e.type==='dessin'&&numero(e.dessin)).sort((a:any,b:any)=>a.ms-b.ms)
-              await esquisse(decrireFormes(tracees.map((e:any)=>({numero:numero(e.dessin),debut:e.ms-(e.instant-(e.commence??e.instant))})),resultat.segments))
+              const formes=tracees.map((e:any)=>({numero:numero(e.dessin),debut:e.ms-(e.instant-(e.commence??e.instant))}))
+              // Chaque phrase est aussi gardée dans la remarque de sa forme : si l'envoi échoue, « Terminer et générer » la renverra.
+              const paroles=repartirParoles(formes,resultat.segments)
+              const c=await appeler('lire_contexte',{surfaceId}).catch(()=>undefined)
+              if(c&&formes.length)await appeler('enregistrer_contexte',{surfaceId,version:c.version,revision:c.revision,
+                dessins:c.dessins.map((n:any,j:number)=>{const k=formes.findIndex((f:{numero:number})=>f.numero===j+1);return k>=0&&paroles[k].length?{...n,fil:[...n.fil,paroles[k].join(' ')]}:n})}).catch(()=>{})
+              await esquisse(decrireFormes(formes,resultat.segments))
             }else if(couple&&disponible&&controle.current){
               deplier(true)
               afficher('')
@@ -493,7 +502,31 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       quitter.current(true)
     }else throw Error('Commande indisponible dans cet état.')
   })
+  // Fin d'une esquisse, par le bouton « Terminer et générer » ou par un clic sur le micro : le dessin numéroté, les remarques
+  // et, si l'enregistrement tournait, la description dite forme par forme partent au chat.
+  async function terminerEsquisse(){
+    const page=surfaceId,nom=pages.find(p=>p.id===page)?.nom??page
+    const {dessins=[],version}=await appeler('lire_contexte',{surfaceId:page})
+    const png=await esquissePng(dessins,version)
+    const remarques=dessins.map((n:any,i:number)=>n.version===version&&n.forme!=='Objet'&&n.fil.length?(i+1)+' · '+n.fil.join(' ; '):'').filter(Boolean).join('\n')
+    const autres=pages.filter(p=>p.id!==page&&!p.id.startsWith('esquisse_')).map(p=>p.nom)
+    const envoyer=async(chronologie='')=>{
+      choisirOnglet('Conversation')
+      // Ce qui reste à la racine de la page d'esquisse est le cadre du site.
+      const {components:c=[]}=await appeler('lire_surface',{surfaceId:page})
+      const cadre=(c.find((x:any)=>x.id==='root')?.enfants??[]).map((e:string)=>e+' ('+c.find((x:any)=>x.id===e)?.component+')')
+      await controle.current?.('envoyer_esquisse',JSON.stringify({page,nom,remarques,chronologie,cadre,autres,url:'data:image/png;base64,'+png}))
+      await projet.piloter({mode:'Utiliser'})
+    }
+    afficher('')
+    if(!esquisseEnregistree.current)return envoyer()
+    esquisseEnregistree.current=false
+    esquisseFinie.current=envoyer
+    quitter.current(false)
+  }
   function presser(geste:string){
+    // Pendant une esquisse, le micro tourne déjà : un clic la termine et lance la génération.
+    if(esquisseEnregistree.current){void terminerEsquisse();return}
     if(!chaud||!pret||tenu.current||occupe.current)return
     if(couple)choisirOnglet('Conversation')
     tenu.current=geste
@@ -593,23 +626,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
       <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
         demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}
-        generer={surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_')?async(png,remarques)=>{
-          const page=surfaceId,nom=pages.find(p=>p.id===surfaceId)?.nom??surfaceId
-          const autres=pages.filter(p=>p.id!==page&&!p.id.startsWith('esquisse_')).map(p=>p.nom)
-          const envoyer=async(chronologie='')=>{
-            choisirOnglet('Conversation')
-            // Ce qui reste à la racine de la page d'esquisse est le cadre recopié d'une autre page.
-            const {components:c=[]}=await appeler('lire_surface',{surfaceId:page})
-            const cadre=(c.find((x:any)=>x.id==='root')?.enfants??[]).map((e:string)=>e+' ('+c.find((x:any)=>x.id===e)?.component+')')
-            await controle.current?.('envoyer_esquisse',JSON.stringify({page,nom,remarques,chronologie,cadre,autres,url:'data:image/png;base64,'+png}))
-            await projet.piloter({mode:'Utiliser'})
-          }
-          afficher('')
-          if(!esquisseEnregistree.current)return envoyer()
-          esquisseEnregistree.current=false
-          esquisseFinie.current=envoyer
-          quitter.current(false)
-        }:undefined}/>
+        generer={surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_')?()=>void terminerEsquisse():undefined}/>
     </div>}
     {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
     {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={id=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}} occupe={!pret} nouveau={nouveauProjet}/></div>}

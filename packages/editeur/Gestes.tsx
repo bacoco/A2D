@@ -6,7 +6,7 @@ import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
-import {Calque,formes,esquissePng,type Note} from './Calque'
+import {Calque,formes,type Note} from './Calque'
 import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
@@ -21,7 +21,7 @@ export function intitule(c:ElementUI){
 }
 type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void,
-  generer?:(png:string,remarques:string)=>void}
+  generer?:()=>void}
 const modes=['Utiliser','Montrer','Annoter'] as const
 export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer}:Parametres){
   const [panneau,deplier]=useState(commandes||!duo)
@@ -388,9 +388,8 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
         {mode==='Annoter'&&generer&&bilan&&(()=>{
           const formesDessinees=dessins.filter(n=>n.version===bilan.numero&&n.forme!=='Objet'&&n.points.length)
           return <div className="esquisse">
-            <p>Dessinez les blocs de la page dans l’aperçu en décrivant à voix haute ce que chacun contient. Vous pouvez aussi écrire une remarque sous chaque forme.</p>
-            <button className="primaire" disabled={!formesDessinees.length} onClick={async()=>generer(await esquissePng(dessins,bilan.numero),
-              dessins.map((n,i)=>n.version===bilan.numero&&n.forme!=='Objet'&&n.fil.length?(i+1)+' · '+n.fil.join(' ; '):'').filter(Boolean).join('\n'))}>
+            <p>Dessinez les blocs de la page dans l’aperçu en décrivant à voix haute ce que chacun contient. Pour terminer, cliquez sur le micro ou sur le bouton ci-dessous.</p>
+            <button className="primaire" disabled={!formesDessinees.length} onClick={()=>generer()}>
               Terminer et générer la page</button>
           </div>
         })()}

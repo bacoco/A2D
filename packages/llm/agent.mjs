@@ -124,8 +124,11 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     const reference=config.vision&&(image||!existant)
     if(reference){
       const {resources}=await client.listResources()
-      for(const {uri} of resources.filter(r=>r.uri.startsWith('a2ui://images/')).sort((a,b)=>+b.uri.endsWith('/planche')-+a.uri.endsWith('/planche')))
-        joindre(contenu,(await ressource(uri)).blob,uri.endsWith('/planche')?'Catalogue de composants, hors numérotation.':'Exemple de page composée avec ce catalogue ('+uri.slice(14)+'), hors numérotation.')
+      for(const {uri} of resources.filter(r=>r.uri.startsWith('a2ui://images/')).sort((a,b)=>+b.uri.endsWith('/planche')-+a.uri.endsWith('/planche'))){
+        // Un exemple sans image rendue est ignoré : il ne doit pas faire échouer la demande.
+        const blob=await ressource(uri).then(r=>r.blob,()=>undefined)
+        if(blob)joindre(contenu,blob,uri.endsWith('/planche')?'Catalogue de composants, hors numérotation.':'Exemple de page composée avec ce catalogue ('+uri.slice(14)+'), hors numérotation.')
+      }
     }
     joindreReferences(contenu,references,joindre)
     messages.push(contenu)

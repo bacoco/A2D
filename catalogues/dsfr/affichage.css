@@ -19,3 +19,9 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 /* Une page DSFR occupe au moins la fenêtre : le pied de page reste en bas même quand la page est vide. */
 .page-dsfr { display: flex; flex-direction: column; min-height: 100dvh; }
 .page-dsfr > main { flex: 1 0 auto; }
+
+/* Pied de page compact : le bloc-marque à la taille de celui de l'en-tête, marges réduites. */
+.page-dsfr .fr-footer { padding-top: 0; }
+.page-dsfr .fr-footer__body { padding-top: 1rem; padding-bottom: 1rem; margin-bottom: 0; align-items: center; }
+.page-dsfr .fr-footer__brand .fr-logo { font-size: 0.7875rem; }
+.page-dsfr .fr-footer__content { margin-top: 0; }

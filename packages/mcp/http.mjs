@@ -91,7 +91,9 @@ export function http(options,client,llm){
       else if(pathname==='/llm'&&llm) resultat=await llm.appeler(corps)
       else return res.writeHead(404).end()
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(resultat))
-    }catch{
+    }catch(e){
+      // La cause reste visible dans le journal du serveur ; le client ne reçoit qu'un refus générique.
+      console.error('Requête refusée',pathname,String(e?.stack??e).slice(0,600))
       if(!res.headersSent)res.writeHead(400)
       res.end('Requête impossible')
     }

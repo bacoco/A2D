@@ -28,7 +28,8 @@ test('Sans accès, aucun appel. Simulation de neuf appels, aucune mutation parti
 test('Pour créer une page, le modèle reçoit la planche des composants puis chaque page d’exemple ; sur une page existante, aucune sans demande',async t=>{
   const coeur=new Coeur(doc)
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')
-  const client=await clientLocal({coeur,doc,exemples:{planche:[],dossier:[]},images:async()=>png.toString('base64')})
+  // « suivi » n'a pas d'image rendue, comme sur le vrai serveur : la demande doit passer quand même.
+  const client=await clientLocal({coeur,doc,exemples:{planche:[],dossier:[],suivi:[]},images:async nom=>{if(nom==='suivi')throw Error('ENOENT');return png.toString('base64')}})
   const corps=[]
   t.mock.method(global,'fetch',async(_,init)=>{corps.push(JSON.parse(init.body));return Response.json({choices:[{message:{content:'Vu.'}}]})})
   const chat=await agent(client,{simulation:true,adresse:'http://127.0.0.1:5188/v1',vision:true})

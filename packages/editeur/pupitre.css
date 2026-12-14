@@ -344,7 +344,7 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   pointer-events:none;
 }
 .remote-dock .permanente > * {pointer-events:auto}
-.remote-dock .defilement {padding-bottom:26px}
+.remote-dock .defilement {padding-bottom:26px;scroll-padding-bottom:40px}
 .remote-dock .statut-dock {
   position:absolute;
   top:0;
