@@ -26,7 +26,8 @@ async function capturer({surfaceId,reperes}){
   try{
     await ab('set','viewport','1440','900')
     await ab('open',origine+'/?capture='+surfaceId+(reperes?'&reperes=1':''))
-    await ab('wait','[data-numero] > main')
+    // Le catalogue peut envelopper la page (div.page-dsfr) : main est cherché parmi les descendants, pas seulement les enfants.
+    await ab('wait','[data-numero] main')
     await ab('eval','document.fonts.ready.then(()=>true)')
     const correspondance=JSON.parse((await ab('eval','Object.fromEntries([...document.querySelectorAll("[data-numero]")].map(e=>[e.dataset.numero,e.dataset.noeud]))')).stdout)
     await ab('screenshot','--full',fichier)
