@@ -20,11 +20,10 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 .page-dsfr { display: flex; flex-direction: column; min-height: 100dvh; }
 .page-dsfr > main { flex: 1 0 auto; }
 
-/* Pied de page compact : le nom du ministère sur trois lignes au lieu de six, en petit, et des liens plus discrets. */
+/* Pied de page compact : bloc-marque à la taille de celui de l'en-tête, liens plus discrets. */
 .page-dsfr .fr-footer { padding-top: 0; }
 .page-dsfr .fr-footer__body { padding-top: 0.5rem; padding-bottom: 0.5rem; margin-bottom: 0; align-items: center; }
-.page-dsfr .fr-footer__brand .fr-logo { font-size: 0.5625rem; max-width: 34em; }
-.page-dsfr .fr-footer__brand .fr-logo br { display: none; }
+.page-dsfr .fr-footer__brand .fr-logo { font-size: 0.7875rem; }
 .page-dsfr .fr-footer__content { margin-top: 0; }
 .page-dsfr .fr-footer__content-link { font-size: 0.75rem; line-height: 1.25rem; }
 .page-dsfr .fr-footer__content-item { margin-bottom: 0.25rem; }
