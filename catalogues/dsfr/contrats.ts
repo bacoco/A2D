@@ -47,6 +47,9 @@ export const TitreApi = {
     texte: DynamicString.describe('Le texte du titre.'),
     couleur: z.enum(['standard','bleu','rouge','vert']).optional().describe('Couleur du titre à la demande explicite de l’utilisateur.'),
     niveau: z.number().int().min(1).max(6).describe('Niveau du titre, de 1 (le plus haut) à 6.'),
+    tailleTitre: z.enum(['normale','grande','tres-grande','geante']).optional().describe('Taille d’affichage, indépendante du niveau : grande, tres-grande ou geante pour un titre plus gros.'),
+    alignement: z.enum(['gauche','centre','droite']).optional().describe('Alignement horizontal du titre.'),
+    styleTitre: z.enum(['droit','italique']).optional().describe('« italique » pour un titre en italique.'),
   }),
 };
 

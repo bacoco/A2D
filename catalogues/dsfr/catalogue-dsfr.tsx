@@ -80,7 +80,11 @@ export const Titre = createComponentImplementation(C.TitreApi, ({props}) => {
   const Balise = `h${props.niveau}` as 'h1';
   const couleurs = {standard:undefined, bleu:'var(--text-title-blue-france)', rouge:'var(--text-title-red-marianne)', vert:'var(--text-action-high-green-emeraude)'};
   const color = couleurs[props.couleur ?? 'standard'];
-  return <Balise className={`fr-h${props.niveau}`} style={color ? {color} : undefined}>{props.texte}</Balise>;
+  // Les grandes tailles reprennent les classes d'affichage du DSFR (fr-display--sm à --xl).
+  const tailles = {normale:`fr-h${props.niveau}`, grande:'fr-display--xs', 'tres-grande':'fr-display--md', geante:'fr-display--xl'};
+  const alignements = {gauche:undefined, centre:'center', droite:'right'} as const;
+  const style = {color, textAlign:alignements[props.alignement ?? 'gauche'], fontStyle:props.styleTitre === 'italique' ? 'italic' : undefined};
+  return <Balise className={tailles[props.tailleTitre ?? 'normale']} style={Object.values(style).some(Boolean) ? style : undefined}>{props.texte}</Balise>;
 });
 
 export const Texte = createComponentImplementation(C.TexteApi, ({props}) => (

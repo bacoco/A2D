@@ -370,6 +370,33 @@
               "maximum": 6,
               "description": "Niveau du titre, de 1 (le plus haut) à 6."
             },
+            "tailleTitre": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "grande",
+                "tres-grande",
+                "geante"
+              ],
+              "description": "Taille d’affichage, indépendante du niveau : grande, tres-grande ou geante pour un titre plus gros."
+            },
+            "alignement": {
+              "type": "string",
+              "enum": [
+                "gauche",
+                "centre",
+                "droite"
+              ],
+              "description": "Alignement horizontal du titre."
+            },
+            "styleTitre": {
+              "type": "string",
+              "enum": [
+                "droit",
+                "italique"
+              ],
+              "description": "« italique » pour un titre en italique."
+            },
             "fond": {
               "type": "string",
               "enum": [
