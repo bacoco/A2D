@@ -57,7 +57,7 @@ export function Apercu({piece,choisir}:{piece:Piece,choisir?:()=>void}){
 export function ouvrirImage(piece:Piece,choisir?:()=>void){
   const f=window.open('','_blank','popup=yes,resizable=yes,width='+Math.max(1080,Math.min(1440,screen.availWidth-48))+',height='+Math.max(800,Math.min(1100,screen.availHeight-72)))
   if(!f)return false
-  f.document.title=piece.nom+' · A2D'
+  f.document.title=piece.nom+' · Shape'
   f.document.documentElement.lang='fr'
   const racine=createRoot(f.document.body.appendChild(f.document.createElement('main')))
   f.addEventListener('pagehide',()=>racine.unmount(),{once:true})

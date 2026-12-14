@@ -20,7 +20,7 @@ const port=Number(process.env.A2UI_PORT??5187)
 const origine='http://127.0.0.1:'+port
 const coeur=new Coeur(doc,controle,reorganiser)
 async function capturer({surfaceId,reperes}){
-  const dir=await mkdtemp(tmpdir()+'/a2dsfr-')
+  const dir=await mkdtemp(tmpdir()+'/shape-')
   const fichier=dir+'/surface.png'
   const ab=(...args)=>promisify(execFile)(process.execPath,[commande,'--session',dir.split('/').pop(),...args],{env:environnement(),timeout:15000})
   try{
@@ -43,7 +43,7 @@ const options={visuels:oeuvres,template:exemples.suivi,accueil,navigable,restaur
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
 options.profil=profil(dossier)
 // Sans dossier de projet, les images ajoutées vivent le temps de la session.
-options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/a2d-images-')
+options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/shape-images-')
 if(dossier)persister(options,dossier)
 const client=await clientLocal(options)
 // Le MCP n'appelle aucun modèle. Le module LLM, absent avec --mcp, est un client du MCP comme un autre.

@@ -1,6 +1,6 @@
 # Étude et décisions
 
-Rédigé le 13 décembre 2026. Ce document garde **toutes les idées et décisions** de l'étude qui a donné naissance à A2DSFR. Le plan de travail est dans [`plan.md`](plan.md) ; l'état du projet et la consigne de reprise sont dans [`reprise.md`](reprise.md).
+Rédigé le 13 décembre 2026. Ce document garde **toutes les idées et décisions** de l'étude qui a donné naissance à Shape (d’abord nommé A2DSFR, puis A2D). Le plan de travail est dans [`plan.md`](plan.md) ; l'état du projet et la consigne de reprise sont dans [`reprise.md`](reprise.md).
 
 **Niveau de preuve.** Sources web lues le 13 décembre 2026 (liens en bas). Démonstration de Nano Banana 3 observée image par image. **Aucun code A2UI n'a été installé ni exécuté.** Les chiffres d'éditeurs cités ne sont pas des mesures.
 
@@ -13,8 +13,8 @@ Le défaut constaté quand un modèle écrit du HTML : à chaque retouche il ré
 ## 2. Décisions du propriétaire du dépôt
 
 1. **Ne pas réinventer la roue** : reprendre A2UI en entier, pilotage en direct compris. Le chat qui modifie la page *est* un agent qui pilote une interface.
-2. **A2DSFR est un projet à part**, public : l'équivalent d'A2UI appliqué au design du DSFR.
-3. **Un serveur MCP encapsule A2DSFR** : c'est par lui qu'une interface est créée et manipulée.
+2. **Shape est un projet à part**, public : l'équivalent d'A2UI appliqué au design du DSFR.
+3. **Un serveur MCP encapsule Shape** : c'est par lui qu'une interface est créée et manipulée.
 4. **Un chatbot branché sur Albert** (l'API d'IA de l'État) génère les interfaces et les maquettes.
 5. **Des images de design** (planche des composants, écrans types) peuvent aider le modèle. Ce n'est pas acquis : à mesurer, et à abandonner si elles n'apportent rien.
 6. **La description A2UI est la référence** d'un écran. Le HTML et le PNG ne sont plus qu'un export facultatif (orientation formulée comme une question : à confirmer).
@@ -87,13 +87,13 @@ A2UI (Google, Apache 2.0) : un agent décrit une interface en JSON à partir d'u
 
 ### Backlog — Sélection et déplacement à la manière de HyperFrames
 
-**Étude à planifier.** Peut-on sélectionner directement n’importe quel élément d’une page A2D, même imbriqué, puis le déplacer à la souris en voyant immédiatement où il sera déposé et comment les éléments voisins se réorganiseront ?
+**Étude à planifier.** Peut-on sélectionner directement n’importe quel élément d’une page Shape, même imbriqué, puis le déplacer à la souris en voyant immédiatement où il sera déposé et comment les éléments voisins se réorganiseront ?
 
 - Examiner le dépôt GitHub de HyperFrames et d’autres éditeurs open source. Repérer dans le code comment ils identifient l’objet sous le pointeur, dessinent le cadre de sélection et prévisualisent le déplacement.
 - Comparer le placement libre à l’insertion dans une grille responsive sur trois cas concrets — déposer sous un bloc, entre deux éléments ou sur plusieurs colonnes.
 - Évaluer comment traduire le geste en une opération A2UI réversible, également accessible par MCP, sans laisser de commandes d’édition sur la page générée.
 
-**Livrable attendu** — une courte note avec liens vers les fichiers étudiés, licences, idées transposables et limites pour A2D. Toute reprise de code ou réalisation d’un prototype fera l’objet d’une décision séparée.
+**Livrable attendu** — une courte note avec liens vers les fichiers étudiés, licences, idées transposables et limites pour Shape. Toute reprise de code ou réalisation d’un prototype fera l’objet d’une décision séparée.
 
 ## 5. Le DSFR
 
@@ -118,7 +118,7 @@ A2UI (Google, Apache 2.0) : un agent décrit une interface en JSON à partir d'u
 2. Version du protocole A2UI : v0.9.1 ou v1.0 ?
 3. Les palettes restent-elles réglables sous le DSFR, qui interdit de modifier ses fondamentaux ?
 4. Faut-il consulter l'équipe du DSFR (SIG) ?
-5. Mention du concédant dans `LICENSE.md` (aujourd'hui « bacoco et les contributeurs d'A2DSFR »).
+5. Mention du concédant dans `LICENSE.md` (aujourd'hui « bacoco et les contributeurs de Shape »).
 6. Confirmer que le HTML et le PNG ne sont plus qu'un export facultatif.
 7. Quel modèle de vision d'Albert ?
 

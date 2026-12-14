@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {generate} from '../../examples/from-prompt.mjs'
 const prompt='Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home.'
-const dir=process.env.A2D_MEDIA
+const dir=process.env.SHAPE_MEDIA
 if(dir)await mkdir(dir,{recursive:true})
 await essai(async({appel,llm,url,ab})=>{
   const shot=async n=>{await ab('wait','550');if(dir)await ab('screenshot',dir+'/'+n+'.png');console.log(n)}

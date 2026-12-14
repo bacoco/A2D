@@ -1,4 +1,4 @@
-# A2D — Agent to Design
+# Shape — Agent to Design
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
@@ -17,7 +17,7 @@ Constat sur le projet « petites annonces » : chaque demande échouait par « M
 
 ## Page d’accueil et nouveau projet · 14 décembre 2026
 
-Un projet neuf, et le premier lancement d’un atelier vide, s’ouvre sur une page d’accueil : logo A2D, explication et trois exemples de demandes, avec les composants du catalogue (`catalogues/dsfr/page.mjs`). Le serveur MCP la retire dès que `valider_plan` ou `creer_surface` crée une première vraie page, même retouchée ; les liens qui y menaient deviennent `@retour`, et l’annulation du plan la rend. Dans la télécommande, « nouveau projet », écrit ou dicté, ouvre la confirmation de l’onglet Pages.
+Un projet neuf, et le premier lancement d’un atelier vide, s’ouvre sur une page d’accueil : logo Shape, explication et trois exemples de demandes, avec les composants du catalogue (`catalogues/dsfr/page.mjs`). Le serveur MCP la retire dès que `valider_plan` ou `creer_surface` crée une première vraie page, même retouchée ; les liens qui y menaient deviennent `@retour`, et l’annulation du plan la rend. Dans la télécommande, « nouveau projet », écrit ou dicté, ouvre la confirmation de l’onglet Pages.
 
 - **Tests exécutés.** `essais/produit/accueil.test.mjs` : création, retrait, conservation si modifiée, lien converti, annulation, création directe par `creer_surface`.
 - **Observé dans Chromium avec Albert réel**, serveur isolé : accueil au premier lancement ; « Nouveau projet » dans le chat, confirmation, archive ; « Crée une page Contact… » : plan proposé, appliqué, accueil retiré, lien Retour converti en `@retour`, maquette sur Contact. Rendu vérifié à 1 440, 1 024 et 420 pixels de large.
@@ -34,7 +34,7 @@ Le serveur MCP n’appelle plus aucun modèle et ne demande aucune clé : ses ou
 
 ## Apparence et identité
 
-Le dépôt GitHub a été renommé en [A2D](https://github.com/bacoco/A2D). Le catalogue DSFR sert d’exemple par défaut. L’identité de la télécommande est indépendante du thème du prototype. Les identifiants internes des anciennes sessions restent compatibles.
+Le projet s’appelle Shape (d’abord A2DSFR, puis A2D) ; son dépôt GitHub est [bacoco/Shape](https://github.com/bacoco/Shape), et GitHub redirige les anciennes adresses. Les clés de stockage du navigateur (`a2d:discussion:`, `a2d:discussion-projet:`, `a2d-esquisse`, `a2d.print.v1`), les noms de fenêtres et de sessions de navigateur, la signature du service (`a2dsfr.duo`), les identifiants de catalogue `https://a2dsfr.example/…` et le chemin `/assets/a2d.svg` gardent leur ancien nom pour que les projets et brouillons déjà enregistrés restent lisibles. Le catalogue DSFR sert d’exemple par défaut. L’identité de la télécommande est indépendante du thème du prototype. Les identifiants internes des anciennes sessions restent compatibles.
 
 Le quatrième onglet Style contient les 42 palettes intégrées à tweakcn, la recherche, les couleurs claires et sombres et les exceptions. Voir [leur provenance](../packages/themes/README.md). Le mode d’origine suspend les personnalisations de thème. Les propriétés déjà saisies sur les composants restent dans le document. Le bouton de restauration globale efface les personnalisations du thème.
 
@@ -78,7 +78,7 @@ Sur 6ffdb04, le MCP refusait l’opération `placer`. Le [guide](technique.md#d�
 
 ## Commandes des variantes · 13 décembre 2026
 
-La [fiche locale](../.agents/skills/atelier-a2dsfr/SKILL.md) guide la conception des commandes. Elle ne modifie ni le catalogue DSFR ni les consignes du modèle.
+La [fiche locale](../.agents/skills/atelier-shape/SKILL.md) guide la conception des commandes. Elle ne modifie ni le catalogue DSFR ni les consignes du modèle.
 
 **Observé avec agent-browser**. Sur 5f1aa12, le menu proposait un sélecteur sans destination. Le [test 14](../essais/atelier/14.mjs) vérifie désormais la [première copie](../essais/atelier/variantes-vides.png), la [sélection](../essais/atelier/variantes-creees.png), le doublon, la comparaison et la copie d’un groupe. Une panne simulée vérifie la conservation de la saisie. Voir les [résultats](../essais/atelier/variantes.txt). La génération de trois variantes par axe reste à développer.
 

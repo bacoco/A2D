@@ -31,7 +31,7 @@ test('Le README donne directement la consigne filmée dans Claude Code',async()=
   const doc=await readFile('README.md','utf8')
   const intro=doc.split('## Start a session')[0]
   const exemple=intro.match(/## Exact prompt from the video[\s\S]*?```text\n([^\n]+)\n```/)
-  assert.equal(exemple?.[1],"Use A2D MCP to build Ink Club, a printmaking workshop app. Read the design guide. Give the four linked screens an editorial layout with ivory paper, forest ink and orange accents. Use the Wave and Wheat artwork. Include a session picker, sign-up form and confirmation. Open in Run mode.")
+  assert.equal(exemple?.[1],"Use Shape MCP to build Ink Club, a printmaking workshop app. Read the design guide. Give the four linked screens an editorial layout with ivory paper, forest ink and orange accents. Use the Wave and Wheat artwork. Include a session picker, sign-up form and confirmation. Open in Run mode.")
   assert.doesNotMatch(intro,/npm run -s (claude|codex)|```sh/)
   assert.ok(intro.includes('(examples/ink-club.json)'))
 })

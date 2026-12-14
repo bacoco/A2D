@@ -31,7 +31,7 @@ await essai(async({creer,ab,url,appel})=>{
   assert.equal(await ab('get','count','.piece-jointe'),'2')
   const ask=live?'Name each artist in order as Image 1 and Image 2. Do not edit the page.':'Use the blues from Image 1 and the brushwork from Image 2.'
   await ab('fill','.conversation textarea',ask)
-  await ab('screenshot','/tmp/a2d-references.png')
+  await ab('screenshot','/tmp/shape-references.png')
   assert.deepEqual(JSON.parse(await ab('eval','Array.from(document.querySelectorAll(".piece-jointe img"),i=>[i.naturalWidth,i.naturalHeight])')).map(x=>x[0]),[600,599])
   await ab('press','Enter')
   await ab('wait','--timeout','120000','.assistant')

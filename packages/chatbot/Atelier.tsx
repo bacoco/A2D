@@ -177,7 +177,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
       const zone=e.currentTarget
       if(e.target===zone)enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40
     }}>
-      {!compact&&<header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>}
+      {!compact&&<header><b>Shape · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>}
       <section ref={journal} hidden={!discussion||(!filProjet&&compact&&attente)} aria-live="polite" onScroll={e=>{
         const zone=e.currentTarget
         enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40

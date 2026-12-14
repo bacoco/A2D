@@ -1,4 +1,4 @@
-# Plan vérifié d’A2DSFR
+# Plan vérifié de Shape
 
 Le 13 décembre 2026. Les [vérifications](verifications.md) établissent les choix de bibliothèques et les limites observées. Les critères ci-dessous sont à démontrer par étape. Le [relais](reprise.md) indique ce qui a réellement tourné.
 

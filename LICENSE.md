@@ -1,8 +1,8 @@
-> Le code et le contenu d'A2DSFR sont placés sous **Licence Ouverte 2.0 (Etalab 2.0)**, la licence du code du DSFR. Concédant : bacoco et les contributeurs d'A2DSFR, 2026.
+> Le code et le contenu de Shape sont placés sous **Licence Ouverte 2.0 (Etalab 2.0)**, la licence du code du DSFR. Concédant : bacoco et les contributeurs de Shape, 2026.
 >
-> Cette licence ne porte que sur A2DSFR. Elle ne donne aucun droit sur le DSFR lui-même, dont l'utilisation est encadrée par ses [modalités d'utilisation](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants) : réservé aux services de l'État et aux sites en .gouv.fr. Les polices Marianne et la marque de l'État ne sont pas couvertes. Les bibliothèques dont A2DSFR dépend gardent leurs propres licences (A2UI : Apache 2.0 ; `@codegouvfr/react-dsfr` : MIT).
+> Cette licence ne porte que sur Shape. Elle ne donne aucun droit sur le DSFR lui-même, dont l'utilisation est encadrée par ses [modalités d'utilisation](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants) : réservé aux services de l'État et aux sites en .gouv.fr. Les polices Marianne et la marque de l'État ne sont pas couvertes. Les bibliothèques dont Shape dépend gardent leurs propres licences (A2UI : Apache 2.0 ; `@codegouvfr/react-dsfr` : MIT).
 >
-> A2DSFR est un projet non officiel : il n'émane ni du Service d'information du Gouvernement ni de l'équipe du DSFR.
+> Shape est un projet non officiel : il n'émane ni du Service d'information du Gouvernement ni de l'équipe du DSFR.
 
 # LICENCE OUVERTE 2.0 / OPEN LICENCE 2.0
 

@@ -607,7 +607,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   </footer>
   return <div className={couple?'pupitre remote-dock':undefined}>
     {couple&&<header className="en-tete-remote">
-      <div className="marque"><Signature/><strong title="Agent to Design">A2D</strong><small>Agent to Design</small><span title={page?.nom??surfaceId}>{page?.nom??surfaceId}</span></div>
+      <div className="marque"><Signature/><strong title="Agent to Design">Shape</strong><small>Agent to Design</small><span title={page?.nom??surfaceId}>{page?.nom??surfaceId}</span></div>
       <div className="actions-projet" role="group" aria-label={tr('Commandes du projet','Project controls')}>
         <button aria-label={tr('Annuler','Undo')} title={tr('Annuler','Undo')} disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
         <button aria-label={tr('Rétablir','Redo')} title={tr('Rétablir','Redo')} className="retablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>

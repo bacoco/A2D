@@ -19,9 +19,9 @@ import {Atelier} from './packages/chatbot/Atelier'
 import './packages/editeur/bureau.css'
 import './packages/editeur/telecommande.css';import './packages/editeur/pupitre.css'
 if(!params.has('carte')&&!params.has('voix')&&!params.has('catalogue'))startReactDsfr({defaultColorScheme:'light'})
-if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · A2D — Agent to Design'
-if(params.has('carte')){document.title='Parcours · A2D';racine.render(<CarteParcours/>)}else if(params.has('catalogue')){
-  document.title='Exemple du catalogue · A2D'
+if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · Shape — Agent to Design'
+if(params.has('carte')){document.title='Parcours · Shape';racine.render(<CarteParcours/>)}else if(params.has('catalogue')){
+  document.title='Exemple du catalogue · Shape'
   racine.render(<Apercu piece={exemple}/>)
 }else if(params.has('voix')){
   racine.render(<Micro modeleStyle={palette} catalogue={catalogueDsfr}/>)

@@ -1,9 +1,9 @@
 {
-  "name": "a2d",
+  "name": "shape",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Éditeur local de surfaces A2UI",
+  "description": "Shape — Agent to Design : éditeur local de surfaces A2UI",
   "scripts": {
     "claude": "node atelier.mjs claude",
     "codex": "node atelier.mjs codex",

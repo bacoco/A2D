@@ -23,7 +23,7 @@ await essai(async({appel,ab,url})=>{
   await ab('set','viewport','400','708')
   await attendre(700)
   await photo('micro')
-  assert.equal(await ab('get','text','.marque strong'),'A2D')
+  assert.equal(await ab('get','text','.marque strong'),'Shape')
   if(!albert){
     const data=readFileSync('docs/media/shape.png').toString('base64')
     await ordre('joindre_image','data:image/png;base64,'+data)

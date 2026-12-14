@@ -1,6 +1,6 @@
 ---
-name: atelier-a2dsfr
-description: Concevoir et vérifier les commandes de la maquette et de la télécommande A2DSFR. Utiliser pour les menus, les variantes, les annotations et la dictée. Exclure la page DSFR générée.
+name: atelier-shape
+description: Concevoir et vérifier les commandes de la maquette et de la télécommande Shape. Utiliser pour les menus, les variantes, les annotations et la dictée. Exclure la page DSFR générée.
 ---
 
 # Commandes de l’atelier

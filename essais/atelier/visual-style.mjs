@@ -4,7 +4,7 @@ import {resolve} from 'node:path'
 import {createServer} from 'node:http'
 import assert from 'node:assert/strict'
 import plan from '../../examples/gallery.json' with {type:'json'}
-const dir=resolve(process.env.A2D_MEDIA||'/tmp/a2d-style')
+const dir=resolve(process.env.SHAPE_MEDIA||'/tmp/shape-style')
 await mkdir(dir,{recursive:true})
 const html=await readFile('examples/button-studies.html')
 const studies=createServer((_,res)=>res.writeHead(200,{'Content-Type':'text/html'}).end(html))

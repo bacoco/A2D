@@ -1,19 +1,19 @@
-# A2D — Agent to Design
+# Shape — Agent to Design
 
 **Describe an app in Claude Code or Codex. Try it in the browser. Edit it by voice.**
 
-Connect your agent to A2D over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
+Connect your agent to Shape over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
 
-[![Ink Club in A2D. Voice switches the theme, Claude Code builds four linked screens, then two visual references restyle a button.](docs/media/a2d.webp)](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4)
+[![Ink Club in Shape. Voice switches the theme, Claude Code builds four linked screens, then two visual references restyle a button.](docs/media/a2d.webp)](https://github.com/bacoco/Shape/raw/main/docs/media/a2d.mp4)
 
-[Watch with sound · 43 seconds](https://github.com/bacoco/A2D/raw/main/docs/media/a2d.mp4) · [See the actual screens](docs/media/ink-pages.webp) · [Inspect all four component trees and six links](examples/ink-club.json)
+[Watch with sound · 43 seconds](https://github.com/bacoco/Shape/raw/main/docs/media/a2d.mp4) · [See the actual screens](docs/media/ink-pages.webp) · [Inspect all four component trees and six links](examples/ink-club.json)
 
 ## Exact prompt from the video
 
-Paste this into **Claude Code** with A2D already connected. The recording starts with an empty project. You can give the same brief to **Codex**.
+Paste this into **Claude Code** with Shape already connected. The recording starts with an empty project. You can give the same brief to **Codex**.
 
 ```text
-Use A2D MCP to build Ink Club, a printmaking workshop app. Read the design guide. Give the four linked screens an editorial layout with ivory paper, forest ink and orange accents. Use the Wave and Wheat artwork. Include a session picker, sign-up form and confirmation. Open in Run mode.
+Use Shape MCP to build Ink Club, a printmaking workshop app. Read the design guide. Give the four linked screens an editorial layout with ivory paper, forest ink and orange accents. Use the Wave and Wheat artwork. Include a session picker, sign-up form and confirmation. Open in Run mode.
 ```
 
 [Set up an empty project](docs/lancement.md#start-with-an-empty-project) to follow the recording. If you have an existing project, ask your agent to preserve its pages and links before adding a new flow.
@@ -22,7 +22,7 @@ Use A2D MCP to build Ink Club, a printmaking workshop app. Read the design guide
 
 In a local Claude Code or Codex session with terminal access, paste this sentence.
 
-> Set up A2D from https://github.com/bacoco/A2D using docs/lancement.md, reuse an existing checkout or clone it, install dependencies and the browser, run `npm run atelier`, register http://127.0.0.1:5310/mcp as `a2d` in your own MCP client if absent, and verify the connection by calling `lire_projet`.
+> Set up Shape from https://github.com/bacoco/Shape using docs/lancement.md, reuse an existing checkout or clone it, install dependencies and the browser, run `npm run atelier`, register http://127.0.0.1:5310/mcp as `shape` in your own MCP client if absent, and verify the connection by calling `lire_projet`.
 
 You need a desktop, Git, Node.js 24 and npm. Approve local installation or MCP prompts if asked. If your client needs a restart to see the server, reopen the chat and ask it to call `lire_projet` before continuing.
 
@@ -36,7 +36,7 @@ You need a desktop, Git, Node.js 24 and npm. Approve local installation or MCP p
 | 0:23 | Select **Choose a session** in Edit. Open Chat and attach two numbered references. |
 | 0:35 | Click the restyled button. It still opens the session picker. |
 
-The film uses one Claude Code session and its A2D project. The terminal and browser recordings are cropped, with click markers and shortened waits. The opening shows a later voice edit. We paired the generated light palette with a dark palette for the recording, then switched back to light before walking through the flow.
+The film uses one Claude Code session and its Shape project. The terminal and browser recordings are cropped, with click markers and shortened waits. The opening shows a later voice edit. We paired the generated light palette with a dark palette for the recording, then switched back to light before walking through the flow.
 
 The French voice commands were synthesized locally and played into the remote’s recorder. Albert transcribed them. The captions translate them into English. The visual edit used Gemma through Albert. The session options and form illustrate a prototype. They do not reserve a place or send an email.
 
@@ -65,31 +65,31 @@ The launcher opens the [local preview](http://127.0.0.1:5310/?editeur&duo&surfac
 
 ## Connect an agent
 
-Register the running A2D server in your preferred client. Choose one of the following commands.
+Register the running Shape server in your preferred client. Choose one of the following commands.
 
 **[Codex CLI](https://developers.openai.com/codex/mcp/)**
 
 ```sh
-codex mcp add a2d --url http://127.0.0.1:5310/mcp
+codex mcp add shape --url http://127.0.0.1:5310/mcp
 ```
 
 **[Claude Code](https://code.claude.com/docs/en/mcp)**
 
 ```sh
-claude mcp add --transport http a2d http://127.0.0.1:5310/mcp
+claude mcp add --transport http shape http://127.0.0.1:5310/mcp
 ```
 
-For another local client, use Streamable HTTP at `http://127.0.0.1:5310/mcp`. The client must be able to reach that address. The live result appears in the A2D preview. Clients that display MCP image results can also request a PNG with `capturer`.
+For another local client, use Streamable HTTP at `http://127.0.0.1:5310/mcp`. The client must be able to reach that address. The live result appears in the Shape preview. Clients that display MCP image results can also request a PNG with `capturer`.
 
 ## Another example — an art guide
 
 **Automatic creation.** Paste or dictate this in your connected agent's chat.
 
-> Use A2D MCP. Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home. Preserve existing pages and links. Open Home in Run mode and check the destinations.
+> Use Shape MCP. Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home. Preserve existing pages and links. Open Home in Run mode and check the destinations.
 
-An agent can use `lister_composants` and `decrire_composant` to design each screen itself. It reads `lire_projet`, submits the four component trees and complete link list together with `valider_plan`, then calls `piloter_page` with the home ID and `mode: "Utiliser"`. Inspect `lire_parcours` and try the buttons in the preview. This route needs no model key on the A2D server. [Runnable example with custom component trees](examples/review.mjs).
+An agent can use `lister_composants` and `decrire_composant` to design each screen itself. It reads `lire_projet`, submits the four component trees and complete link list together with `valider_plan`, then calls `piloter_page` with the home ID and `mode: "Utiliser"`. Inspect `lire_parcours` and try the buttons in the preview. This route needs no model key on the Shape server. [Runnable example with custom component trees](examples/review.mjs).
 
-**Ask A2D's own model.** With a [configured model](docs/technique.md#model-configuration), run this from a second terminal in the checkout while the workspace is open.
+**Ask Shape's own model.** With a [configured model](docs/technique.md#model-configuration), run this from a second terminal in the checkout while the workspace is open.
 
 ```sh
 node examples/from-prompt.mjs "Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home."
@@ -115,7 +115,7 @@ The remote sends the actual images with their numbers to the configured vision m
 
 The planning model chooses sections, artwork and links. The template renders editable components and adapts the layout to the viewport. The gallery uses two built-in public-domain works from The Met, [Hokusai’s Great Wave](https://www.metmuseum.org/art/collection/search/45434) and [Van Gogh’s Wheat Field with Cypresses](https://www.metmuseum.org/art/collection/search/436535). Chat references guide the model separately from those page assets.
 
-A2D advertises `lire_guide_design` in its MCP server instructions. That tool gives the agent a short design guide adapted from [Impeccable](https://github.com/pbakaus/impeccable) and [Taste](https://github.com/Leonxlnx/taste-skill). It covers composition, hierarchy, visual identity, contrast and reviewing the rendered flow. An agent with either full skill installed can also load it in its own session.
+Shape advertises `lire_guide_design` in its MCP server instructions. That tool gives the agent a short design guide adapted from [Impeccable](https://github.com/pbakaus/impeccable) and [Taste](https://github.com/Leonxlnx/taste-skill). It covers composition, hierarchy, visual identity, contrast and reviewing the rendered flow. An agent with either full skill installed can also load it in its own session.
 
 Ink Club uses the catalog's editorial composition and a [custom palette](examples/ink-club-theme.json). The component catalog still supplies the interactive controls.
 
@@ -135,8 +135,8 @@ Use `etat_telecommande` and `commander_telecommande` with the remote’s origina
 
 ## Default example template
 
-A2D ships with [DSFR as its default example](catalogues/dsfr/README.md). It supplies the component catalog and sample workflow and is currently the only template wired into the launcher. Its branding and usage restrictions apply to that example.
+Shape ships with [DSFR as its default example](catalogues/dsfr/README.md). It supplies the component catalog and sample workflow and is currently the only template wired into the launcher. Its branding and usage restrictions apply to that example.
 
 ## License
 
-A2D is available under the [Etalab Open Licence 2.0](LICENSE.md). Third-party code and assets retain their own licenses.
+Shape is available under the [Etalab Open Licence 2.0](LICENSE.md). Third-party code and assets retain their own licenses.

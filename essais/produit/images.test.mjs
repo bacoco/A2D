@@ -13,7 +13,7 @@ import {suivi} from '../../catalogues/dsfr/exemples.mjs'
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==','base64')
 
 test('Une image ajoutée par le MCP est servie aussitôt, sans reconstruction, et utilisable dans ContenuMedias',async t=>{
-  const dossier=await mkdtemp(tmpdir()+'/a2d-essai-')
+  const dossier=await mkdtemp(tmpdir()+'/shape-essai-')
   t.after(()=>rm(dossier,{recursive:true,force:true}))
   const coeur=new Coeur(doc,controle)
   const options={doc,coeur,exemples:{},navigable,nouvellePage,accueil,template:suivi,dossierImages:dossier+'/images'}

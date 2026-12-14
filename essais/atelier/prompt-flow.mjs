@@ -2,7 +2,7 @@ import {essai} from './local.mjs'
 import assert from 'node:assert/strict'
 const prompt='Build a four-page photography guide in English. Home links to Portraits and Landscapes. Give each lesson three tips and a button to a shared Checklist. Link Checklist back to Home.'
 await essai(async({appel,ab,url})=>{
-  const shot=async n=>{console.log(n);if(process.env.A2D_MEDIA)await ab('screenshot',process.cwd()+'/docs/media/'+n+'.png')}
+  const shot=async n=>{console.log(n);if(process.env.SHAPE_MEDIA)await ab('screenshot',process.cwd()+'/docs/media/'+n+'.png')}
   const remote=(action,valeur)=>appel('commander_telecommande',{action,valeur})
   await ab('open',url+'/?voix&duo&surface=ecran&lang=en')
   await ab('set','viewport','400','800')

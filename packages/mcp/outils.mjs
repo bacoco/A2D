@@ -35,7 +35,7 @@ const ressource=(uri,messages)=>({uri,mimeType:'application/a2ui+json',text:JSON
 export function serveurMcp(options){
   const {coeur,doc,exemples,images,capturer,retour}=options
   options.contextes??=new Map()
-  const m=new McpServer({name:'a2d',version:'0.0.0'},{
+  const m=new McpServer({name:'shape',version:'0.0.0'},{
     instructions:'Before generating or redesigning pages, call lire_guide_design. Use the requested design system and inspect the rendered result.'
   })
   m.server.registerCapabilities({extensions:{'org.a2ui/ui':{}}})

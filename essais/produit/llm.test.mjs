@@ -149,7 +149,7 @@ test('Un plan qui recopie une page existante garde ses pages nouvelles ; sans ri
 test('Le rôle Dessiner prend le modèle d’images de la connexion, range l’image par ajouter_image et ne renvoie que son adresse',async t=>{
   const {mkdtemp,readdir}=await import('node:fs/promises')
   const {tmpdir}=await import('node:os')
-  const dossierImages=await mkdtemp(tmpdir()+'/a2d-essai-dessin-')
+  const dossierImages=await mkdtemp(tmpdir()+'/shape-essai-dessin-')
   const coeur=new Coeur(doc,controle)
   const client=await clientLocal({doc,coeur,exemples:{},navigable,nouvellePage,dossierImages})
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')

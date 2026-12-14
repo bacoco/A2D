@@ -1,4 +1,4 @@
-// Run from the repository root with a local A2D session open.
+// Run from the repository root with a local Shape session open.
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import {pathToFileURL} from 'node:url'
@@ -36,7 +36,7 @@ export async function publish(call){
   return result
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const client=new Client({name:'a2d-review',version:'1.0.0'})
+  const client=new Client({name:'shape-review',version:'1.0.0'})
   const url=new URL('/mcp','http://127.0.0.1:'+Number(process.env.A2UI_PORT||5310))
   await client.connect(new StreamableHTTPClientTransport(url))
   try{
@@ -45,6 +45,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
       if(r.isError)throw Error(r.content[0].text)
       return JSON.parse(r.content[0].text)
     })
-    console.log('Open the A2D preview and click Start review.')
+    console.log('Open the Shape preview and click Start review.')
   }finally{await client.close()}
 }

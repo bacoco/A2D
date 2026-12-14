@@ -1,4 +1,4 @@
-// Run from the repository root with a local A2D session open.
+// Run from the repository root with a local Shape session open.
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import {pathToFileURL} from 'node:url'
@@ -19,7 +19,7 @@ export async function generate(call,demande){
   return project
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const client=new Client({name:'a2d-brief',version:'1.0.0'})
+  const client=new Client({name:'shape-brief',version:'1.0.0'})
   const url=new URL('/mcp','http://127.0.0.1:'+Number(process.env.A2UI_PORT||5310))
   await client.connect(new StreamableHTTPClientTransport(url))
   try{

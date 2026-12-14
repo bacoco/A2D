@@ -4,7 +4,7 @@ import {mkdtemp} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
-const env={A2UI_DOSSIER:await mkdtemp(join(tmpdir(),'a2d-archive-'))}
+const env={A2UI_DOSSIER:await mkdtemp(join(tmpdir(),'shape-archive-'))}
 await essai(async({appel,client})=>{
   await appel('creer_surface',{composants:suivi})
   assert.equal((await client.callTool({name:'reinitialiser_projet',arguments:{revision:0,action:'nouveau',confirmer:false}})).isError,true)

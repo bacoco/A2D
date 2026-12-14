@@ -27,7 +27,7 @@ test('Un projet vide s’ouvre sur la page d’accueil, retirée à la première
   const ouvert=await nouveau()
   assert.deepEqual(ouvert.pages,[{id:'maquette',nom:'Accueil'}])
   assert.equal((await appel('lire_projet')).archives.length,0)
-  assert.equal((await appel('lire_surface',{surfaceId:'maquette'})).components.find(c=>c.id==='titre').texte,'Bienvenue dans A2D')
+  assert.equal((await appel('lire_surface',{surfaceId:'maquette'})).components.find(c=>c.id==='titre').texte,'Bienvenue dans Shape')
   const apres=await valider([page('contact')])
   assert.deepEqual(apres.pages.map(p=>p.id),['contact'])
   assert.equal(apres.active,'contact')

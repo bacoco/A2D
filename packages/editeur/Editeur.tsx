@@ -22,7 +22,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
     <Gestes key={projet.etat.active+':'+projet.etat.session} projet={projet} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>
   </div>
   return <div className="apercu">
-    <header><b><Signature/> A2D <span className="chemin">{surfaceId}</span></b><small role="status">{etat}</small><Fenetres surface={surfaceId}/></header>
+    <header><b><Signature/> Shape <span className="chemin">{surfaceId}</span></b><small role="status">{etat}</small><Fenetres surface={surfaceId}/></header>
     <Gestes {...{catalogue,action,afficher,cible,viser,surfaceId,surface}} demander={afficher}/>
   </div>
 }

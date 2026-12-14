@@ -126,7 +126,7 @@ try{
       const {design,verify}=await import('./agent-cli.mjs')
       const {oeuvres}=await import('./catalogues/dsfr/page.mjs')
       if((await appel('lire_projet')).pages.length)throw Error('This project already has pages. Choose an unused A2UI_PORT for a new project.')
-      console.log('A2D MCP · '+origine+'/mcp')
+      console.log('Shape MCP · '+origine+'/mcp')
       await design(agent,origine+'/mcp',brief,oeuvres)
       surfaceId=await verify(appel)
     }

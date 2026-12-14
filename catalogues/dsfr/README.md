@@ -1,8 +1,8 @@
 # Default example template · DSFR
 
-This example connects A2D to the French State Design System through `@codegouvfr/react-dsfr` 1.36.2, which includes DSFR 1.14.2. The references in `fiches.json` point to the [published component documentation](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants). See the [integration notes](../../essais/etape-0/jonction/RAPPORT.md) for A2UI host constraints.
+This example connects Shape to the French State Design System through `@codegouvfr/react-dsfr` 1.36.2, which includes DSFR 1.14.2. The references in `fiches.json` point to the [published component documentation](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants). See the [integration notes](../../essais/etape-0/jonction/RAPPORT.md) for A2UI host constraints.
 
-A2D is an independent project. Use of the design system and the French State brand is restricted to authorized services. The example reserves a brand slot and omits the State brand from its header and footer. A2D's [license](../../LICENSE.md) grants no rights to those assets.
+Shape is an independent project. Use of the design system and the French State brand is restricted to authorized services. The example reserves a brand slot and omits the State brand from its header and footer. Shape's [license](../../LICENSE.md) grants no rights to those assets.
 
 ## Catalog
 

@@ -1,8 +1,8 @@
-# A2D technical guide
+# Shape technical guide
 
 ## Architecture
 
-An agent describes a surface as A2UI components and data. A2D validates each change against the component catalog and its composition rules. The MCP server owns surface state, versions and annotations. The React renderer listens for changes. Chat, dictation and external agents work on the same surfaces.
+An agent describes a surface as A2UI components and data. Shape validates each change against the component catalog and its composition rules. The MCP server owns surface state, versions and annotations. The React renderer listens for changes. Chat, dictation and external agents work on the same surfaces.
 
 The MCP server never calls a model and needs no key. Its tools only read, validate, record and apply. Everything that needs a model lives in the LLM module, `packages/llm/`: chat (`POST /conversation`), audio transcription, voice interpretation and plan drafts (`POST /llm`). That module is an MCP client like any other agent. It asks the model, then reads and acts only through MCP tools. An external agent such as Claude Code uses the same tools without the LLM module.
 
@@ -16,7 +16,7 @@ The [Ink Club recording](../README.md#exact-prompt-from-the-video) used the Stre
 
 ### Optional launcher
 
-`atelier.mjs` starts the local server. In Claude or Codex mode, `agent-cli.mjs` exposes four A2D tools to the generation step. The agent reads the revision with `lire_projet`, submits the pages and complete link list with `valider_plan`, then inspects `lire_parcours`. The launcher independently checks reachability and destinations, calls `piloter_page` in Run mode and opens the remote on Pages. This graph check cannot judge visual quality or test every interaction. Register the server in your client for the broader editing toolset.
+`atelier.mjs` starts the local server. In Claude or Codex mode, `agent-cli.mjs` exposes four Shape tools to the generation step. The agent reads the revision with `lire_projet`, submits the pages and complete link list with `valider_plan`, then inspects `lire_parcours`. The launcher independently checks reachability and destinations, calls `piloter_page` in Run mode and opens the remote on Pages. This graph check cannot judge visual quality or test every interaction. Register the server in your client for the broader editing toolset.
 
 The [Forma plan](../examples/forma.json) uses the example template’s optional `studio` field. Each page selects one of `artwork`, `type`, `color` and `export`. The preview shares a draft in session storage across these pages on the same origin. The canvas exports a local PNG. Its draft is separate from the MCP project. Run `npm run build` then `PORT_ESSAI=5883 node essais/atelier/forma.mjs` to replay the saved plan in an isolated browser and compare the download with the canvas.
 
@@ -116,7 +116,7 @@ An external agent can build an entire prototype without asking a second model. R
 | Simple screen | `id`, `nom`, `description`, `boutons` | [Generate a flow from a brief](../examples/from-prompt.mjs) |
 | Copy | `id`, `nom`, `copie` containing an existing page ID | Duplicate a layout under a fresh ID |
 
-Call `piloter_page` with `active` and `mode` set to `Utiliser` to show the start page. A new project, and the first launch of an empty atelier, opens on a welcome page: the A2D logo, what the tool does and three example requests. The server removes it as soon as `valider_plan` or `creer_surface` creates the first real page, even if it was edited. Links that pointed to it become `@retour`. While it is shown, every request typed or dictated in the remote prepares a plan of pages. Before publishing a dictated change, the LLM module checks it with `verifier_modifications`, which validates the operations on a copy; when the catalog refuses them, the exact error goes back to the model once for correction. Undoing the plan brings it back. `reinitialiser_projet` with `action` set to `nouveau` and `confirmer` set to `true` archives the project and reopens the welcome page. In the remote, typing or saying « nouveau projet » opens the same confirmation in Pages. The film used an empty session.
+Call `piloter_page` with `active` and `mode` set to `Utiliser` to show the start page. A new project, and the first launch of an empty atelier, opens on a welcome page: the Shape logo, what the tool does and three example requests. The server removes it as soon as `valider_plan` or `creer_surface` creates the first real page, even if it was edited. Links that pointed to it become `@retour`. While it is shown, every request typed or dictated in the remote prepares a plan of pages. Before publishing a dictated change, the LLM module checks it with `verifier_modifications`, which validates the operations on a copy; when the catalog refuses them, the exact error goes back to the model once for correction. Undoing the plan brings it back. `reinitialiser_projet` with `action` set to `nouveau` and `confirmer` set to `true` archives the project and reopens the welcome page. In the remote, typing or saying « nouveau projet » opens the same confirmation in Pages. The film used an empty session.
 
 Read `lire_projet` for page IDs, links and the current revision. The MCP server does not draft plans: an external agent writes its own. In the atelier, the LLM module drafts one from a description or product requirements document with `POST /llm` and `preparer_plan`. The remote accepts pasted text or text, Markdown and JSON files. To review a proposal, send `afficher_plan` with the serialized plan in `valeur`. Read `brouillonPlan` for edits. Use `fermer_plan` to dismiss it.
 

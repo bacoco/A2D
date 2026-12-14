@@ -13,8 +13,8 @@ await essai(async({appel,url,ab})=>{
   assert.equal(await verify(appel),'artwork')
   const shot=async n=>{
     await ab('wait','550')
-    if(process.env.A2D_MEDIA){
-      await ab('screenshot',process.env.A2D_MEDIA+'/'+n+'.png')
+    if(process.env.SHAPE_MEDIA){
+      await ab('screenshot',process.env.SHAPE_MEDIA+'/'+n+'.png')
       console.log(n,await ab('eval',`[...document.querySelectorAll('main button,main input,main h1')].map(e=>{let r=e.getBoundingClientRect();return [e.innerText.slice(0,10),Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]}).flat().join(' ')`))
     }
   }
@@ -46,7 +46,7 @@ await essai(async({appel,url,ab})=>{
   await next('export')
   assert.match(await ab('get','attr','canvas','aria-label'),/Golden hour.*Wheat/)
   assert.match(await ab('get','text','.print-options'),/Midnight/)
-  const path=(process.env.A2D_MEDIA||tmpdir())+'/forma-'+process.pid+'.png'
+  const path=(process.env.SHAPE_MEDIA||tmpdir())+'/forma-'+process.pid+'.png'
   await ab('download','.print-options button',path)
   const data=await readFile(path)
   const hash=await ab('eval',`(async()=>{

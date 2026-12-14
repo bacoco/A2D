@@ -34,10 +34,10 @@ export function navigable(c){
 // Page d'accueil d'un projet neuf. Le serveur la retire dès qu'une première page est créée, si elle n'a pas été modifiée.
 export const accueil=[
   {id:'root',component:'Page',composition:'revue',enfants:['logo','rubrique','titre','intro','exemples','fin']},
-  {id:'logo',component:'ContenuMedias',source:'/assets/a2d.svg',alternative:'Logo A2D',legende:'Agent to Design · de la demande à la maquette'},
+  {id:'logo',component:'ContenuMedias',source:'/assets/a2d.svg',alternative:'Logo Shape',legende:'Agent to Design · de la demande à la maquette'},
   {id:'rubrique',component:'Texte',texte:'Nouveau projet',taille:'petit'},
-  {id:'titre',component:'Titre',texte:'Bienvenue dans A2D',niveau:1},
-  {id:'intro',component:'Texte',taille:'chapeau',texte:'Décrivez des pages, à l’écrit ou à la voix : A2D les construit ici avec de vrais composants, puis vous les corrigez en parlant ou en cliquant.'},
+  {id:'titre',component:'Titre',texte:'Bienvenue dans Shape',niveau:1},
+  {id:'intro',component:'Texte',taille:'chapeau',texte:'Décrivez des pages, à l’écrit ou à la voix : Shape les construit ici avec de vrais composants, puis vous les corrigez en parlant ou en cliquant.'},
   {id:'exemples',component:'MiseEnAvant',titre:'Pour commencer, dites ou écrivez par exemple',
     texte:'«\u00a0Crée une application de prise de rendez-vous en trois pages.\u00a0»\n«\u00a0Ajoute une page Contact reliée au bouton Envoyer.\u00a0»\n«\u00a0Passe le thème en couleurs chaudes.\u00a0»'},
   {id:'fin',component:'Texte',taille:'petit',texte:'Cette page d’accueil disparaît dès que vous créez votre première page. «\u00a0Nouveau projet\u00a0» la fait revenir.'}

@@ -107,7 +107,7 @@ export async function llm(client,modele,{ecoute,image,commandeCatalogue,transcri
     const octets=d?.b64_json?Buffer.from(d.b64_json,'base64'):/^https:\/\//.test(d?.url??'')?
       Buffer.from(await (await fetch(d.url,{redirect:'error',signal:AbortSignal.timeout(60000)})).arrayBuffer()):undefined
     if(!octets)throw Error('Aucune image reçue.')
-    const dossier=await mkdtemp(join(tmpdir(),'a2d-dessin-'))
+    const dossier=await mkdtemp(join(tmpdir(),'shape-dessin-'))
     try{
       await writeFile(join(dossier,'image'),octets)
       return {...await lire('ajouter_image',{chemin:join(dossier,'image')}),modele:c.modele}

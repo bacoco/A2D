@@ -15,7 +15,7 @@ await essai(async({appel,url,ab})=>{
   assert.match(await ab('get','text','body'),/Tous les boutons|All buttons/)
   await ab('click','.onglets button:first-child')
   await ab('wait','400')
-  const capture=async n=>{if(process.env.A2D_MEDIA)await ab('screenshot',process.env.A2D_MEDIA+'/'+n+'.png')}
+  const capture=async n=>{if(process.env.SHAPE_MEDIA)await ab('screenshot',process.env.SHAPE_MEDIA+'/'+n+'.png')}
   await capture('chat')
   const mesure=async()=>JSON.parse(await ab('eval',`(()=>{
     const r=s=>document.querySelector(s).getBoundingClientRect()

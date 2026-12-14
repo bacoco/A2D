@@ -6,7 +6,7 @@
 2. [`docs/etude.md`](docs/etude.md) : les décisions et toutes les idées.
 3. [`docs/plan.md`](docs/plan.md) : le plan d'implémentation.
 
-## Ce qu'est A2DSFR
+## Ce qu'est Shape
 
 Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une interface A2UI faite de vrais composants du DSFR.
 
@@ -31,4 +31,4 @@ Un serveur MCP, un chatbot et un moteur de rendu qui pilotent en direct une inte
 
 ## Interface de l’atelier
 
-Pour les commandes de la maquette et de la télécommande, lire et appliquer la [fiche de l’atelier](.agents/skills/atelier-a2dsfr/SKILL.md). Son périmètre s’arrête au bord de la page DSFR générée.
+Pour les commandes de la maquette et de la télécommande, lire et appliquer la [fiche de l’atelier](.agents/skills/atelier-shape/SKILL.md). Son périmètre s’arrête au bord de la page DSFR générée.

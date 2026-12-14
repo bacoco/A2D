@@ -11,7 +11,7 @@ await essai(async({appel,ab,url})=>{
   assert.equal((await appel('lire_parcours')).length,3)
   await ab('open',url+'/?editeur&duo&surface=review_start')
   await ab('set','viewport','1040','540')
-  const shot=async id=>{if(process.env.A2D_MEDIA)await ab('screenshot',process.cwd()+'/docs/media/'+id+'.png')}
+  const shot=async id=>{if(process.env.SHAPE_MEDIA)await ab('screenshot',process.cwd()+'/docs/media/'+id+'.png')}
   for(const p of pages){
     const heading=p.composants.find(c=>c.id==='title').texte
     await ab('wait','--text',heading)

@@ -1,8 +1,8 @@
-# Launch A2D and connect an agent
+# Launch Shape and connect an agent
 
 ## Prepare the workspace
 
-Use an existing checkout of [bacoco/A2D](https://github.com/bacoco/A2D), including one stored under its previous directory name. If needed, run `git clone https://github.com/bacoco/A2D.git` and enter the new directory. Preserve existing work.
+Use an existing checkout of [bacoco/Shape](https://github.com/bacoco/Shape), including one stored under its previous directory name. If needed, run `git clone https://github.com/bacoco/Shape.git` and enter the new directory. Preserve existing work.
 
 Use a graphical desktop session, Git, Node.js 24 and npm. Keep development dependencies installed. On a fresh checkout, run
 
@@ -22,7 +22,7 @@ npm run build
 A2UI_PORT=5943 npm start
 ```
 
-Leave this server running. Follow [Connect an agent](../README.md#connect-an-agent) with `http://127.0.0.1:5943/mcp` as the endpoint. Use a distinct registration name if you already have A2D connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
+Leave this server running. Follow [Connect an agent](../README.md#connect-an-agent) with `http://127.0.0.1:5943/mcp` as the endpoint. Use a distinct registration name if you already have Shape connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
 
 When the agent has created the project, check `lire_projet` for the start page ID. Open the [preview](http://127.0.0.1:5943/?editeur&duo&surface=home&lang=en) and [remote](http://127.0.0.1:5943/?voix&duo&surface=home&lang=en) side by side. These example URLs use the recorded ID `home`. Change the port and ID if yours differ. The recording used a browser driver to open the two views. The MCP tool `piloter_page` sets the active page and mode in the project.
 
@@ -39,7 +39,7 @@ A2UI_PORT=5882 npm run -s codex -- "Build Forma, a poster maker. Link four steps
 
 Normal agent usage and charges apply. The selected port identifies the local project directory under `.atelier/`. The launcher refuses to overwrite a populated project. [See how the launcher validates navigation](technique.md#agent-generation).
 
-For ongoing control from a chat, start the workspace below, then follow [Connect an agent](../README.md#connect-an-agent). Check your client's existing registrations first. If you already have an A2D endpoint on a different port, use the same port for both the launcher and the client. Verify with `lire_projet` and compare the page names with the remote.
+For ongoing control from a chat, start the workspace below, then follow [Connect an agent](../README.md#connect-an-agent). Check your client's existing registrations first. If you already have an Shape endpoint on a different port, use the same port for both the launcher and the client. Verify with `lire_projet` and compare the page names with the remote.
 
 ## Open the preview and remote
 

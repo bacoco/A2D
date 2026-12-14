@@ -3,7 +3,7 @@ import {once} from 'node:events'
 
 export async function design(agent,url,brief,assets){
   const task=[
-    'Use only the A2D MCP tools. Build this interactive UI now in the empty project.',
+    'Use only the Shape MCP tools. Build this interactive UI now in the empty project.',
     'Read lire_guide_design and lire_projet, then call valider_plan once with its revision and the full pages and liens.',
     'Each page has id (ASCII letters and underscores), nom, rubrique, description, sections [{titre,texte}], boutons (label strings) and optional visuels (keys from the catalog below).',
     'For a print or poster maker only, use the built-in poster tools: on each page set studio to artwork (painting picker), type (headline and subtitle inputs), color (ink and paper choices) or export (PNG download). Use the same short brand as rubrique throughout. Omit sections and visuels for these tools. Use a short title, one short instruction and up to two navigation buttons, next first. The download control is built in.',
@@ -13,11 +13,11 @@ export async function design(agent,url,brief,assets){
   ].join('\n')
   const tools=['lire_guide_design','lire_projet','valider_plan','lire_parcours']
   const args=agent==='claude'
-    ? ['-p',task,'--no-session-persistence','--strict-mcp-config','--mcp-config',JSON.stringify({mcpServers:{a2d:{type:'http',url}}}),
-       '--tools','','--allowedTools',...tools.map(t=>'mcp__a2d__'+t)]
-    : ['exec','--ephemeral','--sandbox','read-only','-c','mcp_servers.a2d.url='+JSON.stringify(url),
-       '-c','mcp_servers.a2d.enabled_tools='+JSON.stringify(tools),
-       ...tools.flatMap(t=>['-c','mcp_servers.a2d.tools.'+t+'.approval_mode="approve"']),task]
+    ? ['-p',task,'--no-session-persistence','--strict-mcp-config','--mcp-config',JSON.stringify({mcpServers:{shape:{type:'http',url}}}),
+       '--tools','','--allowedTools',...tools.map(t=>'mcp__shape__'+t)]
+    : ['exec','--ephemeral','--sandbox','read-only','-c','mcp_servers.shape.url='+JSON.stringify(url),
+       '-c','mcp_servers.shape.enabled_tools='+JSON.stringify(tools),
+       ...tools.flatMap(t=>['-c','mcp_servers.shape.tools.'+t+'.approval_mode="approve"']),task]
   const child=spawn(agent,args,{stdio:['ignore','inherit','inherit']})
   const [code]=await once(child,'exit')
   if(code!==0)throw Error(agent+' did not finish. Check your CLI login and permissions.')

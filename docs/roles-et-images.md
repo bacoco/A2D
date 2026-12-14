@@ -1,8 +1,8 @@
 # Images, rôles de modèles et réglages
 
-Ce document décrit comment A2D est découpé, ce qui existe pour ajouter des images, et le plan pour configurer les modèles depuis la télécommande. Chaque section indique son état : **en place** (code et essais dans le dépôt) ou **proposé** (rien n'est encore codé).
+Ce document décrit comment Shape est découpé, ce qui existe pour ajouter des images, et le plan pour configurer les modèles depuis la télécommande. Chaque section indique son état : **en place** (code et essais dans le dépôt) ou **proposé** (rien n'est encore codé).
 
-## Les trois parties d'A2D · en place
+## Les trois parties de Shape · en place
 
 | Partie | Dossier | Rôle | Modèle ou clé |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Les rôles, les réglages et les clés appartiennent au module LLM. Le MCP reste
 
 ### Points à vérifier pour chaque fournisseur
 
-- **Transcription :** A2D demande le format `diarized_json` d'Albert. Un autre fournisseur peut ne proposer que le format standard `verbose_json`. Le LiteLLM de BHub, avec `albert/openweight-audio`, accepte `diarized_json` (essai du 14 décembre 2026 sur une phrase synthétique).
+- **Transcription :** Shape demande le format `diarized_json` d'Albert. Un autre fournisseur peut ne proposer que le format standard `verbose_json`. Le LiteLLM de BHub, avec `albert/openweight-audio`, accepte `diarized_json` (essai du 14 décembre 2026 sur une phrase synthétique).
 - **Vision :** `A2UI_VISION=auto` n'active la vision que pour Gemma sur Albert. Pour un autre modèle capable de lire les images, il faut `A2UI_VISION=1`.
 - **Droits de la clé :** une clé peut être limitée à certains modèles.
 - **Appels d'outils :** essai du 14 décembre 2026 avec `sh essais/produit/albert.sh` sur le LiteLLM de BHub. `qwen4-local`, `qwen3.8-flash-next` et `albert/openweight-large` réussissent. `albert/openweight-medium`, alias de `gemma-4-31b-it`, envoie `niveau: "1"` au lieu de `1` et répète l'erreur, en direct sur Albert comme via LiteLLM, avec ou sans `enable_thinking`.
