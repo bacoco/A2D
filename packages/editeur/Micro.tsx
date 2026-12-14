@@ -209,6 +209,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const occupe=useRef(false)
   // Esquisse : l'enregistrement court pendant le dessin ; « Terminer et générer » le clôt et envoie dessin et paroles.
   const [esquisseAttendue,attendreEsquisse]=useState('')
+  const [esquisseEnCours,esquisser]=useState('')
   const esquisseEnregistree=useRef(false)
   const esquisseFinie=useRef<((chronologie:string)=>Promise<void>)|undefined>(undefined)
   // Sans voix exploitable, l'esquisse part quand même, avec le dessin et les remarques écrites.
@@ -592,7 +593,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
       <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
         demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}
-        generer={async(png,remarques)=>{
+        generer={surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_')?async(png,remarques)=>{
           const page=surfaceId,nom=pages.find(p=>p.id===surfaceId)?.nom??surfaceId
           const autres=pages.filter(p=>p.id!==page&&!p.id.startsWith('esquisse_')).map(p=>p.nom)
           const envoyer=async(chronologie='')=>{
@@ -608,10 +609,10 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
           esquisseEnregistree.current=false
           esquisseFinie.current=envoyer
           quitter.current(false)
-        }}/>
+        }:undefined}/>
     </div>}
     {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
-    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={id=>{choisirOnglet('Édition');attendreEsquisse(id)}} occupe={!pret} nouveau={nouveauProjet}/></div>}
+    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={id=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}} occupe={!pret} nouveau={nouveauProjet}/></div>}
     {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?statut:question||resultat}</button>}
     <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
     if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return

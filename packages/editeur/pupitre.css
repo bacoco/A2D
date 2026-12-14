@@ -60,8 +60,6 @@
 .pupitre .pages .page{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding-inline:12px;margin-bottom:4px;color:var(--encre)}
 .pages .page:before{content:'';border:1.5px solid currentColor;width:12px;height:16px;border-radius:2px;flex:none}
 .pages .page[aria-current]:after{content:'✓';margin-left:auto}
-.pages .creation{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;margin-top:8px}
-.pupitre .pages .creation button{font-size:22px;padding:0;margin-bottom:4px}
 .pupitre .pages fieldset>button:not(.page,.primaire){background:transparent;padding-inline:8px}
 .pupitre :is(.pages,.style-projet) details{border-top:1px solid var(--ligne);margin:8px 0;padding:0}
 .pupitre :is(.pages,.style-projet) summary{list-style:none;padding:12px 0;font-weight:600;min-height:44px}
@@ -185,7 +183,6 @@ body:has(.pupitre){
 @media(max-width:300px){.pupitre .pages button.voir-carte{float:none;margin-top:0}}
 .pupitre .ligne-page{display:grid;grid-template-columns:1fr 44px;gap:4px;margin-bottom:4px}
 .pupitre .ligne-page .page{margin:0}
-.pupitre .ligne-page .options-page{grid-column:1/-1;padding:8px;background:white;border-radius:12px}
 .pupitre .ligne-page button[aria-expanded]{padding:0}
 .pupitre .pages button.relations{display:block}
 .pupitre .pages button.primaire:not(.creation button,.validation button,dialog button){width:100%}
@@ -500,4 +497,24 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
     from {opacity:0;transform:scale(.88)}
   }
 }
-.pupitre .options-page .danger{color:#b3261e}
+
+/* Options d'une page et création : un seul système de boutons (40 px, bord fin, rayon moyen), groupes serrés. */
+.pupitre .ligne-page .options-page{grid-column:1/-1;display:grid;gap:12px;margin:0 0 4px;padding:12px;background:var(--panneau);border:1px solid var(--ligne);border-radius:var(--r-btn);box-shadow:0 6px 18px rgb(30 30 80 / .08)}
+.pupitre .ligne-page:has(.options-page) .page{background:#e5e3fc}
+.pupitre .options-page .renommer{display:grid;gap:6px}
+.pupitre .options-page label{font-size:12px;font-weight:550;color:var(--doux)}
+.pupitre :is(.options-page,.pages .creation) .champ{display:flex;gap:8px}
+.pupitre :is(.options-page,.pages .creation) input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--ligne);border-radius:var(--r-md);background:white;font:inherit;font-size:14px}
+.pupitre :is(.options-page,.pages .creation) button{height:40px;margin:0;padding:0 14px;border:1px solid var(--ligne);border-radius:var(--r-md);background:white;color:var(--accent);font-size:14px;font-weight:550;white-space:nowrap}
+.pupitre :is(.options-page,.pages .creation) button:disabled{color:var(--doux);opacity:.6}
+.pupitre :is(.options-page,.pages .creation) .actions{display:flex;gap:8px}
+.pupitre :is(.options-page,.pages .creation) .actions button{flex:1}
+.pupitre .options-page button.danger{color:#a3221b;border-color:#efc6c2}
+.pupitre .options-page .confirmation-suppression{display:grid;gap:10px;padding:12px;border:1px solid #efc6c2;border-radius:var(--r-md);background:#fdf3f2}
+.pupitre .options-page .confirmation-suppression p{margin:0;font-size:14px;line-height:1.45;color:#3d1512}
+.pupitre .options-page .confirmation-suppression strong{display:block;margin-bottom:2px}
+.pupitre .options-page button.danger-plein,.pupitre .options-page button.danger-plein:hover:not(:disabled){background:#a3221b;border-color:#a3221b;color:white}
+.pupitre .pages .creation{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--ligne);border-radius:var(--r-btn);background:var(--panneau)}
+.pupitre .pages .creation button.primaire,.pupitre .pages .creation button.primaire:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:white}
+.pupitre .pages .creation small{color:var(--doux);font-size:12px;line-height:1.4}
+.pupitre :is(.options-page,.pages .creation) .champ{align-items:stretch}.pupitre :is(.options-page,.pages .creation) .champ>*{margin:0}

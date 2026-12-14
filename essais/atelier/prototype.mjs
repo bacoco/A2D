@@ -81,7 +81,7 @@ await essai(async({appel,ab,url})=>{
   await attendre(400)
   await photo('pages')
   await ab('fill','input[aria-label="Nom de page"]','Confirmation')
-  await clic('+ Nouvelle page')
+  await clic('Nouvelle page')
   await attendre(800)
   const p=await etat()
   assert.equal(p.pages.length,2)

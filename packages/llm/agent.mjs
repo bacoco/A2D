@@ -120,8 +120,13 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
       }catch{} // Le modèle conserve les composants si le navigateur est indisponible.
     }
     const initiale=existant&&await illustrer(contenu)
-    const reference=config.vision&&image
-    if(reference)joindre(contenu,(await ressource('a2ui://images/planche')).blob,'Catalogue de composants, hors numérotation.')
+    // Pour créer une page, ou sur demande, le modèle voit les pages de référence du catalogue : la planche de tous les composants et les pages d'exemple.
+    const reference=config.vision&&(image||!existant)
+    if(reference){
+      const {resources}=await client.listResources()
+      for(const {uri} of resources.filter(r=>r.uri.startsWith('a2ui://images/')).sort((a,b)=>+b.uri.endsWith('/planche')-+a.uri.endsWith('/planche')))
+        joindre(contenu,(await ressource(uri)).blob,uri.endsWith('/planche')?'Catalogue de composants, hors numérotation.':'Exemple de page composée avec ce catalogue ('+uri.slice(14)+'), hors numérotation.')
+    }
     joindreReferences(contenu,references,joindre)
     messages.push(contenu)
     async function appliquer(name,args){

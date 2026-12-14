@@ -385,7 +385,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
             onChange={e=>partager({remarques:{...notes,[choix.id]:e.target.value}})}/>}
         </>}
         {mode==='Annoter'&&(!duo||forme!=='Objet')&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
-        {mode==='Annoter'&&generer&&surfaceId.startsWith('esquisse_')&&bilan&&(()=>{
+        {mode==='Annoter'&&generer&&bilan&&(()=>{
           const formesDessinees=dessins.filter(n=>n.version===bilan.numero&&n.forme!=='Objet'&&n.points.length)
           return <div className="esquisse">
             <p>Dessinez les blocs de la page dans l’aperçu en décrivant à voix haute ce que chacun contient. Vous pouvez aussi écrire une remarque sous chaque forme.</p>

@@ -24,3 +24,20 @@ test('Sans accès, aucun appel. Simulation de neuf appels, aucune mutation parti
   assert.doesNotMatch((await simule({demande:'Lire'})).texte,/huit appels/)
   await client.close()
 })
+
+test('Pour créer une page, le modèle reçoit la planche des composants puis chaque page d’exemple ; sur une page existante, aucune sans demande',async t=>{
+  const coeur=new Coeur(doc)
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')
+  const client=await clientLocal({coeur,doc,exemples:{planche:[],dossier:[]},images:async()=>png.toString('base64')})
+  const corps=[]
+  t.mock.method(global,'fetch',async(_,init)=>{corps.push(JSON.parse(init.body));return Response.json({choices:[{message:{content:'Vu.'}}]})})
+  const chat=await agent(client,{simulation:true,adresse:'http://127.0.0.1:5188/v1',vision:true})
+  const legendes=()=>corps.at(-1).messages.at(-1).content.filter(c=>c.type==='text').map(c=>c.text).join(' | ')
+  await chat({demande:'Crée la page',surfaceId:'neuve'})
+  assert.match(legendes(),/Catalogue de composants.*\| .*Exemple de page.*dossier/)
+  coeur.appliquer('creer_surface',{surfaceId:'existante',composants:COMPOSANTS})
+  await chat({demande:'Retouche',surfaceId:'existante'})
+  const dernier=corps.at(-1).messages.at(-1).content
+  assert.ok(typeof dernier==='string'||!dernier.some(c=>c.type==='text'&&/Catalogue de composants|Exemple de page/.test(c.text)))
+  await client.close()
+})

@@ -144,7 +144,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     signalerAttente?.(message)
     vider()
     try{
-      const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId:surface,cible:esquisse?undefined:cible,image:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
+      const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId:surface,cible:esquisse?undefined:cible,image:esquisse?true:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
       if(!rep.ok)throw Error(rep.status===413?'Images trop volumineuses.':'Envoi impossible.')
       const {texte,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
       const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'

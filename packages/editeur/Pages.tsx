@@ -157,33 +157,50 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
           {p.nom}{i===0&&<small>{tr('Départ','Start')}</small>}</button>
         <button aria-expanded={menu===p.id} aria-label={'Options de '+p.nom} onClick={()=>{ouvrirMenu(menu===p.id?'':p.id);renommer(p.nom)}}>•••</button>
         {menu===p.id&&<div className="options-page">
-          <input aria-label="Nouveau nom" value={nouveauNom} onChange={e=>renommer(e.target.value)}/>
-          <button disabled={!nouveauNom.trim()||nouveauNom.trim()===p.nom} onClick={()=>valider({pages:[{id:p.id,nom:nouveauNom.trim()}],liens,revision},p.id)}>Renommer</button>
-          <button onClick={()=>ajouter(p)}>Dupliquer</button>
-          {pages.length>1&&(suppression===p.id?<>
-            <p role="alert">Supprimer « {p.nom} », son historique et ses liens ? Le bouton Annuler la rétablit.</p>
-            <button onClick={()=>supprimer('')}>{tr('Garder','Keep')}</button>
-            <button className="danger" onClick={async()=>{
-              patienter(true)
-              try{
-                await appeler('supprimer_page',{revision,surfaceId:p.id,confirmer:true})
-                supprimer('');ouvrirMenu('');dire('« '+p.nom+' » supprimée.');await piloter()
-              }catch(e){dire(String(e))}finally{patienter(false)}
-            }}>{tr('Supprimer','Delete')}</button>
-          </>:<button onClick={()=>supprimer(p.id)}>{tr('Supprimer…','Delete…')}</button>)}
+          <div className="renommer">
+            <label htmlFor={'nom-'+p.id}>{tr('Nom de la page','Name')}</label>
+            <div className="champ">
+              <input id={'nom-'+p.id} value={nouveauNom} onChange={e=>renommer(e.target.value)}/>
+              <button disabled={!nouveauNom.trim()||nouveauNom.trim()===p.nom} onClick={()=>valider({pages:[{id:p.id,nom:nouveauNom.trim()}],liens,revision},p.id)}>{tr('Renommer','Rename')}</button>
+            </div>
+          </div>
+          {suppression===p.id?<div className="confirmation-suppression" role="group" aria-label={'Supprimer '+p.nom}>
+            <p><strong>Supprimer « {p.nom} » ?</strong> Son historique et ses liens disparaissent. La flèche Annuler, en haut, la rétablit.</p>
+            <div className="actions">
+              <button onClick={()=>supprimer('')}>{tr('Garder','Keep')}</button>
+              <button className="danger-plein" onClick={async()=>{
+                patienter(true)
+                try{
+                  await appeler('supprimer_page',{revision,surfaceId:p.id,confirmer:true})
+                  supprimer('');ouvrirMenu('');dire('« '+p.nom+' » supprimée.');await piloter()
+                }catch(e){dire(String(e))}finally{patienter(false)}
+              }}>{tr('Supprimer la page','Delete page')}</button>
+            </div>
+          </div>:<div className="actions">
+            <button onClick={()=>ajouter(p)}>{tr('Dupliquer','Duplicate')}</button>
+            {pages.length>1&&<button className="danger" onClick={()=>supprimer(p.id)}>{tr('Supprimer…','Delete…')}</button>}
+          </div>}
         </div>}
       </div>)}
-      <div className="creation"><input aria-label="Nom de page" placeholder={tr('Nom de page','New page name')} value={nom} onChange={e=>nommer(e.target.value)}/>
-      <button className="primaire" onClick={()=>ajouter()} aria-label="+ Nouvelle page" title="Nouvelle page">+</button></div>
-      <button className="esquisser" disabled={occupe||envoi} onClick={async()=>{
-        // Une page blanche, ouverte dans l'aperçu en mode Annoter : on y dessine à la taille réelle.
-        const id='esquisse_'+crypto.randomUUID().replaceAll('-','')
-        const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))
-        await valider({pages:[{id,nom:nom.trim()||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision},id)
-        // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
-        annoter(id)
-        await piloter({active:id,mode:'Annoter',forme:'Rectangle'})
-      }}>{tr('✎ Esquisser une page','✎ Sketch a page')}</button>
+      <div className="creation">
+        <input aria-label={tr('Nom de la nouvelle page','New page name')} placeholder={tr('Nom de la nouvelle page','New page name')} value={nom} onChange={e=>nommer(e.target.value)}/>
+        <div className="actions">
+          <button onClick={()=>ajouter()}>{tr('Nouvelle page','New page')}</button>
+          <button className="primaire esquisser" disabled={occupe||envoi} onClick={async()=>{
+            // On dessine dans l'aperçu, à la taille réelle. Une page encore vide sert d'esquisse ; sinon une page neuve reprend le cadre du site.
+            const vide=active&&!(await appeler('lire_surface',{surfaceId:active}).catch(()=>({}))).components?.find((c:any)=>c.id==='root')?.enfants?.length
+            const id=vide?active:'esquisse_'+crypto.randomUUID().replaceAll('-','')
+            if(!vide){
+              const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))
+              await valider({pages:[{id,nom:nom.trim()||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision},id)
+            }
+            // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
+            annoter(id)
+            await piloter({active:id,mode:'Annoter',forme:'Dessin'})
+          }}>{tr('Esquisser','Sketch')}</button>
+        </div>
+        <small>{tr('Esquisser : dessinez la page à main levée dans l’aperçu en la décrivant à voix haute.','Sketch: draw the page freehand in the preview while describing it aloud.')}</small>
+      </div>
       <button onClick={()=>proposer({pages:[],liens,revision})} className="relations">Interactions ({liens.length})</button>
       <button className="primaire" onClick={analyser}>{tr('✦ Compléter le parcours','✦ Complete flow')}</button>
       {complet&&<p role="status">{tr('Tous les boutons et liens ont déjà une destination.','All buttons and links already have a destination.')}</p>}
