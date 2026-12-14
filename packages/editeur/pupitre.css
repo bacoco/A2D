@@ -211,19 +211,20 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 @media(max-width:280px) {
   .remote-dock .marque small {display:none}
 }
+/* En-tête sur une ligne : marque et nom de la page, puis annuler, rétablir et le menu. Le panneau du menu prend toute la largeur. */
+.remote-dock .en-tete-remote {position:relative;z-index:6;display:flex;align-items:center;gap:4px;padding-bottom:4px}
+.remote-dock .en-tete-remote .marque {flex:1;min-width:0}
+.remote-dock .en-tete-remote .marque span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .remote-dock .actions-projet {
-  position:relative;
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  border:1px solid var(--ligne);
-  border-radius:14px;
-  background:#fff;
+  position:static;
+  display:flex;
+  flex:none;
 }
 .remote-dock .actions-projet button,.remote-dock .actions-projet .audio>summary {
   display:grid;
   place-items:center;
-  width:100%;
-  height:44px;
+  width:40px;
+  height:40px;
   margin:0;
   background:transparent;
   border:0;
@@ -339,12 +340,18 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   padding:26px 8px max(5px,env(safe-area-inset-bottom));
   border:0;
   background:transparent;
-  /* La bande au-dessus des onglets est transparente : le contenu défile dessous au lieu d'y être coupé. */
-  margin-top:-26px;
+  /* La barre d'onglets flotte au-dessus du contenu : tout autour d'elle est transparent, le contenu défile dessous. */
+  position:absolute;
+  inset-inline:0;
+  bottom:0;
+  z-index:5;
   pointer-events:none;
 }
+.pupitre.remote-dock {position:relative;--dock:96px}
 .remote-dock .permanente > * {pointer-events:auto}
-.remote-dock .defilement {padding-bottom:26px;scroll-padding-bottom:40px}
+.remote-dock .defilement {padding-bottom:var(--dock);scroll-padding-bottom:var(--dock)}
+.remote-dock .defilement[data-onglet=Conversation] {padding-bottom:0}
+.remote-dock .defilement[data-onglet=Conversation] .micro .pli .conversation {padding-bottom:var(--dock);scroll-padding-bottom:var(--dock)}
 .remote-dock .statut-dock {
   position:absolute;
   top:0;
@@ -518,3 +525,17 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .pupitre .pages .creation button.primaire,.pupitre .pages .creation button.primaire:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:white}
 .pupitre .pages .creation small{color:var(--doux);font-size:12px;line-height:1.4}
 .pupitre :is(.options-page,.pages .creation) .champ{align-items:stretch}.pupitre :is(.options-page,.pages .creation) .champ>*{margin:0}
+
+.remote-dock .actions-projet .audio .nouvelle-conversation {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  height:44px;
+  padding-inline:12px;
+  border-radius:12px;
+  background:#f0effb;
+  color:var(--accent);
+  font-weight:600;
+}
+.remote-dock .actions-projet .audio .nouvelle-conversation:disabled {color:var(--doux);background:#f6f6fb}

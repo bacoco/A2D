@@ -264,7 +264,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
       {!duo&&surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
         principal();lister([]);resumer(undefined);signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
-      {modes.filter(m=>!commandes||m!=='Utiliser').map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}><Icone nom={m}/>{commandes&&m==='Montrer'?'Sélection':m}</button>)}
+      {modes.map(m=><button key={m} disabled={dictee&&m===modes[0]} aria-pressed={mode===m} onClick={()=>{changer(m);if(m===modes[0])viser(undefined)}}><Icone nom={m}/>{commandes&&m==='Montrer'?'Sélection':m}</button>)}
       {duo&&mode==='Montrer'&&<button disabled={dictee} aria-pressed={glissable} onClick={()=>autoriser(!deplacement)}><Icone nom="Déplacer"/>Déplacer</button>}
       {dictee&&<strong>Dictée · désignez les éléments</strong>}
       {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>

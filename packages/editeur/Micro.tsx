@@ -222,7 +222,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     if(envoyer)await envoyer('')
   }
   const [etat,indiquer]=useState('Prêt')
-  const {dialogue,ajouter,contexte,separer}=useFil(surfaceId,projet.etat.espace,couple)
+  const {dialogue,ajouter,contexte,separer,vider}=useFil(surfaceId,projet.etat.espace,couple)
   const [question,demanderSuite]=useState('')
   const [consigne,preciser]=useState('')
   const [conseil,conseiller]=useState(false)
@@ -538,8 +538,11 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     quitter.current(annuler)
   }
   const reglagesAudio=
-    <details className="audio" onToggle={e=>{if(e.currentTarget.open&&!modeles)appeler('lire_modeles',{},'/llm').then(lireModeles,()=>lireModeles({}))}}><summary aria-label="Réglages" title="Réglages"><Icone nom="Réglages"/></summary>
+    <details className="audio" onToggle={e=>{if(e.currentTarget.open&&!modeles)appeler('lire_modeles',{},'/llm').then(lireModeles,()=>lireModeles({}))}}><summary aria-label={couple?tr('Menu','Menu'):'Réglages'} title={couple?tr('Menu','Menu'):'Réglages'}><Icone nom={couple?'Menu':'Réglages'}/></summary>
     <div className="entrees">
+    {couple&&<button className="nouvelle-conversation" disabled={!pret||traitement||actif} onClick={e=>{
+      vider();reinitialiserPrise();ongletActif('Conversation');e.currentTarget.closest('details')?.removeAttribute('open')
+    }}><Icone nom="Plus"/>{tr('Nouvelle conversation','New conversation')}</button>}
     <div className="choix source" title="Microphone">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2">
         <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>
@@ -611,8 +614,6 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       <div className="actions-projet" role="group" aria-label={tr('Commandes du projet','Project controls')}>
         <button aria-label={tr('Annuler','Undo')} title={tr('Annuler','Undo')} disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
         <button aria-label={tr('Rétablir','Redo')} title={tr('Rétablir','Redo')} className="retablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>
-        <button aria-label={tr('Utiliser','Run')} title={tr('Utiliser la page','Run the prototype')} aria-pressed={outil==='Utiliser'} disabled={!pret}
-          onClick={()=>projet.piloter({mode:'Utiliser',numeros:false})}><Icone nom="Utiliser"/></button>
         {reglagesAudio}
       </div>
     </header>}

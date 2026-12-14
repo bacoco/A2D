@@ -75,7 +75,7 @@ export const OutilsEntete=createContext<ReactNode>(null)
 // Les quatre liens que porte tout pied de page DSFR.
 const institutionnels=['info.gouv.fr','service-public.fr','legifrance.gouv.fr','data.gouv.fr']
 function Logo({ministere:texte=ministere}:{ministere?:string}){
-  return <p className="fr-logo">{texte.split('\n').flatMap((ligne,i)=>i?[<br key={i}/>,ligne]:[ligne])}</p>
+  return <p className="fr-logo">{texte.split('\n').flatMap((ligne,i)=>i?[' ',<br key={i}/>,ligne]:[ligne])}</p>
 }
 function Entete(p:{titre?:string,compte?:string,ministere?:string}){
   return <header className="fr-header"><div className="fr-header__body"><div className="fr-container">

@@ -76,10 +76,12 @@ export function useFil(surfaceId:string,espace='',projet=false){
     const avant=lireFil()
     sauver({...avant,debut:avant.messages.length})
   }
+  // Nouvelle conversation : fil affiché, contexte du modèle et saisie repartent de zéro.
+  function vider(){sauver(vide)}
   function saisirBrouillon(suite:string|((ancien:string)=>string)){
     const avant=lireFil()
     const brouillon=typeof suite==='string'?suite:suite(avant.brouillon??'')
     if(brouillon!==(avant.brouillon??''))sauver({...avant,brouillon})
   }
-  return {dialogue:fil.messages,brouillon:fil.brouillon??'',saisirBrouillon,ajouter,confirmer,contexte,separer}
+  return {dialogue:fil.messages,brouillon:fil.brouillon??'',saisirBrouillon,ajouter,confirmer,contexte,separer,vider}
 }
