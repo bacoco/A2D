@@ -3,9 +3,9 @@ import {maxReferences} from './piece.mjs'
 import {exemple,ouvrirImage,source} from './Apercu'
 import {useFil} from './fil'
 import {directiveTheme} from '../themes/directive'
-import {demandePages} from '../editeur/projet'
+import {couple,demandePages} from '../editeur/projet'
 import {Pieces,type Piece} from './Pieces'
-import {Icone} from '../editeur/Icone'
+import {Icone,Signature} from '../editeur/Icone'
 import {appeler} from '../rendu/direct'
 import {Fenetres} from '../editeur/Fenetres'
 import {useState,useCallback,useEffect,useRef} from 'react'
@@ -13,15 +13,19 @@ import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
 import '../editeur/atelier.css'
 
-export function Atelier({espace,nomModele,publier,page,preparer,repondre,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
+export function Atelier({espace,nomModele,publier,page,preparer,repondre,envoyerDictee,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,envoyerDictee?:(s:string)=>Promise<boolean>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void|Promise<void>)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
   const params=new URLSearchParams(location.search)
   const seul=compact||params.has('chat')
-  const [surfaceId,surface]=useState(page||params.get('surface')||'ecran')
-  const {dialogue,contexte,ajouter,confirmer}=useFil(surfaceId,espace)
+  const [surfaceLocale,surface]=useState(params.get('surface')||'ecran')
+  const surfaceId=page??surfaceLocale
+  const filProjet=compact&&couple
+  const {dialogue,contexte,ajouter,confirmer,brouillon,saisirBrouillon}=useFil(surfaceId,espace,filProjet)
   const journal=useRef<HTMLElement>(null)
   const [cible,viser]=useState<string>()
   const [attente,patienter]=useState(false)
-  const [demande,saisir]=useState('')
+  const [saisieLocale,saisirLocalement]=useState('')
+  const demande=filProjet?brouillon:saisieLocale
+  const saisir=filProjet?saisirBrouillon:saisirLocalement
   const [image,illustrer]=useState(false)
   const [pieces,joindre]=useState<Piece[]>([])
   const piece=pieces.length>0
@@ -67,6 +71,7 @@ export function Atelier({espace,nomModele,publier,page,preparer,repondre,control
     }catch{afficher(voix?'Aucune dictée disponible.':'Aucune remarque disponible.')}
   }
   if(controle)controle.current=(action,texte)=>{
+    if(action==='envoyer_dictee')return envoyer(texte)
     if(indisponible)throw Error('Envoi en cours.')
     if(action==='saisir')saisir(texte??'')
     if(action==='envoyer'){
@@ -82,38 +87,51 @@ export function Atelier({espace,nomModele,publier,page,preparer,repondre,control
     if(action==='retirer_piece')joindre(texte?pieces.filter(p=>p.numero!==Number(texte)):[])
     if(action==='inserer_dictee'||action==='inserer_remarques')void reprendre(action==='inserer_dictee')
   }
+  const enBas=useRef(true)
+  const dernier=dialogue.at(-1)
   useEffect(()=>{
-    if(discussion&&journal.current)journal.current.scrollTop=journal.current.scrollHeight
-  },[discussion,dialogue,attente])
-  async function envoyer(){
-    if(!demande.trim()||indisponible)return
+    const zone=journal.current
+    if(discussion&&zone&&(!filProjet||enBas.current))zone.scrollTop=zone.scrollHeight
+  },[discussion,dialogue.length,dernier?.content,attente,filProjet])
+  async function envoyer(transcription?:string){
+    const vocal=transcription!==undefined
+    const message=vocal?transcription.trim():demande
+    if(!message.trim()||(vocal?attente||lecture:indisponible))return
+    // Le texte vocal devient un message. Un brouillon saisi séparément reste en place.
+    const vider=()=>{if(!vocal)saisir('')}
     signaler('')
-    if(repondre&&!piece){saisir('');await repondre(demande);return}
+    enBas.current=true
+    if(vocal&&envoyerDictee&&!piece&&await envoyerDictee(message))return
+    if(repondre&&!piece){
+      vider()
+      await repondre(message)
+      return
+    }
     const historique=contexte()
-    const index=ajouter('user',demande,piece?pieces:undefined)
-    if(preparer&&!piece&&(demandePages(demande)||directiveTheme(demande,nomModele))){
-      try{await preparer(demande);saisir('')}catch{}
+    const index=ajouter('user',message,piece?pieces:undefined)
+    if(preparer&&!piece&&(demandePages(message)||directiveTheme(message,nomModele))){
+      try{await preparer(message);vider()}catch{}
       return
     }
     ouvrir?.()
     patienter(true)
-    signalerAttente?.(demande)
-    saisir('')
+    signalerAttente?.(message)
+    vider()
     try{
-      const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande,surfaceId,cible,image:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
+      const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId,cible,image:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
       if(!rep.ok)throw Error(rep.status===413?'Images trop volumineuses.':'Envoi impossible.')
       const {texte,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
       const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'
       if(piece){
         confirmer(index,imageAcceptee?tr('Reçue par le modèle','Received by model'):tr('Envoi non confirmé','Delivery unconfirmed'))
         if(imageAcceptee)joindre([])
-        else saisir(actuel=>actuel||demande)
+        else saisir(actuel=>actuel||message)
       }
       ajouter('assistant',compact?texte:(simulation?'Simulation':modele)+' · '+(modifie?'Version '+version:'Aucun changement appliqué')+' · '+details+'\nRéponse du modèle ou du serveur · '+texte)
     }catch{
       if(piece)confirmer(index,'Envoi non confirmé')
       ajouter('assistant','Envoi impossible.')
-      saisir(actuel=>actuel||demande)
+      saisir(actuel=>actuel||message)
       signaler('Envoi impossible. Vérifiez la connexion et réessayez.')
     }
     finally{patienter(false);signalerAttente?.('')}
@@ -128,13 +146,15 @@ export function Atelier({espace,nomModele,publier,page,preparer,repondre,control
 
     <aside className="conversation">
       {!compact&&<header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>}
-      <section ref={journal} hidden={!discussion||(compact&&attente)} aria-live="polite">
+      <section ref={journal} hidden={!discussion||(!filProjet&&compact&&attente)} aria-live="polite" onScroll={e=>{
+        const zone=e.currentTarget
+        enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40
+      }}>
         {!compact&&!dialogue.length&&<><h2>Quel écran créer ?</h2><p>Décrivez son contenu, puis précisez les changements souhaités.</p></>}
-        {dialogue.map((m,i)=><p key={i} className={m.role}>{(m.pieces??(m.piece?[m.piece]:[])).map(p=>miniature(p,m.statut||'Envoi non confirmé'))}{m.content}</p>)}
+        {dialogue.map((m,i)=><p key={i} className={m.role}>{compact&&couple&&m.role==='assistant'&&<span className="avatar-a2d"><Signature/></span>}{(m.pieces??(m.piece?[m.piece]:[])).map(p=>miniature(p,m.statut||'Envoi non confirmé'))}{m.content}</p>)}
         {attente&&!compact&&<p>Réponse en cours…</p>}
       </section>
       <form onSubmit={e=>{e.preventDefault();envoyer()}}>
-        {compact&&!!selection.length&&<small> {tr("Sélection","Selection")} · {selection.join(', ')}</small>}
         {!compact&&<label><input type="checkbox"  checked={image} onChange={e=>illustrer(e.target.checked)}/> Joindre la planche {cible&&' · Cible '+cible}</label>}
         <textarea aria-label={repondre?'Votre réponse':'Demande'} autoFocus={compact} aria-keyshortcuts="Enter"
           onKeyDown={e=>{
@@ -143,11 +163,13 @@ export function Atelier({espace,nomModele,publier,page,preparer,repondre,control
             if(!e.repeat&&!indisponible&&demande.trim())e.currentTarget.form?.requestSubmit()
           }}
           placeholder={repondre?'Votre réponse…':compact?tr('Votre demande…','Describe a change…'):'Décrire un écran ou une retouche…'} value={demande} onChange={e=>saisir(e.target.value)}/>
-        <button className="envoi" aria-label={tr('Envoyer','Send')} title={tr('Envoyer','Send')} disabled={indisponible||!demande.trim()}>{compact&&attente?<span className="attente" aria-hidden="true"/>:compact?<Icone nom="Envoyer"/>:"Envoyer"}</button>
+        <button className="envoi" aria-label={tr('Envoyer','Send')} title={tr('Envoyer','Send')} disabled={indisponible||!demande.trim()}>{compact&&attente?<span className="attente" aria-hidden="true"/>:compact?<Icone nom={couple?"Envoi":"Envoyer"}/>:"Envoyer"}</button>
         {compact&&<div className="actions-chat">
           <Pieces choisir={ajouterImages} total={refs.length} inserer={reprendre} bloque={indisponible} vision={vision} fichiers={fichiers} erreur={signaler} lire={lireFichier}/>
           <button type="button" className="discussion" aria-expanded={discussion} onClick={basculer}><Icone nom="Discussion"/>{discussion?tr('Masquer','Hide'):tr('Historique','History')}</button>
         </div>}
+        <div className="annexes-chat">
+          {compact&&!!selection.length&&<small> {tr("Sélection","Selection")} · {selection.join(', ')}</small>}
         {piece&&!attente&&<div className="references">
           {pieces.map(p=><div key={p.numero??0} className="piece-jointe">
             {miniature(p,tr('Agrandir','Enlarge'))}
@@ -157,6 +179,7 @@ export function Atelier({espace,nomModele,publier,page,preparer,repondre,control
         {lecture&&<span role="status">Lecture des images…</span>}
         {compact&&etat&&<output>{etat}</output>}
         {erreur&&<span role="alert">{erreur}</span>}
+        </div>
       </form>
     </aside>
     {!seul&&<div className="apercu"><header>Surface en direct <small>{etat}</small><Fenetres surface={surfaceId}/></header>

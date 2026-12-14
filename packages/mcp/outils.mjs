@@ -9,6 +9,7 @@ import {partage} from './partage.mjs'
 import {z} from 'zod'
 import {McpServer,ResourceTemplate} from '@modelcontextprotocol/sdk/server/mcp.js'
 import {borner} from '../coeur/index.mjs'
+import {retirerAccueil} from './historique-projet.mjs'
 
 const chaine=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
 const objet=z.record(z.unknown())
@@ -61,7 +62,12 @@ export function serveurMcp(options){
   voix(outil,options,chaine)
   partage(outil,options,chaine)
   for(const [nom,[schema,description]] of Object.entries(schemas))
-    outil(nom,schema,description,a=>coeur.appliquer(nom,a))
+    outil(nom,schema,description,a=>{
+      const nouvelle=nom==='creer_surface'&&!coeur.surfaces().includes(a.surfaceId)
+      const r=coeur.appliquer(nom,a)
+      if(nouvelle)retirerAccueil(options,[a.surfaceId])
+      return r
+    })
   outil('lire_guide_design',{},'Design guidance for generating or redesigning pages, adapted from Impeccable and Taste.',()=>({
     guidance:designGuidance,sources:designSources
   }))

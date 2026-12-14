@@ -54,7 +54,7 @@ await essai(async({appel,ab,url})=>{
   await ab('tab','t1')
   await ab('wait','1200')
   await shot('done')
-  await ab('click','.onglets button:nth-child(3)')
+  await ab('find','role','button','click','--name','Pages')
   await ab('tab','t2')
   assert.equal(await ab('get','text','main h1'),newTitle)
   await ab('click','[data-noeud=action_0] button')

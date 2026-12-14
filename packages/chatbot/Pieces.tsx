@@ -1,6 +1,7 @@
 import {exemple,ouvrirImage} from './Apercu'
 import {useEffect,useRef,useState} from 'react'
 import {Icone} from '../editeur/Icone'
+import {couple} from '../editeur/projet'
 import {tr} from '../editeur/langue'
 import {formats,tailleMax,maxReferences} from './piece.mjs'
 
@@ -45,7 +46,7 @@ export function Pieces({choisir,bloque,vision,fichiers,erreur,lire,total,inserer
     if(e.key==='Escape'){montrer(false);zone.current?.querySelector('button')?.focus()}
   }}>
     <button className="ajouter" type="button" disabled={bloque} aria-label="Ajouter une pièce jointe" title="Ajouter une pièce jointe"
-      aria-expanded={ouvert} onClick={()=>montrer(!ouvert)}><Icone nom="Plus"/>{tr("Ajouter","Add")}</button>
+      aria-expanded={ouvert} onClick={()=>montrer(!ouvert)}><Icone nom={couple?"Trombone":"Plus"}/>{!couple&&tr("Ajouter","Add")}</button>
     <input hidden ref={fichier} type="file" multiple aria-label="Fichier image" accept={formats.join(',')} onChange={e=>{
       const files=Array.from(e.target.files??[])
       e.target.value=''

@@ -9,7 +9,7 @@ await essai(async({appel,url,ab})=>{
   await ab('wait','.prise')
   await ab('wait','850')
   await appel('commander_telecommande',{surfaceId:'home',action:'couper_micro'})
-  await ab('click','.onglets button:nth-child(3)')
+  await ab('find','role','button','click','--name','Pages')
   await ab('eval','Array.from(document.querySelectorAll(".pages button")).find(b=>b.innerText.includes("Complete flow")).click()')
   await ab('wait','400')
   assert.match(await ab('get','text','body'),/Tous les boutons|All buttons/)
@@ -30,13 +30,13 @@ await essai(async({appel,url,ab})=>{
     await capture('add'+w)
     const m=JSON.parse(await ab('eval',`(()=>{
       const r=s=>document.querySelector(s).getBoundingClientRect(),menu=r('.menu-pieces')
-      return {width:menu.width,height:menu.height,top:menu.top,nav:r('.onglets').bottom,visible:[...document.querySelectorAll('.menu-pieces button')].every(b=>{
+      return {width:menu.width,height:menu.height,top:menu.top,dock:r('.permanente').top,bottom:menu.bottom,visible:[...document.querySelectorAll('.menu-pieces button')].every(b=>{
         const {x,y,width,height}=b.getBoundingClientRect()
         return b.contains(document.elementFromPoint(x+width/2,y+height/2))
       })}
     })()`))
     console.log(w,m)
-    assert.ok(m.width<=216&&m.height<=180&&m.top>=m.nav&&m.visible)
+    assert.ok(m.width<=216&&m.height<=180&&m.top>=0&&m.bottom<=m.dock&&m.visible)
     await ab('press','Escape')
     assert.equal(await ab('get','count','.menu-pieces'),'0')
   }

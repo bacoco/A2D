@@ -1,0 +1,18 @@
+Parts [ 4, 4, 4 ] contenu [
+  [ 'alerte' ],
+  [ 'etapes', 'piece', 'depot' ],
+  [ 'question', 'intro' ]
+]
+Largeurs visibles [ 328, 328, 328 ]
+Abscisse et largeur des quatre blocs [ [ 40, 304 ], [ 368, 304 ], [ 696, 304 ], [ 696, 304 ] ]
+Avertissement explicite et annulation de la retouche vérifiés.
+Déplacement direct MCP et suppression de la colonne vide vérifiés.
+Dimension explicite après déplacement et retour à la largeur de la page vérifiés.
+Chat gemma-4-31b-it · Version 2 · Capture de la maquette · Capture après modification Réponse du modèle ou du serveur · L'opé
+Parts [ 4, 4, 4 ] contenu [
+  [ 'guide' ],
+  [ 'etapes', 'piece', 'depot' ],
+  [ 'question', 'intro' ]
+]
+Largeurs visibles [ 328, 328, 328 ]
+Abscisse et largeur des quatre blocs [ [ 40, 304 ], [ 368, 304 ], [ 696, 304 ], [ 696, 304 ] ]

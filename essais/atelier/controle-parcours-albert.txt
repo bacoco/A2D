@@ -1,0 +1,28 @@
+{
+  revision: 1,
+  pages: [
+    { id: 'ecran', nom: 'ecran' },
+    { id: 'confirmation', nom: 'Confirmation relue' }
+  ],
+  liens: [
+    {
+      source: 'ecran',
+      element: 'valider',
+      destination: 'confirmation'
+    },
+    {
+      source: 'confirmation',
+      element: 'action_0',
+      destination: 'ecran'
+    }
+  ],
+  espace: '',
+  positions: {},
+  pile: [ 'ecran' ],
+  active: 'confirmation',
+  mode: 'Utiliser',
+  session: 0,
+  archives: [],
+  annulable: true,
+  retablissable: false
+}

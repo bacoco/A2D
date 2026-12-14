@@ -1,0 +1,40 @@
+193 400 {
+  aide: false,
+  centre: 97,
+  etat: 1,
+  largeur: 193,
+  micro: 164,
+  visibles: true
+}
+240 360 {
+  aide: false,
+  centre: 120,
+  etat: 1,
+  largeur: 240,
+  micro: 124,
+  visibles: true
+}
+320 440 {
+  aide: false,
+  centre: 160,
+  etat: 1,
+  largeur: 320,
+  micro: 182,
+  visibles: true
+}
+400 708 {
+  aide: false,
+  centre: 200,
+  etat: 1,
+  largeur: 400,
+  micro: 314,
+  visibles: true
+}
+600 350 {
+  aide: false,
+  centre: 300,
+  etat: 1,
+  largeur: 600,
+  micro: 92,
+  visibles: true
+}

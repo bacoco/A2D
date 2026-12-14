@@ -1,0 +1,57 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {clientLocal} from '../../packages/mcp/http.mjs'
+import {Coeur} from '../../packages/coeur/index.mjs'
+import {navigable,nouvellePage,accueil} from '../../catalogues/dsfr/page.mjs'
+import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}
+import {controle} from '../../catalogues/dsfr/controle.mjs'
+import {suivi} from '../../catalogues/dsfr/exemples.mjs'
+
+async function projetNeuf(t){
+  const coeur=new Coeur(doc,controle)
+  const client=await clientLocal({doc,coeur,exemples:{},navigable,nouvellePage,accueil,template:suivi})
+  t.after(()=>client.close())
+  const appel=async(name,args={})=>{
+    const r=await client.callTool({name,arguments:args})
+    if(r.isError)throw Error(r.content[0].text)
+    return JSON.parse(r.content[0].text)
+  }
+  const nouveau=async()=>appel('reinitialiser_projet',{revision:(await appel('lire_projet')).revision,action:'nouveau',surfaceId:'maquette',confirmer:true})
+  const page=(id,liens=[])=>({id,nom:id,description:'Contenu de '+id+'.',boutons:['Retour']})
+  const valider=async(pages,liens=[])=>appel('valider_plan',{revision:(await appel('lire_projet')).revision,pages,liens})
+  return {appel,nouveau,page,valider}
+}
+
+test('Un projet vide s’ouvre sur la page d’accueil, retirée à la première page créée et rendue par l’annulation',async t=>{
+  const {appel,nouveau,page,valider}=await projetNeuf(t)
+  const ouvert=await nouveau()
+  assert.deepEqual(ouvert.pages,[{id:'maquette',nom:'Accueil'}])
+  assert.equal((await appel('lire_projet')).archives.length,0)
+  assert.equal((await appel('lire_surface',{surfaceId:'maquette'})).components.find(c=>c.id==='titre').texte,'Bienvenue dans A2D')
+  const apres=await valider([page('contact')])
+  assert.deepEqual(apres.pages.map(p=>p.id),['contact'])
+  assert.equal(apres.active,'contact')
+  const annule=await appel('historique_plan',{revision:apres.revision,sens:'annuler'})
+  assert.deepEqual(annule.pages.map(p=>p.id),['maquette'])
+})
+
+test('La page d’accueil reste si elle a été modifiée ; un lien vers elle devient un retour à la page précédente',async t=>{
+  const {appel,nouveau,page,valider}=await projetNeuf(t)
+  await nouveau()
+  await appel('retoucher',{surfaceId:'maquette',id:'titre',proprietes:{texte:'Mon accueil'}})
+  assert.deepEqual((await valider([page('contact')])).pages.map(p=>p.id),['maquette','contact'])
+  const second=await nouveau()
+  assert.equal(second.archives.length,1)
+  const lie=await valider([page('aide')],[{source:'aide',element:'action_0',destination:'maquette'}])
+  assert.deepEqual(lie.pages.map(p=>p.id),['aide'])
+  assert.deepEqual(lie.liens,[{source:'aide',element:'action_0',destination:'@retour'}])
+})
+
+test('Une page créée directement par un agent avec creer_surface retire aussi la page d’accueil',async t=>{
+  const {appel,nouveau}=await projetNeuf(t)
+  await nouveau()
+  await appel('creer_surface',{surfaceId:'home',composants:nouvellePage({nom:'Home',description:'Bonjour.'})})
+  const projet=await appel('lire_projet')
+  assert.deepEqual(projet.pages.map(p=>p.id),['home'])
+  assert.equal(projet.active,'home')
+})

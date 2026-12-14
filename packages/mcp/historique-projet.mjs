@@ -1,6 +1,32 @@
 import {randomUUID} from 'node:crypto'
 import {z} from 'zod'
 
+// Retirer une page et tout ce qui s'y rattache : historique, contexte, propositions, prise, nom, position et styles.
+function retirerPage(o,id){
+  const h=o.coeur.exporter()
+  for(const k of ['journal','retours','suites'])h[k]=h[k].filter(([cle])=>cle!==id)
+  o.coeur.restaurer(h)
+  o.contextes.delete(id)
+  for(const [k,p] of o.propositions??[])if(k===id||p.surfaceId===id)o.propositions.delete(k)
+  o.prises?.delete(id)
+  const {[id]:_,...positions}=o.projet.positions??{}
+  o.projet={...o.projet,noms:o.projet.noms.filter(([n])=>n!==id),positions}
+  if(o.theme)o.theme={...o.theme,revision:o.theme.revision+1,styles:Object.fromEntries(Object.entries(o.theme.styles).filter(([k])=>k!==id&&!k.startsWith(id+'/')))}
+}
+
+/** Après la création de pages : la page d'accueil d'un projet neuf s'efface si elle est restée intacte. Les liens qui y menaient reviennent à la page précédente. */
+export function retirerAccueil(o,creees){
+  const a=o.projet?.accueil
+  if(!a||!creees.some(id=>id!==a.id))return
+  const {accueil,...projet}=o.projet
+  o.projet=projet
+  const intacte=o.coeur.versions(a.id).at(-1)?.numero===a.numero
+  if(!intacte||o.coeur.surfaces().length<2)return
+  o.projet={...projet,liens:projet.liens.filter(l=>l.source!==a.id).map(l=>l.destination===a.id?{...l,destination:'@retour'}:l)}
+  retirerPage(o,a.id)
+  if(o.navigation?.active===a.id||!o.navigation?.active)o.navigation={...o.navigation,active:creees.find(id=>id!==a.id),pile:[]}
+}
+
 export function historiqueProjet(outil,o,lire,chaine){
   const {coeur}=o
   const revision=z.number().int().nonnegative()
@@ -41,22 +67,26 @@ export function historiqueProjet(outil,o,lire,chaine){
     'Après confirmation, vider une page ou archiver le projet et ouvrir un projet vierge, le modèle ou une archive.',a=>{
       verifier(a.revision)
       if([...o.prises?.values()??[]].some(p=>p.blocs||p.envoi))throw Error('Terminez la dictée avant de réinitialiser.')
-      const id=a.action==='vider'?a.surfaceId:coeur.surfaces()[0]
+      // Un projet encore vide peut s'ouvrir directement sur la page d'accueil, à l'identifiant fourni.
+      const vide=!coeur.surfaces().length&&a.action==='nouveau'
+      const id=a.action==='vider'||vide?a.surfaceId:coeur.surfaces()[0]
       if(!id)throw Error('Écran requis.')
-      coeur.lire(id)
+      if(!vide)coeur.lire(id)
       const archive=o.archives?.find(x=>x.id===a.archive)
       if(a.action==='archive'&&!archive)throw Error('Archive introuvable.')
       return mutation(avant=>{
         if(a.action!=='vider'){
-          o.archives=[{id:randomUUID(),date:new Date().toISOString(),avant},...o.archives??[]]
+          if(!vide)o.archives=[{id:randomUUID(),date:new Date().toISOString(),avant},...o.archives??[]]
           if(a.action==='archive'){restaurer(archive.avant);return}
           coeur.restaurer({journal:[],retours:[]})
           o.contextes.clear()
           o.propositions.clear()
           o.theme={revision:o.theme.revision+1,mode:'officiel',aspect:'light',styles:{}}
           const modele=a.action==='template'
-          coeur.appliquer('creer_surface',{surfaceId:id,composants:modele?o.template:o.nouvellePage({})})
-          o.projet={revision:a.revision+1,session:a.revision+1,espace:randomUUID(),noms:[[id,modele?'Accueil':'Écran 1']],liens:[]}
+          const bienvenue=!modele&&o.accueil
+          coeur.appliquer('creer_surface',{surfaceId:id,composants:modele?o.template:bienvenue||o.nouvellePage({})})
+          o.projet={revision:a.revision+1,session:a.revision+1,espace:randomUUID(),noms:[[id,modele||bienvenue?'Accueil':'Écran 1']],liens:[],
+            ...(bienvenue?{accueil:{id,numero:coeur.versions(id).at(-1).numero}}:{})}
         }else{
           const h=coeur.exporter()
           for(const k of ['journal','retours','suites'])h[k]=h[k].filter(([cle])=>cle!==id)

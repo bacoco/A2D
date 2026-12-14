@@ -1,5 +1,5 @@
 import {designParDefaut} from './design.mjs'
-import {historiqueProjet} from './historique-projet.mjs'
+import {historiqueProjet,retirerAccueil} from './historique-projet.mjs'
 import {z} from 'zod'
 
 export function schemaPlan(chaine){
@@ -90,6 +90,7 @@ export function pages(outil,options,chaine){
     function appliquer(){
       for(const args of nouveaux.values())coeur.appliquer('creer_surface',args)
       options.projet={...options.projet,prd:a.prd??options.projet.prd,revision:a.revision+1,noms:[...noms],liens:a.liens}
+      retirerAccueil(options,[...nouveaux.keys()])
       return lire()
     }
     return historique.mutation(()=>options.executer?appliquer():coeur.transaction(appliquer,()=>{}))

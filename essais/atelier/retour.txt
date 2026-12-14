@@ -1,0 +1,4 @@
+Montrer "TEXTAREA" Sélection · titre
+Annoter "TEXTAREA" Sélection · titre
+Clic dans la télécommande, curseur dans la saisie. Entrée à vide sans envoi.
+Entrée envoie une fois, Maj + Entrée conserve le saut de ligne. Refus du serveur sans clé reçu.

@@ -5,12 +5,15 @@ import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import type {Projet,Plan,Fiche} from './projet'
 
-export function Pages({projet,plan,proposer,preparer,occupe}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,occupe:boolean}){
+export function Pages({projet,plan,proposer,preparer,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,occupe:boolean,nouveau?:number}){
   const {etat,piloter,dire}=projet
   const {active,pages,liens,revision}=etat
   const modal=useRef<HTMLDialogElement>(null)
   const [action,confirmer]=useState('')
   useEffect(()=>{if(action)modal.current?.showModal()},[action])
+  // Demande « nouveau projet » venue du chat : ouvrir la même confirmation que le bouton.
+  const reinitialiser=useRef<HTMLDetailsElement>(null)
+  useEffect(()=>{if(nouveau){if(reinitialiser.current)reinitialiser.current.open=true;confirmer('nouveau')}},[nouveau])
   const [complet,indiquerComplet]=useState(false)
   const [suggestions,listerChoix]=useState<{source:string,element:string,nom:string,destination?:string}[]>([])
   const [retenus,cocher]=useState<string[]>([])
@@ -49,9 +52,10 @@ export function Pages({projet,plan,proposer,preparer,occupe}:{projet:Projet,plan
   async function valider(p:Plan,destination?:string){
     patienter(true)
     try{
-      await appeler('valider_plan',p)
+      const r=await appeler('valider_plan',p)
       proposer(undefined);nommer('');ouvrirMenu('');dire('')
-      await piloter({active:destination??active,mode:'Utiliser'})
+      // La page d'accueil a pu être retirée par le serveur : suivre alors la page active qu'il indique.
+      await piloter({active:destination??(r.pages.some((x:{id:string})=>x.id===active)?active:r.active),mode:'Utiliser'})
     }catch(e){dire(String(e))}finally{patienter(false)}
   }
   async function reset(){
@@ -150,12 +154,12 @@ export function Pages({projet,plan,proposer,preparer,occupe}:{projet:Projet,plan
         <textarea aria-label="PRD" value={texte} placeholder="Décrivez les pages et les liens…" onChange={e=>saisir(e.target.value)}/>
         <button className="primaire" disabled={!texte.trim()} onClick={()=>preparer(texte,true)}>Préparer le plan</button>
       </details>
-      <details><summary>{tr('Réinitialiser et restaurer','Reset and restore')}</summary>
+      <details ref={reinitialiser}><summary>{tr('Réinitialiser et restaurer','Reset and restore')}</summary>
         <button onClick={()=>confirmer('vider')}>Vider cette page</button>
         <button onClick={()=>confirmer('template')}>Restaurer le template</button>
         <button onClick={()=>confirmer('nouveau')}>Nouveau projet</button>
         {etat.archives?.map(a=><button key={a.id} onClick={()=>confirmer('archive/'+a.id)}>Archive du {new Date(a.date).toLocaleString('fr-FR')} · {a.total} pages</button>)}
-        {action&&<dialog className="confirmation" ref={modal} onCancel={()=>confirmer('')}><p>{action==='vider'?'Vider « '+courante?.nom+' » et son historique ? Les liens entrants restent en place.':'Archiver les '+pages.length+' pages et ouvrir '+(action==='nouveau'?'un projet vierge':action==='template'?'le modèle d’origine':'cette archive')+' ?'}</p>
+        {action&&<dialog className="confirmation" ref={modal} onCancel={()=>confirmer('')}><p>{action==='vider'?'Vider « '+courante?.nom+' » et son historique ? Les liens entrants restent en place.':'Archiver '+(pages.length>1?'les '+pages.length+' pages':'la page')+' et ouvrir '+(action==='nouveau'?'un nouveau projet sur la page d’accueil':action==='template'?'le modèle d’origine':'cette archive')+' ?'}</p>
           <button onClick={()=>confirmer('')}>{tr('Annuler','Cancel')}</button><button className="primaire" onClick={reset}>Confirmer</button></dialog>}
       </details>
       <Variantes key={active} surfaceId={active} surfaces={pages.map(p=>p.id)} version={versions.at(-1)?.numero} cible={cible}/>

@@ -251,3 +251,4 @@ body:has(.micro){background:var(--p-bg)}
   .micro .pli{margin-top:0}
   .micro .commande .prise{width:64px}
 }
+.conversation .annexes-chat {display:contents}

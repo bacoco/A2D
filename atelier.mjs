@@ -66,8 +66,8 @@ async function appel(name,args={}){
   return r.content.length===1&&r.content[0].type==='text'?JSON.parse(r.content[0].text):r.content
 }
 async function ouvrir(){
-  const {suivi}=await import("./catalogues/dsfr/exemples.mjs")
-  if(!agent&&!(await appel('versions')).length)await appel('creer_surface',{composants:suivi,donnees:{}})
+  // Un projet vide s'ouvre sur la page d'accueil, retirée par le serveur à la création de la première page.
+  if(!agent&&!(await appel('versions')).length)await appel('reinitialiser_projet',{revision:(await appel('lire_projet')).revision,action:'nouveau',confirmer:true})
   const ab=(...args)=>executer(process.execPath,[navigateur,'--session','a2dsfr-duo-'+port,...args])
   const liste=()=>JSON.parse(ab('tab','list','--json')).data.tabs
   const suffix=encodeURIComponent(surfaceId)+(agent?'&lang=en':'')

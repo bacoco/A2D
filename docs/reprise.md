@@ -2,6 +2,13 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Page d’accueil et nouveau projet · 14 décembre 2026
+
+Un projet neuf, et le premier lancement d’un atelier vide, s’ouvre sur une page d’accueil : logo A2D, explication et trois exemples de demandes, avec les composants du catalogue (`catalogues/dsfr/page.mjs`). Le serveur MCP la retire dès que `valider_plan` ou `creer_surface` crée une première vraie page, sauf si elle a été modifiée ; les liens qui y menaient deviennent `@retour`, et l’annulation du plan la rend. Dans la télécommande, « nouveau projet », écrit ou dicté, ouvre la confirmation de l’onglet Pages.
+
+- **Tests exécutés.** `essais/produit/accueil.test.mjs` : création, retrait, conservation si modifiée, lien converti, annulation, création directe par `creer_surface`.
+- **Observé dans Chromium avec Albert réel**, serveur isolé : accueil au premier lancement ; « Nouveau projet » dans le chat, confirmation, archive ; « Crée une page Contact… » : plan proposé, appliqué, accueil retiré, lien Retour converti en `@retour`, maquette sur Contact. Rendu vérifié à 1 440, 1 024 et 420 pixels de large.
+
 ## MCP sans modèle et module LLM · 14 décembre 2026
 
 Le serveur MCP n’appelle plus aucun modèle et ne demande aucune clé : ses outils lisent, valident, enregistrent et appliquent. Le chat, la transcription, l’interprétation des dictées et la proposition de plans vivent dans `packages/llm/`, un client du MCP comme Claude Code. La télécommande les appelle par `POST /conversation` et `POST /llm`. `npm run mcp` lance le MCP seul, sans chat ni dictée.

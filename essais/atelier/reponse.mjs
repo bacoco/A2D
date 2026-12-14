@@ -34,9 +34,13 @@ try{
         window.duree=src.buffer.duration
         src.connect(dest);window.parler=()=>src.start();return dest.stream
       };true`)
-      if(await ab('get','attr','.veille','aria-pressed')==='true')await ab('click','.veille')
-      await ab('click','.veille')
-      await ab('wait','.veille[aria-pressed=true]')
+      if(await ab('get','count','.veille')==='1'){
+        await ab('click','.audio summary')
+        await ab('click','.veille')
+        await ab('click','.audio summary')
+      }
+      await ab('click','.prise')
+      await ab('wait','.prise[aria-label^=Maintenir]')
       await ab('focus','.prise')
       await ab('keydown',' ')
       await ab('wait','meter')
@@ -54,10 +58,13 @@ try{
     assert.ok(origine.interpretation.question)
     assert.equal(origine.selection[0].id,'titre')
     await ab('click','.prise')
-    await ab('wait','600')
-    assert.match(await ab('get','text','.micro > output'),/Appui trop court/)
+    await ab('wait','1800')
+    // En duo, la question s’affiche dans la conversation ; la ligne d’état du micro reste vide.
+    assert.equal(await ab('get','text','.micro > output'),'')
+    assert.ok((await ab('eval',"[...document.querySelectorAll('.conversation section .assistant')].at(-1)?.textContent??''")).includes(origine.interpretation.question))
     assert.equal((await appel('lire_prise')).prise,origine.prise)
-    assert.equal(await ab('get','count','.precision'),'1')
+    assert.equal(await ab('get','count','.precision'),'0')
+    assert.equal(await ab('is','visible','textarea[aria-label="Votre réponse"]'),'true')
     console.log('Clic bref ignoré, question et prise initiale conservées.')
     assert.equal((await parler('Rouge.',true)).prise,origine.prise)
     await ab('tab','t1')
@@ -102,5 +109,5 @@ try{
     assert.equal((await appel('lire_surface')).components.length,suivi.length)
     assert.equal((await appel('lire_surface')).components.find(c=>c.id==='titre').couleur,'bleu')
     console.log('Retour au jour et annulation de l’ajout, titre conservé.')
-  },{ALBERT_API_KEY})
+  },{ALBERT_API_KEY},true)
 }finally{await rm(dir,{recursive:true,force:true})}

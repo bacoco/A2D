@@ -34,7 +34,7 @@ await essai(async({appel,ab,url})=>{
     assert.equal((await appel('etat_telecommande')).piece,undefined)
     console.log('Logo sur la télécommande, ajout et retrait d’une image par MCP vérifiés.')
   }
-  assert.equal(await ab('get','count','.onglets button'),'4')
+  assert.equal(await ab('get','count','.onglets > button'),'4')
   for(const [w,h] of [[193,400],[400,708]]){
     await ab('set','viewport',String(w),String(h))
     await attendre(150)
@@ -73,7 +73,10 @@ await essai(async({appel,ab,url})=>{
   await clic('Rétablir')
   await attendre(300)
   assert.equal(await angle(),10)
-  console.log('Sélection, rotation, annulation et rétablissement vérifiés.')
+  await clic('Utiliser')
+  await attendre(500)
+  assert.equal((await etat()).mode,'Utiliser')
+  console.log('Sélection, rotation, annulation, rétablissement et mode test vérifiés.')
   assert.equal((await ordre('Pages')).onglet,'Pages')
   await attendre(400)
   await photo('pages')

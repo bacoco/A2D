@@ -6,7 +6,7 @@ import {Style,type PaletteModele} from './Style'
 import {Roue,Traitement} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
 import {useCallback} from 'react'
-import {couple,initial,useProjet,demandePages,type Plan} from './projet'
+import {couple,initial,useProjet,demandePages,demandeNouveauProjet,type Plan} from './projet'
 import {Pages} from './Pages'
 import {Gestes} from './Gestes'
 import {Icone,Signature} from './Icone'
@@ -37,7 +37,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   },[])
   const [plan,proposer]=useState<Plan>()
   const [cible,viser]=useState<string>()
-  const controle=useRef<((action:string,texte?:string)=>void)|undefined>(undefined)
+  const controle=useRef<((action:string,texte?:string)=>void|Promise<void>)|undefined>(undefined)
   const rien=useCallback(()=>{},[])
   const [preparation,preparationEnCours]=useState(false)
   const page=pages.find(p=>p.id===surfaceId)
@@ -46,15 +46,22 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     if(nom==='Édition'&&outil==='Utiliser')void projet.piloter({mode:'Montrer'})
     if(nom==='Conversation')requestAnimationFrame(saisirDemande)
   }
+  const [nouveauProjet,demanderNouveauProjet]=useState(0)
   async function preparerPlan(demande:string,prd=false){
     if(preparation)return
+    if(!prd&&demandeNouveauProjet(demande)){
+      ajouter('assistant',tr('Confirmez dans Pages : le projet actuel sera archivé et le nouveau s’ouvrira sur la page d’accueil.','Confirm in Pages: the current project will be archived and the new one opens on the welcome page.'))
+      choisirOnglet('Pages')
+      demanderNouveauProjet(n=>n+1)
+      return
+    }
     const theme=!prd&&directiveTheme(demande,modeleStyle.nom)
     if(theme){
       try{
         if(theme.outil)await appeler(theme.outil,theme.args)
         ajouter('assistant',theme.outil?'Thème mis à jour.':'Palettes disponibles dans Style.')
         projet.dire('')
-        choisirOnglet('Style')
+        if(!theme.outil)choisirOnglet('Style')
       }catch(e){projet.dire(String(e));throw e}
       return
     }
@@ -88,7 +95,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   },[])
   const [directiveChat,signalerAttente]=useState('')
   const attenteChat=!!directiveChat
-  const [chat,deplier]=useState(new URLSearchParams(location.search).has('discussion'))
+  const [chat,deplier]=useState(couple||new URLSearchParams(location.search).has('discussion'))
   function saisirDemande(){
     const champ=document.querySelector<HTMLElement>('.micro .precision input, .micro .conversation textarea')
     champ?.focus()
@@ -193,7 +200,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const tenu=useRef('')
   const occupe=useRef(false)
   const [etat,indiquer]=useState('Prêt')
-  const {dialogue,ajouter,contexte,separer}=useFil(surfaceId,projet.etat.espace)
+  const {dialogue,ajouter,contexte,separer}=useFil(surfaceId,projet.etat.espace,couple)
   const [question,demanderSuite]=useState('')
   const [consigne,preciser]=useState('')
   const [conseil,conseiller]=useState(false)
@@ -224,7 +231,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         const suite=r.question.trim()||'Quel élément voulez-vous modifier et comment ?'
         precisions.current=consigne+'\nQuestion précédente — '+suite
         preciser('')
-        deplier(false)
+        if(!couple)deplier(false)
         questionner(suite)
         return
       }
@@ -244,6 +251,13 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       ajouter('assistant',message)
       resumer(message)
     }finally{indiquer('Prêt')}
+  }
+  async function envoyerDictee(demande:string){
+    if(question||demandePages(demande)||directiveTheme(demande,modeleStyle.nom))return false
+    // Le texte vocal conserve les repères capturés pendant le maintien.
+    afficher(demande)
+    await interpreter('',demande)
+    return true
   }
   const [texte,afficher]=useState('')
   const [niveau,mesurer]=useState(0)
@@ -272,7 +286,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     const reponseA=question?session.current:undefined
     conseiller(false)
     if(!reponseA)reinitialiserPrise()
-    else {deplier(false);afficher('')}
+    else {if(!couple)deplier(false);afficher('')}
     resumer('')
     let ctx:AudioContext|undefined,prise:string|undefined
     let timer:number|undefined, enregistreur:MediaRecorder|undefined, ouverture:Promise<string>|undefined
@@ -351,12 +365,15 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
             session.current=prise!
             precisions.current=''
             preciser('')
-            afficher(resultat.texte)
-            if(!reponseA&&couple&&(demandePages(resultat.texte)||directiveTheme(resultat.texte,modeleStyle.nom))){
+            if(couple&&disponible&&controle.current){
+              deplier(true)
+              afficher('')
               indiquer('Analyse de la demande')
-              ajouter('user',resultat.texte)
-              await preparerPlan(resultat.texte).catch(()=>{})
-            }else await interpreter('',resultat.texte)
+              await controle.current('envoyer_dictee',resultat.texte)
+            }else{
+              afficher(resultat.texte)
+              await interpreter('',resultat.texte)
+            }
           }catch(e){
             await abandonner()
             afficher(/Aucun segment/.test(String(e))?'Aucune parole reconnue. Maintenez le micro et répétez la phrase.':
@@ -388,7 +405,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const statut=attenteChat?'Analyse de la demande':etat!=='Prêt'?etat:autorisation?'Ouverture':chaud?'Prêt':'Micro coupé'
   useEffect(()=>{
     const zone=defilement.current
-    if(!zone||onglet!=='Conversation')return
+    if(!zone||couple||onglet!=='Conversation')return
     if(actif||traitement||!chat||conseil)zone.scrollTop=0
     else if(dialogue.length){
       const journal=zone.querySelector('.conversation section')
@@ -433,6 +450,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   })
   function presser(geste:string){
     if(!chaud||!pret||tenu.current||occupe.current)return
+    if(couple)choisirOnglet('Conversation')
     tenu.current=geste
     void lancer()
   }
@@ -441,45 +459,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     tenu.current=''
     quitter.current(annuler)
   }
-  const barre=couple&&<footer className="permanente">
-    <button aria-label="Annuler" title="Annuler" disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
-    <button aria-label="Rétablir" title="Rétablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>
-    <button aria-label={tr('Utiliser','Run')} title={tr('Utiliser la page','Run the prototype')} aria-pressed={outil==='Utiliser'} disabled={!pret}
-      onClick={()=>projet.piloter({mode:'Utiliser',numeros:false})}><Icone nom="Utiliser"/></button>
-    <button aria-label={chaud?'Maintenir pour dicter':'Activer le micro'} title={chaud?'Maintenir pour dicter':'Activer le micro'}
-      className="micro-fixe" disabled={!actif&&!pret} aria-pressed={actif}
-      onPointerDown={e=>{if(chaud&&e.button===0&&e.isPrimary){e.currentTarget.setPointerCapture(e.pointerId);presser('b'+e.pointerId)}}}
-      onPointerUp={e=>relacher('b'+e.pointerId)} onPointerCancel={e=>relacher('b'+e.pointerId,true)}
-      onLostPointerCapture={e=>relacher('b'+e.pointerId,true)}
-      onKeyDown={e=>{if(chaud&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)presser('b'+e.key)}}}
-      onKeyUp={e=>relacher('b'+e.key)} onBlur={()=>relacher(tenu.current,true)}
-      onClick={()=>{if(!chaud)void preparer()}}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
-    </button>
-  </footer>
-  return <div className={couple?'pupitre':undefined}>
-    {couple&&<><div className="marque"><Signature/><strong title="Agent to Design">A2D</strong><small>Agent to Design</small><span>{page?.nom??surfaceId}</span></div>
-      <nav className="onglets" aria-label={tr('Télécommande','Remote')}>{(['Conversation','Édition','Pages','Style'] as const).map((n,i)=>
-        <button key={n} title={english?['Chat','Edit','Pages','Style'][i]:n} aria-label={english?['Chat','Edit','Pages','Style'][i]:n} aria-pressed={onglet===n} onClick={()=>ongletActif(n)}>
-          <Icone nom={(['Discussion','Montrer','Structure','Style'] as const)[i]}/><span>{n==='Conversation'?'Chat':n==='Édition'?tr(n,'Edit'):n}</span>
-        </button>)}</nav></>}
-    <div ref={defilement} className={couple?'defilement':undefined}>
-    {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}
-    {couple&&page&&<div hidden={onglet!=='Édition'} className="edition-distante">
-      {outil==='Utiliser'&&<small>La page est interactive. Choisissez un outil pour la modifier.</small>}
-      {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
-      <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
-        demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}/>
-    </div>}
-    {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
-    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} occupe={!pret}/></div>}
-    {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?directive||statut:question||resultat}</button>}
-    <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
-    if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return
-    saisirDemande()
-  }}>
-    <header><h1><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M3 12v4M8 7v14M13 3v22M18 10v8M23 6v16" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg> Dictée</h1><span>{surfaceId}</span>
-    </header>
+  const reglagesAudio=
     <details className="audio"><summary aria-label="Réglages du micro" title="Réglages du micro"><Icone nom="Réglages"/></summary>
     <div className="entrees">
     <div className="choix source" title="Microphone">
@@ -505,27 +485,76 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     }}
       title="Couper le micro et abandonner la prise en cours">Couper</button>}
     </div></details>
-    {erreurEntree&&<p role="alert">{erreurEntree}</p>}
-    {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
+  const commande=
     <div className="commande" data-actif={actif}>
-      <button className="prise" disabled={!actif&&!pret} onClick={()=>{if(!chaud)void preparer()}} aria-pressed={actif} aria-busy={traitement}
+      <button className={couple?"prise micro-fixe":"prise"} disabled={!actif&&!pret} onClick={()=>{if(!chaud)void preparer()}} aria-pressed={actif} aria-busy={traitement}
         aria-label={!chaud&&!traitement?'Activer le micro central':traitement?statut:question?'Maintenir pour répondre':'Maintenir pour parler'}
         onPointerDown={e=>{if(e.button===0&&e.isPrimary&&!tenu.current){e.currentTarget.setPointerCapture(e.pointerId);presser('p'+e.pointerId)}}}
         onPointerUp={e=>{relacher('p'+e.pointerId)}} onPointerCancel={e=>relacher('p'+e.pointerId,true)}
         onLostPointerCapture={e=>relacher('p'+e.pointerId,true)}
-        onKeyDown={e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)presser(e.key)}}}
-        onKeyUp={e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();relacher(e.key)}}}
+        onKeyDown={e=>{if(chaud&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)presser(e.key)}}}
+        onKeyUp={e=>{if(chaud&&[' ','Enter'].includes(e.key)){e.preventDefault();relacher(e.key)}}}
         onBlur={()=>relacher(tenu.current,true)}
         >
-        {traitement?<Traitement/>:<Roue niveaux={onde} active={actif}/>}
+        {traitement?<Traitement compact={couple}/>:<Roue niveaux={onde} active={actif} compact={couple}/>}
       </button>
       <div className="signal"><strong role="status">{statut}</strong>
         {actif&&<meter aria-label="Niveau" max="255" value={niveau}/>}
       </div>
     </div>
+  const onglets=(['Conversation','Édition','Pages','Style'] as const).map((n,i)=>
+        <button key={n} title={english?['Chat','Edit','Pages','Style'][i]:n} aria-label={english?['Chat','Edit','Pages','Style'][i]:n} aria-pressed={onglet===n} onClick={()=>ongletActif(n)}>
+          <Icone nom={(['Discussion','Montrer','Structure','Style'] as const)[i]}/><span>{n==='Conversation'?'Chat':n==='Édition'?tr(n,'Edit'):n}</span>
+        </button>)
+  const barre=couple&&<footer className="permanente">
+    {(actif||traitement||autorisation)&&<span className="statut-dock" aria-hidden="true">{etat==='En cours de transcription'?'Analyse audio…':statut}</span>}
+    <nav className="onglets" aria-label={tr('Télécommande','Remote')}>
+      {onglets.slice(0,2)}{commande}{onglets.slice(2)}
+    </nav>
+  </footer>
+  return <div className={couple?'pupitre remote-dock':undefined}>
+    {couple&&<header className="en-tete-remote">
+      <div className="marque"><Signature/><strong title="Agent to Design">A2D</strong><small>Agent to Design</small><span title={page?.nom??surfaceId}>{page?.nom??surfaceId}</span></div>
+      <div className="actions-projet" role="group" aria-label={tr('Commandes du projet','Project controls')}>
+        <button aria-label={tr('Annuler','Undo')} title={tr('Annuler','Undo')} disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
+        <button aria-label={tr('Rétablir','Redo')} title={tr('Rétablir','Redo')} className="retablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>
+        <button className="discussion" type="button" aria-label={tr('Historique','History')} title={tr('Historique','History')}
+          onClick={()=>{
+            choisirOnglet('Conversation');deplier(true)
+            requestAnimationFrame(()=>defilement.current?.querySelector('.conversation section')?.scrollTo(0,0))
+          }}><Icone nom="Discussion"/></button>
+        <button aria-label={tr('Utiliser','Run')} title={tr('Utiliser la page','Run the prototype')} aria-pressed={outil==='Utiliser'} disabled={!pret}
+          onClick={()=>projet.piloter({mode:'Utiliser',numeros:false})}><Icone nom="Utiliser"/></button>
+        {reglagesAudio}
+      </div>
+    </header>}
+    <div ref={defilement} className={couple?'defilement':undefined} data-onglet={onglet}>
+    {couple&&(actif||traitement)&&<div className="surimpression-micro" aria-hidden="true" data-actif={actif}>
+      {traitement?<Traitement/>:<Roue niveaux={onde} active={actif}/>}
+    </div>}
+    {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}
+    {couple&&page&&<div hidden={onglet!=='Édition'} className="edition-distante">
+      {outil==='Utiliser'&&<small>La page est interactive. Choisissez un outil pour la modifier.</small>}
+      {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
+      <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
+        demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}/>
+    </div>}
+    {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
+    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} occupe={!pret} nouveau={nouveauProjet}/></div>}
+    {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?statut:question||resultat}</button>}
+    <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
+    if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return
+    saisirDemande()
+  }}>
+    <header><h1><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="M3 12v4M8 7v14M13 3v22M18 10v8M23 6v16" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg> Dictée</h1><span>{surfaceId}</span>
+    </header>
+    {!couple&&reglagesAudio}
+    {erreurEntree&&<p role="alert">{erreurEntree}</p>}
+    {invitation&&<p role="alert">Démarrage demandé par MCP. Activez le micro pour confirmer.</p>}
+    {!couple&&commande}
     {actif&&<button className="abandon" onClick={()=>{tenu.current='';quitter.current(true)}}>Abandonner</button>}
-    <output aria-live="polite" className={directive?'directive':undefined}>
-      {traitement?directive:actif?'':conseil?'Maintenez le micro pour parler.':chat||resultat?'':question&&disponible?question:texte}
+    <output aria-live="polite" className={!couple&&directive?'directive':undefined}>
+      {traitement?(couple?'':directive):actif?'':conseil?'Maintenez le micro pour parler.':resultat?'':question&&disponible&&!chat?question:couple||!chat?texte:''}
     </output>
     {!traitement&&resultat&&(!chat||resultat!==dialogue.at(-1)?.content)&&<p role="status">{resultat}</p>}
     {question&&!chat&&!disponible&&<form className="precision" onSubmit={async e=>{
@@ -543,8 +572,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     </form>}
     {disponible&&<div className="pli">
 
-      <Atelier nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact espace={projet.etat.espace} key={surfaceId+projet.etat.espace} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
-      {(question||chat&&!!dialogue.length)&&!traitement&&!actif&&<button className="nouvelle" disabled={!pret||!!directive} onClick={nouvelleDemande}>{tr('Nouvelle demande','New request')}</button>}
+      <Atelier nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact envoyerDictee={couple?envoyerDictee:undefined} espace={projet.etat.espace} key={couple?projet.etat.espace:surfaceId} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
+      {!couple&&(question||chat&&!!dialogue.length)&&!traitement&&!actif&&<button className="nouvelle" disabled={!pret||!!directive} onClick={nouvelleDemande}>{tr('Nouvelle demande','New request')}</button>}
     </div>}
   </section>
   </div>{barre}</div>

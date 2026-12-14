@@ -1,0 +1,10 @@
+"rgba(0, 0, 0, 0)" "rgb(248, 245, 240)"
+Retour au modèle au clavier, deux pages, couleurs locales et lien vérifiés.
+Commande écrite vers Style et retour au modèle à la souris vérifiés.
+Retour au modèle par la conversation vérifié.
+Fonds après retour via le sélecteur en mode sombre [
+  "rgb(22, 22, 22)",
+  "rgba(0, 0, 0, 0)",
+  "rgb(36, 36, 36)"
+]
+42 palettes, clair et sombre, refus de CSS invalide, import, export, exception et restauration vérifiés.

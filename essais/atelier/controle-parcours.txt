@@ -1,0 +1,3 @@
+Logo sur la télécommande, ajout et retrait d’une image par MCP vérifiés.
+Sélection, rotation, annulation et rétablissement vérifiés.
+Création, validation, clic, retour et saisie MCP vérifiés.

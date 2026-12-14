@@ -1,0 +1,24 @@
+Logo sur la télécommande, ajout et retrait d’une image par MCP vérifiés.
+Sélection, rotation, annulation et rétablissement vérifiés.
+Création, validation, clic, retour et saisie MCP vérifiés.
+{
+  revision: 1,
+  pages: [
+    { id: 'ecran', nom: 'ecran' },
+    { id: 'confirmation', nom: 'Confirmation relue' }
+  ],
+  liens: [
+    {
+      source: 'ecran',
+      element: 'valider',
+      destination: 'confirmation'
+    },
+    {
+      source: 'confirmation',
+      element: 'action_0',
+      destination: 'ecran'
+    }
+  ],
+  active: 'confirmation',
+  mode: 'Utiliser'
+}
