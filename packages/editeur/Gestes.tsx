@@ -13,6 +13,12 @@ import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
 
 type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
+// Dans l'arbre : le composant en mots, puis son premier texte lisible. L'identifiant technique reste au survol.
+export function intitule(c:ElementUI){
+  const nom=c.component.replace(/(\p{Ll})(\p{Lu})/gu,(_,a,b)=>a+' '+b.toLowerCase())
+  const texte=Object.entries(c).find(([k,v])=>!['id','component'].includes(k)&&typeof v==='string'&&/\s|\p{Lu}/u.test(v.trim())&&!/^(#|\/|https?:|data:)/.test(v))?.[1] as string|undefined
+  return texte?nom+' · '+(texte.length>40?texte.slice(0,39).trimEnd()+'…':texte):nom
+}
 type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
 const modes=['Utiliser','Montrer','Annoter'] as const
@@ -216,7 +222,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
           }
         }} onDragStart={e=>{e.dataTransfer.setData('text/plain',id);glisser(id)}}
         onDragOver={e=>{e.preventDefault();orienter('avant');inserer(id!==glisse&&parent(id)?id:'')}} onDrop={e=>{e.preventDefault();deposer(id)}}
-        onDragEnd={()=>{inserer('');glisser('')}}>{c.component} · {id}</button>
+        onDragEnd={()=>{inserer('');glisser('')}} title={c.component+' · '+id}>{intitule(c)}</button>
       {c.enfants&&<ul>{c.enfants.map(arbre)}</ul>}
     </li>
   }

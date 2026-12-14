@@ -40,8 +40,24 @@ function essayer(role,{adresse,cle},id){
   f.set('model',id);f.set('file',new Blob([silence],{type:'audio/wav'}),'essai.wav')
   return fetch(adresse+'/audio/transcriptions',{method:'POST',headers,body:f,redirect:'error',signal}).then(r=>r.ok,()=>false)
 }
-const essais=new Map()
+const essais=new Map(),outils=new Map()
+// Le chat pilote la page par des outils : un modèle qui n'en appelle aucun n'y sert pas. LiteLLM ne le dit pas (supports_function_calling vaut false partout), d'où un essai par modèle, gardé en mémoire.
+function appelleOutils(c,id){
+  const cle=c.adresse+' '+id
+  if(!outils.has(cle))outils.set(cle,fetch(c.adresse+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+    headers:{'Content-Type':'application/json',...(c.cle?{Authorization:'Bearer '+c.cle}:{})},
+    body:JSON.stringify({model:id,max_tokens:300,messages:[{role:'user',content:'Appelle l’outil noter avec la valeur 1.'}],
+      tools:[{type:'function',function:{name:'noter',description:'Noter une valeur.',parameters:{type:'object',properties:{valeur:{type:'integer'}},required:['valeur']}}}]})})
+    .then(async r=>r.ok&&(await r.json()).choices?.[0]?.message?.tool_calls?.length>0,()=>{outils.delete(cle);return false}))
+  return outils.get(cle)
+}
 async function proposes(role,c){
+  const liste=await candidats(role,c)
+  if(role!=='chat')return liste
+  const garde=await Promise.all(liste.map(id=>appelleOutils(c,id)))
+  return liste.filter((_,i)=>garde[i])
+}
+async function candidats(role,c){
   const r=await fetch(c.adresse+'/models',{headers:c.cle?{Authorization:'Bearer '+c.cle}:{},redirect:'error',signal:AbortSignal.timeout(10000)})
   if(!r.ok)throw Error('Liste des modèles indisponible, HTTP '+r.status+'.')
   const modeles=(await r.json()).data.filter(m=>typeof m?.id==='string')

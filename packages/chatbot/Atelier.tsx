@@ -94,6 +94,14 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   useEffect(()=>{
     if(discussion&&(!filProjet||enBas.current))for(const zone of [journal.current,panneau.current])if(zone)zone.scrollTop=zone.scrollHeight
   },[discussion,dialogue.length,dernier?.content,attente,filProjet])
+  // Le panneau change de taille sans nouveau message (ligne d'état du micro, saisie qui grandit) : on garde alors la saisie en vue.
+  const suivreBas=useCallback((zone:HTMLElement|null)=>{
+    panneau.current=zone
+    if(!zone)return
+    const suivre=new ResizeObserver(()=>{if(enBas.current)zone.scrollTop=zone.scrollHeight})
+    for(const e of [zone,...zone.children])suivre.observe(e)
+    return ()=>suivre.disconnect()
+  },[])
   async function envoyer(transcription?:string){
     const vocal=transcription!==undefined
     const message=vocal?transcription.trim():demande
@@ -147,7 +155,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
         <output>{etat}</output>
       </div></div>}
 
-    <aside className="conversation" ref={panneau} onScroll={e=>{
+    <aside className="conversation" ref={suivreBas} onScroll={e=>{
       const zone=e.currentTarget
       if(e.target===zone)enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40
     }}>
