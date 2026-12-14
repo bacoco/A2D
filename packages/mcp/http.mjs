@@ -15,7 +15,7 @@ export async function clientLocal(options){
   await client.connect(b)
   return client
 }
-const types={jpg:'image/jpeg',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
+const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
 export function http(options,client,llm){
   const conversation=llm?.conversation
   const {coeur}=options

@@ -12,3 +12,6 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 
 [data-dimensionne] { box-sizing: border-box; overflow-wrap: anywhere; }
 [data-dimensionne] > :is(.fr-card,.fr-callout,.fr-tile,.fr-alert,.fr-notice) { min-height: inherit; }
+
+/* Une image de contenu garde ses proportions : le 16:9 du DSFR l'étirait. Les visuels plein cadre des compositions gardent leur recadrage (revue.css). */
+.fr-content-media:not(.gravures *) .fr-responsive-img {aspect-ratio:auto;height:auto;object-fit:contain}
