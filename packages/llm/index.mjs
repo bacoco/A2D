@@ -3,6 +3,7 @@ import {agent} from './agent.mjs'
 import {interpreter} from './interpreter.mjs'
 import {preparerPlan} from './plan.mjs'
 import {transcrire as transcrireAlbert} from './transcrire.mjs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 
 const chaine=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
 const session={surfaceId:chaine,prise:z.string().uuid()}
@@ -11,7 +12,9 @@ const schemas={
   terminer_prise:z.object({...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.array(z.number()).length(2)).optional()}),
   interpreter_prise:z.object({...session,consigne:z.string().max(6000).default(''),
     discussion:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).optional()}),
-  preparer_plan:z.object({surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)})
+  preparer_plan:z.object({surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)}),
+  lire_modeles:z.object({}),
+  choisir_modele:z.object({role:z.enum(['chat','transcription']),modele:z.string().min(1).max(200)})
 }
 const texte=o=>({type:'text',text:JSON.stringify(o)})
 
@@ -19,7 +22,44 @@ const texte=o=>({type:'text',text:JSON.stringify(o)})
  * Le module LLM : un client du MCP comme un autre. Il appelle le modèle (et la transcription), puis lit et agit
  * uniquement par les outils MCP. Le MCP, lui, n'appelle jamais de modèle.
  */
-export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=transcrireAlbert}={}){
+// La liste vient de GET /models de la connexion du rôle. Ne sont proposés que les modèles qui servent ce rôle :
+// d'après leur mode (LiteLLM, /model_group/info) ou leur type (Albert) quand le serveur les donne, sinon d'après un essai minuscule fait une fois.
+const types={chat:['text-generation','image-text-to-text'],transcription:['automatic-speech-recognition']}
+const silence=(()=>{const b=Buffer.alloc(44+8000);b.write('RIFF',0);b.writeUInt32LE(36+8000,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16)
+  b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(16000,24);b.writeUInt32LE(32000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(8000,40);return b})()
+function essayer(role,{adresse,cle},id){
+  const headers=cle?{Authorization:'Bearer '+cle}:{}
+  const signal=AbortSignal.timeout(30000)
+  if(role==='chat')return fetch(adresse+'/chat/completions',{method:'POST',headers:{...headers,'Content-Type':'application/json'},redirect:'error',signal,
+    body:JSON.stringify({model:id,messages:[{role:'user',content:'ok'}],max_tokens:1})}).then(r=>r.ok,()=>false)
+  const f=new FormData()
+  f.set('model',id);f.set('file',new Blob([silence],{type:'audio/wav'}),'essai.wav')
+  return fetch(adresse+'/audio/transcriptions',{method:'POST',headers,body:f,redirect:'error',signal}).then(r=>r.ok,()=>false)
+}
+const essais=new Map()
+async function proposes(role,c){
+  const r=await fetch(c.adresse+'/models',{headers:c.cle?{Authorization:'Bearer '+c.cle}:{},redirect:'error',signal:AbortSignal.timeout(10000)})
+  if(!r.ok)throw Error('Liste des modèles indisponible, HTTP '+r.status+'.')
+  const modeles=(await r.json()).data.filter(m=>typeof m?.id==='string')
+  // LiteLLM donne le mode de chaque modèle par /model_group/info, à côté de /v1.
+  const headers=c.cle?{Authorization:'Bearer '+c.cle}:{}
+  const info=await fetch(c.adresse.replace(/\/v1$/,'')+'/model_group/info',{headers,redirect:'error',signal:AbortSignal.timeout(10000)})
+    .then(r=>r.ok?r.json():undefined,()=>undefined)
+  if(Array.isArray(info?.data)&&info.data.some(m=>typeof m?.mode==='string')){
+    const mode={chat:'chat',transcription:'audio_transcription'}[role]
+    return info.data.filter(m=>m.mode===mode&&modeles.some(x=>x.id===m.model_group)).map(m=>m.model_group).sort()
+  }
+  if(modeles.every(m=>typeof m.type==='string'))return modeles.filter(m=>types[role].includes(m.type)).map(m=>m.id).sort()
+  const cle=role+' '+c.adresse
+  if(!essais.has(cle))essais.set(cle,Promise.all(modeles.map(async m=>await essayer(role,c,m.id)&&m.id)).then(l=>l.filter(Boolean).sort()))
+  return essais.get(cle)
+}
+
+export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
+  // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
+  const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute}
+  if(reglages&&existsSync(reglages))for(const [role,{modele:nom}={}] of Object.entries(JSON.parse(readFileSync(reglages,'utf8'))))
+    if(roles[role]&&typeof nom==='string')roles[role].modele=nom
   async function lire(name,args={}){
     const r=await client.callTool({name,arguments:args})
     if(r.isError){
@@ -42,12 +82,25 @@ export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=tra
       const {texte,segments}=await transcrire(Buffer.from(audio,'base64'),type,ecoute)
       return lire('enregistrer_transcription',{surfaceId:a.surfaceId,prise:a.prise,texte,segments})
     },
+    async lire_modeles(){
+      return Object.fromEntries(await Promise.all(Object.entries(roles).filter(([,c])=>c).map(async([role,c])=>
+        [role,{modele:c.modele,adresse:c.adresse,modeles:await proposes(role,c).catch(e=>({erreur:e.message}))}])))
+    },
+    async choisir_modele({role,modele:nom}){
+      const c=roles[role]
+      if(!c)throw Error('Ce rôle n’est pas configuré.')
+      if(!(await proposes(role,c)).includes(nom))throw Error('Ce modèle ne sert pas ce rôle sur cette connexion.')
+      c.modele=nom
+      // Chaque demande recopie la configuration au moment où elle part : le changement vaut dès la suivante.
+      if(reglages)writeFileSync(reglages,JSON.stringify(Object.fromEntries(Object.entries(roles).filter(([,c])=>c).map(([r,c])=>[r,{modele:c.modele}]))),{mode:0o600})
+      return {role,modele:nom}
+    },
     interpreter_prise:a=>interpreter(lire,client,doc,modele,commandeCatalogue,a),
     preparer_plan:a=>preparerPlan(lire,modele,a)
   }
   return {
     conversation:await agent(client,modele,commandeCatalogue),
-    etat:{albert:!!ecoute?.cle,modele:modele?.modele,vision:modele?.vision},
+    get etat(){return {albert:!!ecoute?.cle,modele:modele?.modele,vision:modele?.vision}},
     // Même forme de réponse qu'un outil MCP, pour que la télécommande lise les deux de la même façon.
     async appeler({name,arguments:args}){
       try{

@@ -91,4 +91,4 @@ Gardes-fous prévus :
 1. `ajouter_image` · **fait**.
 2. Rôles « Comprendre » et « Écouter » réglables par l'environnement · **fait**. Les lire aussi dans un fichier de réglages reste à faire, avec l'environnement en priorité.
 3. Rôle « Dessiner » par l'interface d'images compatible OpenAI, puis le MCP d'images en option.
-4. Écran Réglages et parcours de premier lancement.
+4. Écran Réglages : choix du modèle du chat et de la voix parmi ceux de la connexion · **fait** (bouton roue dentée de la télécommande). Restent la saisie d'une connexion, le rôle « Dessiner » et le parcours de premier lancement.

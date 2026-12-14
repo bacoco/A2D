@@ -42,7 +42,7 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     }
     const numero=async()=>(await lire('versions')).at(-1)?.numero??0
     const depart=await numero()
-    const reponse=async texte=>({texte,bilan,simulation,modele,imageAcceptee,vision:capture,planche,controleVisuel,version:await numero(),modifie:bilan.some(b=>b.style||b.numero>depart)})
+    const reponse=async texte=>({texte,bilan,simulation,modele:config.modele,imageAcceptee,vision:capture,planche,controleVisuel,version:await numero(),modifie:bilan.some(b=>b.style||b.numero>depart)})
     const piece=references?.length>0
     if(!referencesValides(references))return reponse('Image invalide.')
     if((piece||image)&&!config.vision)return reponse('Ce modèle ne lit pas les images. Retirez la pièce jointe.')
@@ -88,7 +88,7 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     const design=' '+designGuidance+' '+referenceDesign(projetDesign?.personnalise&&projetDesign.design,theme,surfaceId)+' '
     const consigne=texte?direct.promptSnippet+design:
       'Utilise les outils pour réaliser la demande. Les composants sont à plat avec id, component et propriétés, enfants par id. '+
-      'La surface est gérée par le serveur. Pour créer, appelle obligatoirement creer_surface avec composants, un tableau JSON. Pour corriger une propriété utilise retoucher. Réponds brièvement dans la langue de la demande utilisateur. '+
+      'La surface est gérée par le serveur. Pour créer, appelle obligatoirement creer_surface avec composants, un tableau JSON. Pour corriger une propriété utilise retoucher. Réponds brièvement dans la langue de la demande utilisateur. Tu modifies seulement la page en cours et ne peux pas créer d’autre page : si on te le demande, dis-le et propose de demander la nouvelle page par son nom, sans prétendre l’avoir créée. '+
       'La sélection sert de repère. Respecte la consigne explicite, conserve tout élément non concerné. Pour un ajout ou une demande multiple, appelle composer avec operations. Pour ajouter, utilise {"operation":"ajouter_composant","component":"nom du catalogue","parent":"root","proprietes":{}}. Omettre position pour ajouter à la fin. Les enfants des nouveaux composants sont des objets {component,proprietes} sans identifiant. Ne retire un élément que sur demande explicite. '+
       design+doc.instructions+' Composants du catalogue (nom et usage) '+JSON.stringify(composants)+'. Avant d’utiliser un composant pour la première fois, lis ses propriétés avec decrire_composant.'
     const reperes=piece?' Chaque référence est précédée de son numéro Image N. Respecte séparément le rôle indiqué pour chacune. Ne confonds pas les références avec la maquette ni le catalogue. Utilise modifier_theme pour les couleurs, les arrondis et les ombres sur un élément précis, avec son id et light (primary, primary-foreground, radius, shadow-sm). Exemple de valeur shadow-sm : 0 6px 12px #00000033.':''

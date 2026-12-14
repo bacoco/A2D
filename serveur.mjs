@@ -50,6 +50,6 @@ const client=await clientLocal(options)
 let moduleLlm
 if(!process.argv.includes('--mcp')){
   const [{llm},{configuration,ecoute}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
-  moduleLlm=await llm(client,configuration(process.env),{commandeCatalogue,ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env)})
+  moduleLlm=await llm(client,configuration(process.env),{commandeCatalogue,ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env),reglages:dossier?dossier+'/reglages.json':undefined})
 }
 http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

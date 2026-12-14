@@ -36,6 +36,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     return ()=>document.removeEventListener('pointerdown',fermer)
   },[])
   const [plan,proposer]=useState<Plan>()
+  // Modèle de chaque rôle, choisi dans Réglages parmi ceux que la connexion propose pour ce rôle.
+  const [modeles,lireModeles]=useState<Record<string,{modele:string,modeles:string[]|{erreur:string}}>>()
   const [cible,viser]=useState<string>()
   const controle=useRef<((action:string,texte?:string)=>void|Promise<void>)|undefined>(undefined)
   const rien=useCallback(()=>{},[])
@@ -76,7 +78,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       choisirOnglet('Pages')
     }catch(e){
       const cause=String(e).replace(/^Error: /,'')
-      projet.dire('Plan non créé. '+cause)
+      // L'échec s'affiche une seule fois, dans le fil de la conversation.
       ajouter('assistant',tr('Plan non créé : ','Flow not created: ')+cause)
       throw e
     }
@@ -468,7 +470,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     quitter.current(annuler)
   }
   const reglagesAudio=
-    <details className="audio"><summary aria-label="Réglages du micro" title="Réglages du micro"><Icone nom="Réglages"/></summary>
+    <details className="audio" onToggle={e=>{if(e.currentTarget.open&&!modeles)appeler('lire_modeles',{},'/llm').then(lireModeles,()=>lireModeles({}))}}><summary aria-label="Réglages" title="Réglages"><Icone nom="Réglages"/></summary>
     <div className="entrees">
     <div className="choix source" title="Microphone">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2">
@@ -492,6 +494,21 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       couper()
     }}
       title="Couper le micro et abandonner la prise en cours">Couper</button>}
+    {Object.entries({chat:tr('Modèle du chat','Chat model'),transcription:tr('Modèle de la voix','Voice model')}).map(([role,nom])=>{
+      const r=modeles?.[role]
+      if(modeles&&!r)return null
+      return <label key={role} className="modele">{nom}
+        <select value={r?.modele??''} disabled={!r||!Array.isArray(r.modeles)} onChange={async e=>{
+          const modele=e.target.value
+          try{
+            await appeler('choisir_modele',{role,modele},'/llm')
+            lireModeles(m=>m&&{...m,[role]:{...m[role],modele}})
+          }catch(err){projet.dire(String(err).replace(/^Error: /,''))}
+        }}>
+          {!r?<option value="">{tr('Recherche des modèles…','Looking for models…')}</option>:!Array.isArray(r.modeles)?<option value={r.modele}>{r.modeles.erreur}</option>:
+            [...new Set([r.modele,...r.modeles])].map(m=><option key={m} value={m}>{m}</option>)}
+        </select></label>
+    })}
     </div></details>
   const commande=
     <div className="commande" data-actif={actif}>

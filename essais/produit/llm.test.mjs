@@ -130,3 +130,18 @@ test('Un lot refusé par le catalogue revient une fois au modèle avec l’erreu
   const plan=await action('preparer_plan',{demande:'Ajoute une page pour déposer une annonce'})
   assert.deepEqual(plan.liens.filter(l=>l.source==='deposer'),[{source:'deposer',element:'action_1',destination:'@retour'}])
 })
+
+test('Un plan qui recopie une page existante garde ses pages nouvelles ; sans rien de nouveau, il est refusé',async t=>{
+  const {client,appel}=await preparer(t)
+  const existante=(await appel('lire_projet')).pages[0].id
+  const page=id=>({id,nom:id,description:'Page.',boutons:['Retour']})
+  const reponses=[{pages:[page(existante),page('resiliation')],liens:[{source:existante,element:'fantome',destination:'resiliation'},{source:'resiliation',element:'action_0',destination:existante}]},{pages:[page(existante)],liens:[]}]
+  t.mock.method(global,'fetch',async()=>Response.json({choices:[{message:{content:JSON.stringify(reponses.shift())}}]}))
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}))
+  const plan=await module.appeler({name:'preparer_plan',arguments:{surfaceId,demande:'Crée la page Résiliation'}})
+  assert.deepEqual(JSON.parse(plan.content[0].text).pages.map(p=>p.id),['resiliation'])
+  // Un lien qui part d'un élément absent d'une page existante est écarté.
+  assert.deepEqual(JSON.parse(plan.content[0].text).liens.map(l=>l.element),['action_0'])
+  const refus=await module.appeler({name:'preparer_plan',arguments:{surfaceId,demande:'Crée la page Résiliation'}})
+  assert.match(refus.content[0].text,/Aucune page nouvelle/)
+})

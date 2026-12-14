@@ -58,6 +58,8 @@ The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and vo
 
 The older `ALBERT_BASE_URL` and `ALBERT_MODEL` settings remain fallbacks. A custom endpoint does not receive the Albert key.
 
+The remote's settings button (the gear) shows the chat and voice models in use and lets you pick another one from the connection. The list keeps only the models that serve each role: by `mode` from LiteLLM's `/model_group/info` or by `type` from `/v1/models` (Albert), otherwise by a one-token chat request or a quarter second of silence sent once to each model. Embedding and other models that fail are not offered. The choice applies to the next request and is saved in `.atelier/<port>/reglages.json`, which holds no key. Addresses and keys stay in the environment.
+
 Each chat request lists the catalogue's components by name and usage only, about 3,500 characters. The model reads a component's properties with the MCP tool `decrire_composant` when it needs them, as an MCP client such as Claude Code does. Sending all 60 full contracts used to add about 40,000 characters to every request.
 
 To run chat and transcription through one LiteLLM proxy that serves Albert models, set `A2UI_BASE_URL` and `A2UI_TRANSCRIPTION_BASE_URL` to the same `…/v1` URL, `A2UI_API_KEY` to the LiteLLM key, `A2UI_MODEL` and `A2UI_TRANSCRIPTION_MODEL` to its model names, and `A2UI_VISION=1` if the chat model reads images. `ALBERT_API_KEY` is then not needed.

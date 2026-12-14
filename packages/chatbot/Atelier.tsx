@@ -110,7 +110,9 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     const historique=contexte()
     const index=ajouter('user',message,piece?pieces:undefined)
     if(preparer&&!piece&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
-      try{await preparer(message);vider()}catch{}
+      // Le message est déjà dans le fil : la saisie se vide aussi quand le plan échoue.
+      vider()
+      try{await preparer(message)}catch{}
       return
     }
     ouvrir?.()

@@ -297,9 +297,22 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
               const dernier=pilotage?.pile?.at(-1)??pilotage?.pages[0]?.id
               if(dernier)void projet.piloter({active:dernier,retour:true})
             }else void projet.piloter({active:lien.destination})
+            return
           }
-          return
         }
+        // Un vrai lien de la maquette ne fait jamais quitter l'atelier : /x ouvre la page x, une adresse https s'ouvre à part.
+        const ancre=(e.target as Element).closest('a[href]') as HTMLAnchorElement|null
+        if(ancre){
+          e.preventDefault()
+          const adresse=ancre.getAttribute('href')??''
+          if(rendu&&!actif){
+            const page=adresse.replace(/^[/#]+|\/+$/g,'')
+            if(/^https?:\/\//.test(adresse))window.open(adresse,'_blank','noopener,noreferrer')
+            else if(pilotage?.pages.some(p=>p.id===page))void projet.piloter({active:page})
+            else if(!page&&pilotage?.pages[0])void projet.piloter({active:pilotage.pages[0].id})
+          }
+        }
+        if(rendu&&!actif)return
         if(!actif&&!e.altKey&&!option.current)return
         const direct=e.altKey||option.current||mode==='Annoter'&&forme==='Objet'&&!multiple&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey
         const el=direct?document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.closest('[data-noeud]')):e.target as Element
