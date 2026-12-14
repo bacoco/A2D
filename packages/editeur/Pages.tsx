@@ -5,7 +5,7 @@ import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import type {Projet,Plan,Fiche} from './projet'
 
-export function Pages({projet,plan,proposer,preparer,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,occupe:boolean,nouveau?:number}){
+export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,annoter:(page:string)=>void,occupe:boolean,nouveau?:number}){
   const {etat,piloter,dire}=projet
   const {active,pages,liens,revision}=etat
   const modal=useRef<HTMLDialogElement>(null)
@@ -135,6 +135,14 @@ export function Pages({projet,plan,proposer,preparer,occupe,nouveau=0}:{projet:P
       </div>)}
       <div className="creation"><input aria-label="Nom de page" placeholder={tr('Nom de page','New page name')} value={nom} onChange={e=>nommer(e.target.value)}/>
       <button className="primaire" onClick={()=>ajouter()} aria-label="+ Nouvelle page" title="Nouvelle page">+</button></div>
+      <button className="esquisser" disabled={occupe||envoi} onClick={async()=>{
+        // Une page blanche, ouverte dans l'aperçu en mode Annoter : on y dessine à la taille réelle.
+        const id='esquisse_'+crypto.randomUUID().replaceAll('-','')
+        await valider({pages:[{id,nom:nom.trim()||'Esquisse '+(pages.length+1)}],liens,revision},id)
+        // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
+        annoter(id)
+        await piloter({active:id,mode:'Annoter',forme:'Rectangle'})
+      }}>{tr('✎ Esquisser une page','✎ Sketch a page')}</button>
       <button onClick={()=>proposer({pages:[],liens,revision})} className="relations">Interactions ({liens.length})</button>
       <button className="primaire" onClick={analyser}>{tr('✦ Compléter le parcours','✦ Complete flow')}</button>
       {complet&&<p role="status">{tr('Tous les boutons et liens ont déjà une destination.','All buttons and links already have a destination.')}</p>}

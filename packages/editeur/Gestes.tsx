@@ -6,7 +6,7 @@ import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
-import {Calque,formes,type Note} from './Calque'
+import {Calque,formes,esquissePng,type Note} from './Calque'
 import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
@@ -20,9 +20,10 @@ export function intitule(c:ElementUI){
   return texte?nom+' · '+(texte.length>40?texte.slice(0,39).trimEnd()+'…':texte):nom
 }
 type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
-  surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void}
+  surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void,
+  generer?:(png:string,remarques:string)=>void}
 const modes=['Utiliser','Montrer','Annoter'] as const
-export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander}:Parametres){
+export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer}:Parametres){
   const [panneau,deplier]=useState(commandes||!duo)
   const rendu=!!projet&&!commandes
   const pilotage=projet?.etat
@@ -48,8 +49,8 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
   const [bilan,resumer]=useState<any>()
   const {etat:{selection,dessins,remarques:notes},modifier:partager,pret}=usePartage(surfaceId,bilan?.numero,principal,afficher)
   const dessiner=(dessins:Note[])=>partager({dessins})
-  function ajouter(n:Note){
-    envoyer.current('dessin',{dessin:n})
+  function ajouter(n:Note,commence?:number){
+    envoyer.current('dessin',{dessin:n,commence})
     partager({dessins:[...dessins,n],selection:n.cibles})
     noter(dessins.length)
     requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.note:last-of-type input')?.focus({preventScroll:true}))
@@ -384,6 +385,15 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
             onChange={e=>partager({remarques:{...notes,[choix.id]:e.target.value}})}/>}
         </>}
         {mode==='Annoter'&&(!duo||forme!=='Objet')&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Regrouper les remarques</button>}
+        {mode==='Annoter'&&generer&&surfaceId.startsWith('esquisse_')&&bilan&&(()=>{
+          const formesDessinees=dessins.filter(n=>n.version===bilan.numero&&n.forme!=='Objet'&&n.points.length)
+          return <div className="esquisse">
+            <p>Dessinez les blocs de la page dans l’aperçu en décrivant à voix haute ce que chacun contient. Vous pouvez aussi écrire une remarque sous chaque forme.</p>
+            <button className="primaire" disabled={!formesDessinees.length} onClick={async()=>generer(await esquissePng(dessins,bilan.numero),
+              dessins.map((n,i)=>n.version===bilan.numero&&n.forme!=='Objet'&&n.fil.length?(i+1)+' · '+n.fil.join(' ; '):'').filter(Boolean).join('\n'))}>
+              Terminer et générer la page</button>
+          </div>
+        })()}
         {mode==='Annoter'&&dessins.map((n,i)=><section className="note" key={i}>
           <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}><span className="indice">{i+1}</span> {n.forme==='Objet'?n.cibles[0]?.id:n.forme} <small>v{n.version}</small></button>
           {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}

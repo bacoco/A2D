@@ -17,5 +17,10 @@ test('Sans accès, aucun appel. Simulation de neuf appels, aucune mutation parti
   const simule=await agent(client,{simulation:true,adresse:'http://127.0.0.1:5188/v1'})
   assert.match((await simule({demande:'Créer'})).texte,/huit appels/)
   assert.equal(coeur.instantane().length,0)
+  // Neuf lectures de fiches passent : elles ne modifient rien.
+  const lecture={id:'b',function:{name:'decrire_composant',arguments:JSON.stringify({nom:'Titre'})}}
+  let tour=0
+  requete.mock.mockImplementation(async()=>Response.json({choices:[{message:tour++?{content:'Lu.'}:{tool_calls:Array(9).fill(lecture)}}]}))
+  assert.doesNotMatch((await simule({demande:'Lire'})).texte,/huit appels/)
   await client.close()
 })

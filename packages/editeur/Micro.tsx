@@ -13,6 +13,7 @@ import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
 import type {Catalog} from '@a2ui/web_core'
 import {usePilotage} from './pilotage'
+import {decrireFormes} from './esquisse.mjs'
 import {ecouter} from './chronologie'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
@@ -206,6 +207,16 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const [invitation,inviter]=useState(false)
   const tenu=useRef('')
   const occupe=useRef(false)
+  // Esquisse : l'enregistrement court pendant le dessin ; « Terminer et générer » le clôt et envoie dessin et paroles.
+  const [esquisseAttendue,attendreEsquisse]=useState('')
+  const esquisseEnregistree=useRef(false)
+  const esquisseFinie=useRef<((chronologie:string)=>Promise<void>)|undefined>(undefined)
+  // Sans voix exploitable, l'esquisse part quand même, avec le dessin et les remarques écrites.
+  async function esquisseSansVoix(){
+    const envoyer=esquisseFinie.current
+    esquisseFinie.current=undefined
+    if(envoyer)await envoyer('')
+  }
   const [etat,indiquer]=useState('Prêt')
   const {dialogue,ajouter,contexte,separer}=useFil(surfaceId,projet.etat.espace,couple)
   const [question,demanderSuite]=useState('')
@@ -281,6 +292,16 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     window.addEventListener('pagehide',fermerPage)
     return ()=>{window.removeEventListener('blur',perte);window.removeEventListener('pagehide',fermerPage);fermerPage()}
   },[])
+  useEffect(()=>{
+    if(!esquisseAttendue||surfaceId!==esquisseAttendue)return
+    attendreEsquisse('')
+    void (async()=>{
+      if(!reserve.current?.active)await preparer()
+      esquisseEnregistree.current=true
+      await lancer()
+      afficher('Enregistrement en cours : dessinez dans l’aperçu et décrivez à voix haute.')
+    })()
+  },[surfaceId,esquisseAttendue])
   function nouvelleDemande(){separer();reinitialiserPrise()}
   function reinitialiserPrise(){
     conseiller(false);demanderSuite('');preciser('');resumer('');afficher('')
@@ -290,6 +311,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   async function lancer(){
     const flux=reserve.current
     if(!flux?.active||occupe.current||etat!=='Prêt')return
+    if(!esquisseEnregistree.current)esquisseFinie.current=undefined
     occupe.current=true
     inviter(false)
     memoriser([])
@@ -319,6 +341,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       const debut=maintenant()
       rec.start(1000)
       ctx=new AudioContext()
+      // Lancé hors d'un appui (esquisse), le contexte audio peut rester suspendu et ne mesurer que du silence.
+      void ctx.resume().catch(()=>{})
       const analyse=ctx.createAnalyser()
       ctx.createMediaStreamSource(flux).connect(analyse)
       analyse.fftSize=4096
@@ -362,7 +386,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
           try{
             const id=await depart.catch(()=>undefined)
             if(!id)return
-            if(annuler){await abandon;return}
+            if(annuler){await abandon;await esquisseSansVoix();return}
             const ref={surfaceId,prise:id}
             if(!await gestes)throw Error('Envoi des gestes impossible.')
             const fichier=new Blob(blocs,{type})
@@ -375,7 +399,16 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
             session.current=prise!
             precisions.current=''
             preciser('')
-            if(couple&&disponible&&controle.current){
+            const esquisse=esquisseFinie.current
+            esquisseFinie.current=undefined
+            if(esquisse){
+              // Ce qui est dit depuis l'appui qui commence une forme jusqu'à l'appui qui commence la suivante la décrit.
+              const {evenements=[]}=await appeler('lire_prise',{surfaceId})
+              const {dessins=[]}=await appeler('lire_contexte',{surfaceId})
+              const numero=(d:any)=>dessins.findIndex((n:any)=>JSON.stringify(n.points)===JSON.stringify(d?.points))+1
+              const tracees=evenements.filter((e:any)=>e.type==='dessin'&&numero(e.dessin)).sort((a:any,b:any)=>a.ms-b.ms)
+              await esquisse(decrireFormes(tracees.map((e:any)=>({numero:numero(e.dessin),debut:e.ms-(e.instant-(e.commence??e.instant))})),resultat.segments))
+            }else if(couple&&disponible&&controle.current){
               deplier(true)
               afficher('')
               indiquer('Analyse de la demande')
@@ -386,6 +419,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
             }
           }catch(e){
             await abandonner()
+            await esquisseSansVoix()
             afficher(/Aucun segment/.test(String(e))?'Aucune parole reconnue. Maintenez le micro et répétez la phrase.':
               /gestes/.test(String(e))?'Envoi des gestes impossible. Vérifiez la connexion à la maquette.':
               'La transcription est indisponible. Vérifiez l’accès à Albert et réessayez.')
@@ -557,10 +591,22 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       {outil==='Utiliser'&&<small>La page est interactive. Choisissez un outil pour la modifier.</small>}
       {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
       <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
-        demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}/>
+        demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}
+        generer={async(png,remarques)=>{
+          const page=surfaceId,nom=pages.find(p=>p.id===surfaceId)?.nom??surfaceId
+          const envoyer=async(chronologie='')=>{
+            choisirOnglet('Conversation')
+            await controle.current?.('envoyer_esquisse',JSON.stringify({page,nom,remarques,chronologie,url:'data:image/png;base64,'+png}))
+            await projet.piloter({mode:'Utiliser'})
+          }
+          if(!esquisseEnregistree.current)return envoyer()
+          esquisseEnregistree.current=false
+          esquisseFinie.current=envoyer
+          quitter.current(false)
+        }}/>
     </div>}
     {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
-    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} occupe={!pret} nouveau={nouveauProjet}/></div>}
+    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={id=>{choisirOnglet('Édition');attendreEsquisse(id)}} occupe={!pret} nouveau={nouveauProjet}/></div>}
     {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?statut:question||resultat}</button>}
     <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
     if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return

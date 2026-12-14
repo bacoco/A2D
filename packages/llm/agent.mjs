@@ -181,7 +181,8 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
           return reponse(parties.map(p=>p.text).filter(Boolean).join(' ')||'Réponse A2UI analysée.')
         }
         if(!message.tool_calls?.length)return reponse(message.content||'Fin de la réponse.')
-        if(message.tool_calls.length>8)return reponse('Lot de plus de huit appels refusé en entier.')
+        // Lire une fiche ne modifie rien : seules les actions comptent dans la limite de huit, dans un lot borné à 24 appels.
+        if(message.tool_calls.filter(c=>c.function?.name!=='decrire_composant').length>8||message.tool_calls.length>24)return reponse('Lot de plus de huit appels refusé en entier.')
         messages.push({role:'assistant',content:message.content??'',tool_calls:message.tool_calls})
         const avant=bilan.length
         for(const appel of message.tool_calls){

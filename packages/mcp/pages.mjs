@@ -81,7 +81,10 @@ export function pages(outil,options,chaine){
       nouveaux.set(p.id,args)
     }
     const vus=new Set()
-    for(const l of a.liens){
+    const absent=l=>!(nouveaux.get(l.source)?.composants??(noms.has(l.source)?coeur.lire(l.source).components:[])).some(c=>c.id===l.element)
+    // Un lien déjà enregistré dont l'élément a été retiré depuis par une retouche est abandonné : il ne bloque plus la création des autres pages.
+    const liens=a.liens.filter(l=>!(options.projet.liens?.some(x=>x.source===l.source&&x.element===l.element&&x.destination===l.destination)&&absent(l)))
+    for(const l of liens){
       const cle=l.source+'/'+l.element
       if(vus.has(cle))throw Error('Deux destinations pour le même élément.')
       vus.add(cle)
@@ -89,6 +92,7 @@ export function pages(outil,options,chaine){
       const composants=nouveaux.get(l.source)?.composants??coeur.lire(l.source).components
       if(!composants.some(c=>c.id===l.element))throw Error('Élément introuvable sur '+l.source+' · '+l.element)
     }
+    a={...a,liens}
     function appliquer(){
       for(const args of nouveaux.values())coeur.appliquer('creer_surface',args)
       options.projet={...options.projet,prd:a.prd??options.projet.prd,revision:a.revision+1,noms:[...noms],liens:a.liens}

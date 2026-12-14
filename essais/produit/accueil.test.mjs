@@ -50,6 +50,18 @@ test('La page d’accueil part même retouchée ; un lien vers elle devient un r
   assert.deepEqual(lie.liens,[{source:'aide',element:'action_0',destination:'@retour'}])
 })
 
+test('Un lien enregistré dont le bouton a été retiré n’empêche plus de créer une page, et il disparaît',async t=>{
+  const {appel,nouveau,page,valider}=await projetNeuf(t)
+  await nouveau()
+  await valider([page('liste'),page('fiche')],[{source:'liste',element:'action_0',destination:'fiche'}])
+  await appel('retirer_composant',{surfaceId:'liste',id:'action_0'})
+  const {liens}=await appel('lire_projet')
+  await valider([page('contact')],liens)
+  const apres=await appel('lire_projet')
+  assert.ok(apres.pages.some(p=>p.id==='contact'))
+  assert.deepEqual(apres.liens,[])
+})
+
 test('Une page créée directement par un agent avec creer_surface retire aussi la page d’accueil',async t=>{
   const {appel,nouveau}=await projetNeuf(t)
   await nouveau()

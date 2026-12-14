@@ -442,9 +442,13 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 }
 .remote-dock .actions-projet .audio .choix-modele select {padding:0 12px}
 .remote-dock .actions-projet .audio .veille {width:auto;padding-inline:8px}
+/* La sélection et les pièces jointes s'affichent dans la saisie, au-dessus du texte : posées par-dessus le fil, elles cachaient la dernière réponse. */
+.remote-dock .micro .pli .conversation form:has(.annexes-chat:not(:empty)) {grid-template-rows:auto 44px}
+.remote-dock .micro .pli .conversation form:has(.annexes-chat:not(:empty)) :is(textarea,.actions-chat,.envoi) {grid-row:2}
+.remote-dock .micro .pli .conversation form .annexes-chat:empty {display:none}
 .remote-dock .micro .pli .conversation form .annexes-chat {
-  position:absolute;
-  inset:auto 0 calc(100% + 4px);
+  grid-column:1/-1;
+  grid-row:1;
   display:flex;
   flex-direction:column;
   gap:4px;

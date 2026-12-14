@@ -30,6 +30,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   const saisir=filProjet?saisirBrouillon:saisirLocalement
   const [image,illustrer]=useState(false)
   const [pieces,joindre]=useState<Piece[]>([])
+  const jointes=pieces
   const piece=pieces.length>0
   const refs=pieces.filter(p=>p.url)
   function ajouterImages(lot:Piece[]){
@@ -74,6 +75,10 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   }
   if(controle)controle.current=(action,texte)=>{
     if(action==='envoyer_dictee')return envoyer(texte)
+    if(action==='envoyer_esquisse'){
+      const {page,nom,remarques,chronologie,url}=JSON.parse(texte!)
+      return envoyer('Construis la page « '+nom+' » d’après l’esquisse jointe (image 1), de haut en bas, avec les composants du catalogue. Chaque forme porte un numéro rouge.'+(chronologie?' Pendant qu’il dessinait, l’utilisateur a décrit chaque forme à voix haute :\n'+chronologie:'')+(remarques?'\nRemarques écrites par numéro de forme :\n'+remarques:'')+'\nSans description, un rectangle est un bloc, un trait une ligne de texte, un rectangle barré d’une croix une image. Lis d’abord decrire_composant pour chaque composant que tu utilises, puis remplace toute la page par un seul appel modifier_composants contenant root et tous ses descendants. Rédige des textes adaptés au projet.',{page,url})
+    }
     if(indisponible)throw Error('Envoi en cours.')
     if(action==='saisir')saisir(texte??'')
     if(action==='envoyer'){
@@ -102,7 +107,10 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     for(const e of [zone,...zone.children])suivre.observe(e)
     return ()=>suivre.disconnect()
   },[])
-  async function envoyer(transcription?:string){
+  async function envoyer(transcription?:string,esquisse?:{page:string,url:string}){
+    // Une esquisse part avec sa propre image, vers la page créée pour elle : les pièces jointes en cours restent en place.
+    const pieces=esquisse?[{nom:'Esquisse',numero:1,url:esquisse.url}]:jointes
+    const piece=pieces.length>0,refs=pieces.filter(p=>p.url),surface=esquisse?.page??surfaceId
     const vocal=transcription!==undefined
     const message=vocal?transcription.trim():demande
     if(!message.trim()||(vocal?attente||lecture:indisponible))return
@@ -129,13 +137,13 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     signalerAttente?.(message)
     vider()
     try{
-      const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId,cible,image:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
+      const rep=await fetch('/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId:surface,cible:esquisse?undefined:cible,image:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
       if(!rep.ok)throw Error(rep.status===413?'Images trop volumineuses.':'Envoi impossible.')
       const {texte,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
       const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'
       if(piece){
         confirmer(index,imageAcceptee?tr('Reçue par le modèle','Received by model'):tr('Envoi non confirmé','Delivery unconfirmed'))
-        if(imageAcceptee)joindre([])
+        if(imageAcceptee&&!esquisse)joindre([])
         else saisir(actuel=>actuel||message)
       }
       ajouter('assistant',compact?texte:(simulation?'Simulation':modele)+' · '+(modifie?'Version '+version:'Aucun changement appliqué')+' · '+details+'\nRéponse du modèle ou du serveur · '+texte)
