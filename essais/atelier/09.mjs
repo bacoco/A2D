@@ -3,6 +3,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
 import {transcrire} from '../../packages/llm/transcrire.mjs'
+import {ecoute} from '../../packages/llm/modele.mjs'
 
 const dir=await mkdtemp(tmpdir()+'/dictee-')
 try{
@@ -21,7 +22,7 @@ try{
     }
   }
   console.log('Parole synthétique, durée et silences de plus de 1 s en ms',pcm.length/32,silences)
-  const r=await transcrire(audio,'audio/wav',process.env.ALBERT_API_KEY)
+  const r=await transcrire(audio,'audio/wav',ecoute(process.env))
   console.log('Albert réel',r)
   assert.match(r.texte,/titre.*bouton/is)
   assert.ok(r.segments.length>=2)

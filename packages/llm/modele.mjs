@@ -8,13 +8,29 @@ export function configuration(env){
   const modele=env.A2UI_MODEL??env.ALBERT_MODEL??(albert?gemma:undefined)
   const choix=env.A2UI_VISION??'auto'
   if(!modele||!['auto','0','1'].includes(choix))throw Error('Vérifiez A2UI_MODEL et A2UI_VISION.')
+  verifier(adresse)
+  return {adresse,modele,cle:albert?env.ALBERT_API_KEY:env.A2UI_API_KEY,
+    vision:choix==='1'||choix==='auto'&&albert&&modele===gemma,albert}
+}
+
+function verifier(adresse){
   let url
   try{url=new URL(adresse)}catch{throw Error('Adresse de modèle invalide.')}
   const local=['127.0.0.1','localhost','[::1]'].includes(url.hostname)
   if(url.username||url.password||url.search||url.hash||!(url.protocol==='https:'||local&&url.protocol==='http:'))
     throw Error('Adresse de modèle non sécurisée.')
-  return {adresse,modele,cle:albert?env.ALBERT_API_KEY:env.A2UI_API_KEY,
-    vision:choix==='1'||choix==='auto'&&albert&&modele===gemma,albert}
+}
+
+// La transcription reste chez Albert par défaut, même quand le chat passe ailleurs.
+// La clé du chat ne part que vers la même adresse que le chat ; la clé Albert, que vers Albert.
+export function ecoute(env){
+  const adresse=(env.A2UI_TRANSCRIPTION_BASE_URL??officiel).replace(/\/+$/,'')
+  const chat=(env.A2UI_BASE_URL??env.ALBERT_BASE_URL??officiel).replace(/\/+$/,'')
+  const albert=adresse===officiel
+  const modele=env.A2UI_TRANSCRIPTION_MODEL??(albert?'whisper-large-v3':undefined)
+  if(!modele)throw Error('Vérifiez A2UI_TRANSCRIPTION_MODEL.')
+  verifier(adresse)
+  return {adresse,modele,cle:albert?env.ALBERT_API_KEY:env.A2UI_TRANSCRIPTION_API_KEY??(adresse===chat?env.A2UI_API_KEY:undefined)}
 }
 
 export function joindre(message,data,legende,mime='image/png'){

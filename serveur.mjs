@@ -49,7 +49,7 @@ const client=await clientLocal(options)
 // Le MCP n'appelle aucun modèle. Le module LLM, absent avec --mcp, est un client du MCP comme un autre.
 let moduleLlm
 if(!process.argv.includes('--mcp')){
-  const [{llm},{configuration}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
-  moduleLlm=await llm(client,configuration(process.env),{commandeCatalogue,cle:process.env.A2UI_SIMULATION==='1'?undefined:process.env.ALBERT_API_KEY})
+  const [{llm},{configuration,ecoute}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
+  moduleLlm=await llm(client,configuration(process.env),{commandeCatalogue,ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env)})
 }
 http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

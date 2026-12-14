@@ -5,10 +5,12 @@ agent-browser open http://127.0.0.1:5187/
 agent-browser wait textarea
 envoyer(){
   echo "$1"
+  avant=$(agent-browser eval 'document.querySelectorAll(".assistant").length')
   agent-browser fill '.conversation textarea' "$1"
-  agent-browser click '.conversation button'
+  agent-browser click '.conversation button.envoi'
+  # Le bouton Envoyer reste désactivé tant que la saisie est vide : on attend la nouvelle réponse.
   for i in $(seq 1 150); do
-    if [ "$(agent-browser eval '!!document.querySelector(".conversation button:enabled")')" = true ]; then
+    if [ "$(agent-browser eval 'document.querySelectorAll(".assistant").length>'"$avant"'&&!document.querySelector(".conversation").textContent.includes("Réponse en cours")')" = true ]; then
       agent-browser get text '.assistant:last-child'
       return
     fi

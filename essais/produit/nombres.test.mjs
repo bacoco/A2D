@@ -11,4 +11,9 @@ test('Un nombre écrit entre guillemets par le modèle est converti selon le cat
   coeur.appliquer('retoucher',{surfaceId:'n',id:'titre',proprietes:{niveau:'3'}})
   const t=coeur.lire('n').components.find(c=>c.id==='titre')
   assert.deepEqual([t.niveau,t.texte],[3,'12'])
+  // Une page créée ou remplacée d'un coup suit la même règle.
+  coeur.appliquer('creer_surface',{surfaceId:'m',composants:[{id:'root',component:'Page',enfants:['t']},{id:'t',component:'Titre',niveau:'1',texte:'7'}]})
+  assert.deepEqual(['m'].map(n=>coeur.lire(n).components.find(c=>c.id==='t')).map(c=>[c.niveau,c.texte])[0],[1,'7'])
+  coeur.appliquer('modifier_composants',{surfaceId:'m',composants:[{id:'t',component:'Titre',niveau:'2',texte:'Mes demandes'}]})
+  assert.equal(coeur.lire('m').components.find(c=>c.id==='t').niveau,2)
 })

@@ -60,7 +60,7 @@ test('Sans réseau, le MCP enregistre une dictée transcrite et interprétée pa
 test('Le module LLM transcrit, interprète et propose un plan en passant uniquement par le MCP',async t=>{
   const {coeur,client,appel}=await preparer(t)
   const transcrits=[]
-  const transcrire=async(audio,type,cle)=>{
+  const transcrire=async(audio,type,{cle})=>{
     transcrits.push({audio:audio.toString(),type,cle})
     return {texte:'Renomme le titre Mes démarches',segments:[{texte:'Renomme le titre Mes démarches',debut:0,fin:800}]}
   }
@@ -73,7 +73,7 @@ test('Le module LLM transcrit, interprète et propose un plan en passant uniquem
     requetes.push({url,corps:JSON.parse(init.body)})
     return Response.json({choices:[{message:{content:JSON.stringify(reponses.shift())}}]})
   })
-  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{cle:'cle-essai',transcrire})
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{ecoute:{cle:'cle-essai'},transcrire})
   const action=async(name,args)=>{
     const r=await module.appeler({name,arguments:{surfaceId,...args}})
     assert.ok(!r.isError,r.content[0].text)
@@ -112,7 +112,7 @@ test('Un lot refusé par le catalogue revient une fois au modèle avec l’erreu
     requetes.push(JSON.parse(init.body))
     return Response.json({choices:[{message:{content:JSON.stringify(reponses.shift())}}]})
   })
-  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{cle:'cle-essai',transcrire:async()=>({texte:'Ajoute un formulaire',segments:[{texte:'Ajoute un formulaire',debut:0,fin:500}]})})
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{ecoute:{cle:'cle-essai'},transcrire:async()=>({texte:'Ajoute un formulaire',segments:[{texte:'Ajoute un formulaire',debut:0,fin:500}]})})
   const action=async(name,args)=>{
     const r=await module.appeler({name,arguments:{surfaceId,...args}})
     assert.ok(!r.isError,r.content[0].text)

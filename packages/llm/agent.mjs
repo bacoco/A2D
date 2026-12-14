@@ -6,9 +6,24 @@ import {borner} from '../bornes.mjs'
 
 import {configuration,demander,joindre,annotations} from './modele.mjs'
 const permis=new Set('modifier_design modifier_theme lister_composants decrire_composant valider creer_surface lire_surface composer retoucher modifier_composants deplacer_composant modifier_donnees retirer_composant annuler versions lire_contexte'.split(' '))
+// Les schémas générés réutilisent un champ par $ref (#/properties/surfaceId). Retirer surfaceId casserait la référence :
+// Albert l'ignore, llama.cpp refuse l'outil (HTTP 500). On recopie donc chaque cible locale avant tout retrait.
+export function sansReferences(racine){
+  const copier=(n,chaine)=>{
+    if(Array.isArray(n))return n.map(v=>copier(v,chaine))
+    if(!n||typeof n!=='object')return n
+    const {$ref,...reste}=n
+    if(typeof $ref==='string'&&$ref.startsWith('#/')&&!chaine.includes($ref)){
+      const cible=$ref.slice(2).split('/').reduce((o,k)=>o?.[k.replaceAll('~1','/').replaceAll('~0','~')],racine)
+      if(cible!==undefined)return {...copier(cible,[...chaine,$ref]),...copier(reste,chaine)}
+    }
+    return Object.fromEntries(Object.entries(n).map(([k,v])=>[k,copier(v,chaine)]))
+  }
+  return copier(racine,[])
+}
 export async function agent(client,parametres=configuration({}),commandeCatalogue=undefined){
   const {modele,cle,simulation=false,albert}=parametres
-  const outils=(await client.listTools()).tools.filter(t=>permis.has(t.name))
+  const outils=(await client.listTools()).tools.filter(t=>permis.has(t.name)).map(t=>({...t,inputSchema:sansReferences(t.inputSchema)}))
   const ressource=async uri=>(await client.readResource({uri})).contents[0]
   const doc=JSON.parse((await ressource('a2ui://catalogue')).text)
   const config=new CatalogConfig(Catalog.fromJson(doc))

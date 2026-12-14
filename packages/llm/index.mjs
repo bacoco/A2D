@@ -19,7 +19,7 @@ const texte=o=>({type:'text',text:JSON.stringify(o)})
  * Le module LLM : un client du MCP comme un autre. Il appelle le modèle (et la transcription), puis lit et agit
  * uniquement par les outils MCP. Le MCP, lui, n'appelle jamais de modèle.
  */
-export async function llm(client,modele,{cle,commandeCatalogue,transcrire=transcrireAlbert}={}){
+export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=transcrireAlbert}={}){
   async function lire(name,args={}){
     const r=await client.callTool({name,arguments:args})
     if(r.isError){
@@ -34,12 +34,12 @@ export async function llm(client,modele,{cle,commandeCatalogue,transcrire=transc
     async apercu_audio({surfaceId,prise,data}){
       const p=await lire('lire_prise',{surfaceId})
       if(p.prise!==prise||!p.active)throw Error('Prise terminée.')
-      const {texte}=await transcrire(Buffer.from(data,'base64'),p.type,cle)
+      const {texte}=await transcrire(Buffer.from(data,'base64'),p.type,ecoute)
       return {texte}
     },
     async terminer_prise(a){
       const {audio,type}=await lire('terminer_prise',a)
-      const {texte,segments}=await transcrire(Buffer.from(audio,'base64'),type,cle)
+      const {texte,segments}=await transcrire(Buffer.from(audio,'base64'),type,ecoute)
       return lire('enregistrer_transcription',{surfaceId:a.surfaceId,prise:a.prise,texte,segments})
     },
     interpreter_prise:a=>interpreter(lire,client,doc,modele,commandeCatalogue,a),
@@ -47,7 +47,7 @@ export async function llm(client,modele,{cle,commandeCatalogue,transcrire=transc
   }
   return {
     conversation:await agent(client,modele,commandeCatalogue),
-    etat:{albert:!!cle,modele:modele?.modele,vision:modele?.vision},
+    etat:{albert:!!ecoute?.cle,modele:modele?.modele,vision:modele?.vision},
     // Même forme de réponse qu'un outil MCP, pour que la télécommande lise les deux de la même façon.
     async appeler({name,arguments:args}){
       try{

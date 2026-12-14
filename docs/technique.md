@@ -43,7 +43,7 @@ The HTTP MCP endpoint is `/mcp`. Local clients share project state without per-u
 <a id="choisir-le-modèle"></a>
 ## Model configuration
 
-The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and voice interpretation default to `gemma-4-31b-it`. Audio transcription uses Albert's `whisper-large-v3` even when chat uses another provider.
+The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and voice interpretation default to `gemma-4-31b-it`. By default, audio transcription uses Albert's `whisper-large-v3`, even when chat uses another provider. `A2UI_TRANSCRIPTION_BASE_URL` changes that.
 
 | Environment variable | Purpose |
 | --- | --- |
@@ -52,8 +52,13 @@ The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and vo
 | `A2UI_MODEL` | Required for a custom endpoint. Chat needs tool calling and voice interpretation needs JSON output. |
 | `A2UI_API_KEY` | Separate credential for a custom endpoint. Optional for an unauthenticated local server. |
 | `A2UI_VISION` | `auto` enables images for the default Gemma model on Albert. Use `0` for text only or `1` for another vision model. |
+| `A2UI_TRANSCRIPTION_BASE_URL` | OpenAI-compatible base URL for transcription. The client appends `/audio/transcriptions` and asks for `diarized_json`. |
+| `A2UI_TRANSCRIPTION_MODEL` | Required with a custom transcription URL, such as `albert/openweight-audio` behind LiteLLM. |
+| `A2UI_TRANSCRIPTION_API_KEY` | Key for a custom transcription URL. When omitted, `A2UI_API_KEY` is used only if the URL equals `A2UI_BASE_URL`. |
 
 The older `ALBERT_BASE_URL` and `ALBERT_MODEL` settings remain fallbacks. A custom endpoint does not receive the Albert key.
+
+To run chat and transcription through one LiteLLM proxy that serves Albert models, set `A2UI_BASE_URL` and `A2UI_TRANSCRIPTION_BASE_URL` to the same `…/v1` URL, `A2UI_API_KEY` to the LiteLLM key, `A2UI_MODEL` and `A2UI_TRANSCRIPTION_MODEL` to its model names, and `A2UI_VISION=1` if the chat model reads images. `ALBERT_API_KEY` is then not needed.
 
 To add an image without rebuilding, call the MCP tool `ajouter_image` with an absolute file path. It returns a `/images/…` source served at once. [Images, rôles de modèles et réglages](roles-et-images.md) describes this tool and the planned model roles and settings screen.
 

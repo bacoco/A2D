@@ -14,7 +14,7 @@ let surfaceId='maquette'
 const piloter=process.argv[2]==='--piloter'
 const {ALBERT_API_KEY}=process.env
 const env=environnement()
-const {A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION}=process.env
+const {A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION,A2UI_TRANSCRIPTION_BASE_URL,A2UI_TRANSCRIPTION_MODEL,A2UI_TRANSCRIPTION_API_KEY}=process.env
 const dossier=A2UI_DOSSIER??'.atelier/'+port
 if(!piloter){
   mkdirSync('.atelier',{recursive:true})
@@ -43,7 +43,7 @@ if(!info){
   if(prerequis.some(nom=>!existsSync('node_modules/'+nom)))npm('install','--ignore-scripts','--save-exact')
   npm('run','build')
   const serveur=spawn(process.execPath,['serveur.mjs','--conserver'],{
-    detached:true,stdio:'ignore',env:{...env,A2UI_PORT:String(port),ALBERT_API_KEY,A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION}
+    detached:true,stdio:'ignore',env:{...env,A2UI_PORT:String(port),ALBERT_API_KEY,A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION,A2UI_TRANSCRIPTION_BASE_URL,A2UI_TRANSCRIPTION_MODEL,A2UI_TRANSCRIPTION_API_KEY}
   })
   serveur.unref()
   for(let i=0;i<100&&!info&&serveur.exitCode===null;i++){
@@ -110,7 +110,7 @@ async function ouvrir(){
           return
         }
         console.log('Maquette ouverte',page,'\nTélécommande ouverte',micro,etat.onglet,etat.statut)
-        console.log(A2UI_SIMULATION==='1'?'Simulation active.':info.modele+' · '+(info.vision?'Capture activée':'Texte seul')+(info.albert?' · Transcription configurée':' · Sans transcription Albert'))
+        console.log(A2UI_SIMULATION==='1'?'Simulation active.':info.modele+' · '+(info.vision?'Capture activée':'Texte seul')+(info.albert?' · Transcription configurée':' · Sans transcription'))
         console.log('MCP',origine+'/mcp','· Pour piloter ici, npm run piloter liste les outils puis npm run piloter -- nom_outil \'{}\' appelle le MCP sur maquette par défaut.')
         return
       }

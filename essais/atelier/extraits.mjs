@@ -3,6 +3,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
 import {transcrire} from '../../packages/llm/transcrire.mjs'
+import {ecoute} from '../../packages/llm/modele.mjs'
 
 const dir=await mkdtemp(tmpdir()+'/extraits-')
 try{
@@ -18,7 +19,7 @@ with wave.open(sys.argv[1]) as f, wave.open(sys.argv[2],'wb') as g:
     g.setparams(f.getparams())
     f.setpos(16*int(sys.argv[3]))
     g.writeframes(f.readframes(16*(int(sys.argv[4])-int(sys.argv[3]))))`,w,extrait,String(debut),String(fin)])
-    const r=await transcrire(await readFile(extrait),'audio/wav',process.env.ALBERT_API_KEY)
+    const r=await transcrire(await readFile(extrait),'audio/wav',ecoute(process.env))
     console.log('Albert réel, extrait synthétique en ms',debut,fin,r.texte)
     assert.match(r.texte,attendu)
   }

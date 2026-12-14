@@ -48,7 +48,7 @@ La télécommande a besoin de trois services. Chacun est un **rôle**, que l'on 
 | Rôle | Usage | Aujourd'hui |
 |---|---|---|
 | Comprendre | Chat, voix, plans et vision des captures | `packages/llm/modele.mjs`, réglé par `A2UI_BASE_URL`, `A2UI_MODEL` et `A2UI_API_KEY`, sinon Albert |
-| Écouter | Transcription de la voix | `packages/llm/transcrire.mjs`, figé sur Albert et `whisper-large-v3` |
+| Écouter | Transcription de la voix | `packages/llm/transcrire.mjs`, réglé par `A2UI_TRANSCRIPTION_BASE_URL`, `A2UI_TRANSCRIPTION_MODEL` et `A2UI_TRANSCRIPTION_API_KEY`, sinon Albert et `whisper-large-v3` |
 | Dessiner | Génération et retouche d'images | Absent. On passe aujourd'hui par un agent externe. |
 
 Une **connexion** est une adresse compatible OpenAI et son authentification : Albert, OpenAI, Mistral, OpenRouter, un LiteLLM, ou Ollama en local. Plusieurs connexions peuvent coexister, chaque rôle choisissant la sienne. La liste des modèles vient de `GET /v1/models`. Cette liste ne dit pas à quoi sert chaque modèle : c'est l'utilisateur qui associe un modèle à un rôle.
@@ -63,9 +63,11 @@ Les rôles, les réglages et les clés appartiennent au module LLM. Le MCP reste
 
 ### Points à vérifier pour chaque fournisseur
 
-- **Transcription :** A2D demande le format `diarized_json` d'Albert. Un autre fournisseur, ou un relais comme LiteLLM, peut ne proposer que le format standard `verbose_json`.
+- **Transcription :** A2D demande le format `diarized_json` d'Albert. Un autre fournisseur peut ne proposer que le format standard `verbose_json`. Le LiteLLM de BHub, avec `albert/openweight-audio`, accepte `diarized_json` (essai du 14 décembre 2026 sur une phrase synthétique).
 - **Vision :** `A2UI_VISION=auto` n'active la vision que pour Gemma sur Albert. Pour un autre modèle capable de lire les images, il faut `A2UI_VISION=1`.
 - **Droits de la clé :** une clé peut être limitée à certains modèles.
+- **Appels d'outils :** essai du 14 décembre 2026 avec `sh essais/produit/albert.sh` sur le LiteLLM de BHub. `qwen4-local`, `qwen3.8-flash-next` et `albert/openweight-large` réussissent. `albert/openweight-medium`, alias de `gemma-4-31b-it`, envoie `niveau: "1"` au lieu de `1` et répète l'erreur, en direct sur Albert comme via LiteLLM, avec ou sans `enable_thinking`.
+- **Schémas d'outils :** les serveurs fondés sur llama.cpp refusent un `$ref` qui ne mène nulle part (HTTP 500). Le module LLM recopie donc les références internes des schémas avant d'en retirer `surfaceId` (`sansReferences` dans `packages/llm/agent.mjs`).
 
 ## Écran Réglages · proposé
 
@@ -87,6 +89,6 @@ Gardes-fous prévus :
 ## Ordre de construction
 
 1. `ajouter_image` · **fait**.
-2. Rôles « Comprendre » et « Écouter » lus dans un fichier de réglages, avec l'environnement en priorité.
+2. Rôles « Comprendre » et « Écouter » réglables par l'environnement · **fait**. Les lire aussi dans un fichier de réglages reste à faire, avec l'environnement en priorité.
 3. Rôle « Dessiner » par l'interface d'images compatible OpenAI, puis le MCP d'images en option.
 4. Écran Réglages et parcours de premier lancement.

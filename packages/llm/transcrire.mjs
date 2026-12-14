@@ -1,11 +1,11 @@
-export async function transcrire(audio,type,cle){
-  if(!cle)throw Error('Accès à Albert indisponible.')
+export async function transcrire(audio,type,{adresse,modele,cle}={}){
+  if(!cle)throw Error('Aucune clé pour transcrire la voix.')
   const f=new FormData()
-  f.set('model','whisper-large-v3')
+  f.set('model',modele)
   f.set('language','fr')
   f.set('file',new Blob([audio],{type}),'prise.'+type.split('/')[1])
   f.set('response_format','diarized_json')
-  const r=await fetch('https://albert.api.etalab.gouv.fr/v1/audio/transcriptions',{
+  const r=await fetch(adresse+'/audio/transcriptions',{
     method:'POST',headers:{Authorization:'Bearer '+cle},body:f,redirect:'error',signal:AbortSignal.timeout(120000)})
   if(!r.ok)throw Error('La transcription refusée, HTTP '+r.status)
   const {text,segments}=await r.json()

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
-import {configuration} from '../../packages/llm/modele.mjs'
-import {agent} from '../../packages/llm/agent.mjs'
+import {configuration,ecoute} from '../../packages/llm/modele.mjs'
+import {agent,sansReferences} from '../../packages/llm/agent.mjs'
 import {llm} from '../../packages/llm/index.mjs'
 import {clientLocal} from '../../packages/mcp/http.mjs'
 import {Coeur} from '../../packages/coeur/index.mjs'
@@ -25,6 +25,27 @@ test('Le modèle inconnu reste sans image et la clé Albert reste chez Albert',(
   assert.throws(()=>configuration({...externe,A2UI_VISION:'oui'}))
 })
 
+test('La transcription garde Albert par défaut et chaque clé ne part que vers son adresse',()=>{
+  const albert=randomUUID(),chat=randomUUID(),propre=randomUUID()
+  const base={ALBERT_API_KEY:albert,A2UI_BASE_URL:'https://relais.invalid/v1',A2UI_MODEL:'m',A2UI_API_KEY:chat}
+  assert.deepEqual(ecoute(base),{adresse:'https://albert.api.etalab.gouv.fr/v1',modele:'whisper-large-v3',cle:albert})
+  const meme={...base,A2UI_TRANSCRIPTION_BASE_URL:'https://relais.invalid/v1/',A2UI_TRANSCRIPTION_MODEL:'audio'}
+  assert.deepEqual(ecoute(meme),{adresse:'https://relais.invalid/v1',modele:'audio',cle:chat})
+  assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_BASE_URL:'https://autre.invalid/v1'}).cle,undefined)
+  assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_API_KEY:propre}).cle,propre)
+  assert.throws(()=>ecoute({...base,A2UI_TRANSCRIPTION_BASE_URL:'https://autre.invalid/v1'}),/A2UI_TRANSCRIPTION_MODEL/)
+  assert.throws(()=>ecoute({...meme,A2UI_TRANSCRIPTION_BASE_URL:'http://autre.invalid/v1'}),/non sécurisée/)
+})
+
+test('Les références internes des schémas d’outils sont recopiées, sans boucle',()=>{
+  const s={type:'object',properties:{surfaceId:{type:'string',minLength:1},id:{$ref:'#/properties/surfaceId',description:'Élément'},
+    boucle:{type:'object',properties:{enfant:{$ref:'#/properties/boucle'}}}}}
+  const r=sansReferences(s)
+  delete r.properties.surfaceId
+  assert.deepEqual(r.properties.id,{type:'string',minLength:1,description:'Élément'})
+  assert.equal(r.properties.boucle.properties.enfant.properties.enfant.$ref,'#/properties/boucle')
+})
+
 test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explicite',async t=>{
   const recus=[]
   const cle=randomUUID()
@@ -33,6 +54,8 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
     for await(const b of req)corps+=b
     const {messages,model,tools}=JSON.parse(corps)
     recus.push({adresse:req.url,autorise:req.headers.authorization==='Bearer '+cle,model,messages,outils:!!tools})
+    // Un $ref restant vers un champ retiré fait refuser l'outil par llama.cpp.
+    assert.ok(!JSON.stringify(tools??[]).includes('$ref'),'Aucun $ref dans les outils envoyés')
     if(messages.some(m=>Array.isArray(m.content)))return res.writeHead(400).end('Image input is not supported')
     const message=!tools?{content:JSON.stringify({question:'Quelle couleur ?',operations:[]})}:
       messages.at(-1).role==='tool'?{content:'Titre changé.'}:{tool_calls:[{id:'essai',type:'function',

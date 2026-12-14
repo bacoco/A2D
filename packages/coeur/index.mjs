@@ -112,7 +112,8 @@ export class Coeur {
   }
   appliquer(operation,args){
     borner(args)
-    const {surfaceId,id,parent,position,composants,donnees,cible}=structuredClone(args)
+    const {surfaceId,id,parent,position,composants:bruts,donnees,cible}=structuredClone(args)
+    const composants=Array.isArray(bruts)?bruts.map(c=>c&&typeof c==='object'?nombres(this.document,c.component,c):c):bruts
     const journal=this.#journal.get(surfaceId)??[]
     const suites=this.#suites.get(surfaceId)??[]
     const retours=this.#retours.get(surfaceId)??[]
