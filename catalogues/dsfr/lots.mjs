@@ -4,8 +4,8 @@ import {z} from 'zod'
 import {CommonSchemas,spec} from '@a2ui/web_core/v1_0'
 const texte=z.string().min(1)
 const titre={titre:texte}
-// Le bloc-marque prend l'intitulé officiel par défaut (marque.mjs) ; le nom du service est facultatif.
-const marque={titre:texte.optional(),ministere:texte.optional()}
+// Le bloc-marque prend l'intitulé officiel par défaut (marque.mjs) ; le nom du service est facultatif, sa taille et son italique réglables.
+const marque={titre:texte.optional(),ministere:texte.optional(),tailleTitre:z.enum(['normale','grande','tres-grande']).optional(),styleTitre:z.enum(['droit','italique']).optional()}
 const contenu={texte}
 const libelle={libelle:texte}
 const liens={liens:z.array(z.object({...libelle,lien:texte}).strict()).min(1)}
@@ -15,7 +15,7 @@ const enfants={enfants:CommonSchemas.ChildList}
 const bouton='Boutons FranceConnect et ProConnect'
 /** @type {Array<[string,string,string|null,string|null,string,import("zod").ZodRawShape,Record<string,unknown>]>} */
 const lignes=[
-  ['Entete','En-tête','header',null,'Bloc-marque (Marianne, ministère, devise) puis nom du service. Toujours premier enfant de la page.',marque,{titre:'Mes démarches'}],
+  ['Entete','En-tête','header',null,'Bloc-marque (Marianne, République française, devise) puis nom du service (titre), dont la taille (tailleTitre : normale, grande, tres-grande) et le style (styleTitre : droit ou italique) se règlent. Toujours premier enfant de la page.',marque,{titre:'Mes démarches'}],
   ['PiedPage','Pied de page','footer',null,'Bloc-marque et liens de fin de page. Toujours dernier enfant de la page.',{ministere:texte.optional(),liens:liens.liens.optional()},rubriques],
   ['NavigationPrincipale','Navigation principale','nav','MainNavigation','Accéder aux rubriques principales.',liens,rubriques],
   ['MenuLateral','Menu latéral','sidemenu','SideMenu','Naviguer dans une rubrique.',{...titre,...liens},{titre:'Mon espace',...rubriques}],

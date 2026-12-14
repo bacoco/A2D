@@ -77,11 +77,12 @@ const institutionnels=['info.gouv.fr','service-public.fr','legifrance.gouv.fr','
 function Logo({ministere:texte=ministere}:{ministere?:string}){
   return <p className="fr-logo">{texte.split('\n').flatMap((ligne,i)=>i?[' ',<br key={i}/>,ligne]:[ligne])}</p>
 }
-function Entete(p:{titre?:string,compte?:string,ministere?:string}){
+const taillesTitre={normale:undefined,grande:'1.75rem','tres-grande':'2.5rem'}
+function Entete(p:{titre?:string,compte?:string,ministere?:string,tailleTitre?:keyof typeof taillesTitre,styleTitre?:'droit'|'italique'}){
   return <header className="fr-header"><div className="fr-header__body"><div className="fr-container">
     <div className="fr-header__body-row">
       <div className="fr-header__brand"><div className="fr-header__brand-top"><div className="fr-header__logo"><Logo ministere={p.ministere}/></div></div>
-        {p.titre&&<div className="fr-header__service"><p className="fr-header__service-title">{p.titre}</p></div>}</div>
+        {p.titre&&<div className="fr-header__service"><p className="fr-header__service-title" style={{fontSize:taillesTitre[p.tailleTitre??'normale'],lineHeight:p.tailleTitre&&p.tailleTitre!=='normale'?1.2:undefined,fontStyle:p.styleTitre==='italique'?'italic':undefined}}>{p.titre}</p></div>}</div>
       {p.compte&&<span className="fr-icon-account-line">{p.compte}</span>}
       {useContext(OutilsEntete)}</div>
   </div></div></header>
