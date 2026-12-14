@@ -74,7 +74,12 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       proposer(p)
       ajouter('assistant',tr('Plan à valider dans l’onglet Pages.','Review the proposed flow in Pages.'))
       choisirOnglet('Pages')
-    }catch(e){projet.dire('Plan non créé. '+String(e));throw e}
+    }catch(e){
+      const cause=String(e).replace(/^Error: /,'')
+      projet.dire('Plan non créé. '+cause)
+      ajouter('assistant',tr('Plan non créé : ','Flow not created: ')+cause)
+      throw e
+    }
     finally{preparationEnCours(false);signalerAttente('')}
   }
   async function historique(name:string){
@@ -245,6 +250,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       demanderSuite('')
       const cause=String(e)
       const message=cause.includes('Réponse du modèle invalide')?'Réponse illisible. Reformulez la demande.':
+        cause.includes('Opérations invalides')?'Le modèle a proposé un changement que la page ne peut pas accepter, même après correction. Reformulez ou précisez la demande.':
         /périm|introuvable|écran modifié|page modifiée/i.test(cause)?'La page a changé. Refaites la demande.':
         /refusée|timeout|fetch|indisponible|sauvegarde|connexion|outil inconnu/i.test(cause)?'Service indisponible. Réessayez dans un instant.':
         'Modification refusée. La page reste inchangée.'
@@ -253,12 +259,14 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     }finally{indiquer('Prêt')}
   }
   async function envoyerDictee(demande:string){
-    if(question||demandePages(demande)||directiveTheme(demande,modeleStyle.nom))return false
+    if(question||surAccueil||demandePages(demande)||directiveTheme(demande,modeleStyle.nom))return false
     // Le texte vocal conserve les repères capturés pendant le maintien.
     afficher(demande)
     await interpreter('',demande)
     return true
   }
+  // Sur la page d’accueil d’un projet neuf, toute demande crée des pages : il n’y a rien à retoucher.
+  const surAccueil=projet.etat.accueil===surfaceId
   const [texte,afficher]=useState('')
   const [niveau,mesurer]=useState(0)
   const [onde,memoriser]=useState<number[]>([])
@@ -567,7 +575,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     </form>}
     {disponible&&<div className="pli">
 
-      <Atelier nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact envoyerDictee={couple?envoyerDictee:undefined} espace={projet.etat.espace} key={couple?projet.etat.espace:surfaceId} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
+      <Atelier versPlan={surAccueil} nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact envoyerDictee={couple?envoyerDictee:undefined} espace={projet.etat.espace} key={couple?projet.etat.espace:surfaceId} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
       {!couple&&(question||chat&&!!dialogue.length)&&!traitement&&!actif&&<button className="nouvelle" disabled={!pret||!!directive} onClick={nouvelleDemande}>{tr('Nouvelle demande','New request')}</button>}
     </div>}
   </section>

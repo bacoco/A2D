@@ -35,14 +35,17 @@ test('Un projet vide s’ouvre sur la page d’accueil, retirée à la première
   assert.deepEqual(annule.pages.map(p=>p.id),['maquette'])
 })
 
-test('La page d’accueil reste si elle a été modifiée ; un lien vers elle devient un retour à la page précédente',async t=>{
+test('La page d’accueil part même retouchée ; un lien vers elle devient un retour à la page précédente',async t=>{
   const {appel,nouveau,page,valider}=await projetNeuf(t)
-  await nouveau()
+  assert.equal((await nouveau()).accueil,'maquette')
   await appel('retoucher',{surfaceId:'maquette',id:'titre',proprietes:{texte:'Mon accueil'}})
-  assert.deepEqual((await valider([page('contact')])).pages.map(p=>p.id),['maquette','contact'])
+  const contact=await valider([page('contact')])
+  assert.deepEqual(contact.pages.map(p=>p.id),['contact'])
+  assert.equal(contact.accueil,undefined)
   const second=await nouveau()
   assert.equal(second.archives.length,1)
-  const lie=await valider([page('aide')],[{source:'aide',element:'action_0',destination:'maquette'}])
+  // Le nouveau projet reprend l’identifiant de la première page archivée.
+  const lie=await valider([page('aide')],[{source:'aide',element:'action_0',destination:second.accueil}])
   assert.deepEqual(lie.pages.map(p=>p.id),['aide'])
   assert.deepEqual(lie.liens,[{source:'aide',element:'action_0',destination:'@retour'}])
 })

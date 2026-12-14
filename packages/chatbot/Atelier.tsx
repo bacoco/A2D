@@ -13,7 +13,7 @@ import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
 import '../editeur/atelier.css'
 
-export function Atelier({espace,nomModele,publier,page,preparer,repondre,envoyerDictee,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,envoyerDictee?:(s:string)=>Promise<boolean>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void|Promise<void>)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
+export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,repondre,envoyerDictee,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {versPlan?:boolean,espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,envoyerDictee?:(s:string)=>Promise<boolean>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void|Promise<void>)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
   const params=new URLSearchParams(location.search)
   const seul=compact||params.has('chat')
   const [surfaceLocale,surface]=useState(params.get('surface')||'ecran')
@@ -109,7 +109,7 @@ export function Atelier({espace,nomModele,publier,page,preparer,repondre,envoyer
     }
     const historique=contexte()
     const index=ajouter('user',message,piece?pieces:undefined)
-    if(preparer&&!piece&&(demandePages(message)||directiveTheme(message,nomModele))){
+    if(preparer&&!piece&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
       try{await preparer(message);vider()}catch{}
       return
     }

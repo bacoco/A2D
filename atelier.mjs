@@ -67,7 +67,9 @@ async function appel(name,args={}){
 }
 async function ouvrir(){
   // Un projet vide s'ouvre sur la page d'accueil, retirée par le serveur à la création de la première page.
-  if(!agent&&!(await appel('versions')).length)await appel('reinitialiser_projet',{revision:(await appel('lire_projet')).revision,action:'nouveau',confirmer:true})
+  // Le projet est vide seulement s'il n'a aucune page : la page ouverte par défaut peut ne pas exister.
+  const existant=await appel('lire_projet')
+  if(!agent&&!existant.pages.length)await appel('reinitialiser_projet',{revision:existant.revision,action:'nouveau',confirmer:true})
   const ab=(...args)=>executer(process.execPath,[navigateur,'--session','a2dsfr-duo-'+port,...args])
   const liste=()=>JSON.parse(ab('tab','list','--json')).data.tabs
   const suffix=encodeURIComponent(surfaceId)+(agent?'&lang=en':'')

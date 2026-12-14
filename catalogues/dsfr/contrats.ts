@@ -80,7 +80,7 @@ export const ChampSaisieApi = {
   name: 'ChampSaisie',
   schema: composant('Champ de saisie d’une ligne.', {
     libelle: DynamicString.describe('L’intitulé du champ.'),
-    valeur: DynamicString.describe('Lier au modèle de données, par exemple {"@path": "/nom"}.'),
+    valeur: DynamicString.optional().describe('Lier au modèle de données, par exemple {"@path": "/nom"}. Sans valeur, le champ reste libre dans la maquette.'),
     aide: DynamicString.optional().describe('Texte d’aide sous l’intitulé.'),
   }),
 };

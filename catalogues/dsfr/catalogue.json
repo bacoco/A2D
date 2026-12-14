@@ -802,7 +802,7 @@
                   "description": "Invokes a named function, combining common function properties with the catalog function definition."
                 }
               ],
-              "description": "Lier au modèle de données, par exemple {\"@path\": \"/nom\"}."
+              "description": "Lier au modèle de données, par exemple {\"@path\": \"/nom\"}. Sans valeur, le champ reste libre dans la maquette."
             },
             "aide": {
               "oneOf": [
@@ -854,8 +854,7 @@
           },
           "required": [
             "component",
-            "libelle",
-            "valeur"
+            "libelle"
           ]
         }
       ],

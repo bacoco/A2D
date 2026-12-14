@@ -65,6 +65,13 @@ export function propositions(outil,options,chaine){
       const composants=simuler({...a,initial,operations},operations.map((_,i)=>i))
       return coeur.appliquer('remplacer_arbre',{surfaceId:a.surfaceId,composants})
     })
+  outil('verifier_modifications',{...ref,version,operations:z.array(changement).min(1)},'Vérifier des opérations sur une copie, sans rien publier ni enregistrer. Rend l’erreur exacte du catalogue en cas de refus.',a=>{
+    if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
+    const initial=coeur.lire(a.surfaceId)
+    const operations=identifier(a.operations,initial,a.version)
+    simuler({...a,initial,operations},operations.map((_,i)=>i))
+    return {valide:true}
+  })
   outil('proposer_modifications',{...ref,version,prise:z.string().uuid().optional(),operations:z.array(changement).min(1)},'Préparer des changements sans publier. Omettre prise pour votre propre proposition. Ce champ est réservé à la reprise exacte de l’interprétation enregistrée avec enregistrer_interpretation.',a=>{
     if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
     if(a.prise){

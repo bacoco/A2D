@@ -2,9 +2,22 @@
 
 État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Refus de la télécommande corrigés · 14 décembre 2026
+
+Constat sur le projet « petites annonces » : chaque demande échouait par « Modification refusée ».
+
+- Un `ChampSaisie` sans `valeur` faisait rejeter tout le lot ; `valeur` est désormais facultative et le champ reste libre.
+- Le module LLM vérifie le lot par `verifier_modifications` et rend l’erreur exacte au modèle pour une seconde tentative.
+- Sur la page d’accueil, toute demande prépare un plan ; un lien de plan vers une page inexistante est écarté, et l’échec d’un plan s’affiche dans la conversation.
+- Au démarrage, un projet sans page `maquette` était pris pour vide et archivé ; le test compte désormais les pages. La page active retombe sur la première page après un redémarrage.
+
+- **Tests exécutés.** `npm test` 30/30, dont `llm.test.mjs` (seconde tentative, champ sans valeur, lien écarté).
+- **Observé dans Chromium avec Albert réel**, serveur isolé : la phrase « Je veux créer un projet de petites annonces… Fais-moi la page d’accueil » produit un plan appliqué, accueil retiré.
+- **Non observé avec Albert réel** : la seconde tentative après un refus du catalogue.
+
 ## Page d’accueil et nouveau projet · 14 décembre 2026
 
-Un projet neuf, et le premier lancement d’un atelier vide, s’ouvre sur une page d’accueil : logo A2D, explication et trois exemples de demandes, avec les composants du catalogue (`catalogues/dsfr/page.mjs`). Le serveur MCP la retire dès que `valider_plan` ou `creer_surface` crée une première vraie page, sauf si elle a été modifiée ; les liens qui y menaient deviennent `@retour`, et l’annulation du plan la rend. Dans la télécommande, « nouveau projet », écrit ou dicté, ouvre la confirmation de l’onglet Pages.
+Un projet neuf, et le premier lancement d’un atelier vide, s’ouvre sur une page d’accueil : logo A2D, explication et trois exemples de demandes, avec les composants du catalogue (`catalogues/dsfr/page.mjs`). Le serveur MCP la retire dès que `valider_plan` ou `creer_surface` crée une première vraie page, même retouchée ; les liens qui y menaient deviennent `@retour`, et l’annulation du plan la rend. Dans la télécommande, « nouveau projet », écrit ou dicté, ouvre la confirmation de l’onglet Pages.
 
 - **Tests exécutés.** `essais/produit/accueil.test.mjs` : création, retrait, conservation si modifiée, lien converti, annulation, création directe par `creer_surface`.
 - **Observé dans Chromium avec Albert réel**, serveur isolé : accueil au premier lancement ; « Nouveau projet » dans le chat, confirmation, archive ; « Crée une page Contact… » : plan proposé, appliqué, accueil retiré, lien Retour converti en `@retour`, maquette sur Contact. Rendu vérifié à 1 440, 1 024 et 420 pixels de large.

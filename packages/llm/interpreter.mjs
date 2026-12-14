@@ -61,14 +61,23 @@ Ne demande jamais d’identifiant, de nom technique, de type de composant, de cl
     if(r&&!r.isError&&r.content[0]?.type==='image')joindre(messages.at(-1),r.content[0].data,'Rendu actuel de la maquette.')
     else config.vision=false
   }
-  const r=await demander(config,messages,{response_format:{type:'json_object'}})
-  if(!r.ok)throw Error('Interprétation refusée, HTTP '+r.status)
   let resultat
-  try{
-    const brut=(await r.json()).choices[0].message.content
-    resultat=z.object({question:z.string().default(''),operations:z.array(changement).default([])}).strict()
-      .refine(r=>r.question.trim()||r.operations.length).parse(JSON.parse(brut))
-  }catch{throw Error('Réponse du modèle invalide. Aucun changement appliqué.')}
+  // Le serveur vérifie le lot sur une copie ; son refus exact est rendu une fois au modèle pour correction.
+  for(let essai=0;;essai++){
+    const r=await demander(config,messages,{response_format:{type:'json_object'}})
+    if(!r.ok)throw Error('Interprétation refusée, HTTP '+r.status)
+    let brut
+    try{
+      brut=(await r.json()).choices[0].message.content
+      resultat=z.object({question:z.string().default(''),operations:z.array(changement).default([])}).strict()
+        .refine(r=>r.question.trim()||r.operations.length).parse(JSON.parse(brut))
+    }catch{throw Error('Réponse du modèle invalide. Aucun changement appliqué.')}
+    if(resultat.question.trim()||!resultat.operations.length)break
+    const refus=await lire('verifier_modifications',{surfaceId,version,operations:resultat.operations}).then(()=>'',e=>String(e.message??e))
+    if(!refus)break
+    if(essai)throw Error('Opérations invalides : '+refus)
+    messages.push({role:'assistant',content:brut},{role:'user',content:'Le serveur a refusé ces opérations sans rien modifier : '+refus+' Corrige-les en respectant les propriétés requises et les valeurs permises du catalogue, puis renvoie le JSON complet.'})
+  }
   if(/[{}]|```/.test(resultat.question))resultat.question='Quel élément voulez-vous modifier et comment ?'
   if(/\bid\b|identifiant|type de composant|nom technique|\bjson\b/i.test(resultat.question))
     resultat.question='Quel résultat voulez-vous voir sur la page ? Vous pouvez montrer l’emplacement en parlant.'

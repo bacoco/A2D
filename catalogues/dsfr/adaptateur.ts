@@ -35,16 +35,16 @@ export const versGroupeBoutons = (p: {alignement?: keyof typeof ALIGNEMENT}, enf
   buttons: enfants.map(e => versBouton(e.props as BoutonResolu,e.id)) as ButtonsGroupProps['buttons'],
 });
 
-/** ChampSaisie : valeur liée ↔ `nativeInputProps` ; la saisie écrit dans le modèle de données par le setter du moteur. */
+/** ChampSaisie : valeur liée ↔ `nativeInputProps` ; la saisie écrit dans le modèle de données par le setter du moteur. Sans valeur, le champ reste libre. */
 export const versChampSaisie = (
   p: {libelle?: string; valeur?: string; aide?: string; setValeur: (v: string) => void},
   refAccessibilite?: (e: Element | null) => void,
 ): InputProps => ({
   label: p.libelle ?? '',
   hintText: p.aide,
-  nativeInputProps: {
+  nativeInputProps: p.valeur === undefined ? {ref: refAccessibilite} : {
     ref: refAccessibilite,
-    value: p.valeur ?? '',
+    value: p.valeur,
     onChange: (e: ChangeEvent<HTMLInputElement>) => p.setValeur(e.target.value),
   },
 });

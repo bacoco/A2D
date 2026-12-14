@@ -98,3 +98,35 @@ test('Le module LLM transcrit, interprète et propose un plan en passant uniquem
   const refus=await module.appeler({name:'creer_surface',arguments:{surfaceId}})
   assert.match(refus.content[0].text,/Action LLM inconnue/)
 })
+
+test('Un lot refusé par le catalogue revient une fois au modèle avec l’erreur exacte ; un lien de plan vers une page inconnue est écarté',async t=>{
+  const {coeur,client,appel}=await preparer(t)
+  const formulaire=champ=>({operation:'ajouter_composant',component:'Formulaire',parent:'root',proprietes:{titre:'Votre annonce',enfants:[champ]}})
+  const requetes=[]
+  const reponses=[
+    {operations:[formulaire({component:'ChampSaisie',proprietes:{aide:'Sans intitulé'}})]},
+    {operations:[formulaire({component:'ChampSaisie',proprietes:{libelle:'Titre de l’annonce'}})]},
+    {pages:[{id:'deposer',nom:'Déposer',description:'Formulaire.',boutons:['Envoyer','Retour']}],
+      liens:[{source:'deposer',element:'action_0',destination:'inexistante'},{source:'deposer',element:'action_1',destination:'@retour'}]}]
+  t.mock.method(global,'fetch',async(url,init)=>{
+    requetes.push(JSON.parse(init.body))
+    return Response.json({choices:[{message:{content:JSON.stringify(reponses.shift())}}]})
+  })
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{cle:'cle-essai',transcrire:async()=>({texte:'Ajoute un formulaire',segments:[{texte:'Ajoute un formulaire',debut:0,fin:500}]})})
+  const action=async(name,args)=>{
+    const r=await module.appeler({name,arguments:{surfaceId,...args}})
+    assert.ok(!r.isError,r.content[0].text)
+    return JSON.parse(r.content[0].text)
+  }
+  const {prise}=await appel('demarrer_prise',{debut:0,type:'audio/webm'})
+  await appel('ajouter_audio',{prise,index:0,data:Buffer.from('voix').toString('base64')})
+  await action('terminer_prise',{prise,fin:600})
+  const interpretation=await action('interpreter_prise',{prise})
+  assert.equal(requetes.length,2)
+  assert.match(requetes[1].messages.at(-1).content,/Le serveur a refusé ces opérations.*libelle/)
+  await appel('appliquer_dictee',{prise,version:1,tour:interpretation.tour})
+  // Un champ sans valeur liée est accepté : il reste libre dans la maquette.
+  assert.ok(coeur.lire(surfaceId).components.some(c=>c.component==='ChampSaisie'&&c.libelle==='Titre de l’annonce'&&c.valeur===undefined))
+  const plan=await action('preparer_plan',{demande:'Ajoute une page pour déposer une annonce'})
+  assert.deepEqual(plan.liens.filter(l=>l.source==='deposer'),[{source:'deposer',element:'action_1',destination:'@retour'}])
+})

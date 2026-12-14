@@ -24,7 +24,9 @@ export async function preparerPlan(lire,config,{surfaceId,demande,prd=false}){
   const r=plan.omit({revision:true}).parse(JSON.parse(texte.slice(texte.indexOf('{'),texte.lastIndexOf('}')+1)))
   if(r.pages.some(p=>p.composants||p.donnees||p.copie))throw Error('Les propositions nécessitent une description et des boutons.')
   if(r.pages.some(p=>pages.some(e=>e.id===p.id)))throw Error('Identifiant de page déjà utilisé. Précisez le nom de la nouvelle page.')
-  if(r.liens.some(l=>!pages.some(p=>p.id===l.destination)&&!r.pages.some(p=>p.id===l.destination)))throw Error('Destination inconnue dans la proposition.')
+  // Un lien vers une page qui n'existe nulle part est écarté ; le reste du plan reste utilisable.
+  const connue=d=>d==='@retour'||/^https?:\/\//.test(d)||pages.some(p=>p.id===d)||r.pages.some(p=>p.id===d)
+  r.liens=r.liens.filter(l=>connue(l.destination))
   const conserves=liens.filter(l=>!r.liens.some(n=>n.source===l.source&&n.element===l.element))
   return {...r,prd:prd?demande:undefined,pages:r.pages.map(p=>({description:'',...p})),revision,liens:[...conserves,...r.liens]}
 }

@@ -14,14 +14,13 @@ function retirerPage(o,id){
   if(o.theme)o.theme={...o.theme,revision:o.theme.revision+1,styles:Object.fromEntries(Object.entries(o.theme.styles).filter(([k])=>k!==id&&!k.startsWith(id+'/')))}
 }
 
-/** Après la création de pages : la page d'accueil d'un projet neuf s'efface si elle est restée intacte. Les liens qui y menaient reviennent à la page précédente. */
+/** Après la création de pages : la page d'accueil d'un projet neuf s'efface, même retouchée ; l'annulation du plan la rend. Les liens qui y menaient reviennent à la page précédente. */
 export function retirerAccueil(o,creees){
   const a=o.projet?.accueil
   if(!a||!creees.some(id=>id!==a.id))return
   const {accueil,...projet}=o.projet
   o.projet=projet
-  const intacte=o.coeur.versions(a.id).at(-1)?.numero===a.numero
-  if(!intacte||o.coeur.surfaces().length<2)return
+  if(o.coeur.surfaces().length<2)return
   o.projet={...projet,liens:projet.liens.filter(l=>l.source!==a.id).map(l=>l.destination===a.id?{...l,destination:'@retour'}:l)}
   retirerPage(o,a.id)
   if(o.navigation?.active===a.id||!o.navigation?.active)o.navigation={...o.navigation,active:creees.find(id=>id!==a.id),pile:[]}
