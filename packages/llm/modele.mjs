@@ -21,6 +21,16 @@ function verifier(adresse){
     throw Error('Adresse de modèle non sécurisée.')
 }
 
+// Les images passent par la connexion du chat, sauf adresse propre. Albert ne génère pas d'images : sans adresse, pas de rôle.
+// Sans modèle choisi, le premier modèle d'images de la connexion est pris.
+export function dessin(env){
+  const chat=(env.A2UI_BASE_URL??env.ALBERT_BASE_URL??officiel).replace(/\/+$/,'')
+  const adresse=(env.A2UI_IMAGES_BASE_URL??chat).replace(/\/+$/,'')
+  if(adresse===officiel)return undefined
+  verifier(adresse)
+  return {adresse,modele:env.A2UI_IMAGES_MODEL,cle:env.A2UI_IMAGES_API_KEY??(adresse===chat?env.A2UI_API_KEY:undefined)}
+}
+
 // La transcription reste chez Albert par défaut, même quand le chat passe ailleurs.
 // La clé du chat ne part que vers la même adresse que le chat ; la clé Albert, que vers Albert.
 export function ecoute(env){

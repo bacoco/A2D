@@ -21,6 +21,8 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   const filProjet=compact&&couple
   const {dialogue,contexte,ajouter,confirmer,brouillon,saisirBrouillon}=useFil(surfaceId,espace,filProjet)
   const journal=useRef<HTMLElement>(null)
+  // Dans la télécommande, la saisie est la dernière bulle du fil : c'est alors le panneau entier qui défile.
+  const panneau=useRef<HTMLElement>(null)
   const [cible,viser]=useState<string>()
   const [attente,patienter]=useState(false)
   const [saisieLocale,saisirLocalement]=useState('')
@@ -90,8 +92,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   const enBas=useRef(true)
   const dernier=dialogue.at(-1)
   useEffect(()=>{
-    const zone=journal.current
-    if(discussion&&zone&&(!filProjet||enBas.current))zone.scrollTop=zone.scrollHeight
+    if(discussion&&(!filProjet||enBas.current))for(const zone of [journal.current,panneau.current])if(zone)zone.scrollTop=zone.scrollHeight
   },[discussion,dialogue.length,dernier?.content,attente,filProjet])
   async function envoyer(transcription?:string){
     const vocal=transcription!==undefined
@@ -146,7 +147,10 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
         <output>{etat}</output>
       </div></div>}
 
-    <aside className="conversation">
+    <aside className="conversation" ref={panneau} onScroll={e=>{
+      const zone=e.currentTarget
+      if(e.target===zone)enBas.current=zone.scrollHeight-zone.clientHeight-zone.scrollTop<40
+    }}>
       {!compact&&<header><b>A2DSFR · {surfaceId}</b><small>Atelier non officiel · Services de l’État</small></header>}
       <section ref={journal} hidden={!discussion||(!filProjet&&compact&&attente)} aria-live="polite" onScroll={e=>{
         const zone=e.currentTarget

@@ -58,7 +58,9 @@ The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and vo
 
 The older `ALBERT_BASE_URL` and `ALBERT_MODEL` settings remain fallbacks. A custom endpoint does not receive the Albert key.
 
-The remote's settings button (the gear) shows the chat and voice models in use and lets you pick another one from the connection. The list keeps only the models that serve each role: by `mode` from LiteLLM's `/model_group/info` or by `type` from `/v1/models` (Albert), otherwise by a one-token chat request or a quarter second of silence sent once to each model. Embedding and other models that fail are not offered. The choice applies to the next request and is saved in `.atelier/<port>/reglages.json`, which holds no key. Addresses and keys stay in the environment.
+The remote's settings button (the gear) shows the chat, voice and image models in use and lets you pick another one from the connection. The list keeps only the models that serve each role: by `mode` from LiteLLM's `/model_group/info` or by `type` from `/v1/models` (Albert), otherwise by a one-token chat request or a quarter second of silence sent once to each model. Embedding and other models that fail are not offered. The choice applies to the next request and is saved in `.atelier/<port>/reglages.json`, which holds no key. Addresses and keys stay in the environment.
+
+Images are generated through the OpenAI-compatible `/images/generations` route of the chat connection, or of `A2UI_IMAGES_BASE_URL` with `A2UI_IMAGES_API_KEY` and `A2UI_IMAGES_MODEL`. Albert offers no image model, so the role is off when chat uses Albert. The chat model gets a `generer_image` tool: the image is stored with `ajouter_image` and only its `/images/…` source returns to the model, which places it with a catalogue image component.
 
 Each chat request lists the catalogue's components by name and usage only, about 3,500 characters. The model reads a component's properties with the MCP tool `decrire_composant` when it needs them, as an MCP client such as Claude Code does. Sending all 60 full contracts used to add about 40,000 characters to every request.
 

@@ -494,10 +494,10 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       couper()
     }}
       title="Couper le micro et abandonner la prise en cours">Couper</button>}
-    {Object.entries({chat:tr('Modèle du chat','Chat model'),transcription:tr('Modèle de la voix','Voice model')}).map(([role,nom])=>{
+    {Object.entries({chat:tr('Modèle du chat','Chat model'),transcription:tr('Modèle de la voix','Voice model'),image:tr('Modèle des images','Image model')}).map(([role,nom])=>{
       const r=modeles?.[role]
       if(modeles&&!r)return null
-      return <label key={role} className="modele">{nom}
+      return <label key={role} className="choix-modele">{nom}
         <select value={r?.modele??''} disabled={!r||!Array.isArray(r.modeles)} onChange={async e=>{
           const modele=e.target.value
           try{
@@ -506,7 +506,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
           }catch(err){projet.dire(String(err).replace(/^Error: /,''))}
         }}>
           {!r?<option value="">{tr('Recherche des modèles…','Looking for models…')}</option>:!Array.isArray(r.modeles)?<option value={r.modele}>{r.modeles.erreur}</option>:
-            [...new Set([r.modele,...r.modeles])].map(m=><option key={m} value={m}>{m}</option>)}
+            [...new Set([r.modele,...r.modeles])].filter(Boolean).map(m=><option key={m} value={m}>{m}</option>)}
         </select></label>
     })}
     </div></details>

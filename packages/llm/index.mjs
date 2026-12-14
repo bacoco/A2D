@@ -4,6 +4,9 @@ import {interpreter} from './interpreter.mjs'
 import {preparerPlan} from './plan.mjs'
 import {transcrire as transcrireAlbert} from './transcrire.mjs'
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {mkdtemp,rm,writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 
 const chaine=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
 const session={surfaceId:chaine,prise:z.string().uuid()}
@@ -14,7 +17,8 @@ const schemas={
     discussion:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).optional()}),
   preparer_plan:z.object({surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)}),
   lire_modeles:z.object({}),
-  choisir_modele:z.object({role:z.enum(['chat','transcription']),modele:z.string().min(1).max(200)})
+  generer_image:z.object({description:z.string().trim().min(1).max(2000),format:z.enum(['paysage','portrait','carre']).optional()}),
+  choisir_modele:z.object({role:z.enum(['chat','transcription','image']),modele:z.string().min(1).max(200)})
 }
 const texte=o=>({type:'text',text:JSON.stringify(o)})
 
@@ -24,7 +28,7 @@ const texte=o=>({type:'text',text:JSON.stringify(o)})
  */
 // La liste vient de GET /models de la connexion du rôle. Ne sont proposés que les modèles qui servent ce rôle :
 // d'après leur mode (LiteLLM, /model_group/info) ou leur type (Albert) quand le serveur les donne, sinon d'après un essai minuscule fait une fois.
-const types={chat:['text-generation','image-text-to-text'],transcription:['automatic-speech-recognition']}
+const types={chat:['text-generation','image-text-to-text'],transcription:['automatic-speech-recognition'],image:['text-to-image']}
 const silence=(()=>{const b=Buffer.alloc(44+8000);b.write('RIFF',0);b.writeUInt32LE(36+8000,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16)
   b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(16000,24);b.writeUInt32LE(32000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(8000,40);return b})()
 function essayer(role,{adresse,cle},id){
@@ -46,18 +50,22 @@ async function proposes(role,c){
   const info=await fetch(c.adresse.replace(/\/v1$/,'')+'/model_group/info',{headers,redirect:'error',signal:AbortSignal.timeout(10000)})
     .then(r=>r.ok?r.json():undefined,()=>undefined)
   if(Array.isArray(info?.data)&&info.data.some(m=>typeof m?.mode==='string')){
-    const mode={chat:'chat',transcription:'audio_transcription'}[role]
+    const mode={chat:'chat',transcription:'audio_transcription',image:'image_generation'}[role]
     return info.data.filter(m=>m.mode===mode&&modeles.some(x=>x.id===m.model_group)).map(m=>m.model_group).sort()
   }
   if(modeles.every(m=>typeof m.type==='string'))return modeles.filter(m=>types[role].includes(m.type)).map(m=>m.id).sort()
+  // Un essai de génération d'image coûterait trop : sans type connu, aucun modèle d'images n'est proposé.
+  if(role==='image')return []
   const cle=role+' '+c.adresse
   if(!essais.has(cle))essais.set(cle,Promise.all(modeles.map(async m=>await essayer(role,c,m.id)&&m.id)).then(l=>l.filter(Boolean).sort()))
   return essais.get(cle)
 }
 
-export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
+const tailles={paysage:'1344x768',portrait:'768x1344',carre:'1024x1024'}
+
+export async function llm(client,modele,{ecoute,image,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
-  const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute}
+  const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute,image}
   if(reglages&&existsSync(reglages))for(const [role,{modele:nom}={}] of Object.entries(JSON.parse(readFileSync(reglages,'utf8'))))
     if(roles[role]&&typeof nom==='string')roles[role].modele=nom
   async function lire(name,args={}){
@@ -70,6 +78,25 @@ export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=tra
     return JSON.parse(r.content[0].text)
   }
   const doc=JSON.parse((await client.readResource({uri:'a2ui://catalogue'})).contents[0].text)
+  // Rôle Dessiner : l'image générée est rangée par ajouter_image, et seule son adresse revient au modèle.
+  async function generer({description,format='paysage'}){
+    const c=roles.image
+    if(!c?.cle)throw Error('Aucune connexion d’images configurée.')
+    c.modele??=(await proposes('image',c))[0]
+    if(!c.modele)throw Error('Aucun modèle d’images sur cette connexion.')
+    const r=await fetch(c.adresse+'/images/generations',{method:'POST',headers:{Authorization:'Bearer '+c.cle,'Content-Type':'application/json'},
+      redirect:'error',signal:AbortSignal.timeout(180000),body:JSON.stringify({model:c.modele,prompt:description,n:1,size:tailles[format]??tailles.paysage})})
+    if(!r.ok)throw Error('Génération d’image refusée, HTTP '+r.status+'.')
+    const d=(await r.json()).data?.[0]
+    const octets=d?.b64_json?Buffer.from(d.b64_json,'base64'):/^https:\/\//.test(d?.url??'')?
+      Buffer.from(await (await fetch(d.url,{redirect:'error',signal:AbortSignal.timeout(60000)})).arrayBuffer()):undefined
+    if(!octets)throw Error('Aucune image reçue.')
+    const dossier=await mkdtemp(join(tmpdir(),'a2d-dessin-'))
+    try{
+      await writeFile(join(dossier,'image'),octets)
+      return {...await lire('ajouter_image',{chemin:join(dossier,'image')}),modele:c.modele}
+    }finally{await rm(dossier,{recursive:true,force:true})}
+  }
   const actions={
     async apercu_audio({surfaceId,prise,data}){
       const p=await lire('lire_prise',{surfaceId})
@@ -82,9 +109,13 @@ export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=tra
       const {texte,segments}=await transcrire(Buffer.from(audio,'base64'),type,ecoute)
       return lire('enregistrer_transcription',{surfaceId:a.surfaceId,prise:a.prise,texte,segments})
     },
+    generer_image:a=>generer(a),
     async lire_modeles(){
-      return Object.fromEntries(await Promise.all(Object.entries(roles).filter(([,c])=>c).map(async([role,c])=>
-        [role,{modele:c.modele,adresse:c.adresse,modeles:await proposes(role,c).catch(e=>({erreur:e.message}))}])))
+      return Object.fromEntries(await Promise.all(Object.entries(roles).filter(([,c])=>c).map(async([role,c])=>{
+        const modeles=await proposes(role,c).catch(e=>({erreur:e.message}))
+        if(!c.modele&&Array.isArray(modeles))c.modele=modeles[0]
+        return [role,{modele:c.modele??'',adresse:c.adresse,modeles}]
+      })))
     },
     async choisir_modele({role,modele:nom}){
       const c=roles[role]
@@ -99,7 +130,7 @@ export async function llm(client,modele,{ecoute,commandeCatalogue,transcrire=tra
     preparer_plan:a=>preparerPlan(lire,modele,a)
   }
   return {
-    conversation:await agent(client,modele,commandeCatalogue),
+    conversation:await agent(client,modele,commandeCatalogue,image?generer:undefined),
     get etat(){return {albert:!!ecoute?.cle,modele:modele?.modele,vision:modele?.vision}},
     // Même forme de réponse qu'un outil MCP, pour que la télécommande lise les deux de la même façon.
     async appeler({name,arguments:args}){

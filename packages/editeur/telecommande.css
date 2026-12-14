@@ -253,5 +253,5 @@ body:has(.micro){background:var(--p-bg)}
 }
 .conversation .annexes-chat {display:contents}
 
-.audio .modele{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:8px;font-size:12px;color:var(--doux);text-align:left}
-.audio .modele select{width:100%;padding:6px 8px;border:1px solid #d6dcef;border-radius:10px;font-size:13px;background:white}
+.audio .choix-modele{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:8px;font-size:12px;color:var(--doux);text-align:left}
+.audio .choix-modele select{width:100%;padding:6px 8px;border:1px solid #d6dcef;border-radius:10px;font-size:13px;background:white}

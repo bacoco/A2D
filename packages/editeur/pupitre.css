@@ -257,12 +257,13 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   margin:0;
 }
 .remote-dock .micro .pli .nouvelle {align-self:flex-end}
+.remote-dock .micro .pli .conversation {overflow:auto;overscroll-behavior:contain}
+/* La saisie est la dernière bulle du fil : elle suit le dernier message et défile avec lui. */
 .remote-dock .micro .pli .conversation section {
-  flex:1;
-  margin:0;
-  padding:12px 0;
-  overflow:auto;
-  overscroll-behavior:contain;
+  flex:none;
+  margin:auto 0 0;
+  padding:12px 0 0;
+  overflow:visible;
 }
 .remote-dock .micro .pli .conversation section[hidden],
 .remote-dock .micro .pli .conversation section:empty {display:block!important;visibility:hidden}
@@ -295,9 +296,10 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 }
 .remote-dock .avatar-a2d svg {width:20px;height:20px}
 .remote-dock .micro .pli .conversation form {
-  position:absolute;
-  inset:auto 16px 8px;
-  height:56px;
+  position:relative;
+  flex:none;
+  margin:0 0 12px;
+  min-height:56px;
   display:grid;
   grid-template-columns:44px minmax(0,1fr) 44px;
   grid-template-rows:44px;

@@ -8,6 +8,18 @@ import {configuration,demander,joindre,annotations} from './modele.mjs'
 const permis=new Set('modifier_design modifier_theme lister_composants decrire_composant valider creer_surface lire_surface composer retoucher modifier_composants deplacer_composant modifier_donnees retirer_composant annuler versions lire_contexte'.split(' '))
 // Les schémas générés réutilisent un champ par $ref (#/properties/surfaceId). Retirer surfaceId casserait la référence :
 // Albert l'ignore, llama.cpp refuse l'outil (HTTP 500). On recopie donc chaque cible locale avant tout retrait.
+// Les modèles écrivent souvent un nombre entre guillemets ("2") : on le convertit là où le schéma de l'outil attend un nombre.
+export function typer(schema,valeur){
+  if(!schema||typeof schema!=='object')return valeur
+  const variantes=[schema,...(schema.anyOf??[]),...(schema.oneOf??[])]
+  if(typeof valeur==='string'&&valeur.trim()!==''&&Number.isFinite(Number(valeur))&&variantes.some(v=>['number','integer'].includes(v.type))&&!variantes.some(v=>v.type==='string'))return Number(valeur)
+  if(Array.isArray(valeur)){const items=variantes.find(v=>v.items)?.items;return items?valeur.map(v=>typer(items,v)):valeur}
+  if(valeur&&typeof valeur==='object'){
+    const proprietes=Object.assign({},...variantes.map(v=>v.properties??{}))
+    return Object.fromEntries(Object.entries(valeur).map(([k,v])=>[k,typer(proprietes[k],v)]))
+  }
+  return valeur
+}
 export function sansReferences(racine){
   const copier=(n,chaine)=>{
     if(Array.isArray(n))return n.map(v=>copier(v,chaine))
@@ -21,7 +33,9 @@ export function sansReferences(racine){
   }
   return copier(racine,[])
 }
-export async function agent(client,parametres=configuration({}),commandeCatalogue=undefined){
+const outilImage={name:'generer_image',description:'Générer une image d’illustration à partir d’une description précise, sans texte ni logo dans l’image. Renvoie sa source, à donner ensuite à un composant image du catalogue.',
+  inputSchema:{type:'object',properties:{description:{type:'string',minLength:1,maxLength:2000},format:{type:'string',enum:['paysage','portrait','carre']}},required:['description']}}
+export async function agent(client,parametres=configuration({}),commandeCatalogue=undefined,generer=undefined){
   const {modele,cle,simulation=false,albert}=parametres
   const outils=(await client.listTools()).tools.filter(t=>permis.has(t.name)).map(t=>({...t,inputSchema:sansReferences(t.inputSchema)}))
   const ressource=async uri=>(await client.readResource({uri})).contents[0]
@@ -67,6 +81,7 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     if(cible&&!selection)return reponse('Sélection périmée.')
     const liste=structuredClone(outils).filter(t=>existant?t.name!=='creer_surface':
       ['creer_surface','decrire_composant','valider','lister_composants'].includes(t.name))
+    if(generer)liste.push(structuredClone(outilImage))
     const style=liste.find(t=>t.name==='modifier_theme')
     if(style){
       if(!piece)liste.splice(liste.indexOf(style),1)
@@ -113,6 +128,14 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
       if(!liste.some(t=>t.name===name))
         return 'Seul le périmètre demandé est accessible.'
       borner(args)
+      args=typer(liste.find(t=>t.name===name)?.inputSchema,args)
+      if(name==='generer_image'){
+        try{
+          const r=await generer(args)
+          bilan.push({name,refus:false})
+          return JSON.stringify(r)
+        }catch(e){bilan.push({name,refus:true});return e.message}
+      }
       if(name==='modifier_theme'){
         const {id,light,dark}=args
         if(!id||!light||!Object.keys(light).length||cible&&id!==cible)return 'Indique l’identifiant de la cible et son style.'

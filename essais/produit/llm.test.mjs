@@ -145,3 +145,29 @@ test('Un plan qui recopie une page existante garde ses pages nouvelles ; sans ri
   const refus=await module.appeler({name:'preparer_plan',arguments:{surfaceId,demande:'Crée la page Résiliation'}})
   assert.match(refus.content[0].text,/Aucune page nouvelle/)
 })
+
+test('Le rôle Dessiner prend le modèle d’images de la connexion, range l’image par ajouter_image et ne renvoie que son adresse',async t=>{
+  const {mkdtemp,readdir}=await import('node:fs/promises')
+  const {tmpdir}=await import('node:os')
+  const dossierImages=await mkdtemp(tmpdir()+'/a2d-essai-dessin-')
+  const coeur=new Coeur(doc,controle)
+  const client=await clientLocal({doc,coeur,exemples:{},navigable,nouvellePage,dossierImages})
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')
+  const appels=[]
+  t.mock.method(global,'fetch',async(url,init)=>{
+    appels.push({url:String(url),corps:init?.body&&JSON.parse(init.body)})
+    if(String(url).endsWith('/models'))return Response.json({data:[{id:'texte'},{id:'images'},{id:'vecteurs'}]})
+    if(String(url).endsWith('/model_group/info'))return Response.json({data:[{model_group:'texte',mode:'chat'},{model_group:'images',mode:'image_generation'},{model_group:'vecteurs',mode:'embedding'}]})
+    return Response.json({data:[{b64_json:png.toString('base64')}]})
+  })
+  const relais='https://relais.invalid/v1'
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{image:{adresse:relais,cle:'cle-essai'}})
+  const r=JSON.parse((await module.appeler({name:'generer_image',arguments:{description:'Un bureau partagé',format:'carre'}})).content[0].text)
+  assert.match(r.source,/^\/images\/[0-9a-f]{16}\.png$/)
+  assert.equal(r.modele,'images')
+  const generation=appels.find(a=>a.url===relais+'/images/generations')
+  assert.deepEqual(generation.corps,{model:'images',prompt:'Un bureau partagé',n:1,size:'1024x1024'})
+  assert.equal((await readdir(dossierImages)).length,1)
+  const modeles=JSON.parse((await module.appeler({name:'lire_modeles',arguments:{}})).content[0].text)
+  assert.deepEqual(modeles.image.modeles,['images'])
+})

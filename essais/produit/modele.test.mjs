@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
 import {configuration,ecoute} from '../../packages/llm/modele.mjs'
-import {agent,sansReferences} from '../../packages/llm/agent.mjs'
+import {agent,sansReferences,typer} from '../../packages/llm/agent.mjs'
 import {llm} from '../../packages/llm/index.mjs'
 import {clientLocal} from '../../packages/mcp/http.mjs'
 import {Coeur} from '../../packages/coeur/index.mjs'
@@ -44,6 +44,12 @@ test('Les références internes des schémas d’outils sont recopiées, sans bo
   delete r.properties.surfaceId
   assert.deepEqual(r.properties.id,{type:'string',minLength:1,description:'Élément'})
   assert.equal(r.properties.boucle.properties.enfant.properties.enfant.$ref,'#/properties/boucle')
+})
+
+test('Un nombre écrit entre guillemets devient un nombre là où le schéma de l’outil en attend un',()=>{
+  const schema={type:'object',properties:{operations:{type:'array',items:{anyOf:[{type:'object',properties:{position:{type:'integer'},texte:{type:'string'}}}]}},etiquette:{anyOf:[{type:'string'},{type:'number'}]}}}
+  assert.deepEqual(typer(schema,{operations:[{position:'2',texte:'12'}],etiquette:'3'}),{operations:[{position:2,texte:'12'}],etiquette:'3'})
+  assert.deepEqual(typer(schema,{operations:[{position:'deux'}]}),{operations:[{position:'deux'}]})
 })
 
 test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explicite',async t=>{
