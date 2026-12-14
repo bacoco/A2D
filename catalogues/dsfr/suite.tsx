@@ -72,6 +72,8 @@ function JourNuit(){
     title={isDark?'Passer en mode jour':'Passer en mode nuit'} onClick={()=>setIsDark(!isDark)}/>
 }
 export const OutilsEntete=createContext<ReactNode>(null)
+// Les quatre liens que porte tout pied de page DSFR.
+const institutionnels=['info.gouv.fr','service-public.fr','legifrance.gouv.fr','data.gouv.fr']
 function Logo({ministere:texte=ministere}:{ministere?:string}){
   return <p className="fr-logo">{texte.split('\n').flatMap((ligne,i)=>i?[<br key={i}/>,ligne]:[ligne])}</p>
 }
@@ -93,7 +95,9 @@ export {Display} from '@codegouvfr/react-dsfr/Display/Display'
 export const autres:Record<string,(p:any,contenu:()=>ReactNode)=>ReactNode>={
   Entete:p=><Entete {...p}/>,EnteteConnectee:p=><Entete {...p}/>,
   PiedPage:p=><footer className="fr-footer"><div className="fr-container">
-    <div className="fr-footer__body"><div className="fr-footer__brand"><Logo ministere={p.ministere}/></div></div>
+    <div className="fr-footer__body"><div className="fr-footer__brand"><Logo ministere={p.ministere}/></div>
+      <div className="fr-footer__content"><ul className="fr-footer__content-list">{institutionnels.map(site=><li className="fr-footer__content-item" key={site}>
+        <a className="fr-footer__content-link" href={'https://www.'+site} target="_blank" rel="noopener" title={site+' - nouvelle fenêtre'}>{site}</a></li>)}</ul></div></div>
     {p.liens?.length>0&&<div className="fr-footer__bottom"><ul className="fr-footer__bottom-list">{items(p.liens).map((l,i)=><li className="fr-footer__bottom-item" key={i}>
     <a className="fr-footer__bottom-link" {...l.linkProps}>{l.text}</a></li>)}</ul></div>}</div></footer>,
   NavigationPrincipale:p=><MainNavigation items={items(p.liens)}/>,

@@ -43,7 +43,7 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})
   if(props.studio)return <Studio id={id} outil={props.studio}
     entete={enfants.filter(e=>e.type!=='Bouton').map(e=>buildChild(e.jeton))}
     actions={afficher('Bouton')}/>
-  return <Ancre.Provider value={id}>
+  return <Ancre.Provider value={id}><div className="page-dsfr">
     {!entete&&actions&&<header className="fr-container fr-pt-2w">{actions}</header>}
     {debut.map(type=>enfants.filter(e=>e.type===type).map(e=>
       <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}
@@ -61,7 +61,7 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})
       </div>
     </main>
     {afficher('PiedPage')}
-  </Ancre.Provider>
+  </div></Ancre.Provider>
 })
 
 // Parade (i) : la Grille pose le <div class="fr-col-N"> ; la Colonne ne rend que son contenu.

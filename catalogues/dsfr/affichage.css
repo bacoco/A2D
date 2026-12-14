@@ -15,3 +15,7 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 
 /* Une image de contenu garde ses proportions : le 16:9 du DSFR l'étirait. Les visuels plein cadre des compositions gardent leur recadrage (revue.css). */
 .fr-content-media:not(.gravures *) .fr-responsive-img {aspect-ratio:auto;height:auto;object-fit:contain}
+
+/* Une page DSFR occupe au moins la fenêtre : le pied de page reste en bas même quand la page est vide. */
+.page-dsfr { display: flex; flex-direction: column; min-height: 100dvh; }
+.page-dsfr > main { flex: 1 0 auto; }
