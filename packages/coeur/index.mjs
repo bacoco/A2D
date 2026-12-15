@@ -59,7 +59,11 @@ export class Coeur {
   #suites=new Map()
   surfaces(){return [...this.#journal.keys()]}
   #abonnements=new Set()
-  constructor(document,controle=()=>{},reorganiser){
+  #diffusion=false
+  // communs : {types, propres} fournis par le catalogue. Les composants de ces types (en-tête, pied de page…) restent
+  // identiques sur toutes les surfaces, sauf leurs propriétés propres à chaque page.
+  constructor(document,controle=()=>{},reorganiser,communs){
+    this.communs=communs
     verifierCatalogue(document)
     this.document=document
     this.catalogue=Catalog.fromJson(document)
@@ -95,6 +99,36 @@ export class Coeur {
     for(const messages of file)for(const abonne of abonnements)abonne(structuredClone(messages))
     return r
   }
+  // Copie d'un composant commun sur la cible : même identifiant, propriétés propres de la cible conservées.
+  #copie(source,cible){
+    const propres=this.communs.propres??[]
+    const c=Object.fromEntries(Object.entries(source).filter(([k])=>!propres.includes(k)))
+    for(const k of propres)if(k in cible)c[k]=cible[k]
+    return {...c,id:cible.id}
+  }
+  // Une nouvelle surface reprend les composants communs en place sur les autres.
+  #reprendre(composants){
+    const etats=[...this.#journal.values()].map(j=>j.at(-1)?.etat).filter(Boolean).reverse()
+    composants.forEach((c,i)=>{
+      if(!this.communs.types.includes(c.component))return
+      const source=etats.map(e=>e.components.find(x=>x.component===c.component)).find(Boolean)
+      if(source)composants[i]=this.#copie(source,c)
+    })
+  }
+  // Un composant commun modifié sur une surface l'est sur toutes celles qui en ont un ; un refus ailleurs n'annule rien ici.
+  #diffuser(surfaceId,modifies){
+    const partages=this.communs?modifies.filter(c=>this.communs.types.includes(c.component)):[]
+    if(!partages.length||this.#diffusion)return
+    this.#diffusion=true
+    try{
+      for(const [autre,j] of this.#journal){
+        if(autre===surfaceId)continue
+        const etat=j.at(-1)?.etat
+        const composants=partages.flatMap(c=>{const cible=etat?.components.find(x=>x.component===c.component);return cible?[this.#copie(c,cible)]:[]})
+        if(composants.length)try{this.appliquer('modifier_composants',{surfaceId:autre,composants})}catch{}
+      }
+    }finally{this.#diffusion=false}
+  }
   ecouter(fn){this.#abonnements.add(fn);return ()=>this.#abonnements.delete(fn)}
   instantane(){return [...this.#journal.keys()].map(id=>enveloppe(this.lire(id)))}
   lire(surfaceId,id){
@@ -121,6 +155,7 @@ export class Coeur {
     const initial=['creer_surface','valider'].includes(operation)
     exige(operation==='valider'||(initial?!avant:avant),initial?'Surface déjà créée':'Surface absente')
     const s=initial?{surfaceId,catalogId:this.catalogue.id,components:composants,dataModel:donnees??{}}:structuredClone(avant)
+    if(operation==='creer_surface'&&this.communs)this.#reprendre(s.components)
     const table=indexer(s)
     const ancien=indexer(avant)
     if(operation==='ajouter_composant'){
@@ -208,6 +243,7 @@ export class Coeur {
       journal.push({etat:s,...bilan})
       this.#journal.set(surfaceId,journal.slice(-50))
       for(const fn of this.#abonnements) fn(structuredClone(messages))
+      if(!initial)this.#diffuser(surfaceId,modifies)
     }
     return structuredClone({messages,...bilan})
   }

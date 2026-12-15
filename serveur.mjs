@@ -1,7 +1,7 @@
 import {oeuvres} from './catalogues/dsfr/page.mjs'
 import {restaurerCouleurs} from './catalogues/dsfr/fonds.mjs'
 import {commande as commandeCatalogue} from './catalogues/dsfr/commande.mjs'
-import {nouvellePage,navigable,accueil} from './catalogues/dsfr/page.mjs'
+import {nouvellePage,navigable,accueil,communs} from './catalogues/dsfr/page.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
@@ -18,7 +18,7 @@ import {controle} from './catalogues/dsfr/controle.mjs'
 
 const port=Number(process.env.A2UI_PORT??5187)
 const origine='http://127.0.0.1:'+port
-const coeur=new Coeur(doc,controle,reorganiser)
+const coeur=new Coeur(doc,controle,reorganiser,communs)
 async function capturer({surfaceId,reperes}){
   const dir=await mkdtemp(tmpdir()+'/shape-')
   const fichier=dir+'/surface.png'
