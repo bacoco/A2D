@@ -4,8 +4,26 @@ import {z} from 'zod'
 import {CommonSchemas,spec} from '@a2ui/web_core/v1_0'
 const texte=z.string().min(1)
 const titre={titre:texte}
-// Le bloc-marque prend l'intitulé officiel par défaut (marque.mjs) ; le nom du service est facultatif, sa taille et son italique réglables.
-const marque={titre:texte.optional(),ministere:texte.optional(),tailleTitre:z.enum(['normale','grande','tres-grande']).optional(),styleTitre:z.enum(['droit','italique']).optional()}
+// Tout l'en-tête se règle : un texte vide ("") ou une liste vide ([]) retire la partie correspondante.
+const effacable=z.string()
+const entete={
+  titre:effacable.optional().describe('Nom du service ; "" le retire.'),
+  sousTitre:effacable.optional().describe('Ligne sous le nom du service ; "" la retire.'),
+  badge:effacable.optional().describe('Étiquette à côté du nom, par exemple Bêta ; "" la retire.'),
+  ministere:texte.optional().describe('Intitulé du bloc-marque ; \n pour passer à la ligne.'),
+  marque:z.enum(['standard','aucune']).optional().describe('Afficher (standard) ou masquer (aucune) le bloc-marque : Marianne et devise.'),
+  tailleMarque:z.enum(['petite','normale','grande']).optional().describe('Taille du bloc-marque.'),
+  tailleTitre:z.enum(['normale','grande','tres-grande','geante']).optional().describe('Taille du nom du service.'),
+  styleTitre:z.enum(['droit','italique']).optional().describe('Style du nom du service.'),
+  couleur:z.enum(['standard','bleu','rouge','vert']).optional().describe('Couleur du nom du service.'),
+  alignement:z.enum(['gauche','centre','droite']).optional().describe('Position du bloc-marque et du nom du service.'),
+  accesRapides:z.array(z.object({libelle:texte,icone:z.string().regex(/^[a-z0-9-]+$/).optional().describe('aucune, compte, connexion, aide, contact, parametres, deconnexion, ajouter, ou un nom d’icône du DSFR (mail, phone…).')}).strict())
+    .max(6).optional().describe('Boutons en haut à droite, par exemple Se connecter ; [] les retire.'),
+  recherche:z.enum(['aucune','standard']).optional().describe('Barre de recherche dans l’en-tête.'),
+  texteRecherche:effacable.optional().describe('Texte d’exemple dans la barre de recherche.'),
+  navigation:z.array(z.object({libelle:texte,lien:texte}).strict()).max(10).optional().describe('Menu de navigation sous l’en-tête ; [] le retire.'),
+  rubriqueActive:effacable.optional().describe('Libellé de l’entrée du menu marquée comme courante.')
+}
 const contenu={texte}
 const libelle={libelle:texte}
 const liens={liens:z.array(z.object({...libelle,lien:texte}).strict()).min(1)}
@@ -15,9 +33,11 @@ const enfants={enfants:CommonSchemas.ChildList}
 const bouton='Boutons FranceConnect et ProConnect'
 /** @type {Array<[string,string,string|null,string|null,string,import("zod").ZodRawShape,Record<string,unknown>]>} */
 const lignes=[
-  ['Entete','En-tête','header',null,'Bloc-marque (Marianne, République française, devise) puis nom du service (titre), dont la taille (tailleTitre : normale, grande, tres-grande) et le style (styleTitre : droit ou italique) se règlent. Toujours premier enfant de la page.',marque,{titre:'Mes démarches'}],
-  ['PiedPage','Pied de page','footer',null,'Bloc-marque et liens de fin de page. Toujours dernier enfant de la page.',{ministere:texte.optional(),liens:liens.liens.optional()},rubriques],
-  ['NavigationPrincipale','Navigation principale','nav','MainNavigation','Accéder aux rubriques principales.',liens,rubriques],
+  ['Entete','En-tête','header','Header','Bloc-marque, nom du service, sous-titre, boutons d’accès rapide, recherche et menu de navigation : tout se règle par ses propriétés, sans le recréer. Le menu de la page se règle ici (navigation). Toujours premier enfant de la page.',entete,
+    {titre:'Mes démarches',sousTitre:'Suivre ses dossiers en ligne',accesRapides:[{libelle:'Se connecter',icone:'connexion'}],recherche:'standard',
+      navigation:[{libelle:'Démarches',lien:'#demarches'},{libelle:'Aide',lien:'#aide'}],rubriqueActive:'Démarches'}],
+  ['PiedPage','Pied de page','footer',null,'Bloc-marque et liens de fin de page. Toujours dernier enfant de la page.',{ministere:texte.optional(),marque:entete.marque,liens:liens.liens.optional()},rubriques],
+  ['NavigationPrincipale','Navigation principale','nav','MainNavigation','Ancien menu, gardé pour les pages existantes : avec un Entete, il s’affiche dans l’en-tête. Pour un menu, régler navigation dans l’Entete.',liens,rubriques],
   ['MenuLateral','Menu latéral','sidemenu','SideMenu','Naviguer dans une rubrique.',{...titre,...liens},{titre:'Mon espace',...rubriques}],
   ['BlocMarque','Bloc marque',null,null,'Marianne, intitulé du ministère et devise, seuls.',{ministere:texte.optional()},{}],
   ['LiensEvitement',"Liens d'évitement",'skiplinks','SkipLinks','Accéder directement au contenu au clavier.',liens,{liens:[{libelle:'Contenu',lien:'#demarches'}]}],

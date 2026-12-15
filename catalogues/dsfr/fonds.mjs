@@ -18,7 +18,7 @@ export function restaurerCouleurs(composants){
   let changement=false
   for(const c of composants){
     if(c.fond){delete c.fond;changement=true}
-    if(c.component==='Titre'&&c.couleur){delete c.couleur;changement=true}
+    if((c.component==='Titre'||c.component==='Entete')&&c.couleur){delete c.couleur;changement=true}
   }
   return changement
 }

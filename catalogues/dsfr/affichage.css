@@ -31,3 +31,12 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 /* Marianne et devise du pied à la taille de celles de l'en-tête (la feuille DSFR les fixe pour un bloc-marque en 21 px). */
 .page-dsfr .fr-footer__brand .fr-logo::before { width: 33px; height: 12px; background-size: 33px 13.5px, 33px 12px, 0 auto; background-position: 0 -0.75px, 0 0, 0 0; margin-bottom: 4px; }
 .page-dsfr .fr-footer__brand .fr-logo::after { min-width: 31.5px; padding-top: 26.5px; background-size: 63px 45px; background-position: 0 calc(100% + 22.5px); }
+
+/* En-tête réglable : position, bloc-marque masqué ou redimensionné. */
+.entete-centre .fr-header__brand { justify-content: center; text-align: center; flex: 1 1 auto; }
+.entete-droite .fr-header__brand { justify-content: flex-end; text-align: right; flex: 1 1 auto; }
+/* Le DSFR remplit la fin du bloc-marque par une cale ::after qui empêche de centrer. */
+:is(.entete-centre,.entete-droite) .fr-header__brand::after { display: none; }
+.entete-sans-marque .fr-header__logo { display: none; }
+.marque-petite .fr-header__logo { zoom: .8; }
+.marque-grande .fr-header__logo { zoom: 1.3; }

@@ -2,7 +2,7 @@
   "protocolVersion": "1.0",
   "title": "Catalogue DSFR 1.14.2",
   "catalogId": "https://a2dsfr.example/catalogues/dsfr/v1/catalogue.json",
-  "instructions": "largeurPct règle la largeur en pourcentage du parent, hauteurMin la hauteur minimale en pixels. Zéro rétablit la taille naturelle. Pour juxtaposer deux éléments, utiliser placer avec un repere et un cote gauche ou droite. La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue DSFR de Shape. La racine est toujours une Page. Chaque page commence par un Entete (bloc-marque avec Marianne et « République française ») et finit par un PiedPage : ne les supprime pas et ne les recrée pas, mais modifie leurs propriétés quand on te le demande (titre, tailleTitre, styleTitre, liens). Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
+  "instructions": "largeurPct règle la largeur en pourcentage du parent, hauteurMin la hauteur minimale en pixels. Zéro rétablit la taille naturelle. Pour juxtaposer deux éléments, utiliser placer avec un repere et un cote gauche ou droite. La propriété fond change le fond du composant. Sans cible, appliquer le fond à root. standard rétablit le fond par défaut. Compose chaque écran autour de la tâche de la personne. Donne un titre précis de niveau 1, une introduction courte si utile et une action principale visible avec un verbe concret. Aligne les contenus liés et espace les groupes avec Pile. Réserve une colonne secondaire à une aide utile, sans multiplier les cadres ni répéter les titres. Hiérarchise les sous-titres, garde des lignes lisibles, vérifie le contraste et supprime tout élément décoratif sans fonction. Catalogue DSFR de Shape. La racine est toujours une Page. Chaque page commence par un Entete (bloc-marque avec Marianne et « République française ») et finit par un PiedPage : ne les supprime pas et ne les recrée pas, mais modifie leurs propriétés quand on te le demande : tout l’en-tête se règle par l’Entete (titre, sousTitre, badge, tailles, styles, couleur, alignement, marque, accesRapides, recherche, navigation), et le menu de la page est sa propriété navigation, jamais un composant NavigationPrincipale. Une Grille ne contient que des Colonne, dont les largeurs font 12 au total. Un GroupeBoutons ne contient que des Bouton. Les Onglets ne contiennent que des Onglet. N’emploie Libre que si aucun autre composant ne convient. Exemple de liste avec les propriétés au premier niveau, sans tirets dans les identifiants : [{\"id\":\"root\",\"component\":\"Page\",\"enfants\":[\"entete\",\"intro\"]},{\"id\":\"entete\",\"component\":\"Titre\",\"niveau\":1,\"texte\":\"Accueil\"},{\"id\":\"intro\",\"component\":\"Texte\",\"texte\":\"Bienvenue\"}].",
   "components": {
     "Page": {
       "type": "object",
@@ -2203,7 +2203,7 @@
     },
     "Entete": {
       "type": "object",
-      "description": "Bloc-marque (Marianne, République française, devise) puis nom du service (titre), dont la taille (tailleTitre : normale, grande, tres-grande) et le style (styleTitre : droit ou italique) se règlent. Toujours premier enfant de la page.",
+      "description": "Bloc-marque, nom du service, sous-titre, boutons d’accès rapide, recherche et menu de navigation : tout se règle par ses propriétés, sans le recréer. Le menu de la page se règle ici (navigation). Toujours premier enfant de la page.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"
@@ -2216,26 +2216,136 @@
             },
             "titre": {
               "type": "string",
-              "minLength": 1
+              "description": "Nom du service ; \"\" le retire."
+            },
+            "sousTitre": {
+              "type": "string",
+              "description": "Ligne sous le nom du service ; \"\" la retire."
+            },
+            "badge": {
+              "type": "string",
+              "description": "Étiquette à côté du nom, par exemple Bêta ; \"\" la retire."
             },
             "ministere": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "Intitulé du bloc-marque ; \n pour passer à la ligne."
+            },
+            "marque": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "aucune"
+              ],
+              "description": "Afficher (standard) ou masquer (aucune) le bloc-marque : Marianne et devise."
+            },
+            "tailleMarque": {
+              "type": "string",
+              "enum": [
+                "petite",
+                "normale",
+                "grande"
+              ],
+              "description": "Taille du bloc-marque."
             },
             "tailleTitre": {
               "type": "string",
               "enum": [
                 "normale",
                 "grande",
-                "tres-grande"
-              ]
+                "tres-grande",
+                "geante"
+              ],
+              "description": "Taille du nom du service."
             },
             "styleTitre": {
               "type": "string",
               "enum": [
                 "droit",
                 "italique"
-              ]
+              ],
+              "description": "Style du nom du service."
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "bleu",
+                "rouge",
+                "vert"
+              ],
+              "description": "Couleur du nom du service."
+            },
+            "alignement": {
+              "type": "string",
+              "enum": [
+                "gauche",
+                "centre",
+                "droite"
+              ],
+              "description": "Position du bloc-marque et du nom du service."
+            },
+            "accesRapides": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "icone": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$",
+                    "description": "aucune, compte, connexion, aide, contact, parametres, deconnexion, ajouter, ou un nom d’icône du DSFR (mail, phone…)."
+                  }
+                },
+                "required": [
+                  "libelle"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 6,
+              "description": "Boutons en haut à droite, par exemple Se connecter ; [] les retire."
+            },
+            "recherche": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "standard"
+              ],
+              "description": "Barre de recherche dans l’en-tête."
+            },
+            "texteRecherche": {
+              "type": "string",
+              "description": "Texte d’exemple dans la barre de recherche."
+            },
+            "navigation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "libelle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "libelle",
+                  "lien"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 10,
+              "description": "Menu de navigation sous l’en-tête ; [] le retire."
+            },
+            "rubriqueActive": {
+              "type": "string",
+              "description": "Libellé de l’entrée du menu marquée comme courante."
             },
             "fond": {
               "type": "string",
@@ -2283,7 +2393,7 @@
           "dsfr": {
             "version": "1.14.2",
             "classe": "fr-header",
-            "react": null,
+            "react": "Header",
             "fiche": "https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/en-tete",
             "etat": "composant"
           }
@@ -2306,6 +2416,14 @@
             "ministere": {
               "type": "string",
               "minLength": 1
+            },
+            "marque": {
+              "type": "string",
+              "enum": [
+                "standard",
+                "aucune"
+              ],
+              "description": "Afficher (standard) ou masquer (aucune) le bloc-marque : Marianne et devise."
             },
             "liens": {
               "type": "array",
@@ -2384,7 +2502,7 @@
     },
     "NavigationPrincipale": {
       "type": "object",
-      "description": "Accéder aux rubriques principales.",
+      "description": "Ancien menu, gardé pour les pages existantes : avec un Entete, il s’affiche dans l’en-tête. Pour un menu, régler navigation dans l’Entete.",
       "allOf": [
         {
           "$ref": "common_types.json#/$defs/ComponentCommon"

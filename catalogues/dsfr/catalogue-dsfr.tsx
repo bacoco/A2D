@@ -1,7 +1,7 @@
 import {taille} from './dimensions.mjs'
 import {teinte} from './fonds.mjs'
 import {useSignalValue} from '@a2ui/react'
-import {autres,Ancre,OutilsEntete} from './suite'
+import {autres,Ancre,OutilsEntete,MenuEntete} from './suite'
 // Les composants React du mini-catalogue DSFR : les contrats de ../contrats.ts rendus par les vrais composants
 // @codegouvfr/react-dsfr 1.36.2. Parades retenues pour l'élément hôte de @a2ui/react :
 //   - Grille : elle rend ELLE-MÊME le <div class="fr-col-N"> autour de chaque Colonne (la largeur est lue chez l'enfant) ;
@@ -33,6 +33,8 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})
   const estOutil=(e:typeof enfants[number])=>e.type==='ParametresAffichage'&&e.props.mode==='jourNuit'
   const outils=enfants.filter(estOutil)
   const entete=enfants.find(e=>e.type==='Entete'||e.type==='EnteteConnectee')
+  // Avec un en-tête, l'ancien menu séparé s'affiche dans l'en-tête.
+  const menu=entete?enfants.find(e=>e.type==='NavigationPrincipale')?.props.liens:undefined
   const automatiques=outils.filter(e=>!e.props.alignerAvec)
   const actions=automatiques.length?<div style={{display:'flex',justifyContent:'flex-end',marginInlineStart:'auto'}}>
     {automatiques.map(e=>buildChild(e.jeton))}
@@ -45,8 +47,8 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})
     actions={afficher('Bouton')}/>
   return <Ancre.Provider value={id}><div className="page-dsfr">
     {!entete&&actions&&<header className="fr-container fr-pt-2w">{actions}</header>}
-    {debut.map(type=>enfants.filter(e=>e.type===type).map(e=>
-      <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}
+    <MenuEntete.Provider value={menu}>{debut.filter(type=>!(entete&&type==='NavigationPrincipale')).map(type=>enfants.filter(e=>e.type===type).map(e=>
+      <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}</MenuEntete.Provider>
     <main data-composition={props.composition} id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
       {props.composition&&visuels.length>0&&<div className="gravures">{visuels.map(e=>buildChild(e.jeton))}</div>}
       <div style={props.composition?undefined:{display:'contents'}} className={props.composition?'notice-oeuvre':undefined}>

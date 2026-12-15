@@ -3,6 +3,8 @@ import './affichage.css'
 import {ministere} from './marque.mjs'
 import {createContext,useContext,useId,useMemo,useState,type ReactNode} from 'react'
 import {MainNavigation} from '@codegouvfr/react-dsfr/MainNavigation'
+import {Header} from '@codegouvfr/react-dsfr/Header'
+import {Badge} from '@codegouvfr/react-dsfr/Badge'
 import {SideMenu} from '@codegouvfr/react-dsfr/SideMenu'
 import {SkipLinks} from '@codegouvfr/react-dsfr/SkipLinks'
 import {Stepper} from '@codegouvfr/react-dsfr/Stepper'
@@ -74,18 +76,34 @@ function JourNuit(){
 export const OutilsEntete=createContext<ReactNode>(null)
 // Les quatre liens que porte tout pied de page DSFR.
 const institutionnels=['info.gouv.fr','service-public.fr','legifrance.gouv.fr','data.gouv.fr']
-function Logo({ministere:texte=ministere}:{ministere?:string}){
-  return <p className="fr-logo">{texte.split('\n').flatMap((ligne,i)=>i?[' ',<br key={i}/>,ligne]:[ligne])}</p>
+const intitule=(texte=ministere)=>texte.split('\n').flatMap((ligne,i)=>i?[' ',<br key={i}/>,ligne]:[ligne])
+function Logo({ministere:texte}:{ministere?:string}){
+  return <p className="fr-logo">{intitule(texte)}</p>
 }
-const taillesTitre={normale:undefined,grande:'1.75rem','tres-grande':'2.5rem'}
-function Entete(p:{titre?:string,compte?:string,ministere?:string,tailleTitre?:keyof typeof taillesTitre,styleTitre?:'droit'|'italique'}){
-  return <header className="fr-header"><div className="fr-header__body"><div className="fr-container">
-    <div className="fr-header__body-row">
-      <div className="fr-header__brand"><div className="fr-header__brand-top"><div className="fr-header__logo"><Logo ministere={p.ministere}/></div></div>
-        {p.titre&&<div className="fr-header__service"><p className="fr-header__service-title" style={{fontSize:taillesTitre[p.tailleTitre??'normale'],lineHeight:p.tailleTitre&&p.tailleTitre!=='normale'?1.2:undefined,fontStyle:p.styleTitre==='italique'?'italic':undefined}}>{p.titre}</p></div>}</div>
-      {p.compte&&<span className="fr-icon-account-line">{p.compte}</span>}
-      {useContext(OutilsEntete)}</div>
-  </div></div></header>
+// Tout l'en-tête se règle par ses propriétés ; un texte vide ou une liste vide retire la partie.
+const taillesTitre={normale:undefined,grande:'1.75rem','tres-grande':'2.5rem',geante:'3.5rem'}
+const couleursTitre={standard:undefined,bleu:'var(--text-title-blue-france)',rouge:'var(--text-title-red-marianne)',vert:'var(--text-action-high-green-emeraude)'}
+const icones={aucune:undefined,compte:'fr-icon-account-circle-line',connexion:'fr-icon-lock-line',aide:'fr-icon-question-line',
+  contact:'fr-icon-mail-line',parametres:'fr-icon-settings-5-line',deconnexion:'fr-icon-logout-box-r-line',ajouter:'fr-icon-add-circle-line'}
+// Le menu d'un ancien composant NavigationPrincipale s'affiche dans l'en-tête de la page.
+export const MenuEntete=createContext<Liens|undefined>(undefined)
+function Entete(p:any){
+  const outils=useContext(OutilsEntete),ancien=useContext(MenuEntete),menu:Liens=p.navigation??ancien??[]
+  const taille=taillesTitre[p.tailleTitre as keyof typeof taillesTitre??'normale']
+  const style={fontSize:taille,lineHeight:taille?1.2:undefined,fontStyle:p.styleTitre==='italique'?'italic':undefined,
+    color:couleursTitre[p.couleur as keyof typeof couleursTitre??'standard']}
+  // Hors de la liste, un nom d'icône DSFR est pris tel quel (mail devient fr-icon-mail-line).
+  const acces=[...(p.accesRapides??[]),...(p.compte?[{libelle:p.compte,icone:'compte'}]:[])].map((a:{libelle:string,icone?:string})=>
+    ({iconId:((a.icone??'aucune') in icones?icones[(a.icone??'aucune') as keyof typeof icones]:'fr-icon-'+a.icone+'-line') as any,text:a.libelle,buttonProps:{type:'button' as const}}))
+  const classes=['entete',p.alignement&&p.alignement!=='gauche'&&'entete-'+p.alignement,p.marque==='aucune'&&'entete-sans-marque',
+    p.tailleMarque&&p.tailleMarque!=='normale'&&'marque-'+p.tailleMarque].filter(Boolean).join(' ')
+  return <Header disableDisplay className={classes} brandTop={intitule(p.ministere)}
+    homeLinkProps={{href:'#',title:'Accueil'+(p.titre?' - '+p.titre:'')}}
+    serviceTitle={p.titre?<span style={style}>{p.titre}{p.badge&&<> <Badge as="span" noIcon severity="success">{p.badge}</Badge></>}</span>:undefined}
+    serviceTagline={p.sousTitre||undefined}
+    quickAccessItems={outils?[...acces,outils as React.JSX.Element]:acces}
+    renderSearchInput={p.recherche==='standard'?({className,id,type})=><input className={className} id={id} type={type} placeholder={p.texteRecherche||'Rechercher'}/>:undefined}
+    navigation={menu.length?menu.map(l=>({text:l.libelle,linkProps:{href:l.lien},isActive:l.libelle===p.rubriqueActive})):undefined}/>
 }
 export const Ancre=createContext('demarches')
 function Evitement({liens}:{liens:Liens}){
@@ -96,7 +114,7 @@ export {Display} from '@codegouvfr/react-dsfr/Display/Display'
 export const autres:Record<string,(p:any,contenu:()=>ReactNode)=>ReactNode>={
   Entete:p=><Entete {...p}/>,EnteteConnectee:p=><Entete {...p}/>,
   PiedPage:p=><footer className="fr-footer"><div className="fr-container">
-    <div className="fr-footer__body"><div className="fr-footer__brand"><Logo ministere={p.ministere}/></div>
+    <div className="fr-footer__body">{p.marque!=='aucune'&&<div className="fr-footer__brand"><Logo ministere={p.ministere}/></div>}
       <div className="fr-footer__content"><ul className="fr-footer__content-list">{institutionnels.map(site=><li className="fr-footer__content-item" key={site}>
         <a className="fr-footer__content-link" href={'https://www.'+site} target="_blank" rel="noopener" title={site+' - nouvelle fenêtre'}>{site}</a></li>)}</ul></div></div>
     {p.liens?.length>0&&<div className="fr-footer__bottom"><ul className="fr-footer__bottom-list">{items(p.liens).map((l,i)=><li className="fr-footer__bottom-item" key={i}>
