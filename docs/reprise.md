@@ -1,6 +1,17 @@
 # Shape — Agent to Design
 
-État du 13 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
+État du 15 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
+
+## Capture, en-tête et titre réglables · 14 et 15 décembre 2026
+
+- **Attente après chaque demande.** Depuis 917b1d2, l’enveloppe `div.page-dsfr` empêchait le sélecteur `[data-numero] > main` de la capture d’aboutir : chaque vérification attendait 26 s puis échouait sans image. Corrigé par `[data-numero] main` (1a88122). Mesuré sur un serveur isolé : une demande passe de 57 s à 6,5 s, une capture prend 1,3 s et l’image est jointe. Sur le 5310 relancé, une capture prend 2 s.
+- **En-tête et titre modifiables sans sélection.** `Entete` accepte `tailleTitre` (normale, grande, tres-grande) et `styleTitre` (droit, italique) ; `Titre` accepte `tailleTitre` (normale, grande, tres-grande, geante, classes d’affichage du DSFR), `alignement` (gauche, centre, droite) et `styleTitre`. Les mêmes noms servent aux deux composants : avec des noms différents, le modèle les confondait. Un booléen `italique` arrivait en chaîne « true » et a été remplacé par un choix nommé. Trois demandes avec Albert réel sur un serveur isolé ont abouti en 6 à 9 s. Le modèle n’a pas choisi `geante` pour « cinq fois plus grand » ; il faut le demander.
+- **Aiguillage.** « milieu de la page » contenait « lie » et ouvrait un plan de pages (« Plan non créé : Arguments invalides ») ; frontière de mot ajoutée, et « écrans » est reconnu (`\b` ne voit pas « é »). 10 phrases vérifiées hors test automatique : 8 justes avant, 10 après.
+- **En-tête DSFR.** « République française » sur deux lignes, d’après les sites gouv.fr et data.gouv.fr : en-tête 117 px, pied de page 85 px.
+- **Télécommande.** En-tête sur une ligne avec menu `•••` (Nouvelle conversation, micro, modèles) ; barre d’onglets transparente. Esquisse : pastille dans l’aperçu, micro qui démarre et termine l’esquisse sur une page vide en mode Annoter, carte d’esquisse dans le chat. Images générées en 512×512 par défaut. Visionneuse ajustée à la fenêtre.
+- **Tests exécutés.** `npm test` 40/40 sur 4c2bca8.
+- **Non vérifié.** Une demande complète depuis la télécommande de l’utilisateur après la relance ; l’attribution des phrases aux formes d’esquisse avec une vraie voix.
+- **Questions ouvertes.** 512×512 même quand le modèle choisit le paysage ; en-tête complet comme data.gouv.fr (connexion, recherche, menu) ; hauteur maximale des images générées ; un chat par page ; renommer le dossier local ; refaire la vidéo de démonstration, qui montre encore A2D.
 
 ## Refus de la télécommande corrigés · 14 décembre 2026
 
