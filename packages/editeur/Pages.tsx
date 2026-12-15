@@ -100,8 +100,23 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
       const r=await appeler('valider_plan',p)
       proposer(undefined);nommer('');ouvrirMenu('');dire('')
       // La page d'accueil a pu être retirée par le serveur : suivre alors la page active qu'il indique.
-      await piloter({active:destination??(r.pages.some((x:{id:string})=>x.id===active)?active:r.active),mode:'Utiliser'})
+      const suite=destination??(r.pages.some((x:{id:string})=>x.id===active)?active:r.active)
+      await piloter({active:suite,mode:'Utiliser'})
+      // Le gabarit du serveur n'est qu'un brouillon : le modèle refait chaque nouvelle page avec le guide de design. S'il échoue, le brouillon reste.
+      const brouillons=p.pages.filter(x=>!x.composants&&!x.copie&&!pages.some(e=>e.id===x.id))
+      const refus:string[]=[]
+      for(const [i,x] of brouillons.entries()){
+        dire(tr('Mise en forme de « '+x.nom+' » ('+(i+1)+'/'+brouillons.length+')…','Designing “'+x.nom+'” ('+(i+1)+'/'+brouillons.length+')…'))
+        await piloter({active:x.id,mode:'Utiliser'})
+        if(!await mettreEnForme(x))refus.push(x.nom)
+      }
+      if(brouillons.length)await piloter({active:suite,mode:'Utiliser'})
+      dire(refus.length?tr('Brouillon conservé, mise en forme impossible : ','Draft kept, design failed: ')+refus.join(', '):'')
     }catch(e){dire(String(e))}finally{patienter(false)}
+  }
+  // Le serveur refait la page brouillon avec le guide de design et la valide ; en cas d'échec, le brouillon reste.
+  async function mettreEnForme(x:Fiche){
+    try{return (await appeler('mettre_en_forme',{surfaceId:x.id},'/llm')).modifie===true}catch{return false}
   }
   const [suppression,supprimer]=useState('')
   async function reset(){

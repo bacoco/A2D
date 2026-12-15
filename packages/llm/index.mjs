@@ -2,6 +2,7 @@ import {z} from 'zod'
 import {agent} from './agent.mjs'
 import {interpreter} from './interpreter.mjs'
 import {preparerPlan} from './plan.mjs'
+import {mettreEnForme} from './forme.mjs'
 import {transcrire as transcrireAlbert} from './transcrire.mjs'
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
@@ -16,6 +17,7 @@ const schemas={
   interpreter_prise:z.object({...session,consigne:z.string().max(6000).default(''),
     discussion:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).optional()}),
   preparer_plan:z.object({surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)}),
+  mettre_en_forme:z.object({surfaceId:chaine}),
   lire_modeles:z.object({}),
   generer_image:z.object({description:z.string().trim().min(1).max(2000),format:z.enum(['paysage','portrait','carre']).optional()}),
   choisir_modele:z.object({role:z.enum(['chat','transcription','image']),modele:z.string().min(1).max(200)})
@@ -89,7 +91,8 @@ export async function llm(client,modele,{ecoute,image,dossierImages,commandeCata
     const r=await client.callTool({name,arguments:args})
     if(r.isError){
       let message
-      try{message=JSON.parse(r.content[0].text).erreur?.message}catch{}
+      // L'élément en cause accompagne le message : sans lui, le modèle ne peut pas corriger sa page.
+      try{const e=JSON.parse(r.content[0].text).erreur;message=e?.message&&e.message+(typeof e.composantId==='string'?' (élément '+e.composantId+')':'')}catch{}
       throw Error(message??'Outil MCP indisponible.')
     }
     return JSON.parse(r.content[0].text)
@@ -145,7 +148,8 @@ export async function llm(client,modele,{ecoute,image,dossierImages,commandeCata
       return {role,modele:nom}
     },
     interpreter_prise:a=>interpreter(lire,client,doc,modele,commandeCatalogue,a),
-    preparer_plan:a=>preparerPlan(lire,modele,a)
+    preparer_plan:a=>preparerPlan(lire,modele,a),
+    mettre_en_forme:a=>mettreEnForme(lire,modele,doc,image?generer:undefined,a)
   }
   return {
     conversation:await agent(client,modele,commandeCatalogue,image?generer:undefined),

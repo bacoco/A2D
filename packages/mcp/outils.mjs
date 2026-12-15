@@ -22,6 +22,7 @@ const lecture={...surface,id:chaine.optional()}
 const schemas={
   creer_surface:[creation,'Créer un écran complet avec root et ses descendants.'],
   valider:[creation,'Vérifier sans publier.'],
+  remplacer_arbre:[{...surface,composants},'Remplacer tout l’écran existant par une page complète avec root, en une version.'],
   modifier_composants:[{...surface,composants,cible:chaine.optional()},'Remplacer des définitions complètes par identifiant.'],
   retoucher:[{...cible,proprietes:objet,cible:chaine.optional()},'Fusionner les seules propriétés fournies.'],
   deplacer_composant:[{...cible,parent:chaine,position:z.number().int().min(0)},'Déplacer à un rang final compté depuis zéro.'],

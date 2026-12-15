@@ -51,7 +51,7 @@ export function joindre(message,data,legende,mime='image/png'){
 // Une image refusée ne doit pas faire rejouer une action MCP.
 export async function demander(config,messages,options){
   const {adresse,modele,cle}=config
-  const envoyer=()=>fetch(adresse+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
+  const envoyer=()=>fetch(adresse+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(config.delai??90000),
     headers:{'Content-Type':'application/json',...(cle?{Authorization:'Bearer '+cle}:{})},
     body:JSON.stringify({model:modele,messages,stream:false,...options})})
   const r=await envoyer()

@@ -1,0 +1,79 @@
+import {demander} from './modele.mjs'
+import {designGuidance,referenceDesign} from '../mcp/design.mjs'
+
+const lisible=r=>{const t=r.trim();return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+// Le modèle imbrique parfois un composant entier dans enfants : il est remis à plat, remplacé par son identifiant.
+export function aplatir(liste){
+  const sortie=[]
+  const ajouter=c=>{
+    if(!c||typeof c!=='object')return c
+    const copie={...c}
+    if(Array.isArray(copie.enfants))copie.enfants=copie.enfants.map(e=>e&&typeof e==='object'&&typeof e.id==='string'?(ajouter(e),e.id):e)
+    sortie.push(copie)
+    return copie.id
+  }
+  for(const c of liste)ajouter(c)
+  return sortie
+}
+
+/**
+ * Refaire une page brouillon (gabarit du plan) avec le guide de design, en un seul appel : le modèle rend tous les
+ * composants en JSON et les photos à produire ; le MCP valide, l'erreur revient au modèle deux fois au plus.
+ * Le chat à outils ne convient pas ici : sur une refonte complète, il annonçait la page refaite sans l'avoir modifiée.
+ */
+export async function mettreEnForme(lire,config,doc,generer,{surfaceId}){
+  if(!config?.modele||config.albert&&!config.cle)throw Error('Modèle non configuré.')
+  const {pages,liens}=await lire('lire_projet')
+  const page=pages.find(p=>p.id===surfaceId)
+  if(!page)throw Error('page inconnue.')
+  const brouillon=(await lire('lire_surface',{surfaceId})).components
+  const lies=liens.filter(l=>l.source===surfaceId).map(l=>l.element)
+  const projetDesign=await lire('lire_design')
+  const design=referenceDesign(projetDesign.personnalise&&projetDesign.design,await lire('lire_theme'),surfaceId)
+  const garder=lies.filter(id=>brouillon.some(c=>c.id===id))
+  const messages=[{role:'system',content:designGuidance+'\n\n'+design+'\n\n'+
+    'Tu refais une page brouillon produite par un gabarit (titre, paragraphes et boutons empilés). Applique le guide de design : choisis le mode de la page, compose une vraie première vue, donne à chaque partie le composant qui convient à son contenu, un seul bouton principal. Pas de légende sous les images, pas de cartes presque vides : un fait court tient dans une liste ou une ligne de chiffres clés. '+
+    'Garde le sens, les faits et la langue du brouillon, sans inventer de chiffres ni de faits. Garde tels quels, avec leur id, les composants communs à toutes les pages (en-tête, pied de page). '+
+    'Réponds par un seul objet JSON, sans texte autour : {"composants":[...],"photos":[...]}. '+
+    'composants : la page entière, à plat, chaque composant avec id, component et ses propriétés, les enfants par identifiant ; le premier a l’id root. Chaque identifiant cité dans enfants existe dans la liste et n’a qu’un seul parent. '+
+    'Respecte exactement les contrats du catalogue ci-dessous : noms des composants, propriétés obligatoires, valeurs permises. '+
+    (garder.length?'Garde ces identifiants et leur rôle : '+garder.join(', ')+' (les éléments liés portent la navigation vers d’autres pages). ':'')+
+    (generer?'photos : de deux à quatre photographies réalistes du sujet à produire quand il s’agit d’un lieu, d’un bien, d’un produit ou d’une œuvre, ou quand la demande parle de photos, chacune {"cle":"/images/photo_1.png","description":"description précise de la photo","format":"paysage"|"portrait"|"carre"} ; utilise exactement la clé comme adresse (source) de l’image dans un composant, avec une alternative précise. Montre le sujet quand il s’y prête : un lieu, un bien, un produit, une œuvre. ':
+      'photos : toujours [] ; aucune génération d’image n’est disponible, n’utilise que des images déjà présentes dans le brouillon. ')+
+    '\n\nContrats du catalogue : '+JSON.stringify(doc.components)},
+    {role:'user',content:'page « '+page.nom+' ». Brouillon : '+JSON.stringify(brouillon)}]
+  let erreur=''
+  for(let essai=0;essai<3;essai++){
+    if(erreur)messages.push({role:'user',content:'Refusé par le serveur : '+erreur+' Corrige et renvoie l’objet JSON complet.'})
+    const rep=await demander({...config,delai:240000},messages,{response_format:{type:'json_object'}})
+    if(!rep.ok)throw Error('Le modèle a répondu HTTP '+rep.status+'.')
+    const contenu=(await rep.json()).choices[0].message.content??''
+    messages.push({role:'assistant',content:contenu})
+    let r
+    try{r=lisible(contenu)}catch{erreur='réponse qui n’est pas un objet JSON.';continue}
+    const composants=Array.isArray(r.composants)?aplatir(r.composants):[]
+    const photos=generer&&Array.isArray(r.photos)?r.photos.slice(0,4).filter(p=>typeof p?.cle==='string'&&typeof p.description==='string'):[]
+    const manquants=garder.filter(id=>!composants.some(c=>c?.id===id))
+    // Une photo demandée doit être montrée : le modèle en annonçait quatre et n'en plaçait qu'une.
+    const texteComposants=JSON.stringify(composants)
+    const absentes=photos.filter(p=>!texteComposants.includes(JSON.stringify(p.cle)))
+    if(absentes.length){erreur='photos demandées mais placées dans aucun composant : '+absentes.map(p=>p.cle).join(', ')+'. Place chacune dans la page, comme source d’une image (galerie, colonnes, cartes).';continue}
+    // Une adresse d'image inventée s'affiche cassée : seules les images du brouillon et les photos demandées sont permises.
+    const permises=new Set([...JSON.stringify(brouillon).matchAll(/"(\/images\/[^"]+)"/g)].map(m=>m[1]).concat(photos.map(p=>p.cle)))
+    const inventees=[...new Set([...texteComposants.matchAll(/"(\/images\/[^"]+)"/g)].map(m=>m[1]).filter(s=>!permises.has(s)))]
+    if(inventees.length){erreur='images qui n’existent pas : '+inventees.join(', ')+'. Pour montrer une photo, déclare-la dans photos avec sa clé et une description.';continue}
+    if(manquants.length){erreur='identifiants à garder absents : '+manquants.join(', ')+'.';continue}
+    try{await lire('valider',{surfaceId,composants})}catch(e){erreur=e.message;continue}
+    // Les photos ne sont produites qu'une fois la page acceptée ; une photo impossible laisse son emplacement, signalé dans le bilan.
+    const sources={},refusees=[]
+    for(const p of photos){
+      try{sources[p.cle]=(await generer({description:p.description.slice(0,2000),format:['paysage','portrait','carre'].includes(p.format)?p.format:'paysage'})).source}
+      catch{refusees.push(p.cle)}
+    }
+    const remplacer=v=>typeof v==='string'&&Object.hasOwn(sources,v)?sources[v]:Array.isArray(v)?v.map(remplacer):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,remplacer(x)])):v
+    const final=remplacer(composants)
+    try{await lire('remplacer_arbre',{surfaceId,composants:final})}catch(e){erreur=e.message;continue}
+    return {modifie:true,essais:essai+1,photos:Object.keys(sources).length,photosRefusees:refusees,composants:final.length}
+  }
+  throw Error('Mise en forme refusée : '+erreur)
+}

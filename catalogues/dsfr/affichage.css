@@ -10,7 +10,7 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
   background-color: inherit;
 }
 
-[data-dimensionne] { box-sizing: border-box; overflow-wrap: anywhere; }
+[data-dimensionne] { box-sizing: border-box; overflow-wrap: break-word; hyphens: auto; }
 [data-dimensionne] > :is(.fr-card,.fr-callout,.fr-tile,.fr-alert,.fr-notice) { min-height: inherit; }
 
 /* Une image de contenu garde ses proportions : le 16:9 du DSFR l'étirait. Les visuels plein cadre des compositions gardent leur recadrage (revue.css). */
@@ -44,3 +44,6 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 [data-dimensionne][style*="min-height"] > .fr-content-media { display: flex; flex-direction: column; min-height: inherit; margin: 0; }
 [data-dimensionne][style*="min-height"] > .fr-content-media > .fr-content-media__img { flex: 1 1 auto; position: relative; min-height: 4rem; }
 [data-dimensionne][style*="min-height"] > .fr-content-media > .fr-content-media__img > :is(img, picture) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Un titre trop long pour sa colonne se coupe à une syllabe, avec un trait d’union, plutôt qu’au milieu d’un mot. */
+:where(h1, h2, h3, h4, h5, h6) { hyphens: auto; }

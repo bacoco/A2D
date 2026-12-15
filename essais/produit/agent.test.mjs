@@ -44,7 +44,7 @@ test('Le client MCP reçoit le guide de design et peut le lire',async t=>{
   assert.equal(!!response.isError,false)
   const {guidance,sources}=JSON.parse(response.content[0].text)
   assert.match(guidance,/Refinement preserves/)
-  assert.match(guidance,/rendered result/)
+  assert.match(guidance,/Craft floor \(Impeccable\)/);assert.match(guidance,/House rules \(Taste\)/)
   assert.match(sources.Impeccable,/github\.com\/pbakaus\/impeccable/)
   assert.match(sources.Taste,/github\.com\/Leonxlnx\/taste-skill/)
 })
@@ -95,4 +95,12 @@ test('Le plan exporté de la vidéo recrée les quatre pages et leurs six liens 
     ['signup', 'Change session', 'sessions'],
     ['confirmation', 'Back to Ink Club', 'home']
   ])
+})
+
+test('La mise en forme remet à plat les composants imbriqués par le modèle',async()=>{
+  const {aplatir}=await import('../../packages/llm/forme.mjs')
+  const r=aplatir([{id:'root',component:'Page',enfants:[{id:'a',component:'Pile',enfants:[{id:'b',component:'Texte'},'c']}]},{id:'c',component:'Texte'}])
+  assert.deepEqual(r.map(c=>c.id).sort(),['a','b','c','root'])
+  assert.deepEqual(r.find(c=>c.id==='root').enfants,['a'])
+  assert.deepEqual(r.find(c=>c.id==='a').enfants,['b','c'])
 })

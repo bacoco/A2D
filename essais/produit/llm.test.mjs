@@ -88,7 +88,7 @@ test('Le module LLM transcrit, interprète et propose un plan en passant uniquem
   const interpretation=await action('interpreter_prise',{prise})
   assert.equal(interpretation.modele,'simulation')
   assert.equal((await appel('lire_prise')).interpretation.tour,interpretation.tour)
-  assert.match(JSON.stringify(requetes[0].corps.messages),/Design guide, applied to every request/)
+  assert.match(JSON.stringify(requetes[0].corps.messages),/Design guide for every page/)
   await appel('appliquer_dictee',{prise,version:1,tour:interpretation.tour})
   assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mes démarches')
   const plan=await action('preparer_plan',{demande:'Ajoute une page de confirmation'})
