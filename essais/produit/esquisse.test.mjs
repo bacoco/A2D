@@ -9,3 +9,21 @@ test('Chaque phrase de l’esquisse va à la forme commencée avant elle, jusqu�
   assert.equal(decrireFormes([{numero:1,debut:100}],[]),'Forme 1 : (rien dit)')
   assert.equal(decrireFormes([],segments.slice(0,2)),'L’en-tête. Avec le logo.')
 })
+
+test('Réinitialiser retire uniquement les traits et commentaires du dessin courant, avec sa révision',async()=>{
+  const {effacerEsquisse}=await import('../../packages/editeur/esquisse.mjs')
+  const ancien={version:1,forme:'Dessin',fil:['à conserver']},annotation={version:2,forme:'Objet'}
+  const dessin={version:2,forme:'Rectangle',fil:['à effacer']}
+  const contexte={revision:8,version:2,dessins:[ancien,dessin,annotation],remarques:{titre:'à conserver'}}
+  const appels=[]
+  await effacerEsquisse('page',contexte,async (nom,args)=>appels.push([nom,args]))
+  assert.deepEqual(appels,[['enregistrer_contexte',{surfaceId:'page',version:2,revision:8,selection:[],dessins:[ancien,annotation]}]])
+  assert.equal(contexte.dessins.length,3)
+})
+
+test('Une révision périmée ne déclenche aucun nouvel essai qui écraserait un dessin plus récent',async()=>{
+  const {effacerEsquisse}=await import('../../packages/editeur/esquisse.mjs')
+  let essais=0
+  await assert.rejects(effacerEsquisse('page',{revision:2,version:1,dessins:[]},async()=>{essais++;throw Error('Contexte périmé')}),/périmé/)
+  assert.equal(essais,1)
+})

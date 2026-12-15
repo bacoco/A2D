@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import type {Projet} from './projet'
 import {Signature} from './Icone'
 import {nouvelleEsquisse} from './Pages'
-import {diffuser} from './canal'
+import {diffuser,useCanal} from './canal'
 import {appeler} from '../rendu/direct'
 
 // À chaque lancement de l'atelier, l'aperçu s'ouvre sur cet écran : il dit comment dessiner, parler ou écrire une page.
@@ -16,6 +16,7 @@ export function Bienvenue({projet}:{projet:Projet}){
   const premier=useRef<HTMLButtonElement>(null)
   const ouvert=!!demarrage&&vu!==String(demarrage)
   const fermer=()=>{localStorage.setItem(cle,String(demarrage));voir(String(demarrage))}
+  useCanal(m=>{if(ouvert&&m.type==='dessiner')fermer()})
   useEffect(()=>{
     if(!ouvert)return
     premier.current?.focus()
@@ -57,6 +58,7 @@ export function Bienvenue({projet}:{projet:Projet}){
           <button onClick={fermer}>{nom?'Continuer « '+nom+' »':'Continuer'}</button>
           <button className="discret" aria-expanded={confirmation} onClick={()=>confirmer(!confirmation)}>Nouveau projet</button>
         </div>
+        {projet.erreur&&<p role="alert">{projet.erreur}</p>}
         {confirmation&&<div className="bienvenue-confirmation" role="alertdialog" aria-label="Nouveau projet">
           <p>Le projet actuel ({pages.length} page{pages.length>1?'s':''}) sera archivé. Vous pourrez le rouvrir depuis Pages, section « Nouveau projet et archives ».</p>
           <button className="principal" disabled={envoi} onClick={()=>void recommencer()}>Archiver et recommencer</button>

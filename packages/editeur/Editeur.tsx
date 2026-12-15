@@ -5,7 +5,7 @@ import {useCallback,useState,useEffect} from 'react'
 import type {Catalog} from '@a2ui/web_core'
 import {Gestes} from './Gestes'
 import {Bienvenue} from './Bienvenue'
-import {diffuser} from './canal'
+import {diffuser,useCanal} from './canal'
 import './atelier.css'
 
 export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
@@ -14,6 +14,8 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
   const [etat,afficher]=useState('')
   const action=useCallback((m:any)=>afficher(m.action?'Action reçue · '+m.action.name:'Erreur de rendu'),[])
   const projet=useProjet()
+  const [effacement,actualiser]=useState(0)
+  useCanal(m=>{if(m.type==='effacement'&&m.page===projet.etat.active)actualiser(n=>n+1)})
   // La télécommande sait ainsi que la maquette est ouverte ; sinon elle propose de la rouvrir.
   useEffect(()=>{
     if(!couple)return
@@ -30,7 +32,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
   if(couple)return <div className="apercu prototype">
     <Bienvenue projet={projet}/>
     {projet.etat.esquisse?.page===projet.etat.active&&<PastilleEsquisse debut={projet.etat.esquisse.debut} finir={fin=>void projet.piloter({finEsquisse:fin})}/>}
-    <Gestes key={projet.etat.active+':'+projet.etat.session} projet={projet} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>
+    <Gestes key={projet.etat.active+':'+projet.etat.session+':'+effacement} projet={projet} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>
   </div>
   return <div className="apercu">
     <header><b><Signature/> Shape <span className="chemin">{surfaceId}</span></b><small role="status">{etat}</small><Fenetres surface={surfaceId}/></header>

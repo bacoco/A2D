@@ -8,8 +8,9 @@ import {Roue,Traitement} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
 import {useCallback} from 'react'
 import {couple,initial,useProjet,demandePages,demandeNouveauProjet,type Plan} from './projet'
-import {Pages,lireCadre,nouvelleEsquisse} from './Pages'
-import {useCanal} from './canal'
+import {Pages,lireCadre} from './Pages'
+import {CommandesEsquisse} from './CommandesEsquisse'
+import {diffuser,useCanal} from './canal'
 import {Gestes} from './Gestes'
 import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
@@ -212,12 +213,14 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const occupe=useRef(false)
   // Esquisse : l'enregistrement court pendant le dessin ; « Terminer et générer » le clôt et envoie dessin et paroles.
   const [esquisseAttendue,attendreEsquisse]=useState('')
+  const demandeMicro=useRef(0)
   // La page en cours d'esquisse survit à un rechargement de la télécommande.
   const [esquisseEnCours,esquisser]=useState(()=>sessionStorage.getItem('a2d-esquisse')??'')
   useEffect(()=>{sessionStorage.setItem('a2d-esquisse',esquisseEnCours)},[esquisseEnCours])
   const esquisseEnregistree=useRef(false)
   // Sur une page vide en mode Annoter, le micro lance une esquisse au lieu d'une dictée.
-  const pageVide=useRef(false)
+  const [pageVide,identifierVide]=useState('')
+  const [effacement,actualiserDessin]=useState(0)
   const esquisseFinie=useRef<((chronologie:string)=>Promise<void>)|undefined>(undefined)
   // Sans voix exploitable, l'esquisse part quand même, avec le dessin et les remarques écrites.
   async function esquisseSansVoix(){
@@ -301,17 +304,19 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     return ()=>{window.removeEventListener('blur',perte);window.removeEventListener('pagehide',fermerPage);fermerPage()}
   },[])
   useEffect(()=>{
-    if(!esquisseAttendue||surfaceId!==esquisseAttendue)return
+    if(!esquisseAttendue||surfaceId!==esquisseAttendue||etat==='Abandon')return
+    const demande=++demandeMicro.current
     attendreEsquisse('')
     void (async()=>{
       // L'esquisse se dessine toujours à main levée, quel que soit l'outil choisi avant.
-      if(couple&&projet.etat.forme!=='Dessin')await projet.piloter({mode:'Annoter',forme:'Dessin'})
+      if(couple&&(outil!=='Annoter'||projet.etat.forme!=='Dessin'))await projet.piloter({mode:'Annoter',forme:'Dessin'})
       if(!reserve.current?.active)await preparer()
+      if(demande!==demandeMicro.current||!reserve.current?.active||occupe.current||etat!=='Prêt')return
       esquisseEnregistree.current=true
       await lancer()
-      afficher('Enregistrement en cours : dessinez dans l’aperçu et décrivez à voix haute.')
+      if(esquisseEnregistree.current)afficher('Enregistrement en cours. Dessinez dans l’aperçu et décrivez à voix haute.')
     })()
-  },[surfaceId,esquisseAttendue])
+  },[surfaceId,esquisseAttendue,etat])
   function nouvelleDemande(){separer();reinitialiserPrise()}
   function reinitialiserPrise(){
     conseiller(false);demanderSuite('');preciser('');resumer('');afficher('')
@@ -379,6 +384,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       suivre()
       timer=window.setInterval(suivre,1000*analyse.fftSize/ctx.sampleRate)
       quitter.current=annuler=>{
+        if(annuler)esquisseEnregistree.current=false
         fini=true
         quitter.current=()=>{}
         const fin=maintenant()
@@ -451,6 +457,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       indiquer('Enregistrement')
     }catch(e){
       liberer()
+      esquisseEnregistree.current=false
       if(ouverture)prise=await ouverture.catch(()=>undefined)
       await abandonner()
       occupe.current=false;indiquer('Prêt')
@@ -460,9 +467,11 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   useEffect(()=>{reinitialiserPrise();viser(undefined)},[surfaceId,projet.etat.session])
   const actif=etat==='Enregistrement'
   useEffect(()=>{
-    pageVide.current=false
-    if(couple&&outil==='Annoter')void lireCadre(surfaceId).then(r=>{pageVide.current=r.vide})
-  },[surfaceId,outil])
+    let valable=true
+    if(couple&&page)void lireCadre(surfaceId).then(r=>{if(valable)identifierVide(r.vide?surfaceId:'')})
+    return ()=>{valable=false}
+  },[surfaceId,outil,!!page,projet.etat.session])
+  const dessinPossible=pageVide===surfaceId&&(surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_'))
   // La pastille de l'aperçu suit l'enregistrement de l'esquisse : elle apparaît quand il démarre et disparaît quand il s'arrête.
   useEffect(()=>{
     if(!couple)return
@@ -547,12 +556,26 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       await projet.piloter({mode:'Utiliser'})
     }
     afficher('')
-    if(!esquisseEnregistree.current)return envoyer()
+    if(!actif||!esquisseEnregistree.current)return envoyer()
     esquisseEnregistree.current=false
     esquisseFinie.current=envoyer
     quitter.current(false)
   }
-  const annoterPage=(id:string)=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}
+  const annoterPage=(id:string)=>{diffuser({type:'dessiner'});choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}
+  function reprendreDessin(){
+    diffuser({type:'dessiner'})
+    choisirOnglet('Édition')
+    void projet.piloter({mode:'Annoter',forme:'Dessin'})
+  }
+  function abandonnerDessin(){
+    demandeMicro.current++
+    attendreEsquisse('')
+    if(esquisseEnregistree.current){
+      esquisseFinie.current=undefined
+      quitter.current(true)
+    }
+    actualiserDessin(n=>n+1)
+  }
   // L'aperçu demande une esquisse (écran de bienvenue) ou un ajout (le + posé sur l'élément choisi).
   useCanal(m=>{if(m.type==='esquisse')annoterPage(m.page);if(m.type==='ajouter')ongletActif('Édition');if(m.type==='apercu')voirApercu(Date.now())})
   // Sans nouvelles de l'aperçu depuis six secondes, la maquette est fermée : la télécommande propose de la rouvrir.
@@ -571,7 +594,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   function presser(geste:string){
     // Pendant une esquisse, le micro tourne déjà : un clic la termine et lance la génération.
     if(esquisseEnregistree.current){void terminerEsquisse();return}
-    if(couple&&outil==='Annoter'&&pageVide.current&&pret&&!occupe.current){esquisser(surfaceId);attendreEsquisse(surfaceId);return}
+    if(couple&&outil==='Annoter'&&pageVide===surfaceId&&pret&&!occupe.current){esquisser(surfaceId);attendreEsquisse(surfaceId);return}
     if(!chaud||!pret||tenu.current||occupe.current)return
     if(couple)choisirOnglet('Conversation')
     tenu.current=geste
@@ -665,6 +688,10 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         {reglagesAudio}
       </div>
     </header>}
+    {couple&&!!projet.etat.demarrage&&<CommandesEsquisse key={surfaceId+':'+projet.etat.session} projet={projet} esquisse={dessinPossible}
+      dessin={onglet==='Édition'&&outil==='Annoter'} prise={actif&&esquisseEnregistree.current}
+      occupe={traitement||actif&&!esquisseEnregistree.current||etat==='Abandon'}
+      commencer={annoterPage} reprendre={reprendreDessin} arreter={abandonnerDessin}/>}
     {apercuFerme&&<div className="apercu-ferme" role="status"><span>{tr('La maquette est fermée.','The mockup window is closed.')}</span>
       <button onClick={rouvrirApercu}>{tr('Rouvrir la maquette','Reopen the mockup')}</button></div>}
     <div ref={defilement} className={couple?'defilement':undefined} data-onglet={onglet}>
@@ -673,11 +700,11 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     </div>}
     {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}
     {couple&&page&&<div hidden={onglet!=='Édition'} className="edition-distante">
-      <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
+      <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session+':'+effacement} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
         demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}
-        generer={surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_')?()=>void terminerEsquisse():undefined}
+        generer={dessinPossible?()=>void terminerEsquisse():undefined}
         lien={cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
-        esquisser={()=>void nouvelleEsquisse(projet,'',annoterPage).catch(e=>projet.dire(String(e)))}/>
+        />
     </div>}
     {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
     {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={annoterPage} occupe={!pret} nouveau={nouveauProjet}/></div>}

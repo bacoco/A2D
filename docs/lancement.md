@@ -115,3 +115,7 @@ Le proxy transmet le chemin complet sans réécriture, y compris pour `/forme/mc
 Dans la vue côte à côte, **Détacher** fait flotter la télécommande au-dessus de la maquette. Déplacer son bandeau à la souris ou avec les flèches du clavier. **Réduire** libère la place pendant le dessin. **Ancrer** remet la télécommande dans son panneau sans interrompre la prise de son. Ces commandes restent disponibles en **Plein écran**.
 
 **Deux fenêtres** ouvre les vues séparément. Si le navigateur bloque la deuxième ouverture, cliquer sur **Ouvrir la maquette** dans l’onglet initial. **Réunir ici** referme les fenêtres et recharge les deux vues. Terminer la prise et envoyer les brouillons avant de changer de fenêtre.
+
+Faire glisser la séparation verticale pour ajuster la largeur des deux panneaux. Le navigateur mémorise ce réglage. Au clavier, utiliser les flèches gauche et droite sur la séparation. Un double-clic ou la touche Entrée rétablit la largeur initiale.
+
+**Nouvelle esquisse** crée une page distincte en conservant le cadre du site. **Reprendre le dessin** réaffiche les traits de l’esquisse ouverte et active le crayon. Dans la vue de dessin, **Réinitialiser l’esquisse** demande confirmation avant d’effacer les traits de la version courante et les commentaires qui leur sont liés. La prise de son en cours est abandonnée. Les autres pages et les dessins des versions précédentes sont conservés.

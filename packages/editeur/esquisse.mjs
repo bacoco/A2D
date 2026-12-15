@@ -19,3 +19,13 @@ export function decrireFormes(formes,segments){
   const paroles=repartirParoles(formes,segments)
   return formes.map((f,i)=>'Forme '+f.numero+' : '+(paroles[i].join(' ')||'(rien dit)')).join('\n')
 }
+
+/** Ne retirer que les traits de la version affichée lors de la confirmation.
+ * @param {string} surfaceId
+ * @param {{version:number,revision:number,dessins:{version:number,forme:string}[]}} contexte
+ * @param {(nom:string,args:object)=>Promise<any>} appeler
+ */
+export async function effacerEsquisse(surfaceId,{version,revision,dessins},appeler){
+  return appeler('enregistrer_contexte',{surfaceId,version,revision,selection:[],
+    dessins:dessins.filter(n=>n.version!==version||n.forme==='Objet')})
+}

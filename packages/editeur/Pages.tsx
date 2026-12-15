@@ -37,18 +37,14 @@ async function cadreCommun(candidates:string[]){
     return [{id:'root',component:racine.component,enfants:garder},...c.filter((x:any)=>x.id!=='root'&&pris.has(x.id))]
   }
 }
-// Esquisser : on dessine dans l'aperçu, à la taille réelle. Une page encore vide sert d'esquisse ; sinon une page neuve reprend le cadre du site.
+// Les traits sont enregistrés séparément des composants. Même une page sans contenu peut déjà porter un dessin.
 export async function nouvelleEsquisse(projet:Projet,nom:string,annoter:(page:string)=>void){
   const {active,pages,liens,revision}=projet.etat
-  const vide=!!active&&(await lireCadre(active)).vide
-  const id=vide?active:'esquisse_'+crypto.randomUUID().replaceAll('-','')
-  if(!vide){
-    const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))
-    await appeler('valider_plan',{pages:[{id,nom:nom||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision})
-  }
-  // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
-  annoter(id)
+  const id='esquisse_'+crypto.randomUUID().replaceAll('-','')
+  const cadre=await cadreCommun([...new Set([active,...pages.map(p=>p.id)].filter(Boolean))])
+  await appeler('valider_plan',{pages:[{id,nom:nom||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision})
   await projet.piloter({active:id,mode:'Annoter',forme:'Dessin'})
+  annoter(id)
 }
 export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,annoter:(page:string)=>void,occupe:boolean,nouveau?:number}){
   const {etat,piloter,dire}=projet

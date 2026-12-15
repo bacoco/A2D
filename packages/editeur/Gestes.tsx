@@ -16,9 +16,9 @@ import type {Catalog} from '@a2ui/web_core'
 
 type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void,
-  generer?:()=>void,lien?:React.ReactNode,esquisser?:()=>void}
+  generer?:()=>void,lien?:React.ReactNode}
 const modes=['Utiliser','Montrer','Annoter'] as const
-export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer,lien,esquisser}:Parametres){
+export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer,lien}:Parametres){
   const [panneau,deplier]=useState(commandes||!duo)
   const rendu=!!projet&&!commandes
   const pilotage=projet?.etat
@@ -322,6 +322,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
         <button key={valeur} disabled={dictee&&valeur==='Utiliser'} aria-pressed={mode===valeur} onClick={()=>{
           if(valeur==='Utiliser')viser(undefined)
           if(valeur==='Montrer')void projet?.piloter({mode:'Montrer',deplacement:true})
+          else if(valeur==='Annoter'&&(forme==='Objet'||forme==='Sélection'))void projet?.piloter({mode:'Annoter',forme:'Dessin'})
           else changer(valeur)
         }}><Icone nom={icone}/>{nom}</button>)}</nav>
       {dictee&&<strong className="dictee">Dictée · désignez les éléments</strong>}
@@ -352,11 +353,10 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
       </div>}
       {mode==='Annoter'&&<div className="panneau-mode">
         {generer&&bilan?<div className="esquisse">
-          <p>Dessinez les blocs de la page dans l’aperçu en décrivant à voix haute ce que chacun contient. Pour terminer, cliquez sur le micro ou sur le bouton ci-dessous.</p>
+          <p>Dessinez dans la maquette. {pilotage?.esquisse?.page===surfaceId?'Le micro enregistre vos explications.':'Vous pouvez ajouter des commentaires sous chaque tracé ou activer le micro.'}</p>
           <button className="primaire" disabled={!dessins.some(n=>n.version===bilan.numero&&n.forme!=='Objet'&&n.points.length)} onClick={()=>generer()}>Terminer et générer la page</button>
         </div>:<div className="dessin-choix">
-          <p className="vide">Dessinez sur l’aperçu pour annoter cette page, ou esquissez une nouvelle page à main levée.</p>
-          {esquisser&&<button onClick={esquisser}><Icone nom="Plus"/>Esquisser une nouvelle page</button>}
+          <p className="vide">Dessinez sur l’aperçu pour annoter cette page ou choisissez « Nouvelle esquisse » pour partir sur une autre page.</p>
         </div>}
         <fieldset className="choix"><legend>Tracé</legend><div className="segments traces">
           {[...outilsDessin,'Objet'].map(f=><button key={f} aria-pressed={forme===f} onClick={()=>outil(f)}>{f==='Objet'?'Annoter un élément':f}</button>)}</div></fieldset>
