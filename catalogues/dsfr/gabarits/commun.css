@@ -17,7 +17,7 @@
   --g-bouton-taille: 1rem;
   --g-bouton-pad: 1.375rem;
   --g-b2-fond: transparent;
-  --g-b2-texte: var(--primary);
+  --g-b2-texte: var(--primary-texte, var(--primary));
   --g-b2-bord: var(--primary);
   --g-carte-rayon: 12px;
   --g-carte-fond: var(--card);
@@ -38,7 +38,7 @@
   --g-nav-casse: none;
   --g-nav-interlettre: normal;
   --g-nav-couleur: var(--foreground);
-  --g-nav-actif-texte: var(--primary);
+  --g-nav-actif-texte: var(--primary-texte, var(--primary));
   --g-nav-actif-fond: transparent;
   --g-nav-actif-trait: transparent;
   --g-nav-rayon: 0;
@@ -84,7 +84,7 @@
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link:hover { color: var(--g-titres); background: transparent; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link[aria-current] { color: var(--g-nav-actif-texte); background-color: var(--g-nav-actif-fond); border-radius: var(--g-nav-rayon); box-shadow: inset 0 -2px 0 var(--g-nav-actif-trait); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link[aria-current]::before { display: none; }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__tools-links .fr-btn { font-size: 0.875rem; color: var(--primary); background: transparent; box-shadow: none; text-transform: none; letter-spacing: normal; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__tools-links .fr-btn { font-size: 0.875rem; color: var(--primary-texte, var(--primary)); background: transparent; box-shadow: none; text-transform: none; letter-spacing: normal; }
 
 /* Titres et texte. */
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .page-dsfr > main:not([data-composition]) { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
@@ -109,7 +109,7 @@
   min-height: var(--g-bouton-hauteur) !important; padding-inline: var(--g-bouton-pad) !important; font-size: var(--g-bouton-taille) !important; align-items: center;
 }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn--secondary { background: var(--g-b2-fond); color: var(--g-b2-texte); box-shadow: inset 0 0 0 1px var(--g-b2-bord); }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn--tertiary { box-shadow: none; color: var(--primary); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn--tertiary { box-shadow: none; color: var(--primary-texte, var(--primary)); }
 
 /* Cartes : un bord ou une ombre, jamais les deux au repos. */
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-card, .fr-tile) {

@@ -127,3 +127,21 @@ test('Un ajout sans rang va avant le pied de page, et jamais avant l’en-tête'
   assert.equal(type(apres.at(-1)),'PiedPage');assert.equal(apres.at(-2),'a')
   assert.notEqual(apres[0],'b');assert.equal(apres.length,avant.length+2)
 })
+
+test('Les palettes de la communauté tweakcn et un CSS tweakcn complet passent dans le thème',async()=>{
+  const {z}=await import('zod')
+  const {themes,lireCSS}=await import('../../packages/themes/theme.mjs')
+  const communaute=JSON.parse(readFileSync('packages/themes/communaute.json','utf8'))
+  const schemas={},outils={},options={coeur:new Coeur(doc,controle),projet:{}}
+  themes((nom,schema,_d,fn)=>{schemas[nom]=z.object(schema).strict();outils[nom]=fn},options,z.string())
+  assert.ok(Object.keys(communaute).length>=10)
+  for(const [cle,c] of Object.entries(communaute)){
+    assert.ok(c.auteur&&c.jaime>0&&c.source.startsWith('https://tweakcn.com/themes/'),cle)
+    // Chaque valeur reprise doit passer le schéma du thème, comme une saisie.
+    schemas.modifier_theme.parse({light:c.light,dark:c.dark})
+    assert.equal(outils.modifier_theme({palette:cle}).styles['*'].light['shadow-color'],c.light['shadow-color'])
+  }
+  const lu=lireCSS(`:root{--primary:oklch(0.62 0.19 260);--radius:0.75rem;--letter-spacing:-0.025em;--shadow-color:hsl(0 0% 0%);--shadow-opacity:0.18;--shadow-blur:8px;--shadow-spread:-2px;--shadow-offset-x:0px;--shadow-offset-y:4px;--tracking-normal:0em}
+.dark{--primary:oklch(0.7 0.15 260)}`)
+  assert.deepEqual(Object.keys(lu.light).sort(),['letter-spacing','primary','radius','shadow-blur','shadow-color','shadow-offset-x','shadow-offset-y','shadow-opacity','shadow-spread'])
+})

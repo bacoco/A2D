@@ -5,6 +5,7 @@ import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
 import {useTheme,type Variables} from '../../packages/themes/suivre'
 import './gabarits/epure/epure.css'
 import './gabarits/commun.css'
+import '../../packages/themes/polices.css'
 import.meta.glob('./gabarits/*/style.css',{eager:true})
 
 const alias:Record<string,string[]>={
@@ -21,8 +22,20 @@ const alias:Record<string,string[]>={
 function lisible(fond:string,encre?:string,repli?:string){
   return [encre,repli,'#101318','#000'].find(c=>c&&wcagContrast(c,fond)>=4.5)??'#fff'
 }
+// Ombres décrites par leurs composantes : calcul repris de tweakcn (public/live-preview.js, licence Apache 2.0),
+// une couche principale et une seconde, plus courte, de même couleur.
+function ombres(v:Variables):Variables{
+  const couleur=v['shadow-color']
+  if(!couleur)return {}
+  const x=v['shadow-offset-x']??'0px',y=v['shadow-offset-y']??'1px',flou=v['shadow-blur']??'3px',etale=v['shadow-spread']??'0px'
+  const opacite=parseFloat(v['shadow-opacity']??'0.1')
+  const teinte=(m:number)=>'color-mix(in srgb, '+couleur+' calc('+opacite*m+' * 100%), transparent)'
+  const seconde=(dy:string,b:string)=>x+' '+dy+' '+b+' '+(parseFloat(etale)-1)+'px '+teinte(1)
+  const base=x+' '+y+' '+flou+' '+etale+' '+teinte(1)
+  return {'shadow-sm':base+', '+seconde('1px','2px'),'shadow-md':base+', '+seconde('2px','4px'),'shadow-lg':base+', '+seconde('4px','6px')}
+}
 function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
-  const v={...source}
+  const v:Variables={...source,...ombres(source)}
   if(v.background&&v.foreground)v.foreground=lisible(v.background,v.foreground)
   for(const nom of ['primary','secondary','card','accent']){
     if(v[nom])v[nom+'-foreground']=lisible(v[nom],v[nom+'-foreground'],v.foreground)
@@ -31,6 +44,11 @@ function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
   if(v.background)regles.push('background-color:var(--background)!important')
   if(v.foreground)regles.push('color:var(--foreground)')
   if(v.background&&v.foreground)regles.push('--text-mention-grey:'+lisible(v.background,v['muted-foreground'],v.foreground))
+  // Une couleur principale trop claire pour écrire sur le fond (fond de bouton seulement) laisse les liens à la couleur du texte.
+  if(v.primary&&v.background){
+    const texte=lisible(v.background,v.primary,v.foreground)
+    regles.push('--primary-texte:'+texte,'--text-action-high-blue-france:'+texte,'--text-active-blue-france:'+texte)
+  }
   const blocs=[]
   if(v.primary){
     for(const etat of ['hover','active'])regles.push('--background-action-high-blue-france-'+etat+':color-mix(in srgb,var(--primary) '+(etat==='hover'?85:70)+'%,var(--primary-foreground,white))')
@@ -43,11 +61,16 @@ function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
   if(libre){
     if(v['font-sans'])blocs.push(sel+','+sel+' :is(h1,h2,h3,h4,p,button,input,label,select,textarea){font-family:var(--font-sans)}')
     if(v.spacing)blocs.push(sel+' :is(.fr-callout,.fr-card__body){padding:calc(4 * var(--spacing))}')
+    if(v['letter-spacing'])blocs.push(sel+'{letter-spacing:var(--letter-spacing)}')
+    if(v['font-mono'])blocs.push(sel+' :is(code,pre,kbd,samp){font-family:var(--font-mono)}')
   }
   if(libre||cible){
     const formes=sel+' :is(.fr-btn,.fr-input,.fr-card,.fr-callout,.fr-select)'
     if(v.radius)blocs.push(formes+'{border-radius:var(--radius)}')
     if(v['shadow-sm'])blocs.push(formes+'{box-shadow:var(--shadow-sm)}')
+    // Avec un gabarit, ses cartes suivent l’arrondi et l’ombre réglés ici ; l’ombre remplace alors leur filet.
+    if(v.radius)regles.push('--g-carte-rayon:var(--radius)!important')
+    if(v['shadow-sm'])regles.push('--g-carte-ombre:var(--shadow-sm)!important','--g-carte-bord:transparent!important')
   }
   return sel+'{'+regles.join(';')+'}'+blocs.join('')
 }

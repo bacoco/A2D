@@ -5,7 +5,7 @@
   --g-bouton-rayon: 999px;
   --g-bouton-poids: 500;
   --g-b2-fond: var(--background);
-  --g-b2-texte: var(--primary);
+  --g-b2-texte: var(--primary-texte, var(--primary));
   --g-b2-bord: var(--primary);
   --g-carte-rayon: 12px;
   --g-carte-bord: transparent;

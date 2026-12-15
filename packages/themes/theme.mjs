@@ -1,10 +1,13 @@
 import {z} from 'zod'
 import postcss from 'postcss'
 import {parse,formatHex} from 'culori'
-import palettes from './palettes.json' with {type:'json'}
+import presets from './palettes.json' with {type:'json'}
+import communaute from './communaute.json' with {type:'json'}
 import {borner} from '../bornes.mjs'
 
-const couleurs=Object.keys(palettes.nature.light).filter(k=>!/^font-|^shadow-|^(radius|spacing|letter-spacing)$/.test(k))
+// Palettes intégrées de tweakcn, puis les plus aimées de sa galerie communautaire.
+const palettes={...presets,...Object.fromEntries(Object.entries(communaute).map(([k,{light,dark}])=>[k,{light,dark}]))}
+const couleurs=Object.keys(presets.nature.light).filter(k=>!/^font-|^shadow-|^(radius|spacing|letter-spacing)$/.test(k))
 const police=z.string().max(160).regex(/^[\p{L}\d ,'"_-]+$/u).optional()
 const teinte=z.string().max(100).trim().refine(v=>/^[\w#.,% ()+-]+$/.test(v)&&parse(v)?.alpha!==0&&!!formatHex(v),'Couleur invalide')
 const variables=z.object({
@@ -12,7 +15,12 @@ const variables=z.object({
   radius:z.string().regex(/^(0|\d{1,2}(\.\d+)?(px|rem))$/).optional(),
   spacing:z.string().regex(/^(\d{1,2}(\.\d+)?|\.\d+)(px|rem)$/).optional(),
   'font-sans':police,'font-serif':police,'font-mono':police,
-  'shadow-sm':z.string().max(180).regex(/^[\d. ,px%-]+(?:#[0-9a-f]{6,8}|rgba?\([\d., %/]+\))$/i).optional()
+  'shadow-sm':z.string().max(180).regex(/^[\d. ,px%-]+(?:#[0-9a-f]{6,8}|rgba?\([\d., %/]+\))$/i).optional(),
+  // Réglages de tweakcn : interlettrage du texte et ombre décrite par ses composantes.
+  'letter-spacing':z.string().regex(/^-?(\d?\.\d+|\d)(em|rem)?$/).optional(),
+  'shadow-color':teinte.optional(),
+  'shadow-opacity':z.string().regex(/^(0|1|0?\.\d+)$/).optional(),
+  ...Object.fromEntries(['shadow-blur','shadow-spread','shadow-offset-x','shadow-offset-y'].map(k=>[k,z.string().regex(/^(-?\d{1,2}(\.\d+)?px|0)$/).optional()]))
 }).strict()
 const regles={light:variables.optional(),dark:variables.optional()}
 const mode=z.enum(['officiel','personnalise','libre'])
@@ -117,7 +125,7 @@ export function themes(outil,options,chaine){
     return next
   }
   outil('lire_theme',{},'Lire le thème global et ses exceptions par écran et élément.',()=>options.theme)
-  outil('proposer_palettes',{},'42 palettes tweakcn avec variantes claire et sombre.',()=>palettes)
+  outil('proposer_palettes',{},'Palettes tweakcn avec variantes claire et sombre : les 42 intégrées, puis les plus aimées de la galerie communautaire.',()=>palettes)
   outil('modifier_theme',{...ref,...regles,mode:mode.optional(),aspect:aspect.optional(),palette:z.enum(Object.keys(palettes)).optional()},'Modifier les variables du projet, ou préciser surfaceId et éventuellement id pour une exception.',modifier)
   outil('restaurer_theme',{...ref,complet:z.boolean().optional()},'Retirer une exception ou restaurer le thème du projet. Par défaut, sans cible, effacer aussi les couleurs locales. complet=false les conserve.',a=>modifier(a,true))
   outil('importer_theme',{...ref,css:z.string().max(120000)},'Importer les variables globales tweakcn de :root et .dark sur la cible.',a=>modifier({...a,...lireCSS(a.css),mode:'libre'}))

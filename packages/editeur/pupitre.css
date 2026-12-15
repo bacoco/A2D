@@ -48,7 +48,7 @@
 .pupitre .edition-distante .edition{display:block}
 .pupitre .edition-distante .inspecteur{position:static;max-height:none;overflow:visible;border:none;padding:16px 0}
 .pupitre :is(.edition-distante,.pages) :is(.outils,.dimensions,form){display:flex;padding:0;gap:8px;background:transparent;flex-wrap:wrap}
-.pupitre :is(.pages,.edition-distante,.style-projet) :is(input:not([type=checkbox],[type=color]),textarea,select){
+.pupitre :is(.pages,.edition-distante,.style-projet) :is(input:not([type=checkbox],[type=color],[type=range]),textarea,select){
   display:block;width:100%;margin:4px 0 8px;padding:10px 12px;background:white;color:var(--encre);font:400 14px var(--font-text);
   border:1px solid var(--ligne);border-radius:10px;min-height:44px
 }
@@ -80,8 +80,14 @@
 .pupitre .segments button{flex:1;background:transparent;color:var(--doux);padding-inline:4px}
 .pupitre .segments button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 3px #16234218}
 .nuanciers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr));gap:8px;max-height:232px;overflow:auto;padding:3px;margin:0 -3px 8px}
-.pupitre .nuanciers button{padding:8px;font-size:12px;color:var(--encre);height:72px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center}
+.pupitre .nuanciers button{padding:8px;font-size:12px;color:var(--encre);min-height:72px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center}
 .nuanciers button[aria-pressed=true]{outline:2px solid var(--accent)}
+.pupitre .nuanciers button small{font-size:11px;font-weight:400;color:var(--doux)}
+.pupitre .style-projet small.groupe{display:block;margin:12px 0 6px}
+.nuanciers.entiers{max-height:none;overflow:visible}
+.pupitre .style-projet .curseur{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:8px 0;color:var(--encre);border-bottom:1px solid var(--ligne)}
+.curseur output{color:var(--doux);font:12px var(--font-mono);font-variant-numeric:tabular-nums}
+.curseur input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--accent);cursor:pointer}
 .nuanciers span{display:flex;height:22px;flex:none;border-radius:5px;width:100%;overflow:hidden}
 .nuanciers i{flex:1}
 .pupitre .style-projet .nuance{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--encre);border-bottom:1px solid var(--ligne)}

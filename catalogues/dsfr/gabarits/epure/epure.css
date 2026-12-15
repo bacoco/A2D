@@ -23,9 +23,9 @@
 :root[data-gabarit=epure] [data-surface] .fr-header__menu { background: transparent; box-shadow: 0 -1px 0 color-mix(in srgb, var(--foreground) 6%, transparent); }
 :root[data-gabarit=epure] [data-surface] .fr-nav__link { font-size: 0.875rem; min-height: 2.75rem; padding-block: 0.75rem; color: var(--foreground); opacity: 0.8; }
 :root[data-gabarit=epure] [data-surface] .fr-nav__link:hover { opacity: 1; background: transparent; }
-:root[data-gabarit=epure] [data-surface] .fr-nav__link[aria-current] { color: var(--primary); opacity: 1; }
+:root[data-gabarit=epure] [data-surface] .fr-nav__link[aria-current] { color: var(--primary-texte, var(--primary)); opacity: 1; }
 :root[data-gabarit=epure] [data-surface] .fr-nav__link[aria-current]::before { display: none; }
-:root[data-gabarit=epure] [data-surface] .fr-header__tools-links .fr-btn { font-size: 0.875rem; color: var(--primary); background: transparent; }
+:root[data-gabarit=epure] [data-surface] .fr-header__tools-links .fr-btn { font-size: 0.875rem; color: var(--primary-texte, var(--primary)); background: transparent; }
 
 /* Contenu aéré, grands titres serrés. */
 :root[data-gabarit=epure] [data-surface] .page-dsfr > main:not([data-composition]) { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
@@ -43,8 +43,8 @@
 
 /* Boutons en pastille. */
 :root[data-gabarit=epure] [data-surface] .fr-btn { border-radius: 980px; font-weight: 500; padding-inline: 1.375rem; box-shadow: none; }
-:root[data-gabarit=epure] [data-surface] .fr-btn--secondary { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-:root[data-gabarit=epure] [data-surface] .fr-btn--tertiary { box-shadow: none; color: var(--primary); }
+:root[data-gabarit=epure] [data-surface] .fr-btn--secondary { background: transparent; color: var(--primary-texte, var(--primary)); box-shadow: inset 0 0 0 1px var(--primary); }
+:root[data-gabarit=epure] [data-surface] .fr-btn--tertiary { box-shadow: none; color: var(--primary-texte, var(--primary)); }
 
 /* Cartes et encarts très arrondis, sans bordure. */
 :root[data-gabarit=epure] [data-surface] :is(.fr-card, .fr-tile) {

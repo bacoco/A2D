@@ -1,0 +1,136 @@
+{
+ "google": [
+  {
+   "categorie": "sans",
+   "nom": "Inter",
+   "pile": "\"Inter\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Geist",
+   "pile": "\"Geist\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Plus Jakarta Sans",
+   "pile": "\"Plus Jakarta Sans\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "DM Sans",
+   "pile": "\"DM Sans\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Montserrat",
+   "pile": "\"Montserrat\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Poppins",
+   "pile": "\"Poppins\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Outfit",
+   "pile": "\"Outfit\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Open Sans",
+   "pile": "\"Open Sans\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Roboto",
+   "pile": "\"Roboto\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Lato",
+   "pile": "\"Lato\", system-ui, sans-serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "Lora",
+   "pile": "\"Lora\", Georgia, serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "Merriweather",
+   "pile": "\"Merriweather\", Georgia, serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "Source Serif 4",
+   "pile": "\"Source Serif 4\", Georgia, serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "Playfair Display",
+   "pile": "\"Playfair Display\", Georgia, serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "Libre Baskerville",
+   "pile": "\"Libre Baskerville\", Georgia, serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "EB Garamond",
+   "pile": "\"EB Garamond\", Georgia, serif"
+  },
+  {
+   "categorie": "mono",
+   "nom": "JetBrains Mono",
+   "pile": "\"JetBrains Mono\", ui-monospace, monospace"
+  },
+  {
+   "categorie": "mono",
+   "nom": "Fira Code",
+   "pile": "\"Fira Code\", ui-monospace, monospace"
+  },
+  {
+   "categorie": "mono",
+   "nom": "IBM Plex Mono",
+   "pile": "\"IBM Plex Mono\", ui-monospace, monospace"
+  },
+  {
+   "categorie": "mono",
+   "nom": "Geist Mono",
+   "pile": "\"Geist Mono\", ui-monospace, monospace"
+  },
+  {
+   "categorie": "mono",
+   "nom": "Space Mono",
+   "pile": "\"Space Mono\", ui-monospace, monospace"
+  },
+  {
+   "categorie": "mono",
+   "nom": "Roboto Mono",
+   "pile": "\"Roboto Mono\", ui-monospace, monospace"
+  }
+ ],
+ "systeme": [
+  {
+   "categorie": "sans",
+   "nom": "Système",
+   "pile": "system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  {
+   "categorie": "sans",
+   "nom": "Helvetica",
+   "pile": "\"Helvetica Neue\", Helvetica, Arial, sans-serif"
+  },
+  {
+   "categorie": "serif",
+   "nom": "Georgia",
+   "pile": "Georgia, \"Times New Roman\", serif"
+  },
+  {
+   "categorie": "mono",
+   "nom": "Monospace système",
+   "pile": "ui-monospace, Menlo, Consolas, monospace"
+  }
+ ]
+}

@@ -19,7 +19,7 @@ await essai(async({appel,ab,url})=>{
   const encre=await titre()
   const initial=await appel('lire_surface')
   const palettes=await global('proposer_palettes')
-  assert.equal(Object.keys(palettes).length,42)
+  assert.equal(Object.keys(palettes).length,54)
   await ab('tab','new',url+'/?voix&duo&surface=ecran')
   await ab('set','viewport','400','740')
   await ab('wait','.permanente')
@@ -27,7 +27,7 @@ await essai(async({appel,ab,url})=>{
   await photo('remote-brume')
   await appel('commander_telecommande',{action:'Style'})
   await ab('wait','.nuanciers button')
-  assert.equal(await ab('get','count','.nuanciers button'),'42')
+  assert.equal(await ab('get','count','.nuanciers button'),'54')
   for(const [w,h] of [[193,400],[540,800],[400,740]]){
     await ab('set','viewport',String(w),String(h))
     assert.equal(await ab('eval','document.documentElement.scrollWidth<=innerWidth&&document.querySelector(".permanente").getBoundingClientRect().bottom<=innerHeight'),'true')

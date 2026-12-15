@@ -1,13 +1,46 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
 import {useTheme,type Variables} from '../themes/suivre'
-import palettes from '../themes/palettes.json'
+import presets from '../themes/palettes.json'
+import communaute from '../themes/communaute.json'
+import polices from '../themes/polices.json'
 // @ts-expect-error culori est livré sans déclarations TypeScript.
 import {formatHex,wcagContrast} from 'culori'
 
-import noms from '../themes/noms.json'
-const libelles={primary:'Action principale','primary-foreground':'Libellé du bouton',background:'Fond de page',foreground:'Corps de texte',secondary:'Fond secondaire',accent:'Accent',border:'Bordure',destructive:'Erreur',card:'Fond des cartes'}
+import nomsPresets from '../themes/noms.json'
+
+// Les palettes les plus aimées de la galerie tweakcn viennent en tête, dans l’ordre du classement.
+const palettes:Record<string,{light:Variables,dark:Variables}>={...communaute,...presets}
+const noms:Record<string,string>={...Object.fromEntries(Object.entries(communaute).map(([k,c])=>[k,c.nom])),...nomsPresets}
+const credits:Record<string,string>=Object.fromEntries(Object.entries(communaute).map(([k,c])=>[k,c.nom+' · '+c.auteur+' · '+c.jaime+' j’aime sur tweakcn']))
+const groupesPolices=[['sans','Polices de Shape · sans empattement'],['serif','Polices de Shape · à empattements']] as const
+// Valeurs par défaut de tweakcn quand l’ombre n’est pas encore réglée.
+const ombreDefaut:Variables={'shadow-color':'#000000','shadow-opacity':'0.1','shadow-blur':'3px','shadow-spread':'0px','shadow-offset-x':'0px','shadow-offset-y':'1px'}
+// Valeur affichée tant que le réglage n’est pas posé : celle de tweakcn.
+const neutres:Variables={radius:'0px',spacing:'4px','letter-spacing':'0em'}
+const curseurs:[string,string,number,number,number,string][]=[
+  ['radius','Arrondis',0,24,1,'px'],['spacing','Espacement des encadrés',0,16,1,'px'],['letter-spacing','Interlettrage',-0.05,0.1,0.005,'em']]
+const reglagesOmbre:[string,string,number,number,number,string][]=[
+  ['shadow-opacity','Opacité',0,1,0.01,''],['shadow-blur','Flou',0,48,1,'px'],['shadow-spread','Étalement',-12,12,1,'px'],
+  ['shadow-offset-x','Décalage horizontal',-24,24,1,'px'],['shadow-offset-y','Décalage vertical',-24,24,1,'px']]
+/** Une réglette envoie sa valeur quand on s’arrête de la bouger : la page suit sans une requête par cran. */
+function Reglette({nom,libelle,min,max,pas,unite,valeur,envoyer}:{nom:string,libelle:string,min:number,max:number,pas:number,unite:string,valeur?:string,envoyer:(k:string,v:string)=>void}){
+  const lu=parseFloat(valeur??'')
+  const [local,suivre]=useState<number>()
+  const attente=useRef(0)
+  const v=local??(Number.isFinite(lu)?(unite==='px'&&valeur?.endsWith('rem')?lu*16:lu):min)
+  function bouger(n:number){
+    suivre(n)
+    clearTimeout(attente.current)
+    attente.current=window.setTimeout(()=>{envoyer(nom,+n.toFixed(3)+unite);suivre(undefined)},350)
+  }
+  useEffect(()=>()=>clearTimeout(attente.current),[])
+  return <label className="curseur">{libelle}<output>{+v.toFixed(3)+unite}</output>
+    <input type="range" min={min} max={max} step={pas} value={v} onChange={e=>bouger(+e.target.value)}/></label>
+}
+const libelles={primary:'Action principale','primary-foreground':'Libellé du bouton',background:'Fond de page',foreground:'Corps de texte','muted-foreground':'Mentions et légendes',secondary:'Fond secondaire','secondary-foreground':'Écriture sur fond secondaire',accent:'Accent','accent-foreground':'Écriture sur accent',card:'Fond des cartes','card-foreground':'Écriture des cartes',border:'Bordure',ring:'Contour de focus',destructive:'Erreur'}
 export type PaletteModele={nom:string,police:string,light:Variables,dark:Variables,gabarits?:{cle:string,nom:string,description?:string}[]}
+const famille=(pile:string)=>pile.split(',')[0].replace(/["']/g,'').trim()
 export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,modele:PaletteModele}){
   const t=useTheme()
   const [portee,viser]=useState('projet')
@@ -15,6 +48,13 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
   const [css,saisir]=useState('')
   const [erreur,dire]=useState('')
   const [occupe,attendre]=useState(false)
+  // Le panneau se désactive pendant un envoi : le contrôle utilisé retrouve ensuite le focus clavier.
+  const retour=useRef<HTMLElement|null>(null)
+  useEffect(()=>{
+    if(occupe||!retour.current)return
+    if(retour.current.isConnected&&retour.current!==document.body)retour.current.focus()
+    retour.current=null
+  },[occupe])
   const [media,changer]=useState(matchMedia('(prefers-color-scheme: dark)').matches)
   useEffect(()=>{
     const m=matchMedia('(prefers-color-scheme: dark)')
@@ -36,6 +76,7 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
     if(s)Object.assign(valeurs,s.light,ton==='dark'?s.dark:{})
   }
   async function agir(args:object,nom='modifier_theme'){
+    retour.current=document.activeElement as HTMLElement|null
     attendre(true);dire('')
     try{
       const r=await appeler(nom,{revision:t?.revision,...args})
@@ -51,6 +92,10 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
     finally{attendre(false)}
   }
   const modifier=(k:string,v:string)=>agir({...ref,[ton]:{[k]:v}})
+  // Une police est reconnue par sa première famille, quelle que soit sa liste de secours.
+  const police=valeurs['font-sans']??modele.police
+  const reconnue=famille(police)===famille(modele.police)?modele.police:[...polices.google,...polices.systeme].find(p=>famille(p.pile)===famille(police))?.pile
+  const policeChoisie=reconnue??police,connue=!!reconnue
   const contraste=Math.min(wcagContrast(valeurs.foreground,valeurs.background),wcagContrast(valeurs.primary,valeurs['primary-foreground']))
   return <section className="style-projet">
     <fieldset disabled={occupe}>
@@ -74,12 +119,16 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
         <option value="projet">Toutes les pages</option><option value="page">Cette page</option>{cible&&<option value="objet">Sélection · {cible}</option>}
       </select></label>
       <h3>Palettes tweakcn</h3>
-      <input type="search" aria-label="Rechercher une palette" placeholder="Rechercher parmi les 42 palettes" value={filtre} onChange={e=>filtrer(e.target.value)}/>
-      <div className="nuanciers">{Object.entries(palettes).filter(([k])=>noms[k as keyof typeof noms].toLowerCase().includes(filtre.toLowerCase())).map(([k,p])=>{
-        const v:Variables={...p.light,...ton==='dark'?p.dark:{}}
-        return <button key={k} aria-pressed={t.mode!=='officiel'&&Object.entries(v).every(([nom,val])=>valeurs[nom]===val)} onClick={()=>agir({...ref,palette:k})}>
-          <span>{[v.primary,v.accent,v.secondary,v.background,v.foreground].map((c,i)=><i key={i} style={{background:c}}/>)}</span>{noms[k as keyof typeof noms]}</button>
-      })}</div>
+      <input type="search" aria-label="Rechercher une palette" placeholder={'Rechercher parmi les '+Object.keys(palettes).length+' palettes'} value={filtre} onChange={e=>filtrer(e.target.value)}/>
+      {[['communaute','Les plus aimées de la communauté'],['presets','Intégrées à tweakcn']].map(([groupe,titre])=>{
+        const liste=Object.keys(groupe==='communaute'?communaute:presets).filter(k=>noms[k].toLowerCase().includes(filtre.toLowerCase()))
+        return liste.length?<div key={groupe}><small className="groupe">{titre}</small><div className={groupe==='communaute'?'nuanciers entiers':'nuanciers'}>{liste.map(k=>{
+          const p=palettes[k],v:Variables={...p.light,...ton==='dark'?p.dark:{}}
+          return <button key={k} title={credits[k]} aria-label={credits[k]} aria-pressed={t.mode!=='officiel'&&Object.entries(v).every(([nom,val])=>valeurs[nom]===val)} onClick={()=>agir({...ref,palette:k})}>
+            <span>{[v.primary,v.accent,v.secondary,v.background,v.foreground].map((c,i)=><i key={i} style={{background:c}}/>)}</span>{noms[k]}
+            {k in communaute&&<small>{communaute[k as keyof typeof communaute].jaime} j’aime</small>}</button>
+        })}</div></div>:null
+      })}
       {!Object.values(noms).some(n=>n.toLowerCase().includes(filtre.toLowerCase()))&&<p>Aucune palette tweakcn trouvée.</p>}
       {t.mode==='officiel'?<small>Choisir une palette active les couleurs personnalisées.</small>:<>
         <small>Personnalisation hors charte officielle</small>
@@ -88,10 +137,18 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
           <input type="color" aria-label={n} value={formatHex(valeurs[k])} onChange={e=>modifier(k,e.target.value)}/></label>)}
         <p className={contraste<4.5?'attention':''}>Contraste minimal du texte et du bouton · {contraste.toFixed(2)}:1{contraste<4.5?' · à renforcer':''}</p>
         {t.mode==='libre'&&<details><summary>Typographie et formes</summary>
-          <label>Police<select value={valeurs['font-sans']??modele.police} onChange={e=>modifier('font-sans',e.target.value)}>
-            {[...new Set([valeurs['font-sans']??modele.police,modele.police,'system-ui','Georgia','monospace'])].map(n=><option key={n}>{n}</option>)}</select></label>
-          {Object.entries({radius:'Arrondis',spacing:'Espacement des encadrés','shadow-sm':'Ombre'}).map(([k,n])=><label key={k}>{n}<select value={valeurs[k]??''} onChange={e=>modifier(k,e.target.value)}>
-            {[...new Set([valeurs[k]??'',...k==='shadow-sm'?['0 0 0 #00000000','0 2px 8px #00000022','0 8px 24px #00000033']:['0px','4px','8px','12px','16px']])].map(v=><option key={v} disabled={!v} value={v}>{v||'Par défaut'}</option>)}</select></label>)}
+          <label>Police du texte<select value={policeChoisie} onChange={e=>modifier('font-sans',e.target.value)}>
+            {!connue&&<option value={policeChoisie}>{famille(policeChoisie)} · actuelle</option>}
+            <option value={modele.police}>{modele.nom} · {famille(modele.police)}</option>
+            {groupesPolices.map(([c,titre])=><optgroup key={c} label={titre}>{polices.google.filter(p=>p.categorie===c).map(p=><option key={p.nom} value={p.pile}>{p.nom}</option>)}</optgroup>)}
+            <optgroup label="Polices du système">{polices.systeme.filter(p=>p.categorie!=='mono').map(p=><option key={p.nom} value={p.pile}>{p.nom}</option>)}</optgroup>
+          </select></label>
+          {curseurs.map(([k,n,min,max,pas,u])=><Reglette key={k+ton} nom={k} libelle={n} min={min} max={max} pas={pas} unite={u} valeur={valeurs[k]??neutres[k]} envoyer={modifier}/>)}
+          <h3>Ombre</h3>
+          <label className="nuance">Couleur de l’ombre<code>{formatHex(valeurs['shadow-color']??ombreDefaut['shadow-color'])}</code>
+            <input type="color" aria-label="Couleur de l’ombre" value={formatHex(valeurs['shadow-color']??ombreDefaut['shadow-color'])} onChange={e=>agir({...ref,[ton]:{...ombreDefaut,...Object.fromEntries(Object.keys(ombreDefaut).filter(k=>valeurs[k]).map(k=>[k,valeurs[k]])),'shadow-color':e.target.value}})}/></label>
+          {reglagesOmbre.map(([k,n,min,max,pas,u])=><Reglette key={k+ton} nom={k} libelle={n} min={min} max={max} pas={pas} unite={u} valeur={valeurs[k]??ombreDefaut[k]}
+            envoyer={(k,v)=>agir({...ref,[ton]:{...ombreDefaut,...Object.fromEntries(Object.keys(ombreDefaut).filter(x=>valeurs[x]).map(x=>[x,valeurs[x]])),[k]:v}})}/>)}
         </details>}
       </>}
       <details onToggle={e=>{if(e.currentTarget.open)e.currentTarget.scrollIntoView({block:"nearest"})}}><summary>Importer ou exporter le CSS</summary>
