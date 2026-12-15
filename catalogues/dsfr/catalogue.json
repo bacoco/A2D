@@ -4502,8 +4502,7 @@
               "type": "string"
             },
             "legende": {
-              "type": "string",
-              "minLength": 1
+              "type": "string"
             },
             "fond": {
               "type": "string",
@@ -4551,8 +4550,7 @@
           "required": [
             "component",
             "source",
-            "alternative",
-            "legende"
+            "alternative"
           ]
         }
       ],

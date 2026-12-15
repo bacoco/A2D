@@ -2,6 +2,7 @@ main[data-composition]{
   margin-block:0!important;min-height:100svh;display:grid;align-content:center;
   gap:clamp(24px,5vw,88px);padding:clamp(24px,5vw,84px);
 }
+main[data-composition=guide]{min-height:auto;align-content:start}
 main[data-composition=revue]:has(.gravures){
   grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;
 }

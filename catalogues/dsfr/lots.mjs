@@ -58,7 +58,7 @@ const lignes=[
   ['MiseEnAvant','Mise en avant','callout','CallOut','Faire ressortir une information.',{...titre,...contenu},{titre:'Avant de commencer',texte:'Préparez vos documents.'}],
   ['MiseEnExergue','Mise en exergue','highlight','Highlight','Souligner un extrait.',contenu,{texte:'Gardez votre numéro de dossier.'}],
   ['Citation','Citation','quote','Quote','Citer une personne.',{...contenu,auteur:texte},{texte:'Je souhaite suivre ma demande.',auteur:'Exemple de demande'}],
-  ['ContenuMedias','Contenu médias','content-media','ContentMedia','Illustrer avec une image du service.',{source:texte,alternative:z.string(),legende:texte},{source:'/illustration.svg',alternative:'Trois documents',legende:'Pièces du dossier'}],
+  ['ContenuMedias','Contenu médias','content-media','ContentMedia','Illustrer avec une image du service.',{source:texte,alternative:z.string(),legende:z.string().optional()},{source:'/illustration.svg',alternative:'Trois documents',legende:'Pièces du dossier'}],
   ['BandeauInformation',"Bandeau d'information importante",'notice','Notice','Signaler une information importante.',titre,{titre:'Maintenance programmée'}],
   ['Transcription','Transcription','transcription','Accordion','Déplier la transcription du média.',contenu,{texte:'Trois documents constituent le dossier.'}],
   ['Partage','Partage','share','Share','Proposer un partage par courriel.',titre,{titre:'Partager cette démarche'}],
