@@ -1,3 +1,4 @@
+import {adresse,canalLocal} from '../adresse'
 import {tr,english} from './langue'
 import {Destination} from './Parcours'
 import {useFil} from '../chatbot/fil'
@@ -101,7 +102,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const disponible=!document.documentElement.hasAttribute('data-autonome')
   const [service,configurer]=useState<{vision:boolean,fichiers:boolean,multiImages?:boolean}>()
   useEffect(()=>{
-    fetch('/atelier').then(r=>r.json()).then(configurer).catch(()=>{})
+    fetch(adresse('/atelier')).then(r=>r.json()).then(configurer).catch(()=>{})
   },[])
   const [directiveChat,signalerAttente]=useState('')
   const attenteChat=!!directiveChat
@@ -562,7 +563,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   function rouvrirApercu(){
     const e=screen as Screen&{availLeft?:number,availTop?:number}
     const largeur=Math.max(480,e.availWidth-460)
-    const f=window.open('/?editeur&duo&surface='+encodeURIComponent(initial)+(english?'&lang=en':''),'shape-apercu-'+initial,
+    const f=window.open(adresse('/?editeur&duo&surface=')+encodeURIComponent(initial)+(english?'&lang=en':''),canalLocal('shape-apercu-'+initial),
       'popup=yes,resizable=yes,width='+largeur+',height='+(e.availHeight-64)+',left='+((e.availLeft??0)+16)+',top='+((e.availTop??0)+16))
     if(!f)projet.dire(tr('Autorisez les fenêtres pour rouvrir la maquette.','Allow pop-ups to reopen the mockup.'))
     else voirApercu(Date.now())

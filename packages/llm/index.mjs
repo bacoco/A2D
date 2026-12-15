@@ -4,7 +4,7 @@ import {interpreter} from './interpreter.mjs'
 import {preparerPlan} from './plan.mjs'
 import {transcrire as transcrireAlbert} from './transcrire.mjs'
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
-import {mkdtemp,rm,writeFile} from 'node:fs/promises'
+import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
@@ -80,7 +80,7 @@ async function candidats(role,c){
 // Sans format demandé, l'image est un carré de 512 px : plus rapide à générer et assez grand pour une maquette.
 const tailles={paysage:'1344x768',portrait:'768x1344',carre:'512x512'}
 
-export async function llm(client,modele,{ecoute,image,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
+export async function llm(client,modele,{ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
   const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute,image}
   if(reglages&&existsSync(reglages))for(const [role,{modele:nom}={}] of Object.entries(JSON.parse(readFileSync(reglages,'utf8'))))
@@ -108,7 +108,8 @@ export async function llm(client,modele,{ecoute,image,commandeCatalogue,transcri
     const octets=d?.b64_json?Buffer.from(d.b64_json,'base64'):/^https:\/\//.test(d?.url??'')?
       Buffer.from(await (await fetch(d.url,{redirect:'error',signal:AbortSignal.timeout(60000)})).arrayBuffer()):undefined
     if(!octets)throw Error('Aucune image reçue.')
-    const dossier=await mkdtemp(join(tmpdir(),'shape-dessin-'))
+    if(dossierImages)await mkdir(dossierImages,{recursive:true,mode:0o700})
+    const dossier=await mkdtemp(join(dossierImages??tmpdir(),'shape-dessin-'))
     try{
       await writeFile(join(dossier,'image'),octets)
       return {...await lire('ajouter_image',{chemin:join(dossier,'image')}),modele:c.modele}

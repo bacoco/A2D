@@ -1,3 +1,4 @@
+import {adresse} from '../../packages/adresse'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {oeuvres} from './page.mjs'
 import './studio.css'
@@ -51,7 +52,7 @@ export function Studio({outil,entete,actions,id}:{outil:string,entete:ReactNode,
       disponible(true)
     }
     image.onerror=()=>signaler(true)
-    image.src='/assets/'+p.image+'.jpg'
+    image.src=adresse('/assets/'+p.image+'.jpg')
     return ()=>{image.onload=image.onerror=null}
   },[p,artiste,titre,date,encre,fond])
   function exporter(){
@@ -68,7 +69,7 @@ export function Studio({outil,entete,actions,id}:{outil:string,entete:ReactNode,
       <div className="print-options">
         {outil==='artwork'&&Object.entries(oeuvres).map(([image,[a,t]])=>
           <button key={image} aria-pressed={p.image===image} onClick={()=>changer({image})}>
-            <img src={'/assets/'+image+'.jpg'} alt=""/><span>{a}<small>{t}</small></span>
+            <img src={adresse('/assets/'+image+'.jpg')} alt=""/><span>{a}<small>{t}</small></span>
           </button>)}
         {outil==='type'&&<>
           <label>Headline<input maxLength={26} value={p.titre} onChange={e=>changer({titre:e.target.value})}/></label>

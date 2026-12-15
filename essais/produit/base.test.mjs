@@ -1,0 +1,56 @@
+import test from 'node:test'
+import {get} from 'node:http'
+import assert from 'node:assert/strict'
+import {http} from '../../packages/mcp/http.mjs'
+
+test('Le serveur sous un préfixe sert les outils et les flux, et contrôle toujours l’origine et l’hôte',async t=>{
+  const options={base:'/outils/forme/',originePublique:'https://exemple.fr',vues:new Map(),
+    coeur:{instantane:()=>[],ecouter:()=>()=>{}}}
+  const serveur=http(options,{callTool:async ({name})=>({name})})
+  await new Promise(resolve=>serveur.listen(0,'127.0.0.1',resolve))
+  t.after(()=>{serveur.closeAllConnections();serveur.close()})
+  const local='http://127.0.0.1:'+serveur.address().port
+  const adresse=local+options.base
+  const envoyer=(origin,url=adresse+'outil')=>fetch(url,{method:'POST',
+    headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({name:'lire_projet',arguments:{}})})
+  assert.equal((await fetch(local+'/atelier')).status,404)
+  assert.equal((await fetch(local+'/outils/forme-bis/atelier')).status,404)
+  assert.equal((await (await fetch(adresse+'atelier')).json()).atelier,'a2dsfr.duo')
+  assert.deepEqual(await (await envoyer(options.originePublique)).json(),{name:'lire_projet'})
+  assert.equal((await envoyer(local)).status,200)
+  assert.equal((await envoyer('https://exemple.fr.invalid')).status,403)
+  assert.equal((await envoyer(options.originePublique,local+'/outil')).status,404)
+  const sonde={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'lire_projet'})}
+  assert.equal((await fetch(local+'/outil',sonde)).status,200)
+  sonde.headers['X-Forwarded-For']='127.0.0.1'
+  assert.equal((await fetch(local+'/outil',sonde)).status,404)
+  const statut=await new Promise((resolve,reject)=>{
+    get(adresse+'atelier',{headers:{Host:'exemple.fr'}},r=>{r.resume();resolve(r.statusCode)}).on('error',reject)
+  })
+  assert.equal(statut,403)
+  for(const [route,message] of [['flux','[]'],['telecommande?surface=a&fenetre=b','{"pret":true}']]){
+    const flux=await fetch(adresse+route,{signal:AbortSignal.timeout(3000)})
+    assert.equal(flux.headers.get('content-type'),'text/event-stream')
+    const lecteur=flux.body.getReader()
+    assert.equal(new TextDecoder().decode((await lecteur.read()).value),'data: '+message+'\n\n')
+    await lecteur.cancel()
+  }
+})
+
+test('Le montage par défaut reste à la racine et les origines ambiguës sont refusées',async t=>{
+  const {cheminBase,originePublique}=await import('../../packages/base.mjs')
+  assert.equal(cheminBase(),'/')
+  assert.equal(cheminBase('/outils/forme/'),'/outils/forme/')
+  for(const chemin of ['','//','/../','/forme','/forme//','/a?b/','https://exemple.fr/'])
+    assert.throws(()=>cheminBase(chemin))
+  assert.equal(originePublique(),undefined)
+  assert.equal(originePublique('https://exemple.fr:444'),'https://exemple.fr:444')
+  for(const origine of ['http://exemple.fr','https://exemple.fr/forme','https://exemple.fr/','*'])
+    assert.throws(()=>originePublique(origine))
+  const serveur=http({},{}).listen(0,'127.0.0.1')
+  await new Promise(resolve=>serveur.once('listening',resolve))
+  t.after(()=>serveur.close())
+  const url='http://127.0.0.1:'+serveur.address().port+'/atelier'
+  assert.equal((await fetch(url)).status,200)
+  assert.equal((await fetch(url,{headers:{origin:'https://exemple.fr'}})).status,403)
+})

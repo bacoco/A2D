@@ -1,3 +1,4 @@
+import {adresse,canalLocal} from '../adresse'
 import {tr,english} from './langue'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
@@ -137,7 +138,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
         <label>{tr('Nouvelle page','New page')}<input value={p.nom} onChange={e=>modifier(i,{nom:e.target.value})}/></label>
         {p.description!==undefined?<label>{tr('Contenu','Content')}<textarea value={p.description??''} onChange={e=>modifier(i,{description:e.target.value})}/></label>:<small>{p.composants?p.composants.length+' composants':p.copie?'Copie de '+p.copie:'Écran vierge'}</small>}
         {p.rubrique&&<label>{tr('Rubrique','Collection')}<input value={p.rubrique} onChange={e=>modifier(i,{rubrique:e.target.value})}/></label>}
-        {p.visuels?.map((v,k)=><img key={k} width="72" height="48" style={{objectFit:'cover',marginRight:8}} src={'/assets/'+v+'.jpg'} alt={v}/>)}
+        {p.visuels?.map((v,k)=><img key={k} width="72" height="48" style={{objectFit:'cover',marginRight:8}} src={adresse('/assets/'+v+'.jpg')} alt={v}/>)}
         {p.sections?.map((s,k)=><details key={k}><summary>{s.titre}</summary>
           {(['titre','texte'] as const).map(champ=><label key={champ}>{champ==='titre'?tr('Intitulé','Heading'):tr('Contenu','Content')}
             <textarea value={s[champ]} onChange={e=>modifier(i,{sections:p.sections!.map((a,j)=>j===k?{...a,[champ]:e.target.value}:a)})}/></label>)}
@@ -167,7 +168,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
         <button className="primaire" onClick={()=>valider(plan,plan.pages[0]?.id)}>{tr('Valider le plan','Apply plan')}</button></div>
     </fieldset>:<fieldset disabled={occupe||envoi}>
       <legend>Pages <small>{pages.length}</small></legend>
-      <button className="voir-carte" onClick={()=>{const w=window.open('/?carte&duo&'+(english?'lang=en&':'')+'surface='+active,'a2d-carte','popup,width=1280,height=850');if(w)w.focus();else dire('Autorisez les fenêtres pour ouvrir la carte.')}}>{tr('Voir la carte ↗','View map ↗')}</button>
+      <button className="voir-carte" onClick={()=>{const w=window.open(adresse('/?carte&duo&')+(english?'lang=en&':'')+'surface='+active,canalLocal('a2d-carte'),'popup,width=1280,height=850');if(w)w.focus();else dire('Autorisez les fenêtres pour ouvrir la carte.')}}>{tr('Voir la carte ↗','View map ↗')}</button>
       {pages.map((p,i)=><div key={p.id} className="ligne-page">
         <button className="page" aria-label={p.nom} aria-current={p.id===active?'page':undefined} onClick={()=>{nommer('');ouvrirMenu('');void piloter({active:p.id,mode:'Utiliser'})}}>
           {p.nom}{i===0&&<small>{tr('Départ','Start')}</small>}</button>

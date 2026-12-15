@@ -1,3 +1,4 @@
+import {adresse,canalLocal} from '../adresse'
 import {english} from './langue'
 import {Icone} from './Icone'
 import {useState} from 'react'
@@ -25,17 +26,17 @@ export function ouvrir(vue:string,surface:string){
       window.resizeTo(gauche-x-32,screen.availHeight-32)
     }
     distante=window.open('',
-      'a2dsfr_'+surface,`popup=yes,resizable=yes,width=${largeur},height=${hauteur},left=${gauche},top=${y+16}`)
+      canalLocal('a2dsfr_'+surface),`popup=yes,resizable=yes,width=${largeur},height=${hauteur},left=${gauche},top=${y+16}`)
     if(distante){
       if(distante.location.href==='about:blank')
-        distante.location.replace('/?voix&duo&surface='+encodeURIComponent(surface)+(english?'&lang=en':'')+(vue==='chat'?'&discussion':''))
+        distante.location.replace(adresse('/?voix&duo&surface=')+encodeURIComponent(surface)+(english?'&lang=en':'')+(vue==='chat'?'&discussion':''))
       else reprendre(distante,vue)
     }
     associee=surface
     return !!distante
   }
   const taille=vue==='voix'?'360,height=440':vue==='chat'?'480,height=800':'1200,height=850'
-  const f=window.open('/?'+vue+'&surface='+encodeURIComponent(surface),'_blank','popup=yes,resizable=yes,width='+taille)
+  const f=window.open(adresse('/?')+vue+'&surface='+encodeURIComponent(surface),'_blank','popup=yes,resizable=yes,width='+taille)
   if(f)f.opener=null
   return !!f
 }

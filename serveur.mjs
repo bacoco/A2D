@@ -1,3 +1,4 @@
+import {cheminBase,originePublique} from './packages/base.mjs'
 import {oeuvres} from './catalogues/dsfr/page.mjs'
 import {restaurerCouleurs} from './catalogues/dsfr/fonds.mjs'
 import {commande as commandeCatalogue} from './catalogues/dsfr/commande.mjs'
@@ -8,6 +9,7 @@ import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
 import {readFile,mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
+import {resolve} from 'node:path'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {Coeur} from './packages/coeur/index.mjs'
@@ -18,7 +20,8 @@ import {disposer,reorganiser} from './catalogues/dsfr/disposition.mjs'
 import {controle} from './catalogues/dsfr/controle.mjs'
 
 const port=Number(process.env.A2UI_PORT??5187)
-const origine='http://127.0.0.1:'+port
+const base=cheminBase(process.env.A2UI_BASE_PATH)
+const origine='http://127.0.0.1:'+port+base.slice(0,-1)
 const coeur=new Coeur(doc,controle,reorganiser,communs)
 async function capturer({surfaceId,reperes}){
   const dir=await mkdtemp(tmpdir()+'/shape-')
@@ -39,7 +42,8 @@ async function capturer({surfaceId,reperes}){
     await rm(dir,{recursive:true,force:true})
   }
 }
-const options={gabarits,visuels:oeuvres,template:exemples.suivi,accueil,navigable,restaurerCouleurs,nouvellePage,disposer,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
+const options={base,originePublique:originePublique(process.env.A2UI_PUBLIC_ORIGIN),
+  gabarits,visuels:oeuvres,template:exemples.suivi,accueil,navigable,restaurerCouleurs,nouvellePage,disposer,coeur,doc,capturer,images:nom=>readFile('essais/produit/'+nom+'.png','base64'),
   exemples:Object.fromEntries(Object.keys(exemples).map(n=>[n,creation(n,n,doc.catalogId)])),
   retour:(type,a)=>({type,recu:true,source:a.sourceComponentId})}
 const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.atelier/'+port:'')
@@ -52,6 +56,8 @@ const client=await clientLocal(options)
 let moduleLlm
 if(!process.argv.includes('--mcp')){
   const [{llm},{configuration,ecoute,dessin}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
-  moduleLlm=await llm(client,configuration(process.env),{commandeCatalogue,ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env),image:process.env.A2UI_SIMULATION==='1'?undefined:dessin(process.env),reglages:dossier?dossier+'/reglages.json':undefined})
+  moduleLlm=await llm(client,configuration(process.env),{
+    dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
+    ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env),image:process.env.A2UI_SIMULATION==='1'?undefined:dessin(process.env),reglages:dossier?dossier+'/reglages.json':undefined})
 }
 http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

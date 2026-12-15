@@ -93,9 +93,21 @@ Know these constraints before exposing it.
 
 - The server listens on 127.0.0.1 only and has no authentication. Put a reverse proxy with authentication in front of it.
 - Serve it over HTTPS. Browsers allow the microphone only in a secure context.
-- The client calls root paths (`/outil`, `/llm`, `/flux`, `/telecommande`, `/conversation`, `/atelier`, `/assets`, `/mcp`). Serve Shape at the root of a dedicated host name. A sub-path such as `/shape/` needs a base-path option that does not exist yet.
-- `/flux` and `/telecommande` are server-sent event streams. Disable proxy buffering for them and allow long read timeouts.
+- Set `A2UI_PUBLIC_ORIGIN` to the exact HTTPS origin, without a trailing slash or path. With this setting, the MCP tool `ajouter_image` accepts local files only inside the project’s `images/` directory. The proxy must authenticate every route, preserve the browser’s Origin and forward the upstream Host (`127.0.0.1:5310` here). The origin check alone does not authenticate users.
+- `/flux`, `/theme` and `/telecommande` are server-sent event streams. Disable proxy buffering for them and allow long read timeouts.
 - One server holds one project, shared by everyone who opens it. Use one port and one data directory per team or per test.
 - Open the preview (`/?editeur&duo&surface=maquette`) and the remote (`/?voix&duo&surface=maquette`) as two tabs or windows of the same browser. They talk to each other through a `BroadcastChannel`.
 
 To move an existing project, stop both servers and copy the data directory (`atelier.json`, `reglages.json`, `images/`) into the new `A2UI_DOSSIER`. It contains no keys.
+
+### Publier sous un chemin
+
+Par défaut, Shape fonctionne à la racine. Pour le publier sous `/forme/`, utiliser le même chemin à la construction et au démarrage. Il commence et finit par une barre oblique. Relancer la construction si ce chemin change.
+
+```sh
+export A2UI_BASE_PATH=/forme/
+npm run build
+A2UI_PUBLIC_ORIGIN=https://exemple.fr A2UI_PORT=5310 A2UI_DOSSIER=/srv/shape/data npm start
+```
+
+Le proxy transmet le chemin complet sans réécriture, y compris pour `/forme/mcp` et les flux. Rediriger `/forme` vers `/forme/`. Ouvrir `/forme/?editeur&duo&surface=maquette` et `/forme/?voix&duo&surface=maquette` dans le même navigateur. Pour le pilotage local, définir aussi `A2UI_BASE_PATH` avant `npm run piloter`. La sonde locale `POST /outil` reste accessible sans en-tête Origin ni X-Forwarded-For. Ne publier que le chemin configuré.

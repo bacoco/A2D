@@ -1,3 +1,4 @@
+import {adresse} from '../adresse'
 import {useEffect,useState,useRef} from 'react'
 import {creerMoteur} from './moteur'
 import {Surfaces} from './Surfaces'
@@ -5,7 +6,7 @@ import type {Catalog} from '@a2ui/web_core'
 
 // Les outils passent par /outil (MCP, sans modèle) ; transcription, interprétation et plans par /llm, le module qui appelle le modèle.
 export async function appeler(name:string,args:object,route:'/outil'|'/llm'='/outil'){
-  const rep=await fetch(route,{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
+  const rep=await fetch(adresse(route),{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
   if(!rep.ok)throw Error('Outil indisponible')
   const r=await rep.json()
   if(r.isError){
@@ -29,7 +30,7 @@ export function Direct({catalogue,capture,reperes=false,action,maj}:{catalogue:C
   },[])
   const [moteur,setMoteur]=useState<ReturnType<typeof creerMoteur>>()
   useEffect(()=>{
-    const flux=new EventSource('/flux')
+    const flux=new EventSource(adresse('/flux'))
     let actif:ReturnType<typeof creerMoteur>
     flux.onopen=()=>{
       actif=creerMoteur([catalogue],m=>{

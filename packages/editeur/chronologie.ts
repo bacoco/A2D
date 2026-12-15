@@ -1,8 +1,9 @@
+import {canalLocal} from '../adresse'
 import {useEffect,useRef,useState} from 'react'
 import {localiser} from './cibles'
 import {appeler} from '../rendu/direct'
 
-const canal='atelier-prise'
+const canal=canalLocal('atelier-prise')
 export function ecouter(surfaceId:string,depart:Promise<string>,debut:number){
   const prise=crypto.randomUUID()
   const bus=new BroadcastChannel(canal)

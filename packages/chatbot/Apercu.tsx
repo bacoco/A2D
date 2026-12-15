@@ -1,9 +1,10 @@
+import {adresse} from '../adresse'
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import type {Piece} from './Pieces'
 
 export const exemple:Piece={nom:'Exemple du catalogue',planche:true}
-export const source=(piece:Piece)=>piece.planche?'/planche.png':piece.url
+export const source=(piece:Piece)=>piece.planche?adresse('/planche.png'):piece.url
 
 export function Apercu({piece,choisir}:{piece:Piece,choisir?:()=>void}){
   const [zoom,changer]=useState(0)

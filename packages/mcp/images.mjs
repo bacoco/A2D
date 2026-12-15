@@ -1,7 +1,7 @@
 import {z} from 'zod'
 import {createHash} from 'node:crypto'
-import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
-import {join,isAbsolute} from 'node:path'
+import {mkdirSync,realpathSync,statSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {join,isAbsolute,sep} from 'node:path'
 import {lireImage,tailleMax} from '../chatbot/piece.mjs'
 
 const extensions={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}
@@ -15,6 +15,16 @@ export function images(outil,options){
     'et renvoyer l’adresse à donner comme source d’image dans un composant.',({chemin})=>{
     // Un chemin plutôt que du base64 : borner plafonne chaque appel d'outil à 256 Kio.
     if(!isAbsolute(chemin))throw Error('Chemin absolu attendu.')
+    if(options.originePublique){
+      // Un utilisateur du site ne choisit pas de fichiers ailleurs sur le serveur.
+      try{
+        const racine=realpathSync(options.dossierImages)+sep
+        chemin=realpathSync(chemin)
+        if(!chemin.startsWith(racine))throw Error()
+        const fichier=statSync(chemin)
+        if(!fichier.isFile()||fichier.size>tailleMax)throw Error()
+      }catch{throw Error('Image du dossier du projet attendue.')}
+    }
     const octets=readFileSync(chemin)
     const signature=octets.subarray(0,12).toString('hex')
     const mime=signature.startsWith('89504e47')?'image/png':signature.startsWith('ffd8ff')?'image/jpeg':'image/webp'

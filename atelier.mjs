@@ -1,3 +1,4 @@
+import {cheminBase} from './packages/base.mjs'
 import {commande as navigateur,environnement} from './navigateur.mjs'
 import {spawn,execFileSync} from 'node:child_process'
 import {profil} from './profil.mjs'
@@ -6,14 +7,15 @@ import {setTimeout as attendre} from 'node:timers/promises'
 
 const port=Number(process.env.A2UI_PORT??5310)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('Port incorrect.')
-const origine='http://127.0.0.1:'+port
+const base=cheminBase(process.env.A2UI_BASE_PATH)
+const origine='http://127.0.0.1:'+port+base.slice(0,-1)
 const agent=['claude','codex'].includes(process.argv[2])?process.argv[2]:null
 const brief=process.argv.slice(3).join(' ').trim()
 if(agent&&!brief)throw Error('Describe the app in quotes.')
 let surfaceId='maquette'
 const piloter=process.argv[2]==='--piloter'
 const {ALBERT_API_KEY}=process.env
-const env=environnement()
+const env={...environnement(),A2UI_BASE_PATH:base}
 const {A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION,A2UI_TRANSCRIPTION_BASE_URL,A2UI_TRANSCRIPTION_MODEL,A2UI_TRANSCRIPTION_API_KEY,A2UI_IMAGES_BASE_URL,A2UI_IMAGES_MODEL,A2UI_IMAGES_API_KEY}=process.env
 const dossier=A2UI_DOSSIER??'.atelier/'+port
 if(!piloter){

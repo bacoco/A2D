@@ -50,3 +50,20 @@ test('Une image ajoutée par le MCP est servie aussitôt, sans reconstruction, e
   assert.equal((await fetch(base+'/images/0000000000000000.png')).status,404)
   assert.equal((await fetch(base+'/images/../atelier.json')).status,404)
 })
+
+test('Sur un serveur publié, seuls les fichiers du dossier images du projet sont importables',async t=>{
+  const dossier=await mkdtemp(tmpdir()+'/shape-import-')
+  t.after(()=>rm(dossier,{recursive:true,force:true}))
+  const {mkdir,symlink}=await import('node:fs/promises')
+  const dossierImages=dossier+'/images'
+  await mkdir(dossierImages)
+  const client=await clientLocal({doc,coeur:new Coeur(doc,controle),exemples:{},dossierImages,originePublique:'https://exemple.fr'})
+  t.after(()=>client.close())
+  const importer=chemin=>client.callTool({name:'ajouter_image',arguments:{chemin}})
+  await writeFile(dossier+'/autre.png',png)
+  assert.equal((await importer(dossier+'/autre.png')).isError,true)
+  await symlink(dossier+'/autre.png',dossierImages+'/lien.png')
+  assert.equal((await importer(dossierImages+'/lien.png')).isError,true)
+  await writeFile(dossierImages+'/vue.png',png)
+  assert.equal((await importer(dossierImages+'/vue.png')).isError,undefined)
+})

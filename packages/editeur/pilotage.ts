@@ -1,3 +1,4 @@
+import {adresse} from '../adresse'
 import {flushSync} from 'react-dom'
 import {useEffect,useRef} from 'react'
 import {appeler} from '../rendu/direct'
@@ -12,7 +13,7 @@ export function usePilotage(surfaceId:string,etat:Etat,agir:(action:string,valeu
       .catch(()=>{})
   }
   useEffect(()=>{
-    const flux=new EventSource('/telecommande?'+new URLSearchParams({surface:surfaceId,fenetre:fenetre.current}))
+    const flux=new EventSource(adresse('/telecommande?')+new URLSearchParams({surface:surfaceId,fenetre:fenetre.current}))
     flux.onmessage=e=>{
       const {id,action,valeur,remplacee}=JSON.parse(e.data)
       if(remplacee){flux.close();return}

@@ -20,12 +20,16 @@ export async function clientLocal(options){
 const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
 export function http(options,client,llm){
   const conversation=llm?.conversation
-  const {coeur}=options
+  const {coeur,base='/',originePublique}=options
   return createServer(async(req,res)=>{
     const origine='http://127.0.0.1:'+req.socket.localPort
-    if(req.headers.host!==origine.slice(7)||(req.headers.origin&&req.headers.origin!==origine))
+    if(req.headers.host!==origine.slice(7)||(req.headers.origin&&req.headers.origin!==origine&&req.headers.origin!==originePublique))
       return res.writeHead(403).end()
-    const {pathname}=new URL(req.url,origine)
+    const url=new URL(req.url,origine)
+    // La sonde locale sans navigateur reste disponible lors d’un changement de préfixe.
+    const sonde=req.method==='POST'&&url.pathname==='/outil'&&!req.headers.origin&&!req.headers['x-forwarded-for']
+    if(!sonde&&!url.pathname.startsWith(base))return res.writeHead(404).end()
+    const pathname=sonde?url.pathname:url.pathname.slice(base.length-1)
     try{
       if(req.method==='GET'&&pathname==='/planche.png'&&options.images){
         const image=await options.images('planche')
@@ -33,7 +37,7 @@ export function http(options,client,llm){
       }
       if(req.method==='GET'&&pathname==='/atelier')
         return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!llm?.etat.albert,modele:llm?.etat.modele,fichiers:true,multiImages:true,vision:llm?.etat.vision}))
-      if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,new URL(req.url,origine))
+      if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,url)
       if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
         const envoyer=()=>res.write('data: '+JSON.stringify(options.theme)+'\n\n')
@@ -91,9 +95,9 @@ export function http(options,client,llm){
       else if(pathname==='/llm'&&llm) resultat=await llm.appeler(corps)
       else return res.writeHead(404).end()
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(resultat))
-    }catch(e){
-      // La cause reste visible dans le journal du serveur ; le client ne reçoit qu'un refus générique.
-      console.error('Requête refusée',pathname,String(e?.stack??e).slice(0,600))
+    }catch{
+      // Ni corps de requête ni réponse du fournisseur dans le journal.
+      console.error('Requête refusée',req.method)
       if(!res.headersSent)res.writeHead(400)
       res.end('Requête impossible')
     }
