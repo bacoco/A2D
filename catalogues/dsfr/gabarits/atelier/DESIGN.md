@@ -13,7 +13,7 @@ Gabarit inspiré de Figma (figma.com), sans en reprendre la marque, le logo, les
 - Sombre : fond #0d0d0d, texte #ffffff, cartes #141414.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Outfit, servie par Shape.
 - Titres en poids 340, interlettrage -0.02em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

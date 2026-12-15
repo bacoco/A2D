@@ -13,7 +13,7 @@ Gabarit inspiré de BMW M (bmw-m.com), sans en reprendre la marque, le logo, les
 - Sombre : fond #000000, texte #bbbbbb, cartes #1a1a1a.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Montserrat, servie par Shape.
 - Titres en poids 700, en capitales, interlettrage -0.01em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

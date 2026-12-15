@@ -20,7 +20,7 @@
     "input": "#e6e6e6",
     "ring": "#000000",
     "radius": "24px",
-    "font-sans": "Inter, Geist, 'SF Pro Display', system-ui, Helvetica, sans-serif",
+    "font-sans": "'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif",
     "font-serif": "Georgia, 'Times New Roman', serif"
   },
   "dark": {
@@ -44,7 +44,7 @@
     "input": "#2e2e2e",
     "ring": "#ffffff",
     "radius": "24px",
-    "font-sans": "Inter, Geist, 'SF Pro Display', system-ui, Helvetica, sans-serif",
+    "font-sans": "'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif",
     "font-serif": "Georgia, 'Times New Roman', serif"
   }
 }

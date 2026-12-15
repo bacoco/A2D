@@ -13,7 +13,7 @@ Gabarit inspiré de Vercel (vercel.com), sans en reprendre la marque, le logo, l
 - Sombre : fond #0a0a0a, texte #ededed, cartes #111111.
 
 ## Typographie
-- Texte : Geist (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Geist, servie par Shape.
 - Titres en poids 600, interlettrage -0.04em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

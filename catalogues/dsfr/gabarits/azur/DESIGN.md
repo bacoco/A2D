@@ -13,7 +13,7 @@ Gabarit inspiré de Coinbase (coinbase.com), sans en reprendre la marque, le log
 - Sombre : fond #0a0b0d, texte #d5d8dd, cartes #16181c.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Poppins, servie par Shape.
 - Titres en poids 400, interlettrage -0.025em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

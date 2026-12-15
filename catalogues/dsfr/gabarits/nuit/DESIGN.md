@@ -13,7 +13,7 @@ Gabarit inspiré de Linear (linear.app), sans en reprendre la marque, le logo, l
 - Sombre : fond #010102, texte #f7f8f8, cartes #0f1011.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Inter, servie par Shape.
 - Titres en poids 600, interlettrage -0.035em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

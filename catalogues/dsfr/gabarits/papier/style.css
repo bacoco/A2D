@@ -24,6 +24,7 @@
   --g-gouttiere: 1.25rem;
   --g-media-ratio: 4 / 3;
   --g-media-rayon: 8px;
+  --g-titre-police: var(--font-serif);
 }
 :root[data-gabarit=papier] [data-surface] [data-noeud=root] { --g-titres: #26251e; }
 :root[data-gabarit=papier][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #f2f1ec; }

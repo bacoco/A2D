@@ -13,7 +13,7 @@ Gabarit inspiré de Airbnb (airbnb.com), sans en reprendre la marque, le logo, l
 - Sombre : fond #121212, texte #f2f2f2, cartes #1e1e1e.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Plus Jakarta Sans, servie par Shape.
 - Titres en poids 600, interlettrage -0.015em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

@@ -13,7 +13,7 @@ Gabarit inspiré de Claude (claude.ai), sans en reprendre la marque, le logo, le
 - Sombre : fond #181715, texte #e8e6df, cartes #252320.
 
 ## Typographie
-- Texte : Inter ; titres : EB Garamond (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Lato ; titres : EB Garamond, servie par Shape.
 - Titres en poids 400, interlettrage -0.02em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

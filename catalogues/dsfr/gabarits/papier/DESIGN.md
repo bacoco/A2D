@@ -13,7 +13,7 @@ Gabarit inspiré de Cursor (cursor.com), sans en reprendre la marque, le logo, l
 - Sombre : fond #181712, texte #c9c7c0, cartes #201f1a.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Roboto ; titres : Lora, servie par Shape.
 - Titres en poids 400, interlettrage -0.03em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

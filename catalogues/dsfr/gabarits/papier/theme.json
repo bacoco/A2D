@@ -20,8 +20,8 @@
     "input": "#e6e5e0",
     "ring": "#c94000",
     "radius": "12px",
-    "font-sans": "Inter, system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-    "font-serif": "Georgia, 'Times New Roman', serif"
+    "font-sans": "'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "font-serif": "'Lora', Georgia, 'Times New Roman', serif"
   },
   "dark": {
     "background": "#181712",
@@ -44,7 +44,7 @@
     "input": "#34332c",
     "ring": "#ff6a1f",
     "radius": "12px",
-    "font-sans": "Inter, system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-    "font-serif": "Georgia, 'Times New Roman', serif"
+    "font-sans": "'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "font-serif": "'Lora', Georgia, 'Times New Roman', serif"
   }
 }

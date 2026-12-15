@@ -13,7 +13,7 @@ Gabarit inspiré de Notion (notion.so), sans en reprendre la marque, le logo, le
 - Sombre : fond #191919, texte #e9e9e7, cartes #202020.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : Open Sans ; titres : Source Serif 4, servie par Shape.
 - Titres en poids 600, interlettrage -0.025em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 

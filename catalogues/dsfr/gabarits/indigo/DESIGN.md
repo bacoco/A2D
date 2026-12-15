@@ -13,7 +13,7 @@ Gabarit inspiré de Stripe (stripe.com), sans en reprendre la marque, le logo, l
 - Sombre : fond #0b1530, texte #e6ebf5, cartes #1c1e54.
 
 ## Typographie
-- Texte : Inter (avec repli sur les polices du système si elle n’est pas installée).
+- Texte : DM Sans, servie par Shape.
 - Titres en poids 300, interlettrage -0.025em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
