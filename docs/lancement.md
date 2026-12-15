@@ -75,3 +75,27 @@ Check the rendered result too. To open the Style tab, run `npm run piloter -- co
 Closing the windows leaves the server running. Repeating `npm run atelier` on the same port reuses a compatible server and reopens missing windows. Preserve active recordings. A window that already has an address bar keeps its original appearance.
 
 The default data directory is `.atelier/<port>`. A running server keeps the model and credentials it started with. To stop it, identify the listening Node process and verify its working directory before terminating it. See [other launch modes](technique.md#launch-modes).
+
+## Deploy on a shared server
+
+`npm run atelier` needs a desktop: it opens the windows itself. On a server, build once and run the server alone.
+
+```sh
+npm ci --ignore-scripts
+npm run preparer -- --with-deps   # headless browser for page captures; system libraries may need sudo
+npm run build
+A2UI_PORT=5310 A2UI_DOSSIER=/srv/shape/data npm start
+```
+
+Set the model variables in the service environment, never in the repository: `A2UI_BASE_URL`, `A2UI_MODEL`, `A2UI_API_KEY`, `A2UI_VISION=1`, and for dictation `A2UI_TRANSCRIPTION_BASE_URL`, `A2UI_TRANSCRIPTION_MODEL`, `A2UI_TRANSCRIPTION_API_KEY` (not needed when the transcription address equals `A2UI_BASE_URL`: the chat key is reused). See [model configuration](technique.md#model-configuration).
+
+Know these constraints before exposing it.
+
+- The server listens on 127.0.0.1 only and has no authentication. Put a reverse proxy with authentication in front of it.
+- Serve it over HTTPS. Browsers allow the microphone only in a secure context.
+- The client calls root paths (`/outil`, `/llm`, `/flux`, `/telecommande`, `/conversation`, `/atelier`, `/assets`, `/mcp`). Serve Shape at the root of a dedicated host name. A sub-path such as `/shape/` needs a base-path option that does not exist yet.
+- `/flux` and `/telecommande` are server-sent event streams. Disable proxy buffering for them and allow long read timeouts.
+- One server holds one project, shared by everyone who opens it. Use one port and one data directory per team or per test.
+- Open the preview (`/?editeur&duo&surface=maquette`) and the remote (`/?voix&duo&surface=maquette`) as two tabs or windows of the same browser. They talk to each other through a `BroadcastChannel`.
+
+To move an existing project, stop both servers and copy the data directory (`atelier.json`, `reglages.json`, `images/`) into the new `A2UI_DOSSIER`. It contains no keys.
