@@ -5,27 +5,202 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shape · Maquette et télécommande</title>
   <style>
-    body { margin:0; height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) clamp(340px,28vw,420px); grid-template-rows:100%; background:#eef0f3 }
+    * { box-sizing:border-box }
+    body { margin:0; height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) clamp(352px,28vw,420px); grid-template-rows:100%; background:#eef0f3; font:15px system-ui; color:#14213b }
     iframe { display:block; width:100%; height:100%; border:0; min-width:0 }
-    iframe:last-child { box-sizing:border-box; border-left:1px solid #d5ddec }
     label { display:none }
+    #panneau { display:grid; grid-template-rows:auto minmax(0,1fr); min-width:0; background:#faf9ff; border-left:1px solid #d5ddec }
+    nav, .poignee { display:flex; align-items:center; gap:4px; padding:4px 8px; border-bottom:1px solid #dedff1 }
+    nav { flex-wrap:wrap; justify-content:space-between }
+    button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; min-width:44px; padding:0 10px; border:none; border-radius:12px; font:600 14px system-ui; cursor:pointer; color:#343ab6; background:transparent }
+    button:hover { background:#eeeefd }
+    :focus-visible { outline:2px solid #343ab6; outline-offset:-2px }
+    svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round }
+    #detacher, .separe #ouvrir, #restaurer { background:#343ab6; color:white }
+    #detacher:hover, .separe #ouvrir:hover, #restaurer:hover { background:#2a2f9a }
+    [role=status] { width:100%; text-align:center; margin:4px 8px; font-size:14px }
+    body:has(.flottant) { grid-template-columns:1fr }
+    #panneau.flottant { position:fixed; z-index:1; top:16px; right:16px; width:min(392px,100vw - 32px); height:min(800px,100dvh - 32px); border:1px solid #c9cbe8; box-shadow:0 16px 64px #16224c38,0 2px 6px #16224c18; border-radius:20px; overflow:hidden }
+    .poignee { touch-action:none; cursor:grab; user-select:none; padding-left:16px }
+    .poignee:active { cursor:grabbing }
+    .poignee strong { flex:1; margin-left:6px; font-size:14px }
+    #panneau.reduit { width:max-content; height:auto; border-radius:24px; padding:3px; background:#343ab6 }
+    body.separe { display:grid; grid-template:1fr / 1fr; place-items:center }
+    .separe #panneau { border:0; max-width:440px; padding:24px; border-radius:20px; box-shadow:0 8px 32px #14213b12 }
+    .separe nav { border:0; gap:12px; justify-content:center }
+    .separe [role=status] { font-size:16px; margin-bottom:12px }
     @media (max-width:900px) {
       body { grid-template-columns:1fr 1fr; grid-template-rows:48px minmax(0,1fr) }
-      label { display:grid; place-items:center; font:600 15px system-ui; color:#4b5c77; cursor:pointer }
+      label { display:grid; place-items:center; font-weight:600; color:#4b5c77; cursor:pointer }
       input { position:absolute; opacity:0; width:1px; height:1px }
       label:has(:checked) { color:#343ab6; background:white; box-shadow:inset 0 -3px #343ab6 }
       label:has(:focus-visible) { outline:2px solid #343ab6; outline-offset:-4px }
-      iframe { grid-column:1/-1; grid-row:2 }
-      iframe:last-child { border:0 }
-      body:has(#maquette:checked) iframe:last-child,
-      body:has(#telecommande:checked) iframe:first-of-type { visibility:hidden }
+      body>iframe, #panneau { grid-column:1/-1; grid-row:2; border:0 }
+      body:not(:has(.flottant)):has(#maquette:checked) #panneau,
+      body:not(:has(.flottant)):has(#telecommande:checked)>iframe { visibility:hidden }
+      body:has(.flottant) { grid-template-rows:100% }
+      body:has(.flottant)>iframe, .separe #panneau { grid-row:1; visibility:visible!important }
+      #panneau.flottant { grid-area:auto }
     }
+    [hidden], [role=status]:empty, .separe label, .separe #detacher,
+    body:has(.flottant) label, .flottant nav, #panneau:not(.flottant) .poignee,
+    #panneau:not(.reduit) #restaurer, .reduit :is(iframe,.poignee), :fullscreen #ouvrir { display:none }
   </style>
 </head>
 <body>
   <label><input id="maquette" type="radio" name="vue" checked>Maquette</label>
   <label><input id="telecommande" type="radio" name="vue">Télécommande</label>
   <iframe title="Maquette" src="?editeur&amp;duo&amp;surface=maquette"></iframe>
-  <iframe title="Télécommande" src="?voix&amp;duo&amp;surface=maquette" allow="microphone"></iframe>
+  <section id="panneau" aria-label="Télécommande">
+    <nav aria-label="Affichage de l’atelier">
+      <p role="status"></p>
+      <button id="detacher" title="Ouvrir la télécommande en fenêtre flottante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M14 3h7v7m0-7L10 14"/></svg>
+        Détacher
+      </button>
+      <button id="ouvrir" title="Ouvrir la maquette et la télécommande dans deux fenêtres du navigateur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="12" height="16" rx="2"/><rect x="17" y="4" width="5" height="16" rx="1"/></svg>
+        <span>Deux fenêtres</span>
+      </button>
+      <button id="plein" title="Plein écran (Échap pour quitter)" aria-label="Plein écran">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      </button>
+      <button id="reunir" hidden>Réunir ici</button>
+    </nav>
+    <div class="poignee" tabindex="0" aria-label="Déplacer la télécommande avec les flèches">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16M7 9l-3 3 3 3m10-6 3 3-3 3M9 7l3-3 3 3M9 17l3 3 3-3"/></svg>
+      <strong>Télécommande</strong>
+      <button id="reduire" title="Réduire" aria-label="Réduire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="ancrer" title="Remettre la télécommande à droite (Échap)">Ancrer</button>
+    </div>
+    <button id="restaurer">Télécommande</button>
+    <iframe title="Télécommande" src="?voix&amp;duo&amp;surface=maquette" allow="microphone"></iframe>
+  </section>
+  <script>
+    const panneau=document.querySelector('#panneau'),poignee=document.querySelector('.poignee')
+    const detacher=document.querySelector('#detacher'),ancrer=document.querySelector('#ancrer')
+    const reduire=document.querySelector('#reduire'),restaurer=document.querySelector('#restaurer')
+    // Changer uniquement la disposition. Déplacer le cadre dans le DOM relancerait le micro.
+    function placer(x=panneau.offsetLeft,y=panneau.offsetTop){
+      if(!panneau.classList.contains('flottant'))return
+      panneau.style.left=Math.max(8,Math.min(x,innerWidth-panneau.offsetWidth-8))+'px'
+      panneau.style.top=Math.max(8,Math.min(y,innerHeight-panneau.offsetHeight-8))+'px'
+    }
+    detacher.onclick=()=>{
+      message.textContent=''
+      panneau.classList.add('flottant')
+      panneau.setAttribute('role','dialog')
+      poignee.focus()
+    }
+    ancrer.onclick=()=>{
+      panneau.classList.remove('flottant','reduit')
+      panneau.removeAttribute('role')
+      panneau.removeAttribute('style')
+      detacher.focus()
+    }
+    reduire.onclick=()=>{panneau.classList.add('reduit');placer();restaurer.focus()}
+    restaurer.onclick=()=>{panneau.classList.remove('reduit');placer();poignee.focus()}
+    window.addEventListener('resize',()=>placer())
+    poignee.onpointerdown=e=>{
+      if(e.button!==0||e.target.closest('button'))return
+      const dx=e.clientX-panneau.offsetLeft,dy=e.clientY-panneau.offsetTop
+      poignee.setPointerCapture(e.pointerId)
+      poignee.onpointermove=p=>placer(p.clientX-dx,p.clientY-dy)
+    }
+    poignee.onlostpointercapture=()=>{poignee.onpointermove=null}
+    poignee.onkeydown=e=>{
+      const pas={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key]
+      if(pas){e.preventDefault();placer(panneau.offsetLeft+pas[0],panneau.offsetTop+pas[1])}
+    }
+    function echapper(e){
+      if(e.key==='Escape'&&!e.defaultPrevented&&panneau.classList.contains('flottant'))ancrer.click()
+    }
+    window.addEventListener('keydown',echapper)
+    for(const cadre of document.querySelectorAll('iframe')){
+      cadre.addEventListener('load',()=>cadre.contentDocument?.addEventListener('keydown',echapper))
+    }
+    const [page,micro]=document.querySelectorAll('iframe')
+    const ouvrir=document.querySelector('#ouvrir'),reunir=document.querySelector('#reunir'),plein=document.querySelector('#plein')
+    const titre=ouvrir.querySelector('span'),message=document.querySelector('[role=status]')
+    const prefixe=location.pathname.slice(0,-1)
+    let apercu,commande,suivi
+    const visible=f=>f&&!f.closed
+    function fenetre(f,vue,nom,gauche,largeur){
+      if(visible(f)){f.focus();return f}
+      const options='popup=yes,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes'
+      const top=(screen.availTop??0)+8
+      const w=window.open('',nom+prefixe,options+',left='+gauche+',top='+top+',width='+largeur+',height='+Math.max(320,screen.availHeight-88))
+      if(w){
+        // Réutiliser aussi une maquette déjà rouverte depuis la télécommande.
+        try{if(w.location.href==='about:blank')w.location.replace(vue.src)}catch{/* Connexion en cours sur une autre origine. */}
+        w.focus()
+      }
+      return w
+    }
+    function actualiser(){
+      const a=visible(apercu),c=visible(commande)
+      titre.textContent=a&&c?'Afficher les fenêtres':c?'Ouvrir la maquette':a?'Ouvrir la télécommande':'Deux fenêtres'
+      message.textContent=a&&c?'La maquette et la télécommande sont ouvertes.':
+        c?'La télécommande est ouverte. Cliquez pour ouvrir la maquette.':
+        a?'La maquette est ouverte. Cliquez pour ouvrir la télécommande.':'Les deux fenêtres sont fermées.'
+    }
+    function occupee(f){
+      try{return f?.document.querySelector('.micro-fixe:is([aria-pressed=true],[aria-busy=true]),.pastille-esquisse')}
+      catch{return false}
+    }
+    ouvrir.onclick=()=>{
+      if(occupee(micro.contentWindow)||occupee(page.contentWindow)){
+        message.textContent='Terminez la prise ou attendez la réponse avant de séparer les fenêtres.'
+        return
+      }
+      const x=(screen.availLeft??0)+8
+      const largeur=Math.max(320,Math.min(420,Math.round(screen.availWidth*.28)))
+      const espace=Math.max(320,screen.availWidth-largeur-32)
+      // Les deux ouvertures doivent partir du clic, sans attendre de requête réseau.
+      commande=fenetre(commande,micro,'a2dsfr_maquette',x+espace+16,largeur)
+      if(!commande){
+        message.textContent='Ouverture bloquée. Autorisez les fenêtres pour ce site, puis réessayez.'
+        return
+      }
+      apercu=fenetre(apercu,page,'shape-apercu-maquette',x,espace)
+      if(!suivi){
+        // Une seule télécommande doit recevoir les commandes et utiliser le micro.
+        page.remove()
+        micro.remove()
+        document.body.classList.add('separe')
+        plein.hidden=true
+        reunir.hidden=false
+        suivi=setInterval(()=>{
+          if(!apercu?.closed&&!commande?.closed)return
+          if(apercu?.closed)apercu=null
+          if(commande?.closed)commande=null
+          actualiser()
+        },750)
+      }
+      actualiser()
+    }
+    reunir.onclick=()=>{
+      if(visible(commande)&&occupee(commande)||visible(apercu)&&occupee(apercu)){
+        message.textContent='Terminez la prise ou attendez la réponse avant de réunir les fenêtres.'
+        return
+      }
+      if(visible(apercu))apercu.close()
+      if(visible(commande))commande.close()
+      location.reload()
+    }
+    plein.hidden=!document.fullscreenEnabled
+    document.addEventListener('fullscreenchange',()=>{
+      plein.title=document.fullscreenElement?'Quitter le plein écran':'Plein écran (Échap pour quitter)'
+      plein.setAttribute('aria-label',document.fullscreenElement?'Quitter le plein écran':'Plein écran')
+    })
+    plein.onclick=async()=>{
+      message.textContent=''
+      try{
+        if(document.fullscreenElement)await document.exitFullscreen()
+        else await document.documentElement.requestFullscreen({navigationUI:'hide'})
+      }
+      catch{message.textContent='Le navigateur a refusé le plein écran.'}
+    }
+  </script>
 </body>
 </html>
