@@ -229,7 +229,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
         <textarea aria-label="PRD" value={texte} placeholder="Décrivez les pages et les liens…" onChange={e=>saisir(e.target.value)}/>
         <button className="primaire" disabled={!texte.trim()} onClick={()=>preparer(texte,true)}>Préparer le plan</button>
       </details>
-      <details ref={reinitialiser}><summary>{tr('Réinitialiser et restaurer','Reset and restore')}</summary>
+      <details ref={reinitialiser}><summary>{tr('Nouveau projet et archives','New project and archives')}</summary>
         <button onClick={()=>confirmer('vider')}>Vider cette page</button>
         <button onClick={()=>confirmer('template')}>Restaurer le template</button>
         <button onClick={()=>confirmer('nouveau')}>Nouveau projet</button>

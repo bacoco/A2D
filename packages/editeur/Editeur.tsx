@@ -5,6 +5,7 @@ import {useCallback,useState,useEffect} from 'react'
 import type {Catalog} from '@a2ui/web_core'
 import {Gestes} from './Gestes'
 import {Bienvenue} from './Bienvenue'
+import {diffuser} from './canal'
 import './atelier.css'
 
 export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
@@ -13,6 +14,13 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
   const [etat,afficher]=useState('')
   const action=useCallback((m:any)=>afficher(m.action?'Action reçue · '+m.action.name:'Erreur de rendu'),[])
   const projet=useProjet()
+  // La télécommande sait ainsi que la maquette est ouverte ; sinon elle propose de la rouvrir.
+  useEffect(()=>{
+    if(!couple)return
+    diffuser({type:'apercu'})
+    const t=setInterval(()=>diffuser({type:'apercu'}),2000)
+    return ()=>clearInterval(t)
+  },[])
   useEffect(()=>{
     if(!couple)return
     const lancer=()=>ouvrir('voix',surfaceId)

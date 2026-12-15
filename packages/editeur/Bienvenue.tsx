@@ -3,6 +3,7 @@ import type {Projet} from './projet'
 import {Signature} from './Icone'
 import {nouvelleEsquisse} from './Pages'
 import {diffuser} from './canal'
+import {appeler} from '../rendu/direct'
 
 // À chaque lancement de l'atelier, l'aperçu s'ouvre sur cet écran : il dit comment dessiner, parler ou écrire une page.
 // Le projet reste intact derrière ; l'écran ne revient qu'au lancement suivant du serveur.
@@ -11,6 +12,7 @@ export function Bienvenue({projet}:{projet:Projet}){
   const {demarrage,pages,active}=projet.etat
   const [vu,voir]=useState(()=>localStorage.getItem(cle))
   const [envoi,patienter]=useState(false)
+  const [confirmation,confirmer]=useState(false)
   const premier=useRef<HTMLButtonElement>(null)
   const ouvert=!!demarrage&&vu!==String(demarrage)
   const fermer=()=>{localStorage.setItem(cle,String(demarrage));voir(String(demarrage))}
@@ -30,6 +32,15 @@ export function Bienvenue({projet}:{projet:Projet}){
       fermer()
     }catch(e){projet.dire(String(e))}finally{patienter(false)}
   }
+  // Repartir de zéro : le projet actuel part dans les archives, restaurable depuis Pages.
+  async function recommencer(){
+    patienter(true)
+    try{
+      await appeler('reinitialiser_projet',{revision:projet.etat.revision,action:'nouveau',surfaceId:active,confirmer:true})
+      await projet.piloter()
+      fermer()
+    }catch(e){projet.dire(String(e))}finally{patienter(false);confirmer(false)}
+  }
   return <div className="bienvenue" role="dialog" aria-modal="true" aria-labelledby="bienvenue-titre">
     <div className="bienvenue-carte">
       <div className="bienvenue-texte">
@@ -44,7 +55,13 @@ export function Bienvenue({projet}:{projet:Projet}){
         <div className="bienvenue-actions">
           <button ref={premier} className="principal" disabled={envoi} onClick={()=>void esquisser()}>{envoi?'Ouverture…':'Esquisser une page'}</button>
           <button onClick={fermer}>{nom?'Continuer « '+nom+' »':'Continuer'}</button>
+          <button className="discret" aria-expanded={confirmation} onClick={()=>confirmer(!confirmation)}>Nouveau projet</button>
         </div>
+        {confirmation&&<div className="bienvenue-confirmation" role="alertdialog" aria-label="Nouveau projet">
+          <p>Le projet actuel ({pages.length} page{pages.length>1?'s':''}) sera archivé. Vous pourrez le rouvrir depuis Pages, section « Nouveau projet et archives ».</p>
+          <button className="principal" disabled={envoi} onClick={()=>void recommencer()}>Archiver et recommencer</button>
+          <button onClick={()=>confirmer(false)}>Annuler</button>
+        </div>}
         <p className="bienvenue-note">Vous pouvez aussi décrire une page dans le chat de la télécommande.</p>
       </div>
       <svg className="bienvenue-schema" viewBox="0 0 360 300" aria-hidden="true">

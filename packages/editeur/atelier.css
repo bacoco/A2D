@@ -85,3 +85,9 @@
 }
 @media (prefers-reduced-motion:no-preference){.bienvenue-carte{animation:bienvenue-entree .35s ease-out}}
 @keyframes bienvenue-entree{from{opacity:0;transform:translateY(8px)}}
+.bienvenue-actions button.discret{background:transparent;box-shadow:none;color:#4b5c77;padding:0 12px}
+.bienvenue-actions button.discret:hover{background:#f2f4fa;color:#14213b}
+.bienvenue-confirmation{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:16px;border-radius:14px;background:#fff6f0;box-shadow:inset 0 0 0 1px #f3d6c4}
+.bienvenue-confirmation p{flex-basis:100%;margin:0 0 4px;font-size:15px;color:#3d2a1f}
+.bienvenue-confirmation button{min-height:44px;padding:0 18px;border-radius:12px;border:0;font:600 14px var(--font-text,system-ui);cursor:pointer;background:white;color:#14213b;box-shadow:inset 0 0 0 1.5px #d9c3b6}
+.bienvenue-confirmation button.principal{background:#b3401b;color:white;box-shadow:none}

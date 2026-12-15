@@ -553,7 +553,20 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   }
   const annoterPage=(id:string)=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}
   // L'aperçu demande une esquisse (écran de bienvenue) ou un ajout (le + posé sur l'élément choisi).
-  useCanal(m=>{if(m.type==='esquisse')annoterPage(m.page);if(m.type==='ajouter')ongletActif('Édition')})
+  useCanal(m=>{if(m.type==='esquisse')annoterPage(m.page);if(m.type==='ajouter')ongletActif('Édition');if(m.type==='apercu')voirApercu(Date.now())})
+  // Sans nouvelles de l'aperçu depuis six secondes, la maquette est fermée : la télécommande propose de la rouvrir.
+  const [apercuVu,voirApercu]=useState(()=>Date.now())
+  const [horloge,battre]=useState(()=>Date.now())
+  useEffect(()=>{if(!couple)return;const t=setInterval(()=>battre(Date.now()),2000);return ()=>clearInterval(t)},[])
+  const apercuFerme=couple&&horloge-apercuVu>6000
+  function rouvrirApercu(){
+    const e=screen as Screen&{availLeft?:number,availTop?:number}
+    const largeur=Math.max(480,e.availWidth-460)
+    const f=window.open('/?editeur&duo&surface='+encodeURIComponent(initial)+(english?'&lang=en':''),'shape-apercu-'+initial,
+      'popup=yes,resizable=yes,width='+largeur+',height='+(e.availHeight-64)+',left='+((e.availLeft??0)+16)+',top='+((e.availTop??0)+16))
+    if(!f)projet.dire(tr('Autorisez les fenêtres pour rouvrir la maquette.','Allow pop-ups to reopen the mockup.'))
+    else voirApercu(Date.now())
+  }
   function presser(geste:string){
     // Pendant une esquisse, le micro tourne déjà : un clic la termine et lance la génération.
     if(esquisseEnregistree.current){void terminerEsquisse();return}
@@ -651,6 +664,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         {reglagesAudio}
       </div>
     </header>}
+    {apercuFerme&&<div className="apercu-ferme" role="status"><span>{tr('La maquette est fermée.','The mockup window is closed.')}</span>
+      <button onClick={rouvrirApercu}>{tr('Rouvrir la maquette','Reopen the mockup')}</button></div>}
     <div ref={defilement} className={couple?'defilement':undefined} data-onglet={onglet}>
     {couple&&(actif&&!esquisseEnregistree.current||traitement)&&<div className="surimpression-micro" aria-hidden="true" data-actif={actif}>
       {traitement?<Traitement/>:<Roue niveaux={onde} active={actif}/>}

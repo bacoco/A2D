@@ -50,7 +50,7 @@ await essai(async({appel,ab,url})=>{
   await ab('wait','500')
   assert.equal((await etat()).revision,p.revision+1)
   await ab('tab','t2')
-  await ab('find','text','Réinitialiser et restaurer','click')
+  await ab('find','text','Nouveau projet et archives','click')
   await clic('Nouveau projet')
   assert.equal((await etat()).pages.length,2)
   await clic('Confirmer')

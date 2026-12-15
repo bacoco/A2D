@@ -638,3 +638,6 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .pupitre .style-projet .rubriques button.apparence{flex:none;width:40px;padding:0;display:grid;place-items:center;color:var(--doux)}
 .pupitre .edition-distante .esquisse{margin-bottom:16px}.pupitre .edition-distante .esquisse p{margin:0 0 12px;line-height:1.45}
 .pupitre .style-projet .rubriques button:not(.apparence){flex:1 1 auto;white-space:nowrap;padding-inline:4px;font-size:13.5px}
+/* La maquette a été fermée : la rouvrir d'un clic. */
+.remote-dock .apercu-ferme{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 16px 8px;padding:8px 8px 8px 14px;border-radius:14px;background:#14213b;color:white;font-size:14px}
+.remote-dock .apercu-ferme button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:white;color:#14213b;font:600 14px var(--font-text);cursor:pointer}
