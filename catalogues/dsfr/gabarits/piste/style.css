@@ -14,6 +14,19 @@
   --g-carte-rayon: 0;
   --g-champ-rayon: 0;
   --g-entete-bord: transparent;
+  --g-bouton-taille: 0.875rem;
+  --g-bouton-pad: 2rem;
+  --g-carte-pad: 2.5rem;
+  --g-carte-pad-bas: 5rem;
+  --g-carte-titre-taille: 1.125rem;
+  --g-h1: clamp(3rem, 7.5vw, 5.75rem);
+  --g-nav-taille: 0.75rem;
+  --g-nav-poids: 700;
+  --g-nav-casse: uppercase;
+  --g-nav-interlettre: 0.1em;
+  --g-nav-actif-texte: var(--g-titres);
+  --g-nav-actif-trait: var(--g-titres);
+  --g-encart-align: left;
 }
-:root[data-gabarit=piste] [data-surface] [data-noeud=root] { --g-titres: #000000; }
-:root[data-gabarit=piste][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; }
+:root[data-gabarit=piste] [data-surface] [data-noeud=root] { --g-titres: #000000; --g-encart-fond: transparent; --g-encart-bord: var(--border); --g-encart-texte: var(--g-titres); --g-pied-fond: #000000; --g-pied-texte: #bbbbbb; }
+:root[data-gabarit=piste][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; --g-encart-fond: transparent; --g-encart-bord: var(--border); --g-encart-texte: var(--g-titres); --g-pied-fond: #000000; --g-pied-texte: #bbbbbb; }

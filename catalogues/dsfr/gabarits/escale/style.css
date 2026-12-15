@@ -10,6 +10,23 @@
   --g-b2-bord: var(--foreground);
   --g-carte-rayon: 14px;
   --g-carte-bord: transparent;
-  --g-carte-ombre-survol: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.1);
+  --g-carte-ombre-survol: none;
   --g-champ-rayon: 8px;
+  --g-bouton-taille: 1rem;
+  --g-bouton-pad: 1.5rem;
+  --g-bouton-poids: 600;
+  --g-carte-fond: transparent;
+  --g-carte-pad: 0.25rem;
+  --g-carte-pad-bas: 0.25rem;
+  --g-carte-fleche: none;
+  --g-carte-titre-taille: 1.0625rem;
+  --g-entete-haut: 4.5rem;
+  --g-nav-taille: 0.9375rem;
+  --g-nav-poids: 500;
+  --g-nav-actif-texte: var(--g-titres);
+  --g-nav-actif-trait: var(--g-titres);
+  --g-lead: clamp(1.05rem, 1.5vw, 1.25rem);
+  --g-section: clamp(2.5rem, 5vw, 4rem);
 }
+:root[data-gabarit=escale] [data-surface] [data-noeud=root] { --g-encart-fond: var(--secondary); }
+:root[data-gabarit=escale][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--secondary); }

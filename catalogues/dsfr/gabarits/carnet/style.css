@@ -9,6 +9,16 @@
   --g-carte-rayon: 12px;
   --g-carte-ombre-survol: 0 4px 12px rgba(15, 15, 15, 0.08);
   --g-champ-rayon: 8px;
+  --g-bouton-taille: 0.9375rem;
+  --g-bouton-pad: 1.125rem;
+  --g-bouton-hauteur: 2.5rem;
+  --g-carte-bord: transparent;
+  --g-carte-pad: 1.75rem;
+  --g-carte-pad-bas: 4.25rem;
+  --g-nav-actif-texte: var(--foreground);
+  --g-nav-actif-fond: var(--secondary);
+  --g-nav-rayon: 6px;
+  --g-nav-poids: 500;
 }
-:root[data-gabarit=carnet] [data-surface] [data-noeud=root] { --g-encart-fond: #fef7d6; --g-encart-texte: #1a1a1a; }
-:root[data-gabarit=carnet][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #3a3420; --g-encart-texte: #fef7d6; }
+:root[data-gabarit=carnet] [data-surface] [data-noeud=root] { --g-encart-fond: #fef7d6; --g-encart-texte: #1a1a1a; --g-teinte-1: #ffe8d4; --g-teinte-2: #d9f3e1; --g-teinte-3: #e6e0f5; }
+:root[data-gabarit=carnet][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #3a3420; --g-encart-texte: #fef7d6; --g-teinte-1: #3a2a1f; --g-teinte-2: #1f3327; --g-teinte-3: #2a2540; }

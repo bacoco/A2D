@@ -14,6 +14,8 @@
   --g-bouton-casse: none;
   --g-bouton-interlettre: normal;
   --g-bouton-hauteur: 2.75rem;
+  --g-bouton-taille: 1rem;
+  --g-bouton-pad: 1.375rem;
   --g-b2-fond: transparent;
   --g-b2-texte: var(--primary);
   --g-b2-bord: var(--primary);
@@ -22,6 +24,30 @@
   --g-carte-bord: var(--border);
   --g-carte-ombre: none;
   --g-carte-ombre-survol: 0 6px 20px rgba(0, 0, 0, 0.08);
+  --g-carte-pad: 2rem;
+  --g-carte-pad-bas: 5rem;
+  --g-carte-titre-taille: 1.25rem;
+  --g-carte-titre-poids: 600;
+  --g-carte-titre-police: var(--font-sans);
+  --g-carte-fleche: block;
+  --g-teinte-1: var(--g-carte-fond);
+  --g-teinte-2: var(--g-carte-fond);
+  --g-teinte-3: var(--g-carte-fond);
+  --g-nav-taille: 0.875rem;
+  --g-nav-poids: 400;
+  --g-nav-casse: none;
+  --g-nav-interlettre: normal;
+  --g-nav-couleur: var(--foreground);
+  --g-nav-actif-texte: var(--primary);
+  --g-nav-actif-fond: transparent;
+  --g-nav-actif-trait: transparent;
+  --g-nav-rayon: 0;
+  --g-entete-haut: 3.5rem;
+  --g-encart-bord: transparent;
+  --g-encart-align: center;
+  --g-pied-fond: var(--secondary);
+  --g-pied-texte: var(--muted-foreground);
+  --g-lead: clamp(1.2rem, 1.9vw, 1.45rem);
   --g-encart-fond: var(--secondary);
   --g-encart-texte: var(--secondary-foreground, var(--foreground));
   --g-champ-rayon: 8px;
@@ -42,14 +68,14 @@
   background-color: var(--g-entete-fond); box-shadow: 0 1px 0 var(--g-entete-bord);
 }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-header__body, .fr-header__menu) { background: transparent; }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__body-row { padding-block: 0.375rem; min-height: 3.5rem; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__body-row { padding-block: 0.375rem; min-height: var(--g-entete-haut); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__service { padding-block: 0; box-shadow: none; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__service-title { font-weight: 600; letter-spacing: -0.015em; color: var(--g-titres); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__service-tagline { font-size: 0.875rem; color: var(--muted-foreground); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__menu { box-shadow: 0 -1px 0 var(--g-entete-bord); }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link { font-size: 0.875rem; min-height: 2.75rem; padding-block: 0.75rem; color: var(--foreground); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link { font-size: var(--g-nav-taille); font-weight: var(--g-nav-poids); text-transform: var(--g-nav-casse); letter-spacing: var(--g-nav-interlettre); min-height: 2.75rem; padding-block: 0.75rem; color: var(--g-nav-couleur); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link:hover { color: var(--g-titres); background: transparent; }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link[aria-current] { color: var(--primary); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link[aria-current] { color: var(--g-nav-actif-texte); background-color: var(--g-nav-actif-fond); border-radius: var(--g-nav-rayon); box-shadow: inset 0 -2px 0 var(--g-nav-actif-trait); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-nav__link[aria-current]::before { display: none; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-header__tools-links .fr-btn { font-size: 0.875rem; color: var(--primary); background: transparent; box-shadow: none; text-transform: none; letter-spacing: normal; }
 
@@ -64,14 +90,16 @@
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.12; margin-top: var(--g-section); margin-bottom: 1.75rem; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] [class*=fr-display] { line-height: 1.04; margin-bottom: 1rem; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] p { text-wrap: pretty; }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-text--lead { font-size: clamp(1.2rem, 1.9vw, 1.45rem); line-height: 1.45; color: var(--muted-foreground); max-width: 38em; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-text--lead { font-size: var(--g-lead); line-height: 1.45; color: var(--muted-foreground); max-width: 38em; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :has(> [data-noeud] > h1[style*=center]) + * .fr-text--lead { text-align: center; margin-inline: auto; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :has(> [data-noeud] > h1[style*=center]) + * + * .fr-btns-group { justify-content: center; }
 
 /* Un seul système de boutons : le principal plein, le secondaire selon le gabarit. */
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn {
   border-radius: var(--g-bouton-rayon); font-weight: var(--g-bouton-poids); text-transform: var(--g-bouton-casse);
-  letter-spacing: var(--g-bouton-interlettre); min-height: var(--g-bouton-hauteur); padding-inline: 1.375rem; box-shadow: none;
+  letter-spacing: var(--g-bouton-interlettre); box-shadow: none;
+  /* DSFR fixe taille et marges des boutons de groupe avec une règle plus précise : le gabarit doit l'emporter. */
+  min-height: var(--g-bouton-hauteur) !important; padding-inline: var(--g-bouton-pad) !important; font-size: var(--g-bouton-taille) !important; align-items: center;
 }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn--secondary { background: var(--g-b2-fond); color: var(--g-b2-texte); box-shadow: inset 0 0 0 1px var(--g-b2-bord); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn--tertiary { box-shadow: none; color: var(--primary); }
@@ -81,11 +109,17 @@
   border: 0; border-radius: var(--g-carte-rayon); overflow: hidden; background-image: none;
   background-color: var(--g-carte-fond); box-shadow: inset 0 0 0 1px var(--g-carte-bord), var(--g-carte-ombre);
 }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-card__title, .fr-tile__title) { letter-spacing: -0.01em; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-card__title, .fr-tile__title) { letter-spacing: -0.01em; font-family: var(--g-carte-titre-police); font-size: var(--g-carte-titre-taille); font-weight: var(--g-carte-titre-poids) !important; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-card__content { padding: var(--g-carte-pad) var(--g-carte-pad) var(--g-carte-pad-bas) !important; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-card__title a::after { display: var(--g-carte-fleche); }
+/* Teintes alternées des cartes d'une grille (aplats de couleur de certains gabarits). */
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-grid-row > :nth-child(3n+1) .fr-card { background-color: var(--g-teinte-1); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-grid-row > :nth-child(3n+2) .fr-card { background-color: var(--g-teinte-2); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-grid-row > :nth-child(3n) .fr-card { background-color: var(--g-teinte-3); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-card__title, .fr-tile__title) a { color: var(--g-titres); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-card__desc, .fr-tile__desc) { color: var(--foreground); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-callout {
-  background-image: none; border-radius: var(--g-carte-rayon); box-shadow: none; text-align: center;
+  background-image: none; border-radius: var(--g-carte-rayon); box-shadow: inset 0 0 0 1px var(--g-encart-bord); text-align: var(--g-encart-align);
   background-color: var(--g-encart-fond); color: var(--g-encart-texte); padding: clamp(2rem, 5vw, 3.75rem); margin-top: var(--g-section);
   --text-title-grey: var(--g-encart-texte); --text-default-grey: var(--g-encart-texte);
 }
@@ -97,14 +131,14 @@
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn:not(.fr-btn--secondary, .fr-btn--tertiary, .fr-btn--tertiary-no-outline):hover { background-color: color-mix(in srgb, var(--primary) 86%, var(--foreground)); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-btn--secondary:hover { background-color: color-mix(in srgb, var(--g-b2-texte) 8%, var(--g-b2-fond)); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-card, .fr-tile):is(.fr-enlarge-link, :has(a)):hover {
-  transform: translateY(-2px); background-color: var(--g-carte-fond); box-shadow: inset 0 0 0 1px var(--g-carte-bord), var(--g-carte-ombre-survol);
+  transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--g-carte-bord), var(--g-carte-ombre-survol);
 }
 @media (prefers-reduced-motion: reduce) { :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] * { transition: none !important; transform: none !important; } }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] ::selection { background: color-mix(in srgb, var(--primary) 24%, transparent); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 3px; }
 
 /* Pied de page discret. */
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-footer { box-shadow: none; border-top: 1px solid var(--border); background-color: var(--secondary); }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-footer__content-link, .fr-footer__bottom-link) { color: var(--muted-foreground); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-footer { box-shadow: none; border-top: 1px solid var(--border); background-color: var(--g-pied-fond); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] :is(.fr-footer__content-link, .fr-footer__bottom-link) { color: var(--g-pied-texte); }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-footer__content { flex-basis: 100%; max-width: 100%; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-footer__content-list { justify-content: flex-start; }

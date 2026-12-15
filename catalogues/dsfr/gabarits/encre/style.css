@@ -10,4 +10,19 @@
   --g-carte-ombre: 0 2px 2px rgba(0, 0, 0, 0.04);
   --g-carte-ombre-survol: 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
   --g-champ-rayon: 6px;
+  --g-bouton-taille: 1rem;
+  --g-bouton-pad: 1.5rem;
+  --g-bouton-hauteur: 2.75rem;
+  --g-carte-pad: 1.5rem;
+  --g-carte-pad-bas: 4rem;
+  --g-carte-titre-taille: 1.125rem;
+  --g-h1: clamp(2.75rem, 6vw, 4.75rem);
+  --g-section: clamp(4rem, 9vw, 8rem);
+  --g-nav-couleur: var(--muted-foreground);
+  --g-nav-actif-texte: var(--foreground);
+  --g-nav-actif-fond: var(--secondary);
+  --g-nav-rayon: 999px;
+  --g-nav-poids: 500;
 }
+:root[data-gabarit=encre] [data-surface] [data-noeud=root] { --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); }
+:root[data-gabarit=encre][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); }

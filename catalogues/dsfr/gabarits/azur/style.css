@@ -10,6 +10,15 @@
   --g-carte-rayon: 24px;
   --g-carte-ombre-survol: 0 4px 12px rgba(0, 0, 0, 0.04);
   --g-champ-rayon: 12px;
+  --g-bouton-taille: 1rem;
+  --g-bouton-pad: 2rem;
+  --g-bouton-hauteur: 3.5rem;
+  --g-carte-titre-poids: 600;
+  --g-h1: clamp(3rem, 6.5vw, 5rem);
+  --g-nav-taille: 0.9375rem;
+  --g-nav-poids: 600;
+  --g-nav-couleur: var(--g-titres);
+  --g-nav-actif-trait: var(--primary);
 }
-:root[data-gabarit=azur] [data-surface] [data-noeud=root] { --g-titres: #0a0b0d; }
-:root[data-gabarit=azur][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; }
+:root[data-gabarit=azur] [data-surface] [data-noeud=root] { --g-titres: #0a0b0d; --g-encart-fond: #0a0b0d; --g-encart-texte: #ffffff; }
+:root[data-gabarit=azur][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; --g-encart-fond: #16181c; --g-encart-texte: #ffffff; }

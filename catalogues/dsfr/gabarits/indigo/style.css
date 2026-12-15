@@ -12,4 +12,15 @@
   --g-carte-ombre: 0 1px 3px rgba(0, 55, 112, 0.08);
   --g-carte-ombre-survol: 0 8px 24px rgba(0, 55, 112, 0.08), 0 2px 6px rgba(0, 55, 112, 0.04);
   --g-champ-rayon: 6px;
+  --g-bouton-taille: 1rem;
+  --g-bouton-pad: 1.25rem;
+  --g-bouton-hauteur: 2.5rem;
+  --g-carte-titre-poids: 400;
+  --g-carte-titre-taille: 1.375rem;
+  --g-h1: clamp(2.75rem, 6vw, 4.5rem);
+  --g-nav-taille: 0.9375rem;
+  --g-nav-poids: 500;
+  --g-nav-couleur: var(--g-titres);
 }
+:root[data-gabarit=indigo] [data-surface] [data-noeud=root] { --g-encart-fond: #f5e9d4; --g-encart-texte: #0d253d; }
+:root[data-gabarit=indigo][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #1c1e54; --g-encart-texte: #ffffff; }

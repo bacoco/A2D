@@ -2,7 +2,7 @@
 :root[data-gabarit=argile] [data-surface] [data-noeud=root] {
   --g-titre-poids: 400;
   --g-titre-interlettre: -0.02em;
-  --g-h1: clamp(2.75rem, 5.5vw, 4rem);
+  --g-h1: clamp(3rem, 6vw, 4.5rem);
   --g-bouton-rayon: 8px;
   --g-b2-fond: var(--secondary);
   --g-b2-texte: var(--g-titres);
@@ -12,7 +12,16 @@
   --g-carte-ombre-survol: 0 1px 3px rgba(20, 20, 19, 0.08);
   --g-champ-rayon: 8px;
   --g-entete-bord: transparent;
+  --g-bouton-taille: 0.875rem;
+  --g-bouton-pad: 1.25rem;
+  --g-bouton-hauteur: 2.5rem;
+  --g-carte-pad: 2rem;
+  --g-carte-pad-bas: 4.5rem;
+  --g-carte-titre-taille: 1.5rem;
+  --g-carte-titre-poids: 400;
+  --g-carte-titre-police: var(--font-serif);
+  --g-nav-taille: 0.9375rem;
   --g-titre-police: var(--font-serif);
 }
-:root[data-gabarit=argile] [data-surface] [data-noeud=root] { --g-titres: #141413; }
-:root[data-gabarit=argile][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #faf9f5; }
+:root[data-gabarit=argile] [data-surface] [data-noeud=root] { --g-titres: #141413; --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); --g-pied-fond: #181715; --g-pied-texte: #a09d96; }
+:root[data-gabarit=argile][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #faf9f5; --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); --g-pied-fond: #0f0e0d; --g-pied-texte: #a09d96; }
