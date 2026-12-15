@@ -1,0 +1,14 @@
+/* Gabarit Papier : réglages lus par ../commun.css. Généré depuis la fiche de Cursor (cursor.com) (voir DESIGN.md). */
+:root[data-gabarit=papier] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 400;
+  --g-titre-interlettre: -0.03em;
+  --g-bouton-rayon: 8px;
+  --g-b2-fond: var(--card);
+  --g-b2-texte: var(--g-titres);
+  --g-b2-bord: var(--border);
+  --g-carte-rayon: 12px;
+  --g-carte-ombre-survol: 0 0 0 1px #cfcdc4;
+  --g-champ-rayon: 8px;
+}
+:root[data-gabarit=papier] [data-surface] [data-noeud=root] { --g-titres: #26251e; }
+:root[data-gabarit=papier][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #f2f1ec; }

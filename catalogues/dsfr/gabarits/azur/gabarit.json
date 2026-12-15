@@ -1,0 +1,13 @@
+{
+  "nom": "Azur",
+  "ordre": 8,
+  "description": "Institutionnel et rassurant : blanc, un seul bleu, boutons en pastille, cartes très arrondies. Inspiré de Coinbase.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

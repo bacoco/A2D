@@ -4,6 +4,8 @@ import {useEffect} from 'react'
 import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
 import {useTheme,type Variables} from '../../packages/themes/suivre'
 import './gabarits/epure/epure.css'
+import './gabarits/commun.css'
+import.meta.glob('./gabarits/*/style.css',{eager:true})
 
 const alias:Record<string,string[]>={
   background:['background-default-grey','background-raised-grey'],

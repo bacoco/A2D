@@ -1,0 +1,13 @@
+{
+  "nom": "Escale",
+  "ordre": 4,
+  "description": "Accueillant, centré sur les photos : blanc, une seule couleur corail, coins arrondis partout. Inspiré de Airbnb.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

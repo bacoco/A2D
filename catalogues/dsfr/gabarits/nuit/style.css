@@ -1,0 +1,12 @@
+/* Gabarit Nuit : réglages lus par ../commun.css. Généré depuis la fiche de Linear (linear.app) (voir DESIGN.md). */
+:root[data-gabarit=nuit] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 600;
+  --g-titre-interlettre: -0.035em;
+  --g-bouton-rayon: 8px;
+  --g-b2-fond: var(--secondary);
+  --g-b2-texte: var(--foreground);
+  --g-b2-bord: var(--border);
+  --g-carte-rayon: 12px;
+  --g-carte-ombre-survol: 0 0 0 1px #34343a;
+  --g-champ-rayon: 8px;
+}

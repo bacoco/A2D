@@ -1,0 +1,14 @@
+{
+  "nom": "Nuit",
+  "ordre": 5,
+  "description": "Sombre et précis : fond presque noir, une seule couleur bleu-violet, panneaux à filet fin. Inspiré de Linear.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  },
+  "aspect": "dark"
+}

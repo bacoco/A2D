@@ -129,7 +129,7 @@ export function themes(outil,options,chaine){
       if(t.gabarit!==a.gabarit)quitter(t)
       regler(g,true)
       options.projet={...options.projet,design:g.design}
-      return options.theme={styles:{'*':structuredClone(g.theme)},revision:t.revision+1,aspect:t.aspect,mode:'libre',gabarit:a.gabarit}
+      return options.theme={styles:{'*':structuredClone(g.theme)},revision:t.revision+1,aspect:g.aspect??t.aspect,mode:'libre',gabarit:a.gabarit}
     })
   outil('exporter_theme',{},'Exporter les variables CSS et les exceptions du projet.',()=>({css:exporter(options.theme)}))
 }

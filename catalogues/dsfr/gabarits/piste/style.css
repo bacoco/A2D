@@ -1,0 +1,19 @@
+/* Gabarit Piste : réglages lus par ../commun.css. Généré depuis la fiche de BMW M (bmw-m.com) (voir DESIGN.md). */
+:root[data-gabarit=piste] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 700;
+  --g-titre-interlettre: -0.01em;
+  --g-titre-casse: uppercase;
+  --g-bouton-rayon: 0;
+  --g-bouton-poids: 700;
+  --g-bouton-casse: uppercase;
+  --g-bouton-interlettre: 0.1em;
+  --g-bouton-hauteur: 3rem;
+  --g-b2-fond: transparent;
+  --g-b2-texte: var(--g-titres);
+  --g-b2-bord: var(--g-titres);
+  --g-carte-rayon: 0;
+  --g-champ-rayon: 0;
+  --g-entete-bord: transparent;
+}
+:root[data-gabarit=piste] [data-surface] [data-noeud=root] { --g-titres: #000000; }
+:root[data-gabarit=piste][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; }

@@ -1,0 +1,14 @@
+/* Gabarit Carnet : réglages lus par ../commun.css. Généré depuis la fiche de Notion (notion.so) (voir DESIGN.md). */
+:root[data-gabarit=carnet] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 600;
+  --g-titre-interlettre: -0.025em;
+  --g-bouton-rayon: 8px;
+  --g-b2-fond: transparent;
+  --g-b2-texte: var(--foreground);
+  --g-b2-bord: #c8c4be;
+  --g-carte-rayon: 12px;
+  --g-carte-ombre-survol: 0 4px 12px rgba(15, 15, 15, 0.08);
+  --g-champ-rayon: 8px;
+}
+:root[data-gabarit=carnet] [data-surface] [data-noeud=root] { --g-encart-fond: #fef7d6; --g-encart-texte: #1a1a1a; }
+:root[data-gabarit=carnet][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #3a3420; --g-encart-texte: #fef7d6; }

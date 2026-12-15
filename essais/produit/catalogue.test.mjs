@@ -81,3 +81,24 @@ test('Le gabarit Épure s’applique à tout le projet, puis le DSFR d’origine
   assert.equal(options.projet.design,undefined)
   assert.equal(marque('p1'),undefined);assert.equal(marque('p2'),undefined)
 })
+
+test('Chaque gabarit a un thème valide, des contrastes de texte d’au moins 4,5:1 et un DESIGN.md',async()=>{
+  const {z}=await import('zod')
+  const {wcagContrast}=await import('culori')
+  const {themes}=await import('../../packages/themes/theme.mjs')
+  const {gabarits}=await import('../../catalogues/dsfr/gabarits/index.mjs')
+  const schemas={},outils={},options={coeur:new Coeur(doc,controle),gabarits,projet:{}}
+  themes((nom,schema,_d,fn)=>{schemas[nom]=z.object(schema).strict();outils[nom]=fn},options,z.string())
+  assert.ok(Object.keys(gabarits).length>=11)
+  for(const [cle,g] of Object.entries(gabarits)){
+    schemas.modifier_theme.parse({light:g.theme.light,dark:g.theme.dark})
+    for(const mode of ['light','dark']){
+      const v=g.theme[mode],paires=[['foreground','background'],['foreground','card'],['muted-foreground','background'],['primary-foreground','primary'],['primary','background'],['accent-foreground','accent'],['destructive-foreground','destructive']]
+      for(const [a,b] of paires)assert.ok(wcagContrast(v[a],v[b])>=4.5,`${cle} ${mode} ${a}/${b} ${wcagContrast(v[a],v[b]).toFixed(2)}`)
+    }
+    assert.match(g.design,new RegExp('# DESIGN.md · '+g.nom))
+    const t=outils.appliquer_gabarit({gabarit:cle})
+    assert.equal(t.gabarit,cle);assert.equal(t.aspect,g.aspect??t.aspect)
+  }
+  assert.equal(outils.appliquer_gabarit({gabarit:'nuit'}).aspect,'dark')
+})

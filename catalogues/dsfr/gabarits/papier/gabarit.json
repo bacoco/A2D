@@ -1,0 +1,13 @@
+{
+  "nom": "Papier",
+  "ordre": 10,
+  "description": "Éditorial et calme : fond crème, encre chaude, action orange, cartes blanches à filet, sans ombre. Inspiré de Cursor.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

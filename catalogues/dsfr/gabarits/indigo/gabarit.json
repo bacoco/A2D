@@ -1,0 +1,13 @@
+{
+  "nom": "Indigo",
+  "ordre": 6,
+  "description": "Premium et financier : blanc, texte bleu nuit, titres fins, bouton indigo en pastille. Inspiré de Stripe.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

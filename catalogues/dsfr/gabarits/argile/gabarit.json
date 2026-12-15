@@ -1,0 +1,13 @@
+{
+  "nom": "Argile",
+  "ordre": 1,
+  "description": "Chaleureux et éditorial : fond crème, grands titres à empattements, action terre cuite, cartes en aplat. Inspiré de Claude.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

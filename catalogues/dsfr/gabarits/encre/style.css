@@ -1,0 +1,13 @@
+/* Gabarit Encre : réglages lus par ../commun.css. Généré depuis la fiche de Vercel (vercel.com) (voir DESIGN.md). */
+:root[data-gabarit=encre] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 600;
+  --g-titre-interlettre: -0.04em;
+  --g-bouton-rayon: 999px;
+  --g-b2-fond: var(--card);
+  --g-b2-texte: var(--foreground);
+  --g-b2-bord: var(--border);
+  --g-carte-rayon: 12px;
+  --g-carte-ombre: 0 2px 2px rgba(0, 0, 0, 0.04);
+  --g-carte-ombre-survol: 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+  --g-champ-rayon: 6px;
+}

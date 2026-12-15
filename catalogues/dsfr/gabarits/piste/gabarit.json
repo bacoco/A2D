@@ -1,0 +1,14 @@
+{
+  "nom": "Piste",
+  "ordre": 9,
+  "description": "Sportif et radical : fond noir, titres en capitales grasses, angles droits, contrastes forts. Inspiré de BMW M.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  },
+  "aspect": "dark"
+}

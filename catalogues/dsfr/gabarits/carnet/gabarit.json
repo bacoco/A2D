@@ -1,0 +1,13 @@
+{
+  "nom": "Carnet",
+  "ordre": 3,
+  "description": "Clair et amical : fond blanc, action violette, cartes à filet, boutons à coins doux. Inspiré de Notion.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

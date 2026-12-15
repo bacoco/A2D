@@ -1,0 +1,13 @@
+{
+  "nom": "Encre",
+  "ordre": 2,
+  "description": "Noir et blanc, net et technique : boutons en pastille noirs, cartes à filet fin, titres serrés. Inspiré de Vercel.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}

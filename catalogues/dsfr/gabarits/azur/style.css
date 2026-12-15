@@ -1,0 +1,15 @@
+/* Gabarit Azur : réglages lus par ../commun.css. Généré depuis la fiche de Coinbase (coinbase.com) (voir DESIGN.md). */
+:root[data-gabarit=azur] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 400;
+  --g-titre-interlettre: -0.025em;
+  --g-bouton-rayon: 999px;
+  --g-bouton-poids: 600;
+  --g-b2-fond: var(--secondary);
+  --g-b2-texte: var(--g-titres);
+  --g-b2-bord: transparent;
+  --g-carte-rayon: 24px;
+  --g-carte-ombre-survol: 0 4px 12px rgba(0, 0, 0, 0.04);
+  --g-champ-rayon: 12px;
+}
+:root[data-gabarit=azur] [data-surface] [data-noeud=root] { --g-titres: #0a0b0d; }
+:root[data-gabarit=azur][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; }

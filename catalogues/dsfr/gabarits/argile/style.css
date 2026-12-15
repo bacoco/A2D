@@ -1,0 +1,18 @@
+/* Gabarit Argile : réglages lus par ../commun.css. Généré depuis la fiche de Claude (claude.ai) (voir DESIGN.md). */
+:root[data-gabarit=argile] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 400;
+  --g-titre-interlettre: -0.02em;
+  --g-h1: clamp(2.75rem, 5.5vw, 4rem);
+  --g-bouton-rayon: 8px;
+  --g-b2-fond: var(--secondary);
+  --g-b2-texte: var(--g-titres);
+  --g-b2-bord: var(--border);
+  --g-carte-rayon: 12px;
+  --g-carte-bord: transparent;
+  --g-carte-ombre-survol: 0 1px 3px rgba(20, 20, 19, 0.08);
+  --g-champ-rayon: 8px;
+  --g-entete-bord: transparent;
+  --g-titre-police: var(--font-serif);
+}
+:root[data-gabarit=argile] [data-surface] [data-noeud=root] { --g-titres: #141413; }
+:root[data-gabarit=argile][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #faf9f5; }

@@ -1,0 +1,15 @@
+/* Gabarit Escale : réglages lus par ../commun.css. Généré depuis la fiche de Airbnb (airbnb.com) (voir DESIGN.md). */
+:root[data-gabarit=escale] [data-surface] [data-noeud=root] {
+  --g-titre-poids: 600;
+  --g-titre-interlettre: -0.015em;
+  --g-h1: clamp(2.25rem, 4vw, 3rem);
+  --g-bouton-rayon: 8px;
+  --g-bouton-hauteur: 3rem;
+  --g-b2-fond: var(--background);
+  --g-b2-texte: var(--foreground);
+  --g-b2-bord: var(--foreground);
+  --g-carte-rayon: 14px;
+  --g-carte-bord: transparent;
+  --g-carte-ombre-survol: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.1);
+  --g-champ-rayon: 8px;
+}

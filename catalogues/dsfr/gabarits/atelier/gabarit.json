@@ -1,0 +1,13 @@
+{
+  "nom": "Atelier",
+  "ordre": 7,
+  "description": "Monochrome et joyeux : boutons noirs en pastille, grands titres légers, aplats de couleur pastel. Inspiré de Figma.",
+  "communs": {
+    "Entete": {
+      "marque": "aucune"
+    },
+    "PiedPage": {
+      "marque": "aucune"
+    }
+  }
+}
