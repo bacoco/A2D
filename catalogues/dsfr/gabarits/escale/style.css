@@ -27,6 +27,11 @@
   --g-nav-actif-trait: var(--g-titres);
   --g-lead: clamp(1.05rem, 1.5vw, 1.25rem);
   --g-section: clamp(2.5rem, 5vw, 4rem);
+  --g-ouverture-espace: 2rem;
+  --g-rythme: 2rem;
+  --g-gouttiere: 1.5rem;
+  --g-media-ratio: 1 / 1;
+  --g-media-rayon: 16px;
 }
 :root[data-gabarit=escale] [data-surface] [data-noeud=root] { --g-encart-fond: var(--secondary); }
 :root[data-gabarit=escale][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--secondary); }

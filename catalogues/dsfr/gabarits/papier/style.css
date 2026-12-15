@@ -19,6 +19,11 @@
   --g-h1: clamp(2.75rem, 6vw, 4.5rem);
   --g-nav-actif-texte: var(--g-titres);
   --g-encart-align: left;
+  --g-ouverture-espace: 2.5rem;
+  --g-rythme: 2.5rem;
+  --g-gouttiere: 1.25rem;
+  --g-media-ratio: 4 / 3;
+  --g-media-rayon: 8px;
 }
 :root[data-gabarit=papier] [data-surface] [data-noeud=root] { --g-titres: #26251e; }
 :root[data-gabarit=papier][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #f2f1ec; }

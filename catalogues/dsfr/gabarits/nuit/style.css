@@ -20,6 +20,10 @@
   --g-nav-taille: 0.8125rem;
   --g-nav-couleur: var(--muted-foreground);
   --g-nav-actif-texte: var(--foreground);
+  --g-ouverture-espace: 3.5rem;
+  --g-rythme: 3rem;
+  --g-gouttiere: 1rem;
+  --g-media-ratio: 16 / 9;
 }
 :root[data-gabarit=nuit] [data-surface] [data-noeud=root] { --g-encart-fond: var(--card); --g-encart-bord: var(--border); }
 :root[data-gabarit=nuit][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--card); --g-encart-bord: var(--border); }

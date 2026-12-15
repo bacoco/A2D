@@ -27,6 +27,11 @@
   --g-nav-actif-texte: var(--g-titres);
   --g-nav-actif-trait: var(--g-titres);
   --g-encart-align: left;
+  --g-ouverture-espace: 3rem;
+  --g-rythme: 3rem;
+  --g-gouttiere: 0.5rem;
+  --g-media-ratio: 16 / 9;
+  --g-media-rayon: 0;
 }
 :root[data-gabarit=piste] [data-surface] [data-noeud=root] { --g-titres: #000000; --g-encart-fond: transparent; --g-encart-bord: var(--border); --g-encart-texte: var(--g-titres); --g-pied-fond: #000000; --g-pied-texte: #bbbbbb; }
 :root[data-gabarit=piste][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; --g-encart-fond: transparent; --g-encart-bord: var(--border); --g-encart-texte: var(--g-titres); --g-pied-fond: #000000; --g-pied-texte: #bbbbbb; }

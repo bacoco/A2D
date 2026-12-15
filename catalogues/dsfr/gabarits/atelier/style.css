@@ -21,6 +21,13 @@
   --g-nav-actif-texte: var(--foreground);
   --g-exergue-align: center;
   --g-exergue-marge: auto;
+  --g-ouverture-align: center;
+  --g-ouverture-marge: auto;
+  --g-ouverture-espace: 3rem;
+  --g-rythme: 2.5rem;
+  --g-gouttiere: 1.25rem;
+  --g-media-ratio: 1 / 1;
+  --g-media-rayon: 24px;
 }
 :root[data-gabarit=atelier] [data-surface] [data-noeud=root] { --g-encart-fond: #1f1d3d; --g-encart-texte: #ffffff; --g-teinte-1: #dceeb1; --g-teinte-2: #c5b0f4; --g-teinte-3: #f3c9b6; --g-pied-fond: #000000; --g-pied-texte: #ffffff; }
 :root[data-gabarit=atelier][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #1f1d3d; --g-encart-texte: #ffffff; --g-teinte-1: #283016; --g-teinte-2: #2b2245; --g-teinte-3: #3a2418; --g-pied-fond: #000000; --g-pied-texte: #ffffff; }

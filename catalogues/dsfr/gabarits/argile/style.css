@@ -21,6 +21,11 @@
   --g-carte-titre-poids: 400;
   --g-carte-titre-police: var(--font-serif);
   --g-nav-taille: 0.9375rem;
+  --g-ouverture-espace: 3rem;
+  --g-mesure: 34em;
+  --g-rythme: 2.5rem;
+  --g-gouttiere: 2rem;
+  --g-media-ratio: 4 / 3;
   --g-titre-police: var(--font-serif);
 }
 :root[data-gabarit=argile] [data-surface] [data-noeud=root] { --g-titres: #141413; --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); --g-pied-fond: #181715; --g-pied-texte: #a09d96; }

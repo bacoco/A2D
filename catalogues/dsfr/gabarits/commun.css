@@ -54,6 +54,13 @@
   --g-entete-fond: var(--background);
   --g-entete-bord: var(--border);
   --g-section: clamp(3rem, 7vw, 6rem);
+  --g-ouverture-align: left;
+  --g-ouverture-espace: 2.5rem;
+  --g-mesure: 38em;
+  --g-rythme: 1.5rem;
+  --g-gouttiere: 1.5rem;
+  --g-media-ratio: 4 / 3;
+  --g-media-rayon: var(--g-carte-rayon);
 }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] {
   font-family: var(--font-sans);
@@ -86,8 +93,8 @@
   text-transform: var(--g-titre-casse); color: var(--g-titres); text-wrap: balance;
 }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] main[data-composition] :is(h1, .notice-oeuvre h1.fr-h1) { font-family: var(--g-titre-police); font-weight: var(--g-titre-poids); letter-spacing: var(--g-titre-interlettre); }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-h1 { font-size: var(--g-h1); line-height: 1.07; }
-:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.12; margin-top: var(--g-section); margin-bottom: 1.75rem; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-h1 { font-size: var(--g-h1) !important; line-height: 1.07 !important; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem) !important; line-height: 1.12 !important; margin-top: var(--g-section); margin-bottom: 1.75rem; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] [class*=fr-display] { line-height: 1.04; margin-bottom: 1rem; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] p { text-wrap: pretty; }
 :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-text--lead { font-size: var(--g-lead); line-height: 1.45; color: var(--muted-foreground); max-width: 38em; }
@@ -155,3 +162,23 @@
   font-family: var(--g-titre-police); font-weight: var(--g-titre-poids); letter-spacing: var(--g-titre-interlettre); text-transform: var(--g-titre-casse);
   color: var(--g-titres); font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.15; text-wrap: balance; max-width: 24em; margin-inline: var(--g-exergue-marge, 0);
 }
+
+/* Mise en page du gabarit : elle vaut pour toutes les pages, y compris celles faites avant le choix du gabarit. */
+/* Espace entre les blocs d’une Pile (le catalogue le fixe à 1.5rem). */
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] [data-noeud] > div[style*="display: grid"][style*="gap: 1.5rem"] { gap: var(--g-rythme) !important; }
+/* Ouverture : le titre principal et le paragraphe qui le suit, directement ou en tête du bloc suivant. */
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] a2ui-react-titre:has(> [data-noeud] > h1.fr-h1) h1 { text-align: var(--g-ouverture-align); margin-bottom: 1.25rem; }
+:is(:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] a2ui-react-titre:has(> [data-noeud] > h1.fr-h1) + * > [data-noeud] > p, :root[data-gabarit]:not([data-gabarit=epure]) [data-surface] a2ui-react-titre:has(> [data-noeud] > h1.fr-h1) + * > [data-noeud] > div > :first-child > [data-noeud] > p) {
+  font-size: var(--g-lead); line-height: 1.45; color: var(--muted-foreground); max-width: var(--g-mesure);
+  text-align: var(--g-ouverture-align); margin-inline: var(--g-ouverture-marge, 0); margin-bottom: var(--g-ouverture-espace);
+}
+/* Un bloc rétréci par l’utilisateur garde sa largeur ; il se centre dans les gabarits à ouverture centrée. */
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] main [data-noeud][style*="width: "] { margin-inline: var(--g-ouverture-marge, 0); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] main [data-noeud] > p:not(.fr-text--lead) { max-width: var(--g-mesure); }
+/* Grilles : gouttière du gabarit. */
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-grid-row--gutters { margin: calc(var(--g-gouttiere) / -2); }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-grid-row--gutters > [class*=fr-col] { padding: calc(var(--g-gouttiere) / 2); }
+/* Images : même proportion et même arrondi dans tout le gabarit. */
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-content-media { margin-block: 0; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-content-media__img :is(img, picture) { width: 100%; aspect-ratio: var(--g-media-ratio); object-fit: cover; border-radius: var(--g-media-rayon); display: block; }
+:root[data-gabarit]:not([data-gabarit=epure]) [data-surface] .fr-content-media__caption { margin-top: 0.75rem; color: var(--muted-foreground); }

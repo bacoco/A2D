@@ -19,6 +19,10 @@
   --g-nav-poids: 600;
   --g-nav-couleur: var(--g-titres);
   --g-nav-actif-trait: var(--primary);
+  --g-ouverture-espace: 2.5rem;
+  --g-rythme: 2rem;
+  --g-gouttiere: 1.5rem;
+  --g-media-ratio: 16 / 9;
 }
 :root[data-gabarit=azur] [data-surface] [data-noeud=root] { --g-titres: #0a0b0d; --g-encart-fond: #0a0b0d; --g-encart-texte: #ffffff; }
 :root[data-gabarit=azur][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-titres: #ffffff; --g-encart-fond: #16181c; --g-encart-texte: #ffffff; }

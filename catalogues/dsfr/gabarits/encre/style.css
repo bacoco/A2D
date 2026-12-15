@@ -23,6 +23,12 @@
   --g-nav-actif-fond: var(--secondary);
   --g-nav-rayon: 999px;
   --g-nav-poids: 500;
+  --g-ouverture-align: center;
+  --g-ouverture-marge: auto;
+  --g-ouverture-espace: 4rem;
+  --g-rythme: 3rem;
+  --g-gouttiere: 1.5rem;
+  --g-media-ratio: 16 / 10;
 }
 :root[data-gabarit=encre] [data-surface] [data-noeud=root] { --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); }
 :root[data-gabarit=encre][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); }

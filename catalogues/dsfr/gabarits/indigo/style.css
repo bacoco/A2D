@@ -21,6 +21,10 @@
   --g-nav-taille: 0.9375rem;
   --g-nav-poids: 500;
   --g-nav-couleur: var(--g-titres);
+  --g-ouverture-espace: 3rem;
+  --g-rythme: 2.5rem;
+  --g-gouttiere: 1.5rem;
+  --g-media-ratio: 16 / 10;
 }
 :root[data-gabarit=indigo] [data-surface] [data-noeud=root] { --g-encart-fond: #f5e9d4; --g-encart-texte: #0d253d; }
 :root[data-gabarit=indigo][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #1c1e54; --g-encart-texte: #ffffff; }
