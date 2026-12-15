@@ -558,3 +558,31 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .pupitre .style-projet .gabarits button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;min-height:72px;font-weight:600}
 .style-projet .gabarits button small{font-weight:400;color:var(--doux);font-size:12px;line-height:1.35}
 .pupitre .style-projet .gabarits button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+/* Onglet Édition de la télécommande : un outil à la fois, l'élément choisi et ses actions, puis la structure repliable. */
+.pupitre .edition-distante nav.outils-edition{display:flex;gap:4px;background:#e8ebf0;padding:4px;border-radius:12px;margin:0 0 8px}
+.pupitre .edition-distante nav.outils-edition button{flex:1;flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:6px 2px;font-size:13px;color:var(--doux);background:transparent}
+.pupitre .edition-distante nav.outils-edition button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 3px #16234218}
+.pupitre .edition-distante .bascules{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 0 4px}
+.pupitre .edition-distante .bascules label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:500;color:var(--encre)}
+.pupitre .edition-distante .bascules input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.pupitre .edition-distante .bascules select{flex:1;min-width:10em}
+.pupitre .edition-distante :is(.consigne,.vide){margin:4px 0 12px;font-size:14px;line-height:1.45;color:#525b6a}
+.pupitre .edition-distante .inspecteur{padding-top:4px}
+.pupitre .edition-distante .fil{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:0 0 2px}
+.pupitre .edition-distante .fil button{min-height:32px;padding:4px 6px;font-size:13px;color:#525b6a;background:transparent}
+.pupitre .edition-distante .fil button:not(:last-child)::after{content:'/';margin-left:10px;color:#a3a9b4}
+.pupitre .edition-distante .inspecteur>b{border-top:0;margin-top:0;padding:4px 0 0;font:620 19px/1.3 var(--font-display);letter-spacing:-.02em;color:var(--encre)}
+.pupitre .edition-distante .actions-element{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.pupitre .edition-distante .actions-element button{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;font-size:14px;color:var(--encre);box-shadow:inset 0 0 0 1px var(--ligne)}
+.pupitre .edition-distante .actions-element button.chat{grid-column:1/-1;justify-content:center;color:white;box-shadow:none}
+.pupitre .edition-distante .actions-element .retirer{color:#ac2020}
+.pupitre .edition-distante .actions-element button:disabled{opacity:.42;cursor:default}
+.pupitre .edition-distante .sous-titre{margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--ligne)}
+.pupitre .edition-distante .inspecteur>div>label.long{display:block}
+.pupitre .edition-distante label.long textarea{display:block;width:100%;margin-top:6px;resize:vertical}
+.pupitre .edition-distante .structure{margin-top:16px;border-top:1px solid var(--ligne)}
+.pupitre .edition-distante .structure summary{display:flex;align-items:center;gap:8px;min-height:48px;font:600 16px var(--font-text);cursor:pointer;color:var(--encre)}
+.pupitre .edition-distante .structure ul{padding-left:0;margin:0}
+.pupitre .edition-distante .structure ul ul{margin-left:10px;padding-left:8px;border-left:1px solid var(--ligne)}
+.pupitre .edition-distante .structure ul button{min-height:34px;padding:4px 8px;font-size:14px;color:var(--encre)}
+.pupitre .edition-distante .structure ul button[aria-pressed=true]{color:var(--accent);background:#e8eaff}

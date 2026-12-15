@@ -19,7 +19,12 @@ const traits={
   Plus:'M5 12h14M12 5v14',
   Menu:'M5 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6M12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6M19 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6',
   Moins:'M5 12h14',
-  Envoyer:'M12 20V4m-7 7 7-7 7 7'
+  Envoyer:'M12 20V4m-7 7 7-7 7 7',
+  Monter:'M12 19V5M6 11l6-6 6 6',
+  Descendre:'M12 5v14M6 13l6 6 6-6',
+  Côte:'M4 4h16v16H4zM12 4v16',
+  Dupliquer:'M8 8h12v12H8zM16 8V4H4v12h4',
+  Supprimer:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 }
 export function Icone({nom}:{nom:keyof typeof traits}){
   return <svg className="icone" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"

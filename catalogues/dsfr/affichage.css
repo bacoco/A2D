@@ -40,3 +40,7 @@ dialog.fr-modal:not(.fr-modal--opened) {pointer-events:none}
 .entete-sans-marque .fr-header__logo { display: none; }
 .marque-petite .fr-header__logo { zoom: .8; }
 .marque-grande .fr-header__logo { zoom: 1.3; }
+/* Une image à hauteur fixée remplit cette hauteur, recadrée : plusieurs images de même hauteurMin ont la même taille. */
+[data-dimensionne][style*="min-height"] > .fr-content-media { display: flex; flex-direction: column; min-height: inherit; margin: 0; }
+[data-dimensionne][style*="min-height"] > .fr-content-media > .fr-content-media__img { flex: 1 1 auto; position: relative; min-height: 4rem; }
+[data-dimensionne][style*="min-height"] > .fr-content-media > .fr-content-media__img > :is(img, picture) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

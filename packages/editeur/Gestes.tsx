@@ -13,6 +13,9 @@ import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
 
 type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
+// Noms des propriétés dans la télécommande ; les autres gardent leur nom avec une majuscule.
+const champs:Record<string,string>={libelle:'Libellé',legende:'Légende',alternative:'Alternative textuelle',source:'Adresse de l’image',priorite:'Priorité'}
+const champ=(k:string)=>champs[k]??k[0].toUpperCase()+k.slice(1)
 // Dans l'arbre : le composant en mots, puis son premier texte lisible. L'identifiant technique reste au survol.
 export function intitule(c:ElementUI){
   const nom=c.component.replace(/(\p{Ll})(\p{Lu})/gu,(_,a,b)=>a+' '+b.toLowerCase())
@@ -157,16 +160,33 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
   }
   const modifier=(cle:string,valeur:any,id=cible)=>faire('retoucher',{id,proprietes:{[cle]:valeur}})
   function bouger(id:string,sens:number){
-    if(!glissable)return
+    if(!glissable&&!commandes)return
     const p=parent(id)
     if(!p?.enfants)return
     const position=p.enfants.indexOf(id)+sens
     if(position>=0&&position<p.enfants.length)faire('deplacer_composant',{id,parent:p.id,position})
   }
   function composer(operation:object){
-    if(glissable&&bilan)return faire('composer',{version:bilan.numero,operations:Array.isArray(operation)?operation:[operation]})
+    if((glissable||commandes)&&bilan)return faire('composer',{version:bilan.numero,operations:Array.isArray(operation)?operation:[operation]})
+  }
+  // Lâché dans le vide à côté d’un élément, à sa hauteur : le placer à sa droite ou à sa gauche.
+  function aCote(e:React.DragEvent){
+    if(!zone.current)return
+    const dans=(id:string,ancetre:string):boolean=>id===ancetre||!!parent(id)&&dans(parent(id)!.id,ancetre)
+    let proche:{id:string,sens:string}|undefined,distance=Infinity
+    for(const c of liste){
+      if(c.enfants||!parent(c.id)||dans(c.id,glisse))continue
+      const r=cadre(zone.current,c.id)?.getBoundingClientRect()
+      if(!r?.width||e.clientY<r.top||e.clientY>r.bottom)continue
+      if(e.clientX>=r.left&&e.clientX<=r.right)return
+      const ecart=e.clientX>r.right?e.clientX-r.right:r.left-e.clientX
+      if(ecart<distance){distance=ecart;proche={id:c.id,sens:e.clientX>r.right?'droite':'gauche'}}
+    }
+    return proche
   }
   function position(e:React.DragEvent){
+    const aside=aCote(e)
+    if(aside)return aside
     const cible=e.target as HTMLElement
     const boite=cible.closest<HTMLElement>('[data-case]')
     const id=identifiant(e)??''
@@ -211,6 +231,15 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
       })
     }
     glisser('');inserer('')
+  }
+  // Dupliquer : la copie arrive en fin de conteneur, puis rejoint la place qui suit l’original.
+  async function dupliquer(id:string){
+    const p=parent(id)
+    if(!p?.enfants||!bilan)return
+    const n=p.enfants.length
+    if(!await faire('copier_branche',{source:surfaceId,id,parent:p.id,version:bilan.numero,versionSource:bilan.numero}))return
+    const copie=(await appeler('lire_surface',{surfaceId})).components.find((c:ElementUI)=>c.id===p.id)?.enfants?.[n]
+    if(copie&&await faire('deplacer_composant',{id:copie,parent:p.id,position:p.enfants.indexOf(id)+1}))viser(copie)
   }
   const identifiant=(e:React.SyntheticEvent)=>localiser(e.target as Element)?.id
   function arbre(id:string):React.ReactNode{
@@ -260,7 +289,24 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
   }
   const variantes=Object.entries<any>(schema).filter(([,v])=>v.enum)
   return <>
-    {!rendu&&<nav className="outils" aria-label="Modes">
+    {commandes&&<>
+      <nav className="outils segments outils-edition" aria-label="Outil">{([['Utiliser','Utiliser',mode==='Utiliser'],['Sélection','Montrer',mode==='Montrer'&&!glissable],
+        ['Déplacer','Déplacer',glissable],['Annoter','Annoter',mode==='Annoter']] as const).map(([nom,icone,presse])=>
+        <button key={nom} disabled={dictee&&(nom==='Utiliser'||nom==='Déplacer')} aria-pressed={presse} onClick={()=>{
+          if(nom==='Utiliser'){changer('Utiliser');viser(undefined)}
+          else if(nom==='Annoter')changer('Annoter')
+          else{changer('Montrer');autoriser(nom==='Déplacer')}
+        }}><Icone nom={icone}/>{nom}</button>)}</nav>
+      {dictee&&<strong className="dictee">Dictée · désignez les éléments</strong>}
+      {actif&&<div className="bascules">
+        <label><input type="checkbox" checked={numeros} onChange={e=>numeroter(e.target.checked)}/>Repères</label>
+        {<label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/>Sélection multiple</label>}
+        {mode==='Annoter'&&<select aria-label="Tracé" value={forme} onChange={e=>outil(e.target.value)}>
+          {formes.map(f=><option key={f} value={f}>{f==='Objet'?'Sélection objet':f}</option>)}</select>}
+      </div>}
+      {glissable&&<p className="consigne">Glissez un élément dans l’aperçu. Lâchez-le à côté d’un autre, à sa hauteur, pour les mettre sur la même ligne.</p>}
+    </>}
+    {!rendu&&!commandes&&<nav className="outils" aria-label="Modes">
       {!duo&&surfaces.length>0&&<select aria-label="Écran" value={surfaceId} onChange={e=>{
         principal();lister([]);resumer(undefined);signaler([]);surface(e.target.value)
       }}>{[...new Set(['ecran',...surfaces])].map(id=><option key={id}>{id}</option>)}</select>}
@@ -279,7 +325,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
     {!projet&&bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
     {glissable&&zone.current&&(choix
       ?<Dimensions key={surfaceId+'-'+choix.id+'-'+bilan?.numero} scene={zone.current} bloc={choix} parents={parents} appliquer={composer}/>
-      :<div className="outils dimensions">Sélectionnez un élément pour le redimensionner. Déposez-le sur un bord latéral pour partager la ligne.</div>)}
+      :!commandes&&<div className="outils dimensions">Sélectionnez un élément pour le redimensionner. Déposez-le sur un bord latéral pour partager la ligne.</div>)}
     {!projet&&<Decisions surfaceId={surfaceId}/>}
     {!rendu&&ecarts.map(({id,version})=>{
       const bloc=liste.find(c=>c.id===id)
@@ -352,14 +398,31 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
           <button aria-label="Fermer la saisie" onClick={()=>noter(undefined)}>×</button>
         </div>}
       {!rendu&&actif&&panneau&&<aside className="inspecteur">
-        {duo&&<h2>{mode==='Annoter'?'Annotations':'Propriétés'}</h2>}
+        {duo&&!(commandes&&mode==='Montrer')&&<h2>{mode==='Annoter'?'Annotations':'Propriétés'}</h2>}
         {!commandes&&duo&&<div className="raccourci"><kbd>Option</kbd> + clic pour annoter</div>}
-        <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple · Maj + clic</label>
+        {!commandes&&<label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/> Sélection multiple · Maj + clic</label>}
+        {commandes&&mode==='Montrer'&&!choix&&<p className="vide">Touchez un élément dans l’aperçu, ou choisissez-le dans la structure ci-dessous.</p>}
+        {commandes&&mode==='Montrer'&&choix&&<nav className="fil" aria-label="Emplacement">{[...parents].reverse().map(p=>
+          <button key={p.id} title={p.id} onClick={()=>viser(p.id)}>{intitule(p).split(' · ')[0]}</button>)}</nav>}
         {(!duo||selection.length>1||/^(lignes|entetes)\//.test(selection[0]?.chemin??''))&&<ol className="selection">{selection.map(c=><li key={c.id+c.chemin}>{c.id} {c.chemin}</li>)}</ol>}
-        {(!duo||mode!=='Annoter')&&cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>{commandes?'↑ '+(parent(cible)?.id==='root'?'Toute la page':parent(cible)?.id):'Parent · '+parent(cible)?.id}</button>}
-        {choix&&(!duo||mode!=='Annoter'||forme!=='Objet')&&<><b>{choix.component}{commandes?<small>{choix.id}</small>:' · '+choix.id}</b>
+        {!commandes&&(!duo||mode!=='Annoter')&&cible&&parent(cible)&&<button onClick={()=>viser(parent(cible)?.id)}>{commandes?'↑ '+(parent(cible)?.id==='root'?'Toute la page':parent(cible)?.id):'Parent · '+parent(cible)?.id}</button>}
+        {choix&&(!duo||mode!=='Annoter'||forme!=='Objet')&&<><b>{commandes?<>{intitule(choix)}<small>{choix.id}</small></>:choix.component+' · '+choix.id}</b>
           {mode==='Montrer'&&dictee?<p>La sélection accompagne la dictée.</p>:mode==='Montrer'?<div key={choix.id+'-'+bilan?.numero}>
-            <div className="outils">
+            {commandes&&(()=>{
+              const freres=parent(choix.id)?.enfants??[],i=freres.indexOf(choix.id)
+              return <div className="actions-element">
+                <button className="primaire chat" onClick={()=>demander('')}><Icone nom="Discussion"/>Modifier par chat</button>
+                {i>=0&&<>
+                  <button disabled={i<=0} onClick={()=>bouger(choix.id,-1)}><Icone nom="Monter"/>Monter</button>
+                  <button disabled={i>=freres.length-1} onClick={()=>bouger(choix.id,1)}><Icone nom="Descendre"/>Descendre</button>
+                  <button disabled={i<=0} onClick={()=>composer({operation:'placer',id:choix.id,repere:freres[i-1],cote:'droite'})}><Icone nom="Côte"/>À droite du précédent</button>
+                  <button disabled={i>=freres.length-1} onClick={()=>composer({operation:'placer',id:choix.id,repere:freres[i+1],cote:'gauche'})}><Icone nom="Côte"/>À gauche du suivant</button>
+                  <button onClick={()=>void dupliquer(choix.id)}><Icone nom="Dupliquer"/>Dupliquer</button>
+                  <button className="retirer" onClick={()=>faire('retirer_composant',{id:cible})}><Icone nom="Supprimer"/>Supprimer</button>
+                </>}
+              </div>
+            })()}
+            {!commandes&&<div className="outils">
               {!document.documentElement.hasAttribute('data-autonome')&&<button onClick={()=>{
                 const champ=document.querySelector<HTMLTextAreaElement>('.conversation textarea')
                 if(commandes)demander('')
@@ -369,18 +432,22 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
               {parent(choix.id)&&<>
                 {(!commandes||glissable)&&<><button disabled={!glissable} onClick={()=>bouger(choix.id,-1)}>Monter</button><button disabled={!glissable} onClick={()=>bouger(choix.id,1)}>Descendre</button></>}
                 <button className="retirer" onClick={()=>faire('retirer_composant',{id:cible})}>Supprimer</button></>}
-            </div>
-            {commandes&&<label>Rotation (°)<input type="number" key={choix.id} min="-360" max="360" defaultValue={choix.rotation??0}
-              onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
-              onBlur={e=>{if(e.target.validity.valid&&Number(e.target.value)!==(choix.rotation??0))modifier('rotation',Number(e.target.value))}}/></label>}
-            {variantes.map(([k,v])=><label key={k}>{commandes?k[0].toUpperCase()+k.slice(1):k}
+            </div>}
+            {commandes&&<h3 className="sous-titre">Contenu</h3>}
+            {variantes.map(([k,v])=><label key={k}>{commandes?champ(k):k}
               <select aria-label={k} value={choix[k]??''} onChange={e=>modifier(k,e.target.value)}>
                 <option disabled value="">Choisir</option>{v.enum.map((x:string)=><option key={x}>{x}</option>)}
               </select></label>)}
             {Object.keys(schema).filter(k=>!['component','largeurPct','hauteurMin','rotation'].includes(k)&&['number','string'].includes(typeof choix[k])&&!schema[k].enum).map(k=>
-              <label key={k}>{commandes?k[0].toUpperCase()+k.slice(1):k}<input aria-label={k} defaultValue={choix[k]} type={typeof choix[k]==='number'?'number':'text'}
+              commandes&&typeof choix[k]==='string'&&choix[k].length>40
+                ?<label key={k} className="long">{champ(k)}<textarea aria-label={k} defaultValue={choix[k]} rows={3}
+                  onBlur={e=>{if(e.target.value!==choix[k])modifier(k,e.target.value)}}/></label>
+                :<label key={k}>{commandes?champ(k):k}<input aria-label={k} defaultValue={choix[k]} type={typeof choix[k]==='number'?'number':'text'}
                 onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
                 onBlur={e=>{if(e.target.value!==String(choix[k]))modifier(k,typeof choix[k]==='number'?Number(e.target.value):e.target.value)}}/></label>)}
+            {commandes&&<label>Rotation (°)<input type="number" key={choix.id} min="-360" max="360" defaultValue={choix.rotation??0}
+              onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+              onBlur={e=>{if(e.target.validity.valid&&Number(e.target.value)!==(choix.rotation??0))modifier('rotation',Number(e.target.value))}}/></label>}
           </div>:duo&&forme==='Objet'?null:<textarea aria-label="Remarque" placeholder="Remarque sur la sélection" value={notes[choix.id]??''}
             onChange={e=>partager({remarques:{...notes,[choix.id]:e.target.value}})}/>}
         </>}
@@ -398,8 +465,9 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
           {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}
           {commentaire(n,i)}
         </section>)}
+        {commandes?<details className="structure" open={!choix}><summary><Icone nom="Structure"/>Structure de la page</summary><ul>{arbre('root')}</ul></details>:<>
         <h3><Icone nom="Structure"/>Structure</h3><small>{glissable?'Glisser avant la cible ou Alt + ↑ / ↓':'Cliquez pour sélectionner'}</small>
-        <ul>{arbre('root')}</ul>
+        <ul>{arbre('root')}</ul></>}
       </aside>}
     </div>
   </>
