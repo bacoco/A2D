@@ -3,6 +3,7 @@ import {wcagContrast} from 'culori'
 import {useEffect} from 'react'
 import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
 import {useTheme,type Variables} from '../../packages/themes/suivre'
+import './gabarits/epure/epure.css'
 
 const alias:Record<string,string[]>={
   background:['background-default-grey','background-raised-grey'],
@@ -54,6 +55,11 @@ export function ThemePrototype(){
   useEffect(()=>{
     if(t?.aspect)setIsDark(t.aspect==='system'?'system':t.aspect==='dark')
   },[t?.aspect,t?.revision])
+  // La feuille du gabarit s'applique sous [data-gabarit] ; elle ne vise que les pages ([data-surface]).
+  useEffect(()=>{
+    if(t?.gabarit)document.documentElement.dataset.gabarit=t.gabarit
+    else delete document.documentElement.dataset.gabarit
+  },[t?.gabarit])
   if(!t||t.mode==='officiel')return null
   const css=Object.entries(t.styles).sort(([a],[b])=>a.split('/').length-b.split('/').length||a.localeCompare(b)).map(([cle,v])=>{
     const [page,id]=cle.split('/')

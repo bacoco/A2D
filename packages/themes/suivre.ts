@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 export type Variables=Record<string,string>
-export type Theme={mode:string,aspect?:string,revision:number,styles:Record<string,{light:Variables,dark:Variables}>}
+export type Theme={mode:string,gabarit?:string,aspect?:string,revision:number,styles:Record<string,{light:Variables,dark:Variables}>}
 export function useTheme(){
   const [theme,lire]=useState<Theme>()
   useEffect(()=>{

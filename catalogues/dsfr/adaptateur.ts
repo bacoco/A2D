@@ -17,13 +17,13 @@ const PRIORITE = {primaire: 'primary', secondaire: 'secondary', tertiaire: 'tert
 const ALIGNEMENT = {gauche: 'left', centre: 'center', droite: 'right'} as const;
 export const SEVERITE = {info: 'info', succes: 'success', avertissement: 'warning', erreur: 'error'} as const;
 
-type BoutonResolu = {largeurPct?:number;hauteurMin?:number;fond?:string; libelle?: string; priorite?: keyof typeof PRIORITE; action: () => void};
+type BoutonResolu = {largeurPct?:number;hauteurMin?:number;fond?:string; libelle?: string; priorite?: keyof typeof PRIORITE; action?: () => void};
 
 /** Bouton : `action` (déjà une fonction liée au composant) → `onClick`. */
 export const versBouton = (p: BoutonResolu,id?:string): ButtonProps => ({
   children: p.libelle ?? '',
   priority: PRIORITE[p.priorite ?? 'primaire'],
-  onClick: () => p.action(),
+  onClick: () => p.action?.(),
   nativeButtonProps: {'data-enfant':id,style:{...taille(p),...(teinte(p.fond)?{backgroundColor:teinte(p.fond),color:'var(--text-default-grey)'}:{})}},
 });
 

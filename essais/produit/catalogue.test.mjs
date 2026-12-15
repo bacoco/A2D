@@ -57,3 +57,27 @@ test('L’en-tête et le pied de page restent communs à toutes les pages, sauf 
   coeur.appliquer('annuler',{surfaceId:'p1'})
   assert.equal(entete('p2').titre,undefined)
 })
+
+test('Le gabarit Épure s’applique à tout le projet, puis le DSFR d’origine le retire',async()=>{
+  const {z}=await import('zod')
+  const {themes}=await import('../../packages/themes/theme.mjs')
+  const {gabarits}=await import('../../catalogues/dsfr/gabarits/index.mjs')
+  const {nouvellePage,communs}=await import('../../catalogues/dsfr/page.mjs')
+  const coeur=new Coeur(doc,controle,undefined,communs)
+  coeur.appliquer('creer_surface',{surfaceId:'p1',composants:nouvellePage({nom:'Un'})})
+  coeur.appliquer('creer_surface',{surfaceId:'p2',composants:nouvellePage({nom:'Deux'})})
+  coeur.appliquer('creer_surface',{surfaceId:'epure',composants:gabarits.epure.exemple.composants})
+  const outils={},options={coeur,gabarits,projet:{}}
+  themes((nom,_schema,_d,fn)=>{outils[nom]=fn},options,z.string())
+  const marque=id=>coeur.lire(id).components.find(c=>c.component==='Entete').marque
+  const t=outils.appliquer_gabarit({gabarit:'epure'})
+  assert.equal(t.mode,'libre');assert.equal(t.gabarit,'epure')
+  assert.equal(t.styles['*'].light.primary,'#0071e3')
+  assert.match(options.projet.design,/Épure/)
+  assert.equal(marque('p1'),'aucune');assert.equal(marque('p2'),'aucune')
+  assert.equal(outils.modifier_theme({palette:'nature'}).gabarit,'epure')
+  const r=outils.restaurer_theme({complet:true})
+  assert.equal(r.mode,'officiel');assert.equal(r.gabarit,undefined)
+  assert.equal(options.projet.design,undefined)
+  assert.equal(marque('p1'),undefined);assert.equal(marque('p2'),undefined)
+})

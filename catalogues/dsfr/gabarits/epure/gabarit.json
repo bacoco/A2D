@@ -1,0 +1,33 @@
+{
+  "nom": "Épure",
+  "description": "Sobre et aéré, inspiré des sites de produits d’Apple : en-tête translucide, grands titres, boutons en pastille.",
+  "communs": {
+    "Entete": {"marque": "aucune"},
+    "PiedPage": {"marque": "aucune"}
+  },
+  "exemple": {
+    "id": "epure",
+    "nom": "Présentation",
+    "composants": [
+      {"id": "root", "component": "Page", "enfants": ["marque_entete", "accroche", "chapeau", "actions", "avantages_titre", "avantages", "appel", "marque_pied"]},
+      {"id": "marque_entete", "component": "Entete", "titre": "Mes démarches", "marque": "aucune",
+        "navigation": [{"libelle": "Présentation", "lien": "/epure"}, {"libelle": "Démarches", "lien": "#demarches"}, {"libelle": "Aide", "lien": "#aide"}],
+        "accesRapides": [{"libelle": "Se connecter", "icone": "connexion"}]},
+      {"id": "accroche", "component": "Titre", "texte": "Vos démarches, simplement.", "niveau": 1, "tailleTitre": "geante", "alignement": "centre"},
+      {"id": "chapeau", "component": "Texte", "texte": "Suivez vos dossiers, déposez vos pièces et recevez les réponses au même endroit.", "taille": "chapeau"},
+      {"id": "actions", "component": "GroupeBoutons", "enfants": ["commencer", "decouvrir"]},
+      {"id": "commencer", "component": "Bouton", "libelle": "Commencer une démarche", "priorite": "primaire", "action": {"event": {"name": "commencer"}}},
+      {"id": "decouvrir", "component": "Bouton", "libelle": "Voir comment ça marche", "priorite": "secondaire", "action": {"event": {"name": "decouvrir"}}},
+      {"id": "avantages_titre", "component": "Titre", "texte": "Tout au même endroit.", "niveau": 2, "alignement": "centre"},
+      {"id": "avantages", "component": "Grille", "enfants": ["col_suivi", "col_pieces", "col_reponses"]},
+      {"id": "col_suivi", "component": "Colonne", "largeur": 4, "enfants": ["carte_suivi"]},
+      {"id": "carte_suivi", "component": "Carte", "titre": "Suivi en direct", "description": "L’état de chaque dossier, à jour.", "lien": "#suivi"},
+      {"id": "col_pieces", "component": "Colonne", "largeur": 4, "enfants": ["carte_pieces"]},
+      {"id": "carte_pieces", "component": "Carte", "titre": "Pièces en un geste", "description": "Déposez un justificatif depuis votre ordinateur.", "lien": "#pieces"},
+      {"id": "col_reponses", "component": "Colonne", "largeur": 4, "enfants": ["carte_reponses"]},
+      {"id": "carte_reponses", "component": "Carte", "titre": "Réponses claires", "description": "Chaque décision expliquée en quelques lignes.", "lien": "#reponses"},
+      {"id": "appel", "component": "MiseEnAvant", "titre": "Prêt à commencer ?", "texte": "Une démarche prend en moyenne quelques minutes."},
+      {"id": "marque_pied", "component": "PiedPage", "marque": "aucune"}
+    ]
+  }
+}

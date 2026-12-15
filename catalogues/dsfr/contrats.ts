@@ -65,7 +65,7 @@ export const BoutonApi = {
   name: 'Bouton',
   schema: composant('Bouton d’action.', {
     libelle: DynamicString.describe('Le texte du bouton.'),
-    action: Action.describe('L’événement envoyé à l’agent au clic.'),
+    action: Action.optional().describe('L’événement envoyé à l’agent au clic ; facultatif, la navigation passe par les liens du projet.'),
     priorite: z.enum(['primaire', 'secondaire', 'tertiaire']).optional().describe('Un seul bouton « primaire » par écran.'),
   }),
 };

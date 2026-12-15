@@ -51,6 +51,28 @@ export function themes(outil,options,chaine){
   options.theme??=initial
   options.abonnesTheme??=new Set()
   const ref={surfaceId:chaine.optional(),id:chaine.optional(),revision:z.number().int().optional()}
+  // Un gabarit (fourni par le catalogue) règle aussi les composants communs et le DESIGN.md ; le quitter les rétablit.
+  function regler(g,poser){
+    const {coeur}=options
+    const faire=()=>{
+      for(const [type,props] of Object.entries(g.communs??{}))for(const surfaceId of coeur.surfaces()){
+        const c=coeur.lire(surfaceId).components.find(x=>x.component===type)
+        if(!c)continue
+        const n={...c}
+        for(const k of Object.keys(props))delete n[k]
+        if(poser)Object.assign(n,props)
+        try{coeur.appliquer('modifier_composants',{surfaceId,composants:[n]})}catch{}
+      }
+    }
+    if(options.executer)faire()
+    else coeur.transaction(faire,()=>{})
+  }
+  function quitter(t){
+    const g=t.gabarit&&options.gabarits?.[t.gabarit]
+    if(!g)return
+    regler(g,false)
+    if(options.projet?.design===g.design){const {design,...reste}=options.projet;options.projet=reste}
+  }
   function modifier(a,reset=false){
     const t=options.theme
     if(a.revision!==undefined&&a.revision!==t.revision)throw Error('Le thème a changé. Relisez la palette.')
@@ -78,6 +100,7 @@ export function themes(outil,options,chaine){
           else coeur.transaction(restaurer,()=>{})
         }
       }
+      if(!a.surfaceId)quitter(t)
       if(!a.surfaceId)return options.theme={...initial,aspect:a.aspect??t.aspect??'light',revision:t.revision+1}
       delete styles[cle]
     }else if(a.light||a.dark||a.palette){
@@ -85,7 +108,10 @@ export function themes(outil,options,chaine){
       const base=a.palette?palettes[a.palette]:avant
       styles[cle]={light:{...base?.light,...a.light},dark:{...base?.dark,...a.dark}}
     }
-    const next={styles,revision:t.revision+1,aspect:a.aspect??t.aspect,mode:a.mode??(t.mode==='officiel'&&(a.palette||a.light||a.dark)?'personnalise':t.mode)}
+    // Changer de cadre quitte le gabarit ; une palette ou une couleur le garde.
+    if(a.mode&&t.gabarit)quitter(t)
+    const next={styles,revision:t.revision+1,aspect:a.aspect??t.aspect,mode:a.mode??(t.mode==='officiel'&&(a.palette||a.light||a.dark)?'personnalise':t.mode),
+      ...(!a.mode&&t.gabarit?{gabarit:t.gabarit}:{})}
     borner(next)
     options.theme=next
     return next
@@ -95,5 +121,15 @@ export function themes(outil,options,chaine){
   outil('modifier_theme',{...ref,...regles,mode:mode.optional(),aspect:aspect.optional(),palette:z.enum(Object.keys(palettes)).optional()},'Modifier les variables du projet, ou préciser surfaceId et éventuellement id pour une exception.',modifier)
   outil('restaurer_theme',{...ref,complet:z.boolean().optional()},'Retirer une exception ou restaurer le thème du projet. Par défaut, sans cible, effacer aussi les couleurs locales. complet=false les conserve.',a=>modifier(a,true))
   outil('importer_theme',{...ref,css:z.string().max(120000)},'Importer les variables globales tweakcn de :root et .dark sur la cible.',a=>modifier({...a,...lireCSS(a.css),mode:'libre'}))
+  if(options.gabarits)outil('appliquer_gabarit',{gabarit:z.enum(Object.keys(options.gabarits)),revision:z.number().int().optional()},
+    'Appliquer un gabarit à tout le projet : thème, DESIGN.md, en-tête et pied de page communs. restaurer_theme le retire.',a=>{
+      const t=options.theme
+      if(a.revision!==undefined&&a.revision!==t.revision)throw Error('Le thème a changé. Relisez la palette.')
+      const g=options.gabarits[a.gabarit]
+      if(t.gabarit!==a.gabarit)quitter(t)
+      regler(g,true)
+      options.projet={...options.projet,design:g.design}
+      return options.theme={styles:{'*':structuredClone(g.theme)},revision:t.revision+1,aspect:t.aspect,mode:'libre',gabarit:a.gabarit}
+    })
   outil('exporter_theme',{},'Exporter les variables CSS et les exceptions du projet.',()=>({css:exporter(options.theme)}))
 }

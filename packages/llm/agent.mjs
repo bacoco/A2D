@@ -139,6 +139,8 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
         return 'Seul le périmètre demandé est accessible.'
       borner(args)
       args=typer(liste.find(t=>t.name===name)?.inputSchema,args)
+      // Le modèle recopie ou invente le numéro de version : dans le chat, il travaille toujours sur la version en cours.
+      if(name==='composer')delete args.version
       if(name==='generer_image'){
         try{
           const r=await generer(args)

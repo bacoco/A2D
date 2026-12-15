@@ -7,7 +7,7 @@ import {formatHex,wcagContrast} from 'culori'
 
 import noms from '../themes/noms.json'
 const libelles={primary:'Action principale','primary-foreground':'Libellé du bouton',background:'Fond de page',foreground:'Corps de texte',secondary:'Fond secondaire',accent:'Accent',border:'Bordure',destructive:'Erreur',card:'Fond des cartes'}
-export type PaletteModele={nom:string,police:string,light:Variables,dark:Variables}
+export type PaletteModele={nom:string,police:string,light:Variables,dark:Variables,gabarits?:{cle:string,nom:string,description?:string}[]}
 export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,modele:PaletteModele}){
   const t=useTheme()
   const [portee,viser]=useState('projet')
@@ -63,8 +63,12 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
         <span>{modele.nom} · Par défaut<small>Rétablir les couleurs et les styles de toutes les pages</small></span>
         <b aria-hidden="true">↺</b>
       </button>
-      <label>Cadre du projet<select aria-label="Cadre du projet" value={t.mode} onChange={e=>e.target.value==='officiel'?agir({complet:true},'restaurer_theme'):agir({mode:e.target.value})}>
+      <label>Cadre du projet<select aria-label="Cadre du projet" value={t.gabarit?'gabarit:'+t.gabarit:t.mode} onChange={e=>{const v=e.target.value
+          if(v.startsWith('gabarit:'))agir({gabarit:v.slice(8)},'appliquer_gabarit')
+          else if(v==='officiel')agir({complet:true},'restaurer_theme')
+          else agir({mode:v})}}>
         <option value="officiel">{modele.nom} d’origine</option><option value="personnalise">{modele.nom} personnalisé</option><option value="libre">Personnalisation libre</option>
+        {modele.gabarits?.length?<optgroup label="Gabarits">{modele.gabarits.map(g=><option key={g.cle} value={'gabarit:'+g.cle} title={g.description}>{g.nom}</option>)}</optgroup>:null}
       </select></label>
       <label>Appliquer à<select value={portee} onChange={e=>viser(e.target.value)}>
         <option value="projet">Toutes les pages</option><option value="page">Cette page</option>{cible&&<option value="objet">Sélection · {cible}</option>}

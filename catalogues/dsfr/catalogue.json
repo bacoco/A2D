@@ -618,7 +618,7 @@
                   "description": "Executes a renderer or agent-side function."
                 }
               ],
-              "description": "L’événement envoyé à l’agent au clic."
+              "description": "L’événement envoyé à l’agent au clic ; facultatif, la navigation passe par les liens du projet."
             },
             "priorite": {
               "type": "string",
@@ -664,8 +664,7 @@
           },
           "required": [
             "component",
-            "libelle",
-            "action"
+            "libelle"
           ]
         }
       ],
