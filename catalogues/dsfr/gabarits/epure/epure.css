@@ -61,6 +61,19 @@
 :root[data-gabarit=epure] [data-surface] .fr-callout__title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.1; }
 :root[data-gabarit=epure] [data-surface] :is(.fr-input, .fr-select) { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--border); background-color: var(--card); }
 
+/* Chaque bouton, lien et carte répond au pointeur ; rien ne bouge si l'utilisateur réduit les animations. */
+:root[data-gabarit=epure] [data-surface] :is(.fr-btn, .fr-card, .fr-tile, .fr-nav__link) { transition: background-color .2s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1), transform .3s cubic-bezier(.16,1,.3,1), opacity .2s; }
+:root[data-gabarit=epure] [data-surface] .fr-btn:not(.fr-btn--secondary, .fr-btn--tertiary, .fr-btn--tertiary-no-outline):hover { background-color: color-mix(in srgb, var(--primary) 88%, var(--foreground)); }
+:root[data-gabarit=epure] [data-surface] .fr-btn--secondary:hover { background-color: color-mix(in srgb, var(--primary) 8%, transparent); }
+:root[data-gabarit=epure] [data-surface] :is(.fr-card, .fr-tile):is(.fr-enlarge-link, :has(a)):hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(0, 0, 0, 0.1); background-color: var(--card); }
+@media (prefers-reduced-motion: reduce) { :root[data-gabarit=epure] [data-surface] * { transition: none !important; transform: none !important; } }
+
+/* Surfaces du navigateur aux couleurs du gabarit ; l'anneau de focus ne passe jamais sous l'en-tête collant. */
+:root[data-gabarit=epure] [data-surface] { accent-color: var(--primary); caret-color: var(--primary); scroll-padding-top: 6.5rem; }
+:root[data-gabarit=epure] [data-surface] ::selection { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+:root[data-gabarit=epure] [data-surface] :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+:root[data-gabarit=epure] [data-surface] .fr-btn:focus-visible { border-radius: 980px; }
+
 /* Pied de page discret. */
 :root[data-gabarit=epure] [data-surface] .fr-footer { box-shadow: none; border-top: 1px solid var(--border); background-color: var(--secondary); }
 :root[data-gabarit=epure] [data-surface] :is(.fr-footer__content-link, .fr-footer__bottom-link) { color: var(--muted-foreground); }

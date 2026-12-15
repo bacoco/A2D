@@ -9,7 +9,7 @@
     "accent": "#e8f2fd", "accent-foreground": "#0058b0",
     "destructive": "#d70015", "destructive-foreground": "#ffffff",
     "border": "#d2d2d7", "input": "#d2d2d7", "ring": "#0071e3",
-    "radius": "18px",
+    "radius": "16px",
     "font-sans": "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif",
     "font-serif": "'New York', Georgia, serif",
     "shadow-sm": "0 4px 24px rgba(0, 0, 0, 0.06)"
@@ -24,7 +24,7 @@
     "accent": "#0a2540", "accent-foreground": "#8ac4ff",
     "destructive": "#ff453a", "destructive-foreground": "#000000",
     "border": "#38383a", "input": "#38383a", "ring": "#2997ff",
-    "radius": "18px",
+    "radius": "16px",
     "font-sans": "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif",
     "font-serif": "'New York', Georgia, serif",
     "shadow-sm": "0 4px 24px rgba(0, 0, 0, 0.5)"
