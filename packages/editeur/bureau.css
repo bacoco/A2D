@@ -219,3 +219,9 @@ nav.outils span{font:12px var(--font-mono);font-variant-numeric:tabular-nums}
 /* Pendant un glisser : où l'élément arrivera, écrit près du pointeur. */
 .apercu .bulle-depot{position:fixed;z-index:100;pointer-events:none;background:var(--p-ink);color:white;padding:6px 12px;border-radius:14px;font:600 13px/1.35 system-ui,sans-serif;max-width:340px;box-shadow:0 6px 18px #0003}
 .apercu .scene :is(.depot>*,[data-enfant].depot){outline:2px dashed var(--p-accent);outline-offset:3px}
+/* Ce que vise l'action survolée dans la télécommande. */
+.apercu .scene .survole{outline:3px solid var(--p-accent);outline-offset:4px;border-radius:4px;transition:outline-color .15s}
+/* Le + sous l'élément choisi ouvre « Ajouter » dans la télécommande. */
+.apercu .scene .cadre-taille button.ajout-ici{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);pointer-events:auto;width:32px;height:32px;border-radius:50%;
+  border:2px solid white;background:var(--p-action);color:white;font:600 20px/1 system-ui,sans-serif;padding:0;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0 / .2)}
+.apercu .scene[data-glisse] .cadre-taille button.ajout-ici{pointer-events:none}

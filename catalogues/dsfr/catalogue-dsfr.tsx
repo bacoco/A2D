@@ -164,7 +164,7 @@ const reperables=[...COMPOSANTS_DSFR,...suite].map(c=>{
   function Noeud(p:React.ComponentProps<typeof Vue>){
     const props=useSignalValue(p.node.props)
     const fond=teinte(props.fond)
-    const dimensionne=c!==Bouton&&!!(props.rotation||props.largeurPct||props.hauteurMin)
+    const dimensionne=c!==Bouton&&!!(props.rotation||props.largeurPct||props.hauteurMin||props.ombre&&props.ombre!=='aucune')
     const backgroundColor=c===Bouton?undefined:fond
     return <div data-dimensionne={dimensionne?true:undefined}
       style={backgroundColor||dimensionne?{display:'flow-root',backgroundColor,...taille(props)}:{display:'contents'}}

@@ -24,6 +24,9 @@ const traits={
   Descendre:'M12 5v14M6 13l6 6 6-6',
   Gauche:'M19 12H5M11 6l-6 6 6 6',
   Droite:'M5 12h14M13 6l6 6-6 6',
+  Soleil:'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0',
+  Lune:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  Auto:'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 3v18M12 7h4M12 11h5M12 15h4',
   Côte:'M4 4h16v16H4zM12 4v16',
   Dupliquer:'M8 8h12v12H8zM16 8V4H4v12h4',
   Supprimer:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'

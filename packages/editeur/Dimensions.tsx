@@ -2,7 +2,7 @@ import {useLayoutEffect,useState} from 'react'
 import {createPortal} from 'react-dom'
 
 type Bloc={id:string,component:string,enfants?:string[],largeur?:number,largeurPct?:number,hauteurMin?:number}
-type Props={scene:HTMLDivElement,bloc:Bloc,parents:Bloc[],appliquer:(operation:object)=>void}
+type Props={scene:HTMLDivElement,bloc:Bloc,parents:Bloc[],appliquer:(operation:object)=>void,ajouter?:()=>void}
 
 export function cadre(scene:HTMLElement,id:string){
   const surface=scene.querySelector('[data-surface]:not([hidden])')
@@ -16,7 +16,7 @@ export function cadre(scene:HTMLElement,id:string){
   return Array.from(el.querySelectorAll<HTMLElement>(':scope > :not([hidden])')).find(n=>n.offsetWidth)
 }
 
-export function Dimensions({scene,bloc,parents,appliquer}:Props){
+export function Dimensions({scene,bloc,parents,appliquer,ajouter}:Props){
   const [rect,placer]=useState<{left:number,top:number,width:number,height:number}>()
   const [depart,saisir]=useState<{x:number,y:number,base:number,w:number,h:number,unite:number,origine:number,sens:number}>()
   const [largeur,elargir]=useState(bloc.largeurPct??0)
@@ -76,6 +76,7 @@ export function Dimensions({scene,bloc,parents,appliquer}:Props){
     </form>}
     {rect&&createPortal(<div className="cadre-taille" style={{...rect,width:w,height:h,left:gauche}}>
       {depart&&<output>{extension?extension+' / 12':largeur+' %'} · {hauteur} px</output>}
+      {ajouter&&!depart&&<button type="button" className="ajout-ici" aria-label="Ajouter un élément en dessous" title="Ajouter un élément en dessous" onClick={ajouter}>+</button>}
       {poignees.map(sens=><button key={sens} type="button" className={sens===1?'poignee':'poignee gauche'}
         aria-label={sens===1?'Redimensionner':'Redimensionner depuis la gauche'} title="Glisser pour redimensionner"
         onClick={e=>{if(e.detail===0)scene.closest('.apercu')?.querySelector<HTMLInputElement>('.dimensions input')?.focus()}}

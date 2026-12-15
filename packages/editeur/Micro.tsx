@@ -8,6 +8,7 @@ import {niveauSonore,nombre} from './niveaux.mjs'
 import {useCallback} from 'react'
 import {couple,initial,useProjet,demandePages,demandeNouveauProjet,type Plan} from './projet'
 import {Pages,lireCadre,nouvelleEsquisse} from './Pages'
+import {useCanal} from './canal'
 import {Gestes} from './Gestes'
 import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
@@ -551,6 +552,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     quitter.current(false)
   }
   const annoterPage=(id:string)=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}
+  // L'aperçu demande une esquisse (écran de bienvenue) ou un ajout (le + posé sur l'élément choisi).
+  useCanal(m=>{if(m.type==='esquisse')annoterPage(m.page);if(m.type==='ajouter')ongletActif('Édition')})
   function presser(geste:string){
     // Pendant une esquisse, le micro tourne déjà : un clic la termine et lance la génération.
     if(esquisseEnregistree.current){void terminerEsquisse();return}

@@ -4,6 +4,7 @@ import {Fenetres,ouvrir} from './Fenetres'
 import {useCallback,useState,useEffect} from 'react'
 import type {Catalog} from '@a2ui/web_core'
 import {Gestes} from './Gestes'
+import {Bienvenue} from './Bienvenue'
 import './atelier.css'
 
 export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
@@ -19,6 +20,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
     return ()=>window.removeEventListener('ouvrir-telecommande',lancer)
   },[surfaceId])
   if(couple)return <div className="apercu prototype">
+    <Bienvenue projet={projet}/>
     {projet.etat.esquisse?.page===projet.etat.active&&<PastilleEsquisse debut={projet.etat.esquisse.debut} finir={fin=>void projet.piloter({finEsquisse:fin})}/>}
     <Gestes key={projet.etat.active+':'+projet.etat.session} projet={projet} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>
   </div>

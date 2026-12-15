@@ -1,6 +1,7 @@
-import {useMemo,useState,type ReactNode} from 'react'
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import type {Catalog} from '@a2ui/web_core'
 import {Icone} from './Icone'
+import {diffuser,useCanal} from './canal'
 
 export type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
 // Noms des propriétés dans la télécommande ; les autres gardent leur nom, en mots.
@@ -8,7 +9,9 @@ const champs:Record<string,string>={libelle:'Libellé',legende:'Légende',altern
 const enMots=(n:string)=>n.replace(/(\p{Ll})(\p{Lu})/gu,(_,a,b)=>a+' '+b.toLowerCase())
 export const champ=(k:string)=>champs[k]??enMots(k[0].toUpperCase()+k.slice(1))
 export const nomComposant=enMots
-const valeur=(v:string)=>(v[0]?.toUpperCase()+v.slice(1)).replaceAll('-',' ')
+// Les valeurs du contrat sont écrites sans accents : l'affichage les rétablit.
+const accents:Record<string,string>={legere:'légère',tres:'très',creme:'crème',succes:'succès',etroite:'étroite',elevee:'élevée',ecran:'écran'}
+const valeur=(v:string)=>{const t=v.split('-').map(m=>accents[m]??m).join(' ');return t[0]?.toUpperCase()+t.slice(1)}
 // Dans l'arbre : le composant en mots, puis son premier texte lisible. L'identifiant technique reste au survol.
 export function intitule(c:ElementUI){
   const nom=enMots(c.component)
@@ -18,8 +21,12 @@ export function intitule(c:ElementUI){
     ??Object.entries(c).find(([k,v])=>!['id','component'].includes(k)&&lisible(v)&&/\s|\p{Lu}/u.test(v.trim()))?.[1] as string|undefined
   return texte?nom+' · « '+(texte.length>34?texte.slice(0,33).trimEnd()+'…':texte)+' »':nom
 }
-// Propriétés de mise en page, réglées dans « Place et taille » et jamais parmi le contenu.
-const placement=['component','enfants','largeur','largeurPct','hauteurMin','rotation']
+// Propriétés de mise en page (« Place et taille ») et d'aspect (« Apparence »), jamais parmi le contenu.
+const apparence=['fond','ombre','rotation']
+const placement=['component','enfants','largeur','largeurPct','hauteurMin',...apparence]
+// Survoler une action surligne dans l'aperçu ce qu'elle va toucher.
+export const viseur=(id?:string)=>({onMouseEnter:()=>diffuser({type:'survol',id}),onMouseLeave:()=>diffuser({type:'survol'}),
+  onFocus:()=>diffuser({type:'survol',id}),onBlur:()=>diffuser({type:'survol'})})
 const texteLibre=(s:any)=>s?.type==='string'&&!s.enum||s?.oneOf?.some((o:any)=>o.type==='string')||['number','integer'].includes(s?.type)
 
 type Outils={liste:ElementUI[],parent:(id:string)=>ElementUI|undefined,viser:(id?:string)=>void,
@@ -41,6 +48,15 @@ export function Fiche({choix,schema,lien,demander,dupliquer,supprimer,modifier,.
   const libres=cles.filter(k=>!schema[k].enum&&(['string','number'].includes(typeof choix[k])||texteLibre(schema[k])))
   const remplis=libres.filter(k=>['string','number'].includes(typeof choix[k]))
   const vides=libres.filter(k=>!remplis.includes(k))
+  useEffect(()=>()=>{diffuser({type:'survol'})},[choix.id])
+  const liste_=(k:string)=>{
+    const options:string[]=schema[k].enum
+    return options.length<=4
+      ?<fieldset key={k} className="choix"><legend>{champ(k)}</legend><div className="segments">
+        {options.map(x=><button key={x} aria-pressed={choix[k]===x} onClick={()=>modifier(k,x)}>{valeur(x)}</button>)}</div></fieldset>
+      :<label key={k}>{champ(k)}<select aria-label={champ(k)} value={choix[k]??''} onChange={e=>modifier(k,e.target.value)}>
+        <option value="" disabled>Par défaut</option>{options.map(x=><option key={x} value={x}>{valeur(x)}</option>)}</select></label>
+  }
   function saisie(k:string){
     const nombre=typeof choix[k]==='number'||['number','integer'].includes(schema[k]?.type)
     const fin=(e:React.FocusEvent<HTMLInputElement|HTMLTextAreaElement>)=>{
@@ -64,26 +80,27 @@ export function Fiche({choix,schema,lien,demander,dupliquer,supprimer,modifier,.
     <div className="actions-element">
       <button className="primaire chat" onClick={demander}><Icone nom="Discussion"/>Modifier par chat</button>
       {choix.id!=='root'&&<>
-        <button onClick={dupliquer}><Icone nom="Dupliquer"/>Dupliquer</button>
-        <button className="retirer" onClick={supprimer}><Icone nom="Supprimer"/>Supprimer</button>
+        <button onClick={dupliquer} {...viseur(choix.id)}><Icone nom="Dupliquer"/>Dupliquer</button>
+        <button className="retirer" onClick={supprimer} {...viseur(choix.id)}><Icone nom="Supprimer"/>Supprimer</button>
       </>}
     </div>
     {(choisis.length>0||libres.length>0||lien)&&<>
       <h3 className="sous-titre">Contenu</h3>
       <p className="astuce">Double-cliquez un texte dans l’aperçu pour l’écrire directement.</p>
-      {choisis.map(k=>{
-        const options:string[]=schema[k].enum
-        return options.length<=4
-          ?<fieldset key={k} className="choix"><legend>{champ(k)}</legend><div className="segments">
-            {options.map(x=><button key={x} aria-pressed={choix[k]===x} onClick={()=>modifier(k,x)}>{valeur(x)}</button>)}</div></fieldset>
-          :<label key={k}>{champ(k)}<select aria-label={champ(k)} value={choix[k]??''} onChange={e=>modifier(k,e.target.value)}>
-            <option value="" disabled>Par défaut</option>{options.map(x=><option key={x} value={x}>{valeur(x)}</option>)}</select></label>
-      })}
+      {choisis.map(liste_)}
       {remplis.map(saisie)}
       {lien}
       {vides.length>0&&<details className="autres"><summary>Autres champs ({vides.length})</summary>{vides.map(saisie)}</details>}
     </>}
     {choix.id!=='root'&&<Place choix={choix} schema={schema} modifier={modifier} {...o}/>}
+    {apparence.some(k=>k in schema)&&<>
+      <h3 className="sous-titre">Apparence</h3>
+      {apparence.filter(k=>schema[k]?.enum).map(liste_)}
+      {'rotation' in schema&&<label className="mesure">Rotation (°)
+        <input type="number" min="-360" max="360" defaultValue={choix.rotation??0} key={'r'+choix.rotation}
+          onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+          onBlur={e=>{if(e.target.validity.valid&&Number(e.target.value)!==(choix.rotation??0))modifier('rotation',Number(e.target.value))}}/></label>}
+    </>}
   </section>
 }
 
@@ -121,11 +138,11 @@ function Place({choix,schema,modifier,liste,parent,faire,composer}:Outils&{choix
   return <>
     <h3 className="sous-titre">Place et taille</h3>
     <div className="ordre">
-      <button disabled={i<=0&&!sortir} onClick={()=>bouger(-1)}><Icone nom={horizontal?'Gauche':'Monter'}/>{horizontal?'Vers la gauche':'Monter'}</button>
-      <button disabled={i<0||i>=freres.length-1&&!sortir} onClick={()=>bouger(1)}><Icone nom={horizontal?'Droite':'Descendre'}/>{horizontal?'Vers la droite':'Descendre'}</button>
+      <button disabled={i<=0&&!sortir} onClick={()=>bouger(-1)} {...viseur(bloc.id)}><Icone nom={horizontal?'Gauche':'Monter'}/>{horizontal?'Vers la gauche':'Monter'}</button>
+      <button disabled={i<0||i>=freres.length-1&&!sortir} onClick={()=>bouger(1)} {...viseur(bloc.id)}><Icone nom={horizontal?'Droite':'Descendre'}/>{horizontal?'Vers la droite':'Descendre'}</button>
     </div>
     {bloc.id!==choix.id&&<p className="astuce">Ces deux boutons déplacent le bloc qui contient l’élément : {intitule(bloc)}.</p>}
-    <form className="placer" onSubmit={e=>{e.preventDefault();if(repere)composer({operation:'placer',id:choix.id,repere,cote})}}>
+    <form className="placer" {...viseur(repere)} onSubmit={e=>{e.preventDefault();if(repere)composer({operation:'placer',id:choix.id,repere,cote})}}>
       <label>Placer l’élément
         <select aria-label="Côté" value={cote} onChange={e=>orienter(e.target.value)}>
           <option value="droite">à droite de</option><option value="gauche">à gauche de</option>
@@ -137,7 +154,7 @@ function Place({choix,schema,modifier,liste,parent,faire,composer}:Outils&{choix
       <button className="primaire" disabled={!repere}>Placer</button>
     </form>
     {enLigne&&<fieldset className="choix"><legend>Part de sa ligne</legend><div className="segments">
-      {parts.map(([n,t])=><button key={n} disabled={n>maximum} aria-pressed={col!.largeur===n} onClick={()=>composer({operation:'repartir',id:col!.id,largeur:n})}>{t}</button>)}
+      {parts.map(([n,t])=><button key={n} disabled={n>maximum} aria-pressed={col!.largeur===n} onClick={()=>composer({operation:'repartir',id:col!.id,largeur:n})} {...viseur(col!.id)}>{t}</button>)}
       <button onClick={()=>composer({operation:'repartir',id:col!.id,largeur:0})}>Égales</button></div>
       <button className="seul" onClick={()=>composer({operation:'placer',id:choix.id,repere:ligne!.id,cote:'apres'})}>Mettre seul sur une ligne, en dessous</button>
     </fieldset>}
@@ -148,10 +165,6 @@ function Place({choix,schema,modifier,liste,parent,faire,composer}:Outils&{choix
       <input type="number" min="0" max="10000" placeholder="Auto" defaultValue={choix.hauteurMin||''} key={'h'+choix.hauteurMin}
         onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
         onBlur={e=>{const v=Number(e.target.value)||0;if(e.target.validity.valid&&v!==(choix.hauteurMin??0))modifier('hauteurMin',v)}}/></label>}
-    {'rotation' in schema&&<label className="mesure">Rotation (°)
-      <input type="number" min="-360" max="360" defaultValue={choix.rotation??0} key={'r'+choix.rotation}
-        onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
-        onBlur={e=>{if(e.target.validity.valid&&Number(e.target.value)!==(choix.rotation??0))modifier('rotation',Number(e.target.value))}}/></label>}
   </>
 }
 
@@ -185,6 +198,8 @@ export function Ajout({catalogue,apres,liste,parent,ajouter}:{catalogue:Catalog<
   parent:(id:string)=>ElementUI|undefined,ajouter:(component:string,parent:string,position:number,proprietes:object)=>void}){
   const [ouvert,ouvrir]=useState(false)
   const [filtre,filtrer]=useState('')
+  const zone=useRef<HTMLElement>(null)
+  useCanal(m=>{if(m.type==='ajouter'){ouvrir(true);requestAnimationFrame(()=>zone.current?.scrollIntoView({block:'start',behavior:'smooth'}))}})
   const modeles=useMemo(()=>Array.from(catalogue.components.values()).flatMap((api:any)=>{
     const props=minimum(api)
     return props?[{api,props,nom:enMots(api.name)}]:[]
@@ -211,7 +226,7 @@ export function Ajout({catalogue,apres,liste,parent,ajouter}:{catalogue:Catalog<
     const e=emplacement(m.api.name,m.api)
     return e&&(!filtre||(m.nom+' '+(m.api.schema.description??'')).toLowerCase().includes(filtre.toLowerCase()))?[{...m,e}]:[]
   })
-  return <section className="ajout">
+  return <section className="ajout" ref={zone}>
     <button className="ajouter" aria-expanded={ouvert} onClick={()=>ouvrir(!ouvert)}><Icone nom="Plus"/>Ajouter un élément {ou}</button>
     {ouvert&&<>
       <input type="search" aria-label="Chercher un composant" placeholder="Chercher un composant" value={filtre} onChange={e=>filtrer(e.target.value)} autoFocus/>

@@ -8,6 +8,7 @@ import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
 import {Calque,formes,esquissePng,type Note} from './Calque'
 import {Fiche,Ajout,intitule,champ,type ElementUI} from './Fiche'
+import {diffuser,useCanal} from './canal'
 import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
@@ -75,6 +76,16 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
   const [schema,decrire]=useState<any>({})
   const [glisse,glisser]=useState('')
   const [pointeur,pointer]=useState<{x:number,y:number}>()
+  // Ce que la télécommande s'apprête à toucher, surligné dans l'aperçu.
+  const survole=useRef<HTMLElement|undefined>(undefined)
+  useCanal(m=>{
+    if(m.type!=='survol'||commandes||!zone.current)return
+    survole.current?.classList.remove('survole')
+    const el=m.id?cadre(zone.current,m.id):undefined
+    el?.classList.add('survole')
+    el?.scrollIntoView({block:'nearest',behavior:'smooth'})
+    survole.current=el
+  })
   const [insertion,inserer]=useState('')
   const [cote,orienter]=useState('avant')
   const directions:Record<string,string>={avant:'Au-dessus',apres:'En dessous',gauche:'À gauche',droite:'À droite'}
@@ -399,7 +410,8 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
     </nav>}
     {!projet&&bilan&&<Variantes key={surfaceId} surfaceId={surfaceId} surfaces={surfaces} version={bilan.numero} cible={cible}/>}
     {glissable&&zone.current&&(choix
-      ?<Dimensions key={surfaceId+'-'+choix.id+'-'+bilan?.numero} scene={zone.current} bloc={choix} parents={parents} appliquer={composer}/>
+      ?<Dimensions key={surfaceId+'-'+choix.id+'-'+bilan?.numero} scene={zone.current} bloc={choix} parents={parents} appliquer={composer}
+        ajouter={rendu&&choix.id!=='root'?()=>diffuser({type:'ajouter'}):undefined}/>
       :!commandes&&<div className="outils dimensions">Sélectionnez un élément pour le redimensionner. Déposez-le sur un bord latéral pour partager la ligne.</div>)}
     {!projet&&<Decisions surfaceId={surfaceId}/>}
     {!rendu&&ecarts.map(({id,version})=>{

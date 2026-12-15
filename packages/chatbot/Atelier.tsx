@@ -12,6 +12,7 @@ import {useState,useCallback,useEffect,useRef} from 'react'
 import {Gestes} from '../editeur/Gestes'
 import type {Catalog} from '@a2ui/web_core'
 import '../editeur/atelier.css'
+import {intitule} from '../editeur/Fiche'
 
 export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,repondre,envoyerDictee,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {versPlan?:boolean,espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,envoyerDictee?:(s:string)=>Promise<boolean>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void|Promise<void>)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
   const params=new URLSearchParams(location.search)
@@ -54,6 +55,17 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
   const [etat,afficher]=useState('')
   const action=useCallback((m:any)=>afficher(m.action?'Action reçue · '+m.action.name:'Erreur de rendu'),[])
   const [selection,selectionner]=useState<string[]>([])
+  // La pastille nomme les éléments comme l'arbre de la télécommande, pas par leur identifiant technique.
+  const [noms,nommer]=useState<Record<string,string>>({})
+  const cleSelection=selection.join(',')
+  useEffect(()=>{
+    if(!cleSelection)return
+    let actif=true
+    appeler('lire_surface',{surfaceId}).then(r=>{
+      if(actif)nommer(Object.fromEntries(r.components.map((c:any)=>[c.id,c.id==='root'?tr('Toute la page','Whole page'):intitule(c)])))
+    }).catch(()=>{})
+    return ()=>{actif=false}
+  },[cleSelection,surfaceId])
   useEffect(()=>{
     if(!compact)return
     let actif=true
@@ -211,7 +223,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
           <button type="button" className="discussion" aria-expanded={discussion} onClick={basculer}><Icone nom="Discussion"/>{discussion?tr('Masquer','Hide'):tr('Historique','History')}</button>
         </div>}
         <div className="annexes-chat">
-          {compact&&!!selection.length&&<span className="selection-chat"><small>{tr("Sélection","Selection")} · {selection.join(', ')}</small>
+          {compact&&!!selection.length&&<span className="selection-chat"><small>{tr("Sélection","Selection")} · {selection.map(id=>noms[id]??id).join(', ')}</small>
             <button type="button" aria-label={tr('Retirer la sélection','Clear selection')} title={tr('Retirer la sélection','Clear selection')} onClick={retirerSelection}>×</button></span>}
         {piece&&!attente&&<div className="references">
           {pieces.map(p=><div key={p.numero??0} className="piece-jointe">

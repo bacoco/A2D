@@ -98,6 +98,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -197,6 +207,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -302,6 +322,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -428,6 +458,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -517,6 +557,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -660,6 +710,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -764,6 +824,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -876,6 +946,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -972,6 +1052,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1086,6 +1176,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1187,6 +1287,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1270,6 +1380,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1347,6 +1467,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1446,6 +1576,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1526,6 +1666,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1597,6 +1747,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1673,6 +1833,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1749,6 +1919,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1825,6 +2005,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1904,6 +2094,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -1972,6 +2172,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2045,6 +2255,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2113,6 +2333,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2180,6 +2410,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2383,6 +2623,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2483,6 +2733,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2571,6 +2831,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2664,6 +2934,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2733,6 +3013,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2818,6 +3108,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2897,6 +3197,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -2970,6 +3280,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3052,6 +3372,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3120,6 +3450,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3188,6 +3528,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3265,6 +3615,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3340,6 +3700,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3410,6 +3780,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3482,6 +3862,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3554,6 +3944,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3641,6 +4041,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3713,6 +4123,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3786,6 +4206,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3859,6 +4289,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -3928,6 +4368,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4000,6 +4450,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4076,6 +4536,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4146,6 +4616,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4214,6 +4694,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4282,6 +4772,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4354,6 +4854,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4428,6 +4938,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4491,6 +5011,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4554,6 +5084,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4621,6 +5161,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4693,6 +5243,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4766,6 +5326,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4860,6 +5430,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -4938,6 +5518,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [
@@ -5025,6 +5615,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "ombre": {
+              "type": "string",
+              "enum": [
+                "aucune",
+                "legere",
+                "moyenne",
+                "forte"
+              ],
+              "description": "Ombre portée sous le bloc : legere, moyenne ou forte pour un effet de relief."
             }
           },
           "required": [

@@ -634,3 +634,7 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .pupitre .edition-distante h3.sous-titre{font:650 15px/1.3 var(--font-text);letter-spacing:0;margin:22px 0 8px}
 .remote-dock .actions-projet button.mode-test{flex:none}
 .pupitre .edition-distante .panneau-mode>button.primaire{color:white;box-shadow:none}
+/* Apparence : une seule petite icône au bout des rubriques. */
+.pupitre .style-projet .rubriques button.apparence{flex:none;width:40px;padding:0;display:grid;place-items:center;color:var(--doux)}
+.pupitre .edition-distante .esquisse{margin-bottom:16px}.pupitre .edition-distante .esquisse p{margin:0 0 12px;line-height:1.45}
+.pupitre .style-projet .rubriques button:not(.apparence){flex:1 1 auto;white-space:nowrap;padding-inline:4px;font-size:13.5px}

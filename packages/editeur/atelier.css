@@ -52,3 +52,36 @@
 .pastille-esquisse button:hover {background:#ffffff33}
 .pastille-esquisse .terminer {background:#fff;color:#14213b;font-weight:600}
 .pastille-esquisse .terminer:hover {background:#e9e7fc}
+/* Écran de bienvenue de l'aperçu, à chaque lancement : dessiner, générer, retoucher. */
+.bienvenue{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;overflow:auto;
+  background:linear-gradient(165deg,#f5f8fdf2,#e3ebfaf5);backdrop-filter:blur(6px);color:#14213b;font:16px/1.5 var(--font-text,system-ui,sans-serif)}
+.bienvenue-carte{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;max-width:980px;width:100%;
+  padding:48px;border-radius:24px;background:white;box-shadow:0 1px 2px #14213b14,0 24px 64px #14213b1f}
+.bienvenue-marque{display:flex;align-items:center;gap:8px;margin:0 0 28px;--p-accent:#343ab6;--p-ink:#14213b}
+.bienvenue-marque svg{width:28px;height:28px}
+.bienvenue-marque b{font:650 20px/1 var(--font-display,system-ui);letter-spacing:-.03em}
+.bienvenue-marque span{padding-left:10px;margin-left:2px;border-left:1px solid #d5ddec;color:#4b5c77;font-size:14px}
+.bienvenue h1{margin:0 0 16px;font:600 clamp(32px,4vw,46px)/1.05 var(--font-display,system-ui);letter-spacing:-.035em;text-wrap:balance}
+.bienvenue-chapeau{margin:0 0 28px;max-width:46ch;color:#3d4b63;font-size:17px}
+.bienvenue-etapes{list-style:none;margin:0 0 32px;padding:0;display:grid;gap:14px;counter-reset:etape}
+.bienvenue-etapes li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;counter-increment:etape}
+.bienvenue-etapes li::before{content:counter(etape);grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:#e8eaff;color:#343ab6;font:600 14px/1 var(--font-text,system-ui)}
+.bienvenue-etapes b{font-weight:600}
+.bienvenue-etapes span{color:#4b5c77;font-size:15px}
+.bienvenue-actions{display:flex;flex-wrap:wrap;gap:12px}
+.bienvenue-actions button{min-height:48px;padding:0 22px;border-radius:14px;border:0;font:600 15px var(--font-text,system-ui);cursor:pointer;
+  background:white;color:#343ab6;box-shadow:inset 0 0 0 1.5px #c9d2e6;transition:background-color .15s,box-shadow .15s}
+.bienvenue-actions button:hover{background:#f2f4ff}
+.bienvenue-actions button.principal{background:#343ab6;color:white;box-shadow:none}
+.bienvenue-actions button.principal:hover{background:#2a2f9a}
+.bienvenue-actions button:focus-visible{outline:2px solid #343ab6;outline-offset:3px}
+.bienvenue-actions button:disabled{opacity:.6;cursor:default}
+.bienvenue-note{margin:16px 0 0;color:#5d6a80;font-size:14px}
+.bienvenue-schema{width:100%;height:auto;border-radius:18px;background:#f5f8fd;padding:12px}
+@media (max-width:760px){
+  .bienvenue-carte{grid-template-columns:1fr;padding:28px;gap:24px}
+  .bienvenue-schema{order:-1;max-height:200px}
+}
+@media (prefers-reduced-motion:no-preference){.bienvenue-carte{animation:bienvenue-entree .35s ease-out}}
+@keyframes bienvenue-entree{from{opacity:0;transform:translateY(8px)}}

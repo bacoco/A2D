@@ -15,6 +15,8 @@ export function schemaPlan(chaine){
   return z.object({prd:z.string().max(60000).optional(),pages:z.array(page),liens:z.array(lien),revision:z.number().int().nonnegative()})
 }
 
+// Chaque lancement du serveur est une nouvelle ouverture de l'atelier : l'aperçu y montre l'écran de bienvenue.
+const demarrage=Date.now()
 export function pages(outil,options,chaine){
   const {coeur}=options
   const plan=schemaPlan(chaine)
@@ -25,7 +27,7 @@ export function pages(outil,options,chaine){
     const pages=coeur.surfaces().map(id=>({id,nom:noms.get(id)||id}))
     // La navigation n'est pas sauvegardée : après un redémarrage, ou si la page active a disparu, la première page s'affiche.
     const active=pages.some(x=>x.id===options.navigation?.active)?options.navigation.active:pages[0]?.id
-    return {revision:p.revision,pages,liens:p.liens,espace:p.espace??"",positions:p.positions??{},...p.accueil&&{accueil:p.accueil.id},...options.navigation,active,...historique.etat()}
+    return {demarrage,revision:p.revision,pages,liens:p.liens,espace:p.espace??"",positions:p.positions??{},...p.accueil&&{accueil:p.accueil.id},...options.navigation,active,...historique.etat()}
   }
   const historique=historiqueProjet(outil,options,lire,chaine)
   outil('lire_parcours',{},'Boutons et liens de chaque page, avec leur destination.',()=>{

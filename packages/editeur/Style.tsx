@@ -1,3 +1,4 @@
+import {Icone} from './Icone'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
 import {useTheme,type Variables} from '../themes/suivre'
@@ -104,12 +105,16 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
   const vue=rubriques.some(([k])=>k===rubrique)?rubrique:'design'
   return <section className="style-projet">
     <nav className="segments rubriques" aria-label="Rubriques du style">{rubriques.map(([k,n])=>
-      <button key={k} aria-pressed={vue===k} onClick={()=>ouvrir(k)}>{n}</button>)}</nav>
+      <button key={k} aria-pressed={vue===k} onClick={()=>ouvrir(k)}>{n}</button>)}
+      {(()=>{
+        // L'apparence tient dans une icône : un clic passe de clair à sombre, puis à automatique.
+        const suite:Record<string,[string,string,'Soleil'|'Lune'|'Auto']>={light:['dark','Clair','Soleil'],dark:['system','Sombre','Lune'],system:['light','Automatique','Auto']}
+        const [prochain,nom,icone]=suite[aspect]??suite.light
+        return <button className="apparence" disabled={occupe} aria-label={'Apparence : '+nom} title={'Apparence : '+nom+' · cliquer pour changer'}
+          onClick={()=>agir({aspect:prochain})}><Icone nom={icone}/></button>
+      })()}</nav>
     <fieldset disabled={occupe}>
       {vue==='design'&&<>
-      <legend>Apparence</legend>
-      <div className="segments">{Object.entries({light:'Clair',dark:'Sombre',system:'Auto'}).map(([k,n])=>
-        <button key={k} aria-pressed={aspect===k} onClick={()=>agir({aspect:k})}>{n}</button>)}</div>
       <button className="origine" aria-label={'Rétablir le design '+modele.nom+' sur toutes les pages'}
         onClick={()=>agir({complet:true},'restaurer_theme')}>
         <span className="echantillon" aria-hidden="true">{[origine.primary,origine.background,origine.accent,origine.destructive].map((c,i)=><i key={i} style={{background:c}}/>)}</span>
