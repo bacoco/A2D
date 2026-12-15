@@ -120,6 +120,8 @@ Call `piloter_page` with `active` and `mode` set to `Utiliser` to show the start
 
 Read `lire_projet` for page IDs, links and the current revision. The MCP server does not draft plans: an external agent writes its own. In the atelier, the LLM module drafts one from a description or product requirements document with `POST /llm` and `preparer_plan`. The remote accepts pasted text or text, Markdown and JSON files. To review a proposal, send `afficher_plan` with the serialized plan in `valeur`. Read `brouillonPlan` for edits. Use `fermer_plan` to dismiss it.
 
+The catalog can declare shared components (`communs` passed to `Coeur`): the default template keeps its header, footer and skip links identical across pages, copies any change to the other pages and gives new pages the current version. The chat model receives the project's page IDs with each request so header menus can link to `/page-id`.
+
 `valider_plan` takes the revision, pages to create or rename and the **complete list of links to retain**. Each link has `source`, `element` and `destination`. New buttons receive IDs such as `action_0`. Invalid targets or a stale revision reject the plan. Test links in **Utiliser** mode.
 
 ## Themes

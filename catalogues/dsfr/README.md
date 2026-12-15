@@ -22,6 +22,8 @@ The deprecated file download component is excluded. `Libre` renders sanitized HT
 ## Composition and limits
 
 - `Page` is the root. Skip links, headers and navigation precede the main content. The footer follows it.
+- Header: `Entete` uses react-dsfr's `Header`, and every part is a property the model can change on request: service name (`titre`, `tailleTitre` up to `geante`, `styleTitre`, `couleur`, `alignement`), `sousTitre`, `badge`, brand block (`ministere`, `tailleMarque`, `marque: aucune` to hide it, also on `PiedPage`), `fond`, quick-access buttons (`accesRapides`), search bar (`recherche`, `texteRecherche`) and the main menu (`navigation`, `rubriqueActive`). An empty string or list removes a part. Menu and button links use `/page-id` to open a project page in **Utiliser** mode, or an `https` address. A legacy `NavigationPrincipale` is still accepted and shown inside the header.
+- Shared template: `communs` in `page.mjs` lists the components kept identical on every page (`Entete`, `EnteteConnectee`, `PiedPage`, `LiensEvitement`). Changing one on any page copies it to the others, and a new page starts with the current ones; `rubriqueActive` stays per page.
 - `Grille` contains columns totaling 12 units. `GroupeBoutons` and `Onglets` each allow a single child type.
 - `Formulaire` accepts the controls listed in `lots.mjs`. It does not submit data. `controle.mjs` validates links and media.
 - The `fond` property accepts eleven named shades or `standard`. Target `root` for the whole page. The `jourNuit` control belongs at the root and appears in the header or a dedicated top row.

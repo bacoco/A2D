@@ -17,11 +17,11 @@ const entete={
   styleTitre:z.enum(['droit','italique']).optional().describe('Style du nom du service.'),
   couleur:z.enum(['standard','bleu','rouge','vert']).optional().describe('Couleur du nom du service.'),
   alignement:z.enum(['gauche','centre','droite']).optional().describe('Position du bloc-marque et du nom du service.'),
-  accesRapides:z.array(z.object({libelle:texte,icone:z.string().regex(/^[a-z0-9-]+$/).optional().describe('aucune, compte, connexion, aide, contact, parametres, deconnexion, ajouter, ou un nom d’icône du DSFR (mail, phone…).')}).strict())
+  accesRapides:z.array(z.object({libelle:texte,lien:texte.optional().describe('/identifiant d’une page du projet, ou adresse https.'),icone:z.string().regex(/^[a-z0-9-]+$/).optional().describe('aucune, compte, connexion, aide, contact, parametres, deconnexion, ajouter, ou un nom d’icône du DSFR (mail, phone…).')}).strict())
     .max(6).optional().describe('Boutons en haut à droite, par exemple Se connecter ; [] les retire.'),
   recherche:z.enum(['aucune','standard']).optional().describe('Barre de recherche dans l’en-tête.'),
   texteRecherche:effacable.optional().describe('Texte d’exemple dans la barre de recherche.'),
-  navigation:z.array(z.object({libelle:texte,lien:texte}).strict()).max(10).optional().describe('Menu de navigation sous l’en-tête ; [] le retire.'),
+  navigation:z.array(z.object({libelle:texte,lien:texte.describe('/identifiant d’une page du projet (par exemple /home), ou adresse https.')}).strict()).max(10).optional().describe('Menu de navigation sous l’en-tête, chaque entrée menant à une page du projet ; [] le retire.'),
   rubriqueActive:effacable.optional().describe('Libellé de l’entrée du menu marquée comme courante.')
 }
 const contenu={texte}

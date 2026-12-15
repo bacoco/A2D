@@ -93,8 +93,8 @@ function Entete(p:any){
   const style={fontSize:taille,lineHeight:taille?1.2:undefined,fontStyle:p.styleTitre==='italique'?'italic':undefined,
     color:couleursTitre[p.couleur as keyof typeof couleursTitre??'standard']}
   // Hors de la liste, un nom d'icône DSFR est pris tel quel (mail devient fr-icon-mail-line).
-  const acces=[...(p.accesRapides??[]),...(p.compte?[{libelle:p.compte,icone:'compte'}]:[])].map((a:{libelle:string,icone?:string})=>
-    ({iconId:((a.icone??'aucune') in icones?icones[(a.icone??'aucune') as keyof typeof icones]:'fr-icon-'+a.icone+'-line') as any,text:a.libelle,buttonProps:{type:'button' as const}}))
+  const acces=[...(p.accesRapides??[]),...(p.compte?[{libelle:p.compte,icone:'compte'}]:[])].map((a:{libelle:string,lien?:string,icone?:string})=>
+    ({iconId:((a.icone??'aucune') in icones?icones[(a.icone??'aucune') as keyof typeof icones]:'fr-icon-'+a.icone+'-line') as any,text:a.libelle,...(a.lien?{linkProps:{href:a.lien}}:{buttonProps:{type:'button' as const}})}))
   const classes=['entete',p.alignement&&p.alignement!=='gauche'&&'entete-'+p.alignement,p.marque==='aucune'&&'entete-sans-marque',
     p.tailleMarque&&p.tailleMarque!=='normale'&&'marque-'+p.tailleMarque].filter(Boolean).join(' ')
   return <Header disableDisplay className={classes} brandTop={intitule(p.ministere)}

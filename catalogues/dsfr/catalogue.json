@@ -2294,6 +2294,11 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "lien": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "/identifiant d’une page du projet, ou adresse https."
+                  },
                   "icone": {
                     "type": "string",
                     "pattern": "^[a-z0-9-]+$",
@@ -2331,7 +2336,8 @@
                   },
                   "lien": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "/identifiant d’une page du projet (par exemple /home), ou adresse https."
                   }
                 },
                 "required": [
@@ -2341,7 +2347,7 @@
                 "additionalProperties": false
               },
               "maxItems": 10,
-              "description": "Menu de navigation sous l’en-tête ; [] le retire."
+              "description": "Menu de navigation sous l’en-tête, chaque entrée menant à une page du projet ; [] le retire."
             },
             "rubriqueActive": {
               "type": "string",
