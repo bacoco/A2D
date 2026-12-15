@@ -586,3 +586,51 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .pupitre .edition-distante .structure ul ul{margin-left:10px;padding-left:8px;border-left:1px solid var(--ligne)}
 .pupitre .edition-distante .structure ul button{min-height:34px;padding:4px 8px;font-size:14px;color:var(--encre)}
 .pupitre .edition-distante .structure ul button[aria-pressed=true]{color:var(--accent);background:#e8eaff}
+/* Fiche de l'élément : son nom, trois actions, son contenu, sa place ; puis Ajouter et la structure. */
+.pupitre .edition-distante .panneau-mode{display:flex;flex-direction:column}
+.pupitre .edition-distante .nom-element{margin:2px 0 0;font:620 19px/1.3 var(--font-display);letter-spacing:-.02em;color:var(--encre)}
+.pupitre .edition-distante .actions-element{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pupitre .edition-distante .astuce{margin:0 0 10px;font-size:13px;line-height:1.4;color:#5d6573}
+.pupitre .edition-distante .fiche-element>label,.pupitre .edition-distante .fiche-element details>label,.pupitre .edition-distante label.mesure{display:block;margin-top:4px}
+.pupitre .edition-distante fieldset.choix{margin:6px 0 10px}
+.pupitre .edition-distante fieldset.choix legend{font:500 13px var(--font-text);color:#525b6a;margin:0 0 6px}
+.pupitre .edition-distante .segments{display:flex;flex-wrap:wrap;gap:4px;background:#e8ebf0;padding:4px;border-radius:12px}
+.pupitre .edition-distante .segments button{flex:1 0 auto;min-height:38px;padding:6px 10px;font-size:14px;color:var(--encre);background:transparent}
+.pupitre .edition-distante .segments button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 3px #16234218}
+.pupitre .edition-distante .ordre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.pupitre .edition-distante :is(.ordre,.dessin-choix,.panneau-mode)>button,.pupitre .edition-distante button.seul{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--encre);box-shadow:inset 0 0 0 1px var(--ligne)}
+.pupitre .edition-distante button.seul{width:100%;margin-top:8px;font-size:14px}
+.pupitre .edition-distante form.placer{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0 6px;padding:12px;border-radius:12px;background:white;box-shadow:inset 0 0 0 1px var(--ligne)}
+.pupitre .edition-distante form.placer label{display:block}
+.pupitre .edition-distante form.placer select{margin:6px 0 8px}
+.pupitre .edition-distante form.placer button{justify-self:start;padding-inline:24px}
+.pupitre .edition-distante details.autres{margin:4px 0 8px}
+.pupitre .edition-distante details.autres summary{min-height:40px;display:flex;align-items:center;font-weight:600;color:var(--accent)}
+.pupitre .edition-distante .ajout{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--ligne)}
+.pupitre .edition-distante button.ajouter{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);border-style:dashed}
+.pupitre .edition-distante .modeles{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;display:grid;gap:4px}
+.pupitre .edition-distante .modeles button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;color:var(--encre);padding:8px 12px}
+.pupitre .edition-distante .modeles small{font-size:12px;font-weight:400;color:#5d6573}
+.pupitre .edition-distante .panneau-mode>.bascules{margin-top:16px}
+.pupitre .edition-distante .dessin-choix{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.pupitre .edition-distante .croquis figure{margin:0 0 12px}
+.pupitre .edition-distante .croquis img{display:block;width:100%;border-radius:10px;box-shadow:inset 0 0 0 1px var(--ligne),0 1px 3px #16234214;background:white}
+.pupitre .edition-distante .croquis figcaption{font-size:13px;color:#5d6573;margin-top:6px}
+.pupitre .edition-distante .note{margin:0 0 8px}
+.pupitre .edition-distante .note>button{display:flex;align-items:center;gap:8px;color:var(--encre);padding-inline:0}
+.pupitre .edition-distante .note form{display:flex;gap:6px;flex-wrap:nowrap}
+.pupitre .edition-distante .note form input{margin:0}
+/* Tester ou modifier, depuis n'importe quel onglet : le mode actif reste visible dans l'en-tête. */
+.remote-dock .actions-projet button.mode-test{display:flex;width:auto;gap:6px;padding:0 12px;font:600 13px var(--font-text);box-shadow:inset 0 0 0 1px var(--ligne);margin-right:4px}
+.remote-dock .actions-projet button.mode-test[aria-pressed=true]{background:var(--accent);color:white;box-shadow:none}
+.remote-dock .micro .pli .conversation form .selection-chat{display:inline-flex;align-self:flex-start;align-items:center;gap:2px;max-width:100%;padding-left:10px;border-radius:999px;background:#e8eaff;color:var(--accent)}
+.remote-dock .micro .pli .conversation form .selection-chat small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
+.remote-dock .micro .pli .conversation form .selection-chat button{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:18px;line-height:1}
+.remote-dock .micro .pli .conversation form .selection-chat button:hover{background:#d6daff}
+.remote-dock .actions-projet button.mode-test{white-space:nowrap;box-shadow:none;padding:0 10px}
+.pupitre .edition-distante .fiche-element h3.sous-titre{font:650 15px/1.3 var(--font-text);letter-spacing:0;margin:22px 0 8px}
+.pupitre .edition-distante .structure ul{list-style:none}
+.pupitre .edition-distante .structure ul button{background:transparent;text-align:left}
+.pupitre .edition-distante h3.sous-titre{font:650 15px/1.3 var(--font-text);letter-spacing:0;margin:22px 0 8px}
+.remote-dock .actions-projet button.mode-test{flex:none}
+.pupitre .edition-distante .panneau-mode>button.primaire{color:white;box-shadow:none}

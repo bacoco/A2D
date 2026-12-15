@@ -36,6 +36,19 @@ async function cadreCommun(candidates:string[]){
     return [{id:'root',component:racine.component,enfants:garder},...c.filter((x:any)=>x.id!=='root'&&pris.has(x.id))]
   }
 }
+// Esquisser : on dessine dans l'aperçu, à la taille réelle. Une page encore vide sert d'esquisse ; sinon une page neuve reprend le cadre du site.
+export async function nouvelleEsquisse(projet:Projet,nom:string,annoter:(page:string)=>void){
+  const {active,pages,liens,revision}=projet.etat
+  const vide=!!active&&(await lireCadre(active)).vide
+  const id=vide?active:'esquisse_'+crypto.randomUUID().replaceAll('-','')
+  if(!vide){
+    const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))
+    await appeler('valider_plan',{pages:[{id,nom:nom||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision})
+  }
+  // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
+  annoter(id)
+  await projet.piloter({active:id,mode:'Annoter',forme:'Dessin'})
+}
 export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,annoter:(page:string)=>void,occupe:boolean,nouveau?:number}){
   const {etat,piloter,dire}=projet
   const {active,pages,liens,revision}=etat
@@ -190,17 +203,9 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
         <div className="actions">
           <button onClick={()=>ajouter()}>{tr('Nouvelle page','New page')}</button>
           <button className="primaire esquisser" disabled={occupe||envoi} onClick={async()=>{
-            // On dessine dans l'aperçu, à la taille réelle. Une page encore vide sert d'esquisse ; sinon une page neuve reprend le cadre du site.
-            // Vide : rien d'autre que le cadre du site (en-tête, pied de page).
-            const vide=!!active&&(await lireCadre(active)).vide
-            const id=vide?active:'esquisse_'+crypto.randomUUID().replaceAll('-','')
-            if(!vide){
-              const cadre=await cadreCommun([active,...pages.map(p=>p.id)].filter(p=>p&&!p.startsWith('esquisse_')))
-              await valider({pages:[{id,nom:nom.trim()||'Esquisse '+(pages.length+1),...(cadre?{composants:cadre}:{})}],liens,revision},id)
-            }
-            // L'onglet Édition passe l'outil Utiliser en Montrer : on l'ouvre avant de choisir Annoter.
-            annoter(id)
-            await piloter({active:id,mode:'Annoter',forme:'Dessin'})
+            patienter(true)
+            try{await nouvelleEsquisse(projet,nom.trim(),annoter);nommer('');dire('')}
+            catch(e){dire(String(e))}finally{patienter(false)}
           }}>{tr('Esquisser','Sketch')}</button>
         </div>
         <small>{tr('Esquisser : dessinez la page à main levée dans l’aperçu en la décrivant à voix haute.','Sketch: draw the page freehand in the preview while describing it aloud.')}</small>

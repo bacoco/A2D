@@ -7,7 +7,7 @@ import {Roue,Traitement} from './Roue'
 import {niveauSonore,nombre} from './niveaux.mjs'
 import {useCallback} from 'react'
 import {couple,initial,useProjet,demandePages,demandeNouveauProjet,type Plan} from './projet'
-import {Pages,lireCadre} from './Pages'
+import {Pages,lireCadre,nouvelleEsquisse} from './Pages'
 import {Gestes} from './Gestes'
 import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
@@ -550,6 +550,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     esquisseFinie.current=envoyer
     quitter.current(false)
   }
+  const annoterPage=(id:string)=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}
   function presser(geste:string){
     // Pendant une esquisse, le micro tourne déjà : un clic la termine et lance la génération.
     if(esquisseEnregistree.current){void terminerEsquisse();return}
@@ -640,6 +641,8 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     {couple&&<header className="en-tete-remote">
       <div className="marque"><Signature/><strong title="Agent to Design">Shape</strong><small>Agent to Design</small><span title={page?.nom??surfaceId}>{page?.nom??surfaceId}</span></div>
       <div className="actions-projet" role="group" aria-label={tr('Commandes du projet','Project controls')}>
+        <button className="mode-test" aria-pressed={outil==='Utiliser'} title={outil==='Utiliser'?tr('Revenir à la modification','Back to editing'):tr('Tester la page comme le site final','Test the page like the final site')}
+          onClick={()=>void projet.piloter(outil==='Utiliser'?{mode:'Montrer',deplacement:true}:{mode:'Utiliser'})}><Icone nom={outil==='Utiliser'?'Montrer':'Utiliser'}/>{outil==='Utiliser'&&<span>{tr('En test','Testing')}</span>}</button>
         <button aria-label={tr('Annuler','Undo')} title={tr('Annuler','Undo')} disabled={!pret} onClick={()=>historique('annuler')}><Icone nom="Annuler"/></button>
         <button aria-label={tr('Rétablir','Redo')} title={tr('Rétablir','Redo')} className="retablir" disabled={!pret} onClick={()=>historique('retablir')}><Icone nom="Annuler"/></button>
         {reglagesAudio}
@@ -651,14 +654,14 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     </div>}
     {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}
     {couple&&page&&<div hidden={onglet!=='Édition'} className="edition-distante">
-      {outil==='Utiliser'&&<small>La page est interactive. Choisissez un outil pour la modifier.</small>}
-      {cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
       <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}
         demander={s=>{if(s)controle.current?.('saisir',s);ongletActif('Conversation')}}
-        generer={surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_')?()=>void terminerEsquisse():undefined}/>
+        generer={surfaceId===esquisseEnCours||surfaceId.startsWith('esquisse_')?()=>void terminerEsquisse():undefined}
+        lien={cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
+        esquisser={()=>void nouvelleEsquisse(projet,'',annoterPage).catch(e=>projet.dire(String(e)))}/>
     </div>}
     {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
-    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={id=>{choisirOnglet('Édition');attendreEsquisse(id);esquisser(id)}} occupe={!pret} nouveau={nouveauProjet}/></div>}
+    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={annoterPage} occupe={!pret} nouveau={nouveauProjet}/></div>}
     {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?statut:question||resultat}</button>}
     <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
     if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return

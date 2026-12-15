@@ -92,7 +92,7 @@ The MCP server records takes but never transcribes or interprets them. `terminer
 <a id="déplacer-et-redimensionner"></a>
 ## Move and resize
 
-In **Édition**, select **Déplacer**. Drop on a side edge to share a row, or on the top or bottom edge to stack blocks. Drop just below a block to stay in its column. **Sous la ligne, pleine largeur** moves the block below the whole row. Drag a blue handle to resize. Extending beyond a column adjusts its share of the row and redistributes the remaining space.
+In the remote control, **Édition** › **Modifier** shows the touched element: its content fields come from the catalogue contract, and **Place et taille** moves it (**Placer l’élément à droite de…** calls `composer` with `placer`), sets its share of the row (`repartir`) and its size. **Ajouter un élément** inserts a component that the container accepts, with the smallest properties its contract allows. In the preview, a click on empty space clears the selection, and a bubble names the drop target while dragging. In the standalone editor, select **Déplacer**. Drop on a side edge to share a row, or on the top or bottom edge to stack blocks. Drop just below a block to stay in its column. **Sous la ligne, pleine largeur** moves the block below the whole row. Drag a blue handle to resize. Extending beyond a column adjusts its share of the row and redistributes the remaining space.
 
 For MCP, pass the displayed version to `composer`. A rejected batch publishes no changes.
 

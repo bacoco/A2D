@@ -64,6 +64,14 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     const timer=setInterval(lire,900)
     return ()=>{actif=false;clearInterval(timer)}
   },[surfaceId,compact])
+  // La croix vide la sélection partagée : le prochain envoi ne vise plus aucun élément.
+  async function retirerSelection(){
+    try{
+      const c=await appeler('lire_contexte',{surfaceId})
+      await appeler('enregistrer_contexte',{surfaceId,version:c.version,revision:c.revision,selection:[]})
+      selectionner([])
+    }catch(e){afficher(String(e))}
+  }
   async function reprendre(voix:boolean){
     try{
       const r=await appeler(voix?'lire_prise':'lire_contexte',{surfaceId})
@@ -203,7 +211,8 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
           <button type="button" className="discussion" aria-expanded={discussion} onClick={basculer}><Icone nom="Discussion"/>{discussion?tr('Masquer','Hide'):tr('Historique','History')}</button>
         </div>}
         <div className="annexes-chat">
-          {compact&&!!selection.length&&<small> {tr("Sélection","Selection")} · {selection.join(', ')}</small>}
+          {compact&&!!selection.length&&<span className="selection-chat"><small>{tr("Sélection","Selection")} · {selection.join(', ')}</small>
+            <button type="button" aria-label={tr('Retirer la sélection','Clear selection')} title={tr('Retirer la sélection','Clear selection')} onClick={retirerSelection}>×</button></span>}
         {piece&&!attente&&<div className="references">
           {pieces.map(p=><div key={p.numero??0} className="piece-jointe">
             {miniature(p,tr('Agrandir','Enlarge'))}

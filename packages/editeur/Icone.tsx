@@ -22,6 +22,8 @@ const traits={
   Envoyer:'M12 20V4m-7 7 7-7 7 7',
   Monter:'M12 19V5M6 11l6-6 6 6',
   Descendre:'M12 5v14M6 13l6 6 6-6',
+  Gauche:'M19 12H5M11 6l-6 6 6 6',
+  Droite:'M5 12h14M13 6l6 6-6 6',
   Côte:'M4 4h16v16H4zM12 4v16',
   Dupliquer:'M8 8h12v12H8zM16 8V4H4v12h4',
   Supprimer:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'

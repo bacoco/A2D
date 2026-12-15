@@ -6,27 +6,18 @@ import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import {useChronologie} from './chronologie'
 import {usePartage} from './partage'
-import {Calque,formes,type Note} from './Calque'
+import {Calque,formes,esquissePng,type Note} from './Calque'
+import {Fiche,Ajout,intitule,champ,type ElementUI} from './Fiche'
 import {localiser,type Cible} from './cibles'
 import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
 
-type ElementUI={id:string,component:string,enfants?:string[],[k:string]:any}
-// Noms des propriétés dans la télécommande ; les autres gardent leur nom avec une majuscule.
-const champs:Record<string,string>={libelle:'Libellé',legende:'Légende',alternative:'Alternative textuelle',source:'Adresse de l’image',priorite:'Priorité'}
-const champ=(k:string)=>champs[k]??k[0].toUpperCase()+k.slice(1)
-// Dans l'arbre : le composant en mots, puis son premier texte lisible. L'identifiant technique reste au survol.
-export function intitule(c:ElementUI){
-  const nom=c.component.replace(/(\p{Ll})(\p{Lu})/gu,(_,a,b)=>a+' '+b.toLowerCase())
-  const texte=Object.entries(c).find(([k,v])=>!['id','component'].includes(k)&&typeof v==='string'&&/\s|\p{Lu}/u.test(v.trim())&&!/^(#|\/|https?:|data:)/.test(v))?.[1] as string|undefined
-  return texte?nom+' · '+(texte.length>40?texte.slice(0,39).trimEnd()+'…':texte):nom
-}
 type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void,
-  generer?:()=>void}
+  generer?:()=>void,lien?:React.ReactNode,esquisser?:()=>void}
 const modes=['Utiliser','Montrer','Annoter'] as const
-export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer}:Parametres){
+export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer,lien,esquisser}:Parametres){
   const [panneau,deplier]=useState(commandes||!duo)
   const rendu=!!projet&&!commandes
   const pilotage=projet?.etat
@@ -83,10 +74,11 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
   const [ecarts,signaler]=useState<{id:string,version:number}[]>([])
   const [schema,decrire]=useState<any>({})
   const [glisse,glisser]=useState('')
+  const [pointeur,pointer]=useState<{x:number,y:number}>()
   const [insertion,inserer]=useState('')
   const [cote,orienter]=useState('avant')
   const directions:Record<string,string>={avant:'Au-dessus',apres:'En dessous',gauche:'À gauche',droite:'À droite'}
-  const traits:Record<string,string>={avant:'0 -4px 0',apres:'0 4px 0',gauche:'-4px 0 0',droite:'4px 0 0'}
+  const traits:Record<string,string>={avant:'0 -6px 0',apres:'0 6px 0',gauche:'-6px 0 0',droite:'6px 0 0'}
   const {zone,envoyer,dictee}=useChronologie(surfaceId,bilan?.numero,commandes)
   const mode=dictee&&choisi==='Utiliser'?'Montrer':choisi
   const glissable=!dictee&&deplacement&&mode==='Montrer'
@@ -224,6 +216,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
     return {id,sens}
   }
   function deposer(id:string,sens='avant'){
+    pointer(undefined)
     const p=parent(id)
     if(glissable&&glisse&&glisse!==id&&p?.enfants){
       composer({operation:'placer',id:glisse,repere:id,cote:sens})?.then(r=>{
@@ -288,6 +281,88 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
           }}><input value={brouillons[i]??''} onChange={e=>saisir({...brouillons,[i]:e.target.value})} placeholder="Votre annotation…" name="texte" aria-label={'Annotation '+(i+1)}/><button aria-label="Commenter" title="Commenter"><Icone nom="Envoyer"/></button></form>
   }
   const variantes=Object.entries<any>(schema).filter(([,v])=>v.enum)
+  // Modifier, c'est toucher un élément ou le glisser : le déplacement reste toujours permis dans ce mode.
+  useEffect(()=>{if(commandes&&pilotage&&mode==='Montrer'&&!deplacement&&!dictee)autoriser(true)},[commandes,mode,deplacement,dictee])
+  // Le croquis d'une page reste consultable après la génération, qui change de version.
+  const [croquis,illustrer]=useState<{version:number,png:string}[]>([])
+  // Une version compte si l'on y a vraiment tracé : quelques points isolés sont des clics, pas un croquis.
+  const versionsCroquis=[...new Set(dessins.filter(n=>n.forme!=='Objet'&&n.points.length>=5).map(n=>n.version))].join(',')
+  useEffect(()=>{
+    if(!commandes||mode!=='Annoter'||!versionsCroquis){illustrer([]);return}
+    let vivant=true
+    Promise.all(versionsCroquis.split(',').map(Number).map(async version=>({version,png:await esquissePng(dessins,version)})))
+      .then(r=>{if(vivant)illustrer(r)}).catch(e=>afficher(String(e)))
+    return ()=>{vivant=false}
+  },[commandes,mode,versionsCroquis])
+  async function ajouterComposant(component:string,parentId:string,position:number,proprietes:object){
+    const avant=new Set(liste.map(c=>c.id))
+    const r=await composer({operation:'ajouter_composant',component,parent:parentId,position,proprietes})
+    if(!r)return afficher('Ce composant demande des réglages précis : décrivez-le dans le chat.')
+    const {components}=await appeler('lire_surface',{surfaceId})
+    const nouveau=components.find((c:ElementUI)=>c.id===parentId)?.enfants?.find((id:string)=>!avant.has(id))
+    if(nouveau)proposer({id:nouveau,version:r.numero,ecran:surfaceId})
+  }
+  if(commandes){
+    const outils=[['Modifier','Montrer','Montrer'],['Dessiner','Annoter','Annoter'],['Tester la page','Utiliser','Utiliser']] as const
+    const outilsDessin=formes.filter(f=>f!=='Objet')
+    return <>
+      <div ref={zone} hidden/>
+      <nav className="outils segments outils-edition" aria-label="Outil">{outils.map(([nom,valeur,icone])=>
+        <button key={valeur} disabled={dictee&&valeur==='Utiliser'} aria-pressed={mode===valeur} onClick={()=>{
+          if(valeur==='Utiliser')viser(undefined)
+          if(valeur==='Montrer')void projet?.piloter({mode:'Montrer',deplacement:true})
+          else changer(valeur)
+        }}><Icone nom={icone}/>{nom}</button>)}</nav>
+      {dictee&&<strong className="dictee">Dictée · désignez les éléments</strong>}
+      {ecarts.map(({id,version})=>{
+        const bloc=liste.find(c=>c.id===id)
+        return <div key={id+version} className="outils hors-selection" role="status">
+          <span>{bloc?intitule(bloc):id} a été modifié en dehors de votre sélection.</span>
+          <button onClick={()=>signaler(es=>es.filter(e=>e.id!==id||e.version!==version))}>Garder</button>
+          <button onClick={()=>faire('annuler',{id,version})}>Annuler ce changement</button>
+        </div>
+      })}
+      {mode==='Utiliser'&&<div className="panneau-mode">
+        <p className="vide">L’aperçu se comporte comme le site : cliquez les liens et les boutons pour suivre le parcours.</p>
+        <button className="primaire" onClick={()=>void projet?.piloter({mode:'Montrer',deplacement:true})}><Icone nom="Montrer"/>Revenir à la modification</button>
+      </div>}
+      {mode==='Montrer'&&<div className="panneau-mode">
+        {selection.length>1&&<p className="vide">{selection.length} éléments sélectionnés. « Modifier par chat » les envoie ensemble.</p>}
+        {choix?<Fiche choix={choix} schema={schema} lien={lien} liste={liste} parent={parent} viser={viser} faire={faire} composer={composer}
+          demander={()=>demander('')} dupliquer={()=>void dupliquer(choix.id)} supprimer={()=>faire('retirer_composant',{id:choix.id})}
+          modifier={(k,v)=>modifier(k,v,choix.id)}/>
+          :<p className="vide">Touchez un élément dans l’aperçu pour le modifier. Glissez-le pour le déplacer : un repère montre où il arrivera.</p>}
+        <Ajout catalogue={catalogue} apres={choix} liste={liste} parent={parent} ajouter={(c,p,i,props)=>void ajouterComposant(c,p,i,props)}/>
+        <div className="bascules">
+          <label><input type="checkbox" checked={multiple} onChange={e=>cumuler(e.target.checked)}/>Sélection multiple</label>
+          <label><input type="checkbox" checked={numeros} onChange={e=>numeroter(e.target.checked)}/>Repères</label>
+        </div>
+        <details className="structure" open={!choix}><summary><Icone nom="Structure"/>Structure de la page</summary><ul>{arbre('root')}</ul></details>
+      </div>}
+      {mode==='Annoter'&&<div className="panneau-mode">
+        {generer&&bilan?<div className="esquisse">
+          <p>Dessinez les blocs de la page dans l’aperçu en décrivant à voix haute ce que chacun contient. Pour terminer, cliquez sur le micro ou sur le bouton ci-dessous.</p>
+          <button className="primaire" disabled={!dessins.some(n=>n.version===bilan.numero&&n.forme!=='Objet'&&n.points.length)} onClick={()=>generer()}>Terminer et générer la page</button>
+        </div>:<div className="dessin-choix">
+          <p className="vide">Dessinez sur l’aperçu pour annoter cette page, ou esquissez une nouvelle page à main levée.</p>
+          {esquisser&&<button onClick={esquisser}><Icone nom="Plus"/>Esquisser une nouvelle page</button>}
+        </div>}
+        <fieldset className="choix"><legend>Tracé</legend><div className="segments traces">
+          {[...outilsDessin,'Objet'].map(f=><button key={f} aria-pressed={forme===f} onClick={()=>outil(f)}>{f==='Objet'?'Annoter un élément':f}</button>)}</div></fieldset>
+        {croquis.length>0&&<section className="croquis"><h3 className="sous-titre">Croquis de cette page</h3>
+          {croquis.map(({version,png})=><figure key={version}><img src={'data:image/png;base64,'+png} alt={'Croquis de la version '+version}/>
+            <figcaption>{version===bilan?.numero?'Sur la page actuelle':'Dessiné sur la version '+version+', avant génération'}</figcaption></figure>)}
+        </section>}
+        {dessins.some(n=>n.fil.length||n.version===bilan?.numero)&&<h3 className="sous-titre">Annotations</h3>}
+        {dessins.map((n,i)=>(n.fil.length>0||n.version===bilan?.numero)&&<section className="note" key={i}>
+          <button disabled={n.version!==bilan?.numero} onClick={()=>choisir(n.cibles)}><span className="indice">{i+1}</span> {n.forme==='Objet'?(liste.find(c=>c.id===n.cibles[0]?.id)?intitule(liste.find(c=>c.id===n.cibles[0]?.id)!):n.cibles[0]?.id):n.forme} <small>v{n.version}</small></button>
+          {n.fil.map((texte,j)=><p key={j}>{texte}</p>)}
+          {commentaire(n,i)}
+        </section>)}
+        {Object.keys(notes).length>0&&<button onClick={()=>{demander(Object.entries(notes).map(([id,t])=>id+' · '+t).join('\n'));viser(undefined)}}>Envoyer les remarques au chat</button>}
+      </div>}
+    </>
+  }
   return <>
     {commandes&&<>
       <nav className="outils segments outils-edition" aria-label="Outil">{([['Utiliser','Utiliser',mode==='Utiliser'],['Sélection','Montrer',mode==='Montrer'&&!glissable],
@@ -371,6 +446,11 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
         const el=direct?document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.closest('[data-noeud]')):e.target as Element
         const point=el&&localiser(el)
         if(!point)return
+        // Un clic dans le vide retire la sélection au lieu de choisir la page entière.
+        // Le fond d'un bloc de mise en page (des enfants, aucun texte à lui) compte aussi comme du vide.
+        const noeud=liste.find(c=>c.id===point.id)
+        const vide=point.id==='root'||!!noeud?.enfants&&!Object.entries(noeud).some(([k,v])=>!['id','component'].includes(k)&&typeof v==='string'&&/\s|\p{Lu}/u.test(v.trim()))
+        if(vide&&!direct&&!multiple&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();choisir([]);return}
         e.preventDefault();e.stopPropagation()
         if(direct&&bilan&&el){
           changer('Annoter')
@@ -385,9 +465,11 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
         choisir(multiple||e.shiftKey||e.metaKey||e.ctrlKey?(reste.length===selection.length?[...reste,point]:reste):[point])
       }} onDoubleClickCapture={editer}
         onDragStart={e=>{const id=identifiant(e);if(id&&id!=='root'&&glissable){e.dataTransfer.setData('text/plain',id);glisser(id)}}}
-        onDragOver={e=>{if(glisse){e.preventDefault();const {id,sens}=position(e);orienter(sens);inserer(id&&id!==glisse&&parent(id)?id:'')}}}
+        onDragOver={e=>{if(glisse){e.preventDefault();const {id,sens}=position(e);orienter(sens);inserer(id&&id!==glisse&&parent(id)?id:'');pointer({x:e.clientX,y:e.clientY})}}}
         onDrop={e=>{if(glisse){e.preventDefault();const {id,sens}=position(e);deposer(id,sens)}}}
-        onDragEnd={()=>{inserer('');glisser('')}}>
+        onDragEnd={()=>{inserer('');glisser('');pointer(undefined)}}>
+        {insertion&&pointeur&&liste.some(c=>c.id===insertion)&&<output className="bulle-depot" style={{left:pointeur.x+16,top:pointeur.y+16}}>
+          {directions[cote]} de : {intitule(liste.find(c=>c.id===insertion)!)}</output>}
         <Direct capture={rendu?surfaceId:undefined} catalogue={catalogue} action={action} maj={maj} reperes={numeros&&(!rendu||actif)}/>
         {mode==='Annoter'&&bilan&&<Calque forme={forme} notes={dessins} version={bilan.numero}
           ajouter={ajouter}/>}
