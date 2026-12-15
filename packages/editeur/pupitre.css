@@ -214,7 +214,7 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 }
 .remote-dock .marque {min-height:44px;padding:4px;background:transparent}
 .remote-dock .marque span {max-width:none;padding-left:4px;font-weight:550}
-@media(max-width:280px) {
+@media(max-width:500px) {
   .remote-dock .marque small {display:none}
 }
 /* En-tête sur une ligne : marque et nom de la page, puis annuler, rétablir et le menu. Le panneau du menu prend toute la largeur. */

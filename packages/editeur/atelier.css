@@ -53,6 +53,7 @@
 .pastille-esquisse .terminer {background:#fff;color:#14213b;font-weight:600}
 .pastille-esquisse .terminer:hover {background:#e9e7fc}
 /* Écran de bienvenue de l'aperçu, à chaque lancement : dessiner, générer, retoucher. */
+.apercu:has(>.bienvenue) .scene{isolation:isolate}
 .bienvenue{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;overflow:auto;
   background:linear-gradient(165deg,#f5f8fdf2,#e3ebfaf5);backdrop-filter:blur(6px);color:#14213b;font:16px/1.5 var(--font-text,system-ui,sans-serif)}
 .bienvenue-carte{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;max-width:980px;width:100%;

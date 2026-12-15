@@ -54,3 +54,15 @@ test('Le montage par défaut reste à la racine et les origines ambiguës sont r
   assert.equal((await fetch(url)).status,200)
   assert.equal((await fetch(url,{headers:{origin:'https://exemple.fr'}})).status,403)
 })
+
+test('L’adresse publique ouvre ensemble la maquette et la télécommande du même projet',async t=>{
+  const serveur=http({base:'/outils/forme/',originePublique:'https://exemple.fr'},{},{conversation:async()=>({})})
+  await new Promise(resolve=>serveur.listen(0,'127.0.0.1',resolve))
+  t.after(()=>serveur.close())
+  const url='http://127.0.0.1:'+serveur.address().port+'/outils/forme/'
+  const reponse=await fetch(url)
+  assert.equal(reponse.status,200)
+  const html=await reponse.text()
+  const sources=[...html.matchAll(/<iframe [^>]*src="([^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),url).href)
+  assert.deepEqual(sources,[url+'?editeur&duo&surface=maquette',url+'?voix&duo&surface=maquette'])
+})

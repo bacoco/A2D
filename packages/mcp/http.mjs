@@ -60,6 +60,11 @@ export function http(options,client,llm){
         if(!donnees)return res.writeHead(404).end()
         return res.writeHead(200,{'Content-Type':types[image.split('.').pop()],'Cache-Control':'public, max-age=31536000, immutable'}).end(donnees)
       }
+      // Garder les vues explicites, la capture et le lancement local indépendants.
+      if(req.method==='GET'&&pathname==='/'&&originePublique&&conversation&&!url.search){
+        const duo=await readFile(new URL('../editeur/duo.html',import.meta.url))
+        return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(duo)
+      }
       if(req.method==='GET'&&(pathname==='/'||pathname==='/illustration.svg'||/^\/assets\/[\w.-]+$/.test(pathname))){
         const f=pathname==='/'?'index.html':pathname.slice(1)
         let donnees=await readFile('dist/'+f)

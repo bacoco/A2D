@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shape · Maquette et télécommande</title>
+  <style>
+    body { margin:0; height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) clamp(340px,28vw,420px); grid-template-rows:100%; background:#eef0f3 }
+    iframe { display:block; width:100%; height:100%; border:0; min-width:0 }
+    iframe:last-child { box-sizing:border-box; border-left:1px solid #d5ddec }
+    label { display:none }
+    @media (max-width:900px) {
+      body { grid-template-columns:1fr 1fr; grid-template-rows:48px minmax(0,1fr) }
+      label { display:grid; place-items:center; font:600 15px system-ui; color:#4b5c77; cursor:pointer }
+      input { position:absolute; opacity:0; width:1px; height:1px }
+      label:has(:checked) { color:#343ab6; background:white; box-shadow:inset 0 -3px #343ab6 }
+      label:has(:focus-visible) { outline:2px solid #343ab6; outline-offset:-4px }
+      iframe { grid-column:1/-1; grid-row:2 }
+      iframe:last-child { border:0 }
+      body:has(#maquette:checked) iframe:last-child,
+      body:has(#telecommande:checked) iframe:first-of-type { visibility:hidden }
+    }
+  </style>
+</head>
+<body>
+  <label><input id="maquette" type="radio" name="vue" checked>Maquette</label>
+  <label><input id="telecommande" type="radio" name="vue">Télécommande</label>
+  <iframe title="Maquette" src="?editeur&amp;duo&amp;surface=maquette"></iframe>
+  <iframe title="Télécommande" src="?voix&amp;duo&amp;surface=maquette" allow="microphone"></iframe>
+</body>
+</html>
