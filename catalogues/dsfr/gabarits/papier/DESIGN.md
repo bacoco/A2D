@@ -17,6 +17,9 @@ Gabarit inspiré de Cursor (cursor.com), sans en reprendre la marque, le logo, l
 - Titres en poids 400, interlettrage -0.03em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : titre et chapeau alignés à gauche, image large dessous, puis le texte. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins 8px. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 12px. Jamais de carte dans une carte.

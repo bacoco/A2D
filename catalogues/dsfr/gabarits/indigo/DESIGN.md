@@ -17,6 +17,9 @@ Gabarit inspiré de Stripe (stripe.com), sans en reprendre la marque, le logo, l
 - Titres en poids 300, interlettrage -0.025em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : texte à gauche, image à droite sur toute la hauteur. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins en pastille. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 12px. Jamais de carte dans une carte.

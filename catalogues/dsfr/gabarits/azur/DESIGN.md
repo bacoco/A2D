@@ -17,6 +17,9 @@ Gabarit inspiré de Coinbase (coinbase.com), sans en reprendre la marque, le log
 - Titres en poids 400, interlettrage -0.025em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : image en plein écran, titre et chapeau posés dessus en bas, texte dessous. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins en pastille. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 24px. Jamais de carte dans une carte.

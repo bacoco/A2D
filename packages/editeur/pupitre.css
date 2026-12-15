@@ -551,3 +551,10 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 /* Pendant une esquisse, le micro devient un bouton d'arrêt rouge : un clic termine et lance la génération. */
 .prise[data-esquisse] {background:#d6334a !important;display:grid;place-items:center}
 .prise[data-esquisse] .stop {width:16px;height:16px;border-radius:3px;background:#fff}
+/* Sous-onglets du style : restent visibles pendant le défilement. */
+.style-projet .rubriques{position:sticky;top:0;z-index:2;margin-bottom:16px}
+.pupitre .rubriques button{font-size:14px;padding-block:8px}
+.style-projet .gabarits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.pupitre .style-projet .gabarits button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;min-height:72px;font-weight:600}
+.style-projet .gabarits button small{font-weight:400;color:var(--doux);font-size:12px;line-height:1.35}
+.pupitre .style-projet .gabarits button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}

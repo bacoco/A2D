@@ -17,6 +17,9 @@ Gabarit inspiré de Claude (claude.ai), sans en reprendre la marque, le logo, le
 - Titres en poids 400, interlettrage -0.02em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : image à gauche sur toute la hauteur, texte à droite. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins 8px. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 12px. Jamais de carte dans une carte.

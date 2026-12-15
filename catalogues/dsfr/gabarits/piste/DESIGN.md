@@ -17,6 +17,9 @@ Gabarit inspiré de BMW M (bmw-m.com), sans en reprendre la marque, le logo, les
 - Titres en poids 700, en capitales, interlettrage -0.01em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : image en plein écran, titre et chapeau posés dessus en bas, texte dessous. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins droits, en capitales espacées. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 0. Jamais de carte dans une carte.

@@ -17,6 +17,9 @@ Gabarit inspiré de Airbnb (airbnb.com), sans en reprendre la marque, le logo, l
 - Titres en poids 600, interlettrage -0.015em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : texte à gauche, image à droite dans un cadre arrondi. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins 8px. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 14px. Jamais de carte dans une carte.

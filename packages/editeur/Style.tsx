@@ -48,6 +48,7 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
   const [css,saisir]=useState('')
   const [erreur,dire]=useState('')
   const [occupe,attendre]=useState(false)
+  const [rubrique,ouvrir]=useState('design')
   // Le panneau se désactive pendant un envoi : le contrôle utilisé retrouve ensuite le focus clavier.
   const retour=useRef<HTMLElement|null>(null)
   useEffect(()=>{
@@ -97,8 +98,15 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
   const reconnue=famille(police)===famille(modele.police)?modele.police:[...polices.google,...polices.systeme].find(p=>famille(p.pile)===famille(police))?.pile
   const policeChoisie=reconnue??police,connue=!!reconnue
   const contraste=Math.min(wcagContrast(valeurs.foreground,valeurs.background),wcagContrast(valeurs.primary,valeurs['primary-foreground']))
+  // Sous-onglets : un sujet à la fois. Couleurs et formes n'existent qu'hors charte officielle.
+  const rubriques=([['design','Design'],['palettes','Palettes'],['couleurs','Couleurs'],['formes','Formes'],['css','CSS']] as const)
+    .filter(([k])=>k==='couleurs'?t.mode!=='officiel':k==='formes'?t.mode==='libre':true)
+  const vue=rubriques.some(([k])=>k===rubrique)?rubrique:'design'
   return <section className="style-projet">
+    <nav className="segments rubriques" aria-label="Rubriques du style">{rubriques.map(([k,n])=>
+      <button key={k} aria-pressed={vue===k} onClick={()=>ouvrir(k)}>{n}</button>)}</nav>
     <fieldset disabled={occupe}>
+      {vue==='design'&&<>
       <legend>Apparence</legend>
       <div className="segments">{Object.entries({light:'Clair',dark:'Sombre',system:'Auto'}).map(([k,n])=>
         <button key={k} aria-pressed={aspect===k} onClick={()=>agir({aspect:k})}>{n}</button>)}</div>
@@ -118,6 +126,10 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
       <label>Appliquer à<select value={portee} onChange={e=>viser(e.target.value)}>
         <option value="projet">Toutes les pages</option><option value="page">Cette page</option>{cible&&<option value="objet">Sélection · {cible}</option>}
       </select></label>
+      {modele.gabarits?.length?<><h3>Gabarits</h3><div className="gabarits">{modele.gabarits.map(g=>
+        <button key={g.cle} aria-pressed={t.gabarit===g.cle} onClick={()=>agir({gabarit:g.cle},'appliquer_gabarit')}>{g.nom}<small>{g.description}</small></button>)}</div></>:null}
+      </>}
+      {vue==='palettes'&&<>
       <h3>Palettes tweakcn</h3>
       <input type="search" aria-label="Rechercher une palette" placeholder={'Rechercher parmi les '+Object.keys(palettes).length+' palettes'} value={filtre} onChange={e=>filtrer(e.target.value)}/>
       {[['communaute','Les plus aimées de la communauté'],['presets','Intégrées à tweakcn']].map(([groupe,titre])=>{
@@ -130,13 +142,17 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
         })}</div></div>:null
       })}
       {!Object.values(noms).some(n=>n.toLowerCase().includes(filtre.toLowerCase()))&&<p>Aucune palette tweakcn trouvée.</p>}
-      {t.mode==='officiel'?<small>Choisir une palette active les couleurs personnalisées.</small>:<>
+      {t.mode==='officiel'&&<small>Choisir une palette active les couleurs personnalisées.</small>}
+      </>}
+      {vue==='couleurs'&&<>
         <small>Personnalisation hors charte officielle</small>
         <h3>Couleurs · {ton==='dark'?'sombre':'clair'}</h3>
         {Object.entries(libelles).map(([k,n])=><label key={k} className="nuance">{n}<code>{formatHex(valeurs[k])}</code>
           <input type="color" aria-label={n} value={formatHex(valeurs[k])} onChange={e=>modifier(k,e.target.value)}/></label>)}
         <p className={contraste<4.5?'attention':''}>Contraste minimal du texte et du bouton · {contraste.toFixed(2)}:1{contraste<4.5?' · à renforcer':''}</p>
-        {t.mode==='libre'&&<details><summary>Typographie et formes</summary>
+      </>}
+      {vue==='formes'&&<>
+          <h3>Typographie et formes</h3>
           <label>Police du texte<select value={policeChoisie} onChange={e=>modifier('font-sans',e.target.value)}>
             {!connue&&<option value={policeChoisie}>{famille(policeChoisie)} · actuelle</option>}
             <option value={modele.police}>{modele.nom} · {famille(modele.police)}</option>
@@ -149,13 +165,13 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
             <input type="color" aria-label="Couleur de l’ombre" value={formatHex(valeurs['shadow-color']??ombreDefaut['shadow-color'])} onChange={e=>agir({...ref,[ton]:{...ombreDefaut,...Object.fromEntries(Object.keys(ombreDefaut).filter(k=>valeurs[k]).map(k=>[k,valeurs[k]])),'shadow-color':e.target.value}})}/></label>
           {reglagesOmbre.map(([k,n,min,max,pas,u])=><Reglette key={k+ton} nom={k} libelle={n} min={min} max={max} pas={pas} unite={u} valeur={valeurs[k]??ombreDefaut[k]}
             envoyer={(k,v)=>agir({...ref,[ton]:{...ombreDefaut,...Object.fromEntries(Object.keys(ombreDefaut).filter(x=>valeurs[x]).map(x=>[x,valeurs[x]])),[k]:v}})}/>)}
-        </details>}
       </>}
-      <details onToggle={e=>{if(e.currentTarget.open)e.currentTarget.scrollIntoView({block:"nearest"})}}><summary>Importer ou exporter le CSS</summary>
+      {vue==='css'&&<>
+        <h3>Importer ou exporter le CSS</h3>
         <textarea aria-label="CSS tweakcn" placeholder="Collez :root et .dark depuis tweakcn" value={css} onChange={e=>saisir(e.target.value)}/>
         <button className="primaire" disabled={!css.trim()} onClick={()=>agir({...ref,css},'importer_theme')}>Importer</button>
         <button onClick={()=>agir({},'exporter_theme')}>Exporter theme.css</button>
-      </details>
+      </>}
       {portee!=='projet'&&<button onClick={()=>agir(ref,'restaurer_theme')}>Retirer cette exception</button>}
     </fieldset>
     {erreur&&<p role="alert">{erreur}</p>}

@@ -9,7 +9,7 @@
   --g-b2-bord: var(--primary);
   --g-carte-rayon: 12px;
   --g-carte-bord: transparent;
-  --g-carte-ombre: 0 1px 3px rgba(0, 55, 112, 0.08);
+  --g-carte-ombre: 0 8px 24px rgba(0,55,112,0.08), 0 2px 6px rgba(0,55,112,0.04);
   --g-carte-ombre-survol: 0 8px 24px rgba(0, 55, 112, 0.08), 0 2px 6px rgba(0, 55, 112, 0.04);
   --g-champ-rayon: 6px;
   --g-bouton-taille: 1rem;
@@ -28,3 +28,5 @@
 }
 :root[data-gabarit=indigo] [data-surface] [data-noeud=root] { --g-encart-fond: #f5e9d4; --g-encart-texte: #0d253d; }
 :root[data-gabarit=indigo][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: #1c1e54; --g-encart-texte: #ffffff; }
+:root[data-gabarit=indigo] main.fr-container[data-composition=revue]:has(.gravures) { grid-template-columns: minmax(0,1fr) minmax(0,1.14fr); }
+:root[data-gabarit=indigo] main.fr-container[data-composition=revue] .gravures { order: 2; }

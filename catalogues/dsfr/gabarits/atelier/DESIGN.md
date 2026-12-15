@@ -17,6 +17,9 @@ Gabarit inspiré de Figma (figma.com), sans en reprendre la marque, le logo, les
 - Titres en poids 340, interlettrage -0.02em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : titre centré, image posée dans un aplat de couleur aux coins arrondis. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins en pastille. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 24px. Jamais de carte dans une carte.

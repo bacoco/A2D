@@ -35,3 +35,8 @@
 }
 :root[data-gabarit=escale] [data-surface] [data-noeud=root] { --g-encart-fond: var(--secondary); }
 :root[data-gabarit=escale][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--secondary); }
+:root[data-gabarit=escale] main.fr-container[data-composition=revue]:has(.gravures) { grid-template-columns: minmax(0,1fr) minmax(0,1.14fr); }
+:root[data-gabarit=escale] main.fr-container[data-composition=revue] .gravures { order: 2; }
+:root[data-gabarit=escale] main.fr-container[data-composition=revue] .gravures { background: none; padding: clamp(16px,2.5vw,40px) clamp(16px,2.5vw,40px) clamp(16px,2.5vw,40px) 0; }
+:root[data-gabarit=escale] main.fr-container[data-composition=revue] .gravures figure img { height: calc(100svh - 2 * clamp(16px,2.5vw,40px)); border-radius: var(--g-media-rayon); }
+:root[data-gabarit=escale] main.fr-container[data-composition=revue] .gravures figcaption { border-radius: 0 0 var(--g-media-rayon) var(--g-media-rayon); }

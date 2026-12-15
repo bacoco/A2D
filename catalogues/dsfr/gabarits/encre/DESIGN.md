@@ -17,6 +17,9 @@ Gabarit inspiré de Vercel (vercel.com), sans en reprendre la marque, le logo, l
 - Titres en poids 600, interlettrage -0.04em.
 - Pas de surtitre (petit libellé au-dessus d’un titre). Chapeau en taille « chapeau ».
 
+## Disposition
+- Pages composées (image et texte) : titre et chapeau centrés, image large dessous, puis le texte centré. Le gabarit l’applique aussi aux pages déjà faites.
+
 ## Formes
 - Boutons : coins en pastille. Un bouton principal et au plus un secondaire par section.
 - Cartes : coins 12px. Jamais de carte dans une carte.

@@ -7,7 +7,7 @@
   --g-b2-texte: var(--foreground);
   --g-b2-bord: var(--border);
   --g-carte-rayon: 12px;
-  --g-carte-ombre: 0 2px 2px rgba(0, 0, 0, 0.04);
+  --g-carte-ombre: 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a;
   --g-carte-ombre-survol: 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
   --g-champ-rayon: 6px;
   --g-bouton-taille: 1rem;
@@ -32,3 +32,20 @@
 }
 :root[data-gabarit=encre] [data-surface] [data-noeud=root] { --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); }
 :root[data-gabarit=encre][data-fr-theme=dark] [data-surface] [data-noeud=root] { --g-encart-fond: var(--primary); --g-encart-texte: var(--primary-foreground); }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue]:has(.gravures) { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; column-gap: 0; row-gap: 0; padding: clamp(48px,8vw,128px) max(clamp(20px,5vw,64px), calc((100vw - 1120px) / 2)); }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre { display: contents; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre :is(p, h1, h2) { flex: 0 0 100%; order: 2; max-width: none; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre .fr-btn { order: 3; margin: 16px 12px 0 0; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre :is(a2ui-react-texte:has(+ a2ui-react-titre h1) p, h1, a2ui-react-titre:has(h1) + a2ui-react-texte p) { order: 0; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .gravures { order: 1; flex: 0 0 100%; background: none; gap: 16px; margin: clamp(32px,5vw,72px) 0; grid-template-columns: repeat(auto-fit, minmax(min(260px,100%), 1fr)); }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .gravures figure img { height: min(64svh, 640px); border-radius: var(--g-media-rayon); }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .gravures:has([data-noeud=visuel_1]) figure img { height: min(40svh, 420px); }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .gravures figcaption { position: static; background: none; color: var(--muted-foreground); padding: 10px 0 0; font-size: 13px; letter-spacing: 0; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre p { max-width: 42em; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue]:has(.gravures) { justify-content: center; text-align: center; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre :is(p, h1, h2) { margin-inline: auto; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre h1 { max-width: 14em; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre [data-noeud] p.fr-text--sm { border-bottom: 0; padding-bottom: 0; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .notice-oeuvre h2 { border-top: 0; padding-top: 0; margin-top: 24px; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .gravures figcaption { text-align: center; }
+:root[data-gabarit=encre] main.fr-container[data-composition=revue] .gravures figure img { box-shadow: 0 0 0 1px var(--border), 0 24px 48px -16px rgba(0,0,0,.18); }
