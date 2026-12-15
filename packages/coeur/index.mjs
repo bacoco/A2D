@@ -60,7 +60,7 @@ export class Coeur {
   surfaces(){return [...this.#journal.keys()]}
   #abonnements=new Set()
   #diffusion=false
-  // communs : {types, propres} fournis par le catalogue. Les composants de ces types (en-tête, pied de page…) restent
+  // communs : {types, propres, derniers} fournis par le catalogue. Les composants de ces types (en-tête, pied de page…) restent
   // identiques sur toutes les surfaces, sauf leurs propriétés propres à chaque page.
   constructor(document,controle=()=>{},reorganiser,communs){
     this.communs=communs
@@ -160,7 +160,12 @@ export class Coeur {
     const ancien=indexer(avant)
     if(operation==='ajouter_composant'){
       const liste=table.get(parent)?.enfants
-      const rang=position??liste?.length
+      // Un ajout reste après les composants communs du début (en-tête) et avant ceux déclarés derniers (pied de page) ; sans rang, il va juste avant ces derniers.
+      const type=id=>table.get(id)?.component,derniers=this.communs?.derniers??[]
+      let debut=0,fin=liste?.length??0
+      while(Array.isArray(liste)&&fin>0&&derniers.includes(type(liste[fin-1])))fin--
+      while(Array.isArray(liste)&&debut<fin&&this.communs?.types.includes(type(liste[debut]))&&!derniers.includes(type(liste[debut])))debut++
+      const rang=Math.min(Math.max(position??fin,debut),fin)
       exige(Array.isArray(liste)&&Number.isInteger(rang)&&rang>=0&&rang<=liste.length,'Emplacement invalide',parent)
       const doc=this.document
       function ajouter({id,component,proprietes}){

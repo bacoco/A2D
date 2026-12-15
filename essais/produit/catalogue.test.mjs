@@ -102,3 +102,28 @@ test('Chaque gabarit a un thème valide, des contrastes de texte d’au moins 4,
   }
   assert.equal(outils.appliquer_gabarit({gabarit:'nuit'}).aspect,'dark')
 })
+
+test('La structure de page de chaque DESIGN.md de gabarit est acceptée par le catalogue',async()=>{
+  const {gabarits}=await import('../../catalogues/dsfr/gabarits/index.mjs')
+  const coeur=new Coeur(doc,controle)
+  for(const [cle,g] of Object.entries(gabarits)){
+    const bloc=g.design.match(/```json\n([\s\S]*?)\n```/)
+    assert.ok(bloc,cle+' : pas de structure JSON')
+    const composants=JSON.parse(bloc[1])
+    coeur.appliquer('creer_surface',{surfaceId:'structure_'+cle,composants})
+    assert.equal(coeur.lire('structure_'+cle).components.length,composants.length,cle)
+  }
+})
+
+test('Un ajout sans rang va avant le pied de page, et jamais avant l’en-tête',async()=>{
+  const {nouvellePage,communs}=await import('../../catalogues/dsfr/page.mjs')
+  const coeur=new Coeur(doc,controle,undefined,communs)
+  coeur.appliquer('creer_surface',{surfaceId:'p',composants:nouvellePage({nom:'Un'})})
+  const avant=coeur.lire('p').components[0].enfants
+  coeur.appliquer('ajouter_composant',{surfaceId:'p',parent:'root',id:'a',component:'Texte',proprietes:{texte:'A'}})
+  coeur.appliquer('ajouter_composant',{surfaceId:'p',parent:'root',position:0,id:'b',component:'Texte',proprietes:{texte:'B'}})
+  const apres=coeur.lire('p').components[0].enfants
+  const type=id=>coeur.lire('p').components.find(c=>c.id===id).component
+  assert.equal(type(apres.at(-1)),'PiedPage');assert.equal(apres.at(-2),'a')
+  assert.notEqual(apres[0],'b');assert.equal(apres.length,avant.length+2)
+})

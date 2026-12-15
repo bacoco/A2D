@@ -28,7 +28,7 @@ export function nouvellePage({nom,description,boutons=[],rubrique,studio,section
 }
 
 // Le gabarit commun du projet : ces composants restent identiques sur toutes les pages, sauf la rubrique courante du menu.
-export const communs={types:['Entete','EnteteConnectee','PiedPage','LiensEvitement'],propres:['rubriqueActive']}
+export const communs={types:['Entete','EnteteConnectee','PiedPage','LiensEvitement'],propres:['rubriqueActive'],derniers:['PiedPage']}
 
 export function navigable(c){
   return ['Bouton','Lien'].includes(c.component)||typeof c.lien==='string'
