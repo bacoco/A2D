@@ -13,7 +13,7 @@ import {borner} from '../coeur/index.mjs'
 export async function clientLocal(options){
   const [a,b]=InMemoryTransport.createLinkedPair()
   const client=new Client({name:'atelier',version:'0.0.0'},{capabilities:{extensions:{'org.a2ui/ui':{}}}})
-  await serveurMcp(options).connect(a)
+  await serveurMcp(options,true).connect(a)
   await client.connect(b)
   return client
 }
@@ -40,7 +40,8 @@ export function http(options,client,llm){
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,url)
       if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
-        const essai=llm?.themeEssai?.(url.searchParams.get('essai'))
+        const id=url.searchParams.get('essai')
+        const essai=options.rendus?.theme(id)??llm?.themeEssai?.(id)
         const envoyer=()=>res.write('data: '+JSON.stringify(essai??options.theme)+'\n\n')
         options.abonnesTheme.add(envoyer)
         res.on('close',()=>options.abonnesTheme.delete(envoyer))
@@ -107,6 +108,8 @@ export function http(options,client,llm){
       let resultat
       if(pathname==='/outil') resultat=await client.callTool(corps,undefined,{timeout:130000})
       else if(pathname==='/conversation'&&conversation) resultat=await conversation(corps)
+      else if(pathname==='/llm'&&corps.name==='apercu_variante'&&options.rendus?.lire(corps.arguments?.id))
+        resultat={content:[{type:'text',text:JSON.stringify(options.rendus.lire(corps.arguments.id))}]}
       else if(pathname==='/llm'&&llm) resultat=await llm.appeler(corps)
       else return res.writeHead(404).end()
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(resultat))

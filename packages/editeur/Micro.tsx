@@ -1,3 +1,5 @@
+import {demandeApercu} from '../chatbot/apercu.mjs'
+import {Retouche} from './Retouche'
 import {Charte,type Import} from './Charte'
 import {adresse,canalLocal} from '../adresse'
 import {tr,english} from './langue'
@@ -286,7 +288,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     }finally{indiquer('Prêt')}
   }
   async function envoyerDictee(demande:string){
-    if(question||surAccueil||demandePages(demande)||directiveTheme(demande,modeleStyle.nom))return false
+    if(demandeApercu(demande)||question||surAccueil||demandePages(demande)||directiveTheme(demande,modeleStyle.nom))return false
     // Le texte vocal conserve les repères capturés pendant le maintien.
     afficher(demande)
     await interpreter('',demande)
@@ -700,6 +702,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     {couple&&(actif&&!esquisseEnregistree.current||traitement)&&<div className="surimpression-micro" aria-hidden="true" data-actif={actif}>
       {traitement?<Traitement/>:<Roue niveaux={onde} active={actif}/>}
     </div>}
+    {couple&&projet.etat.retouche&&<Retouche key={projet.etat.retouche.proposition??projet.etat.retouche.annulation} projet={projet}/>}
     {couple&&projet.erreur&&<button className="erreur" role="alert" onClick={()=>projet.dire('')}>{projet.erreur} ×</button>}
     {couple&&page&&<div hidden={onglet!=='Édition'} className="edition-distante">
       <Gestes commandes projet={projet} key={surfaceId+':'+projet.etat.session+':'+effacement} catalogue={catalogue} surfaceId={surfaceId} surface={rien} action={rien} cible={cible} viser={viser} afficher={projet.dire}

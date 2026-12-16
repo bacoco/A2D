@@ -1,3 +1,5 @@
+import {demandeApercu} from '../chatbot/apercu.mjs'
+import {apercuBouton,refusRetouche} from './retouche.mjs'
 import {essaiChat} from './essai-chat.mjs'
 import {demandeCharte} from '../charte/service.mjs'
 import {rendusTemporaires} from './rendu.mjs'
@@ -170,6 +172,16 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
   return {
     themeEssai:rendus.theme,
     async conversation(a){
+      if(atelier?.retouches&&demandeApercu(a.demande)){
+        // Une demande explicite de prévisualisation ne peut pas déclencher une écriture directe.
+        try{
+          const page=a.surfaceId
+          const selection=page&&atelier.coeur.surfaces().includes(page)?atelier.lireContexte(page).selection:[]
+          if(selection.length!==1||!atelier.champRetouchable(atelier.coeur.lire(page).components.find(c=>c.id===selection[0].id)))
+            return {modifie:false,bilan:[],texte:'Sélectionnez un seul bouton dans Édition pour afficher son aperçu.'}
+          return await apercuBouton(lire,modele,a)
+        }catch(e){return {modifie:false,bilan:[],texte:refusRetouche(e)}}
+      }
       if(!atelier||!modele?.charte||!modele.vision)return direct(a)
       try{return await essaiChat(atelier,modele,rendus,commandeCatalogue,image?generer:undefined,a)}
       catch{return {modifie:false,bilan:[],texte:'Impossible de valider la retouche. Le projet est conservé. Vérifiez la page, la sélection et la charte puis réessayez.'}}

@@ -6,11 +6,11 @@ export function rendusTemporaires(capturer){
   return {
     lire:id=>vues.get(id)?.surface,
     theme:id=>vues.get(id)?.theme,
-    async verifier(surface,theme){
+    async verifier(surface,theme,cible){
       const essai=randomUUID()
       vues.set(essai,{surface,theme})
       try{
-        const capture=await capturer({surfaceId:surface.surfaceId,essai,controle:true})
+        const capture=await capturer({surfaceId:surface.surfaceId,essai,controle:true,...(cible?{cible}:{})})
         if(!capture?.data||!Array.isArray(capture.defauts))throw Error('Rendu non vérifié.')
         return capture
       }finally{vues.delete(essai)}

@@ -27,7 +27,7 @@ export function pages(outil,options,chaine){
     const pages=coeur.surfaces().map(id=>({id,nom:noms.get(id)||id}))
     // La navigation n'est pas sauvegardée : après un redémarrage, ou si la page active a disparu, la première page s'affiche.
     const active=pages.some(x=>x.id===options.navigation?.active)?options.navigation.active:pages[0]?.id
-    return {demarrage,revision:p.revision,pages,liens:p.liens,espace:p.espace??"",positions:p.positions??{},...p.accueil&&{accueil:p.accueil.id},...options.navigation,active,...historique.etat()}
+    return {demarrage,retouche:options.retouches?.etat()??null,revision:p.revision,pages,liens:p.liens,espace:p.espace??"",positions:p.positions??{},...p.accueil&&{accueil:p.accueil.id},...options.navigation,active,...historique.etat()}
   }
   const historique=historiqueProjet(outil,options,lire,chaine)
   outil('lire_parcours',{},'Boutons et liens de chaque page, avec leur destination.',()=>{
@@ -51,6 +51,7 @@ export function pages(outil,options,chaine){
     'Changer la page ou les outils affichés.',a=>{
       if(a.active)coeur.lire(a.active)
       if(a.active&&a.active!==options.navigation?.active){
+        options.revisionNavigation=(options.revisionNavigation??0)+1
         const pile=options.navigation?.pile??[]
         const ici=options.navigation?.active??coeur.surfaces()[0]
         options.navigation={...options.navigation,pile:a.retour?pile.slice(0,-1):[...pile,ici].slice(-100)}

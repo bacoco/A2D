@@ -34,7 +34,7 @@ const schemas={
 const texte=o=>({type:'text',text:JSON.stringify(o)})
 const uri=id=>'a2ui://surfaces/'+id
 const ressource=(uri,messages)=>({uri,mimeType:'application/a2ui+json',text:JSON.stringify(messages)})
-export function serveurMcp(options){
+export function serveurMcp(options,local=false){
   const {coeur,doc,exemples,images,capturer,retour}=options
   options.contextes??=new Map()
   const m=new McpServer({name:'shape',version:'0.0.0'},{
@@ -47,7 +47,8 @@ export function serveurMcp(options){
         borner(args)
         const r=await (options.executer?options.executer(nom,()=>fn(args)):fn(args))
         if(process.env.A2UI_TRACE==='1')console.log('outil',nom,...(r.proposition?[r.proposition,r.version]:[]))
-        if(['appliquer_charte','restaurer_charte','modifier_theme','restaurer_theme','importer_theme','appliquer_gabarit','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
+        if(nom==='decider_retouche')options.retouches.terminee()
+        if(['decider_retouche','annuler_retouche','appliquer_charte','restaurer_charte','modifier_theme','restaurer_theme','importer_theme','appliquer_gabarit','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
         if(r.content)return r
         if(!r.messages)return {content:[texte(r)]}
         const {messages,...bilan}=r
@@ -65,6 +66,7 @@ export function serveurMcp(options){
   propositions(outil,options,chaine)
   voix(outil,options,chaine)
   partage(outil,options,chaine)
+  options.retouches?.enregistrer(outil,local)
   if(options.dossierImages)fichiersImages(outil,options)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>{

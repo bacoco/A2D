@@ -25,7 +25,7 @@ export async function essaiChat(o,modele,rendus,commande,generer,a){
     return r
   }
   let original
-  const local={...o,coeur,executer:undefined,chartes:undefined,projet:structuredClone(o.projet),
+  const local={...o,coeur,executer:undefined,chartes:undefined,retouches:undefined,projet:structuredClone(o.projet),
     theme:structuredClone(o.theme),navigation:structuredClone(o.navigation),contextes:structuredClone(o.contextes),
     propositions:new Map(),prises:new Map(),abonnesTheme:new Set(),capturer:async()=>{
       const r=await rendus.verifier(coeur.lire(surfaceId),local.theme)

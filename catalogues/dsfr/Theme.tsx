@@ -92,7 +92,8 @@ export function ThemePrototype(){
     const [page,id]=cle.split('/')
     const sel=(page==='*'?'[data-surface]':'[data-surface="'+page+'"]')+' [data-noeud="'+(id??'root')+'"]'
     const vars={...v.light,...(isDark?v.dark:{})}
-    return (!id&&vars.background?sel.split(' ')[0]+'{background:'+vars.background+';min-height:100dvh}':'')+traduire(sel,vars,t.mode==='libre',!!id)
+    const enfant=id&&vars.radius?'[data-surface="'+page+'"] button[data-enfant="'+id+'"]{border-radius:'+vars.radius+'}':''
+    return enfant+(!id&&vars.background?sel.split(' ')[0]+'{background:'+vars.background+';min-height:100dvh}':'')+traduire(sel,vars,t.mode==='libre',!!id)
   }).join('\n')
   return <style data-theme-prototype="">{css}</style>
 }

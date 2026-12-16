@@ -2,6 +2,10 @@
 
 État du 16 décembre 2026. Travail sur main, une seule branche. Développement sur le serveur. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Retouche de bouton · 16 décembre 2026
+
+[Essai, captures et commandes](retouche.md). Sélectionner un bouton simple puis demander un aperçu du libellé et de l’arrondi. La télécommande propose le rejet, l’application et l’annulation ciblée. La façade Paper reste réservée au banc de comparaison.
+
 ## Importer et vérifier une charte visuelle · 16 décembre 2026
 
 Dans **Style → Importer un design**, ou dans le chat avec « Importe le design de cette maquette », choisir une adresse HTTPS publique, une à quatre images, un PDF ou la page ouverte. Vérifier les mesures locales et les estimations du modèle. Régler la palette, la typographie, les invariants et l’exemple de page. La personnalisation du catalogue conserve sa typographie et ses formes. Le mode libre permet de les régler. Le thème officiel reste accessible dans Style.

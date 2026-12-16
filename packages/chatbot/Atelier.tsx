@@ -1,3 +1,4 @@
+import {demandeApercu} from './apercu.mjs'
 import type {Import} from '../editeur/Charte'
 import {comparer,demandeVariantes,lotActif} from '../editeur/comparaison'
 import {adresse} from '../adresse'
@@ -180,7 +181,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     }
     const historique=contexte()
     const index=ajouter('user',message,piece?pieces:undefined,esquisse?.affiche)
-    if(preparer&&!piece&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
+    if(preparer&&!piece&&!demandeApercu(message)&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
       // Le message est déjà dans le fil : la saisie se vide aussi quand le plan échoue.
       vider()
       try{await preparer(message)}catch{}

@@ -1,0 +1,22 @@
+{"etape":"sélection","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"proposition","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"rejet","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"proposition","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"application","version":2,"revision":1,"libelle":"Choisir un atelier","revisionTheme":1,"rayonDemande":"18px"}
+{"etape":"réouverture","version":2,"revision":1,"libelle":"Choisir un atelier","revisionTheme":1,"rayonDemande":"18px"}
+390 home action_0 sessions
+390 sessions action_0 signup
+390 sessions retour home
+390 signup action_0 confirmation
+390 signup retour sessions
+390 confirmation action_0 home
+390 px · six liens, trois homonymes, focus et Entrée vérifiés
+1440 home action_0 sessions
+1440 sessions action_0 signup
+1440 sessions retour home
+1440 signup action_0 confirmation
+1440 signup retour sessions
+1440 confirmation action_0 home
+1440 px · six liens, trois homonymes, focus et Entrée vérifiés
+{"etape":"annulation","version":3,"revision":1,"libelle":"Choose a session","revisionTheme":2}
+Rejet, application, redémarrage, annulation ciblée et conservation de l’autre retouche vérifiés

@@ -1,0 +1,14 @@
+dialog.retouche[open]{margin:auto;padding:24px;width:min(440px,calc(100% - 24px));max-height:94dvh;border:0;border-radius:20px;background:white;color:var(--encre);font:15px/1.45 var(--font-text);box-sizing:border-box;box-shadow:0 12px 48px #0f173a30}
+.retouche::backdrop{background:#141c465c}
+.retouche h2{margin:0 0 24px;font:700 22px/1.25 var(--font-display)}
+.retouche figure{margin:16px 0}
+.retouche figcaption,.retouche small{margin-bottom:8px;font-size:14px;color:var(--doux)}
+.retouche figure div{display:grid;place-items:center;min-height:88px;padding:8px;border:1px solid #dfe1ea;border-radius:12px}
+.retouche img{max-width:100%;height:auto}
+.retouche footer{display:flex;gap:8px;margin-top:24px}
+.retouche-annuler{display:grid;justify-items:center;padding:8px}
+.retouche footer button,.retouche-annuler button{flex:1;cursor:pointer;border:1px solid #c9cde0;background:white;min-height:44px;padding:8px 16px;color:#303595;border-radius:12px;font:600 14px/20px var(--font-text)}
+.retouche footer button:last-child{background:#343ab6;color:white;border-color:transparent}
+.retouche button:disabled,.retouche-annuler button:disabled{opacity:.55;cursor:default}
+.retouche button:focus-visible,.retouche-annuler button:focus-visible{outline:3px solid #424ad8;outline-offset:2px}
+.retouche [role=alert],.retouche-annuler [role=alert]{color:#8e300e}
