@@ -51,6 +51,8 @@
     "ajv": "8.20.0",
     "culori": "4.0.2",
     "dompurify": "3.5.1",
+    "ipaddr.js": "2.5.0",
+    "playwright-core": "1.66.0",
     "pngjs": "7.0.0",
     "postcss": "8.5.35",
     "react": "19.3.1",

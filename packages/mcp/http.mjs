@@ -40,7 +40,8 @@ export function http(options,client,llm){
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,url)
       if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
-        const envoyer=()=>res.write('data: '+JSON.stringify(options.theme)+'\n\n')
+        const essai=llm?.themeEssai?.(url.searchParams.get('essai'))
+        const envoyer=()=>res.write('data: '+JSON.stringify(essai??options.theme)+'\n\n')
         options.abonnesTheme.add(envoyer)
         res.on('close',()=>options.abonnesTheme.delete(envoyer))
         envoyer()
@@ -83,7 +84,11 @@ export function http(options,client,llm){
         blocs.push(b)
       }
       const corps=JSON.parse(Buffer.concat(blocs).toString())
-      if(pathname==='/llm'&&llm&&corps.name==='proposer_variantes'&&corps.arguments?.references){
+      if(pathname==='/llm'&&llm&&corps.name==='extraire_charte'){
+        const {fichiers,...reste}=corps.arguments??{}
+        borner({...corps,arguments:reste})
+        if(fichiers&&(!Array.isArray(fichiers)||fichiers.length>4||fichiers.some(v=>typeof v!=='string'||v.length>4*Math.ceil(tailleMax/3)+40)))return res.writeHead(400).end()
+      }else if(pathname==='/llm'&&llm&&corps.name==='proposer_variantes'&&corps.arguments?.references){
         const {references,...reste}=corps.arguments
         borner({...corps,arguments:reste})
         if(!referencesValides(references))return res.writeHead(400).end()

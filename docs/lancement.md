@@ -120,3 +120,9 @@ Dans la vue côte à côte, **Détacher** fait flotter la télécommande au-dess
 Faire glisser la séparation verticale pour ajuster la largeur des deux panneaux. Le navigateur mémorise ce réglage. Au clavier, utiliser les flèches gauche et droite sur la séparation. Un double-clic ou la touche Entrée rétablit la largeur initiale.
 
 **Nouvelle esquisse** crée une page distincte en conservant le cadre du site. **Reprendre le dessin** réaffiche les traits de l’esquisse ouverte et active le crayon. Dans la vue de dessin, **Réinitialiser l’esquisse** demande confirmation avant d’effacer les traits de la version courante et les commentaires qui leur sont liés. La prise de son en cours est abandonnée. Les autres pages et les dessins des versions précédentes sont conservés.
+
+## Import a visual identity
+
+**Style → Importer un design** uses a local Chromium browser with its sandbox enabled. Set `CHROME_PATH` to an installed Chrome or Chromium executable if automatic discovery fails. PDF input on Linux also needs `pdftoppm` from poppler-utils and `prlimit` from util-linux. Limit uploads to one PDF (first four pages) or four PNG, JPEG or WebP images, up to 5 MiB each. Configure the authenticated proxy to accept the corresponding base64 JSON request if required.
+
+Only public HTTPS pages on the default port over IPv4 can be measured. No login, page scripts or third-party assets are used. Prefer screenshots for dynamic sites. Imported images are sent to the configured vision model for interpretation. Without vision, the editor offers local measurements and estimates. Using a validated imported identity for visual generation requires a vision model. Back up the entire project including `images/chartes`. Everyone sharing the server can see the same project.

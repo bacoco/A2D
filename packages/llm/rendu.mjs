@@ -4,10 +4,11 @@ import {randomUUID} from 'node:crypto'
 export function rendusTemporaires(capturer){
   const vues=new Map()
   return {
-    lire:id=>vues.get(id),
-    async verifier(surface){
+    lire:id=>vues.get(id)?.surface,
+    theme:id=>vues.get(id)?.theme,
+    async verifier(surface,theme){
       const essai=randomUUID()
-      vues.set(essai,surface)
+      vues.set(essai,{surface,theme})
       try{
         const capture=await capturer({surfaceId:surface.surfaceId,essai,controle:true})
         if(!capture?.data||!Array.isArray(capture.defauts))throw Error('Rendu non vérifié.')

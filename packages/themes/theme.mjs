@@ -12,6 +12,8 @@ const police=z.string().max(160).regex(/^[\p{L}\d ,'"_-]+$/u).optional()
 const teinte=z.string().max(100).trim().refine(v=>/^[\w#.,% ()+-]+$/.test(v)&&parse(v)?.alpha!==0&&!!formatHex(v),'Couleur invalide')
 const variables=z.object({
   ...Object.fromEntries(couleurs.map(k=>[k,teinte.optional()])),
+  'taille-corps':z.string().regex(/^(1[2-9]|2[0-4])px$/).optional(),
+  'taille-titre':z.string().regex(/^(2[4-9]|[3-6][0-9]|7[0-2])px$/).optional(),
   radius:z.string().regex(/^(0|\d{1,2}(\.\d+)?(px|rem))$/).optional(),
   spacing:z.string().regex(/^(\d{1,2}(\.\d+)?|\.\d+)(px|rem)$/).optional(),
   'font-sans':police,'font-serif':police,'font-mono':police,
@@ -76,6 +78,12 @@ export function themes(outil,options,chaine){
     else coeur.transaction(faire,()=>{})
   }
   function quitter(t){
+    if(t.charte){
+      const v=options.projet.chartes?.find(c=>c.id===t.charte)
+      const {design,...reste}=options.projet
+      options.projet=reste
+      if(v?.avant.mode==='officiel'&&v.avant.design)options.projet={...reste,design:v.avant.design}
+    }
     const g=t.gabarit&&options.gabarits?.[t.gabarit]
     if(!g)return
     regler(g,false)
@@ -117,8 +125,10 @@ export function themes(outil,options,chaine){
       styles[cle]={light:{...base?.light,...a.light},dark:{...base?.dark,...a.dark}}
     }
     // Changer de cadre quitte le gabarit ; une palette ou une couleur le garde.
+    if(t.charte&&!a.surfaceId&&(a.light||a.dark||a.palette||a.mode))
+      throw Error('Modifiez la charte ou annulez son application avant de changer le thème global.')
     if(a.mode&&t.gabarit)quitter(t)
-    const next={styles,revision:t.revision+1,aspect:a.aspect??t.aspect,mode:a.mode??(t.mode==='officiel'&&(a.palette||a.light||a.dark)?'personnalise':t.mode),
+    const next={styles,...(t.charte?{charte:t.charte}:{}),revision:t.revision+1,aspect:a.aspect??t.aspect,mode:a.mode??(t.mode==='officiel'&&(a.palette||a.light||a.dark)?'personnalise':t.mode),
       ...(!a.mode&&t.gabarit?{gabarit:t.gabarit}:{})}
     borner(next)
     options.theme=next

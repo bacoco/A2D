@@ -42,7 +42,7 @@ function Reglette({nom,libelle,min,max,pas,unite,valeur,envoyer}:{nom:string,lib
 const libelles={primary:'Action principale','primary-foreground':'Libellé du bouton',background:'Fond de page',foreground:'Corps de texte','muted-foreground':'Mentions et légendes',secondary:'Fond secondaire','secondary-foreground':'Écriture sur fond secondaire',accent:'Accent','accent-foreground':'Écriture sur accent',card:'Fond des cartes','card-foreground':'Écriture des cartes',border:'Bordure',ring:'Contour de focus',destructive:'Erreur'}
 export type PaletteModele={nom:string,police:string,light:Variables,dark:Variables,gabarits?:{cle:string,nom:string,description?:string}[]}
 const famille=(pile:string)=>pile.split(',')[0].replace(/["']/g,'').trim()
-export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,modele:PaletteModele}){
+export function Style({surfaceId,cible,modele,importer}:{importer?:()=>void,surfaceId:string,cible?:string,modele:PaletteModele}){
   const t=useTheme()
   const [portee,viser]=useState('projet')
   const [filtre,filtrer]=useState('')
@@ -115,7 +115,8 @@ export function Style({surfaceId,cible,modele}:{surfaceId:string,cible?:string,m
       })()}</nav>
     <fieldset disabled={occupe}>
       {vue==='design'&&<>
-      <button className="origine" aria-label={'Rétablir le design '+modele.nom+' sur toutes les pages'}
+      {importer&&<button className="primaire" onClick={importer}>Importer un design</button>}
+      <button className="origine"  aria-label={'Rétablir le design '+modele.nom+' sur toutes les pages'}
         onClick={()=>agir({complet:true},'restaurer_theme')}>
         <span className="echantillon" aria-hidden="true">{[origine.primary,origine.background,origine.accent,origine.destructive].map((c,i)=><i key={i} style={{background:c}}/>)}</span>
         <span>{modele.nom} · Par défaut<small>Rétablir les couleurs et les styles de toutes les pages</small></span>

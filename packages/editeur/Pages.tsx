@@ -117,7 +117,8 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
     try{
       const r=await appeler('mettre_en_forme',{surfaceId:x.id,rang,total},'/llm')
       if(r.modifie!==true)return tr('brouillon conservé.','draft kept.')
-      return r.photosRefusees?.length?tr(r.photosRefusees.length+' photo(s) impossible(s) à produire, retirée(s) de la page.',r.photosRefusees.length+' photo(s) could not be made and were removed.'):''
+      const note=r.avis?(r.avis.total===undefined?r.avis.constat:'Avis IA · '+r.avis.total+' / '+r.avis.maximum)+' · '+Math.round(r.duree/1000)+' s':''
+      return r.photosRefusees?.length?tr(r.photosRefusees.length+' photo(s) impossible(s) à produire, retirée(s) de la page.',r.photosRefusees.length+' photo(s) could not be made and were removed.'):note
     }catch(e){return tr('brouillon conservé, ','draft kept, ')+String(e).replace(/^Error: /,'')}
   }
   const [suppression,supprimer]=useState('')

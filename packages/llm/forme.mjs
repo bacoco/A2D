@@ -1,3 +1,4 @@
+import {joindreCharte,evaluer,mieux,revoir} from './controle-visuel.mjs'
 import {createHash} from 'node:crypto'
 import {contrats} from './contrats.mjs'
 import {demander,joindre} from './modele.mjs'
@@ -32,11 +33,13 @@ export async function mettreEnForme(lire,config,doc,generer,{surfaceId,rang=1,to
   const debut=Date.now()
   const suivre=etape=>lire('piloter_page',{miseEnForme:etape&&{page:surfaceId,nom:page.nom,rang,total,debut,etape}}).catch(()=>{})
   await suivre('Composition de la page')
-  try{return await refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,options)}
+  try{return {...await refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,options),duree:Date.now()-debut}}
   finally{await suivre(null)}
 }
 
 async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,{consigneRefonte='',preparerRefonte=v=>v,communs,verifier}){
+  config={...config}
+  const reference=config.charte?.(surfaceId)
   const originale=await lire('lire_surface',{surfaceId})
   const empreinte=createHash('sha256').update(JSON.stringify(originale)).digest('hex')
   const lies=liens.filter(l=>l.source===surfaceId).map(l=>l.element)
@@ -57,9 +60,13 @@ async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,{cons
       'photos : toujours [] ; aucune génération d’image n’est disponible, n’utilise que des images déjà présentes dans le brouillon. ')+
     '\n\nContrats du catalogue : '+contrats(doc.components)},
     {role:'user',content:'page « '+page.nom+' ». Brouillon : '+JSON.stringify(brouillon)}]
+  if(reference?.brief)messages.at(-1).content+='\nBrief original du projet, à appliquer à cet écran : '+reference.brief
+  joindreCharte(config,messages.at(-1),reference)
   const produites=new Map()
+  let meilleur,essais=0
   let erreur='',capture
   for(let essai=0;essai<3;essai++){
+    essais++
     if(erreur){
       const correction={role:'user',content:'Refusé par le serveur : '+erreur+' Corrige et renvoie l’objet JSON complet.'}
       if(capture&&config.vision)joindre(correction,capture,'Rendu refusé à corriger')
@@ -67,9 +74,12 @@ async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,{cons
       messages.push(correction)
       await suivre('Correction demandée au modèle (essai '+(essai+1)+'/3)')
     }
-    const rep=await demander({...config,delai:600000},messages,{response_format:{type:'json_object'}})
-    if(!rep.ok)throw Error('Le modèle a répondu HTTP '+rep.status+'.')
-    const contenu=(await rep.json())?.choices?.[0]?.message?.content??''
+    let contenu
+    try{
+      const rep=await demander({...config,delai:600000},messages,{response_format:{type:'json_object'}})
+      if(!rep.ok)throw Error('Le modèle a répondu HTTP '+rep.status+'.')
+      contenu=(await rep.json())?.choices?.[0]?.message?.content??''
+    }catch(e){if(meilleur)break;throw e}
     messages.push({role:'assistant',content:contenu})
     let r
     try{r=lisible(contenu)}catch{erreur='réponse qui n’est pas un objet JSON.';continue}
@@ -111,11 +121,18 @@ async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,{cons
     await suivre('Vérification du rendu')
     const rendu=await verifier({...originale,components:final})
     if(rendu.defauts.length){erreur=rendu.defauts.join(' ');capture=rendu.data;continue}
-    // La seconde vérification est atomique dans le MCP, même si une retouche arrive après la relecture.
-    if(JSON.stringify(await lire('lire_surface',{surfaceId}))!==JSON.stringify(originale))
-      throw Error('la page a été modifiée pendant la mise en forme ; votre version est conservée.')
-    await lire('remplacer_arbre',{surfaceId,composants:final,empreinte})
-    return {modifie:true,essais:essai+1,photos:Object.keys(sources).length,photosRefusees:refusees,composants:final.length}
+    if(reference)await suivre('Évaluation indépendante')
+    const avis=reference&&await evaluer(config,reference,rendu.data)
+    if(!meilleur||mieux(avis,meilleur.avis))meilleur={final,avis,refusees,sources}
+    if(!revoir(avis))break
+    erreur=avis.correction
+    capture=rendu.data
   }
-  throw Error('Mise en forme refusée : '+erreur)
+  if(!meilleur)throw Error('Mise en forme refusée : '+erreur)
+  const {final,avis,refusees,sources}=meilleur
+  if(JSON.stringify(await lire('lire_surface',{surfaceId}))!==JSON.stringify(originale))
+    throw Error('la page a été modifiée pendant la mise en forme ; votre version est conservée.')
+  reference?.verifier()
+  await lire('remplacer_arbre',{surfaceId,composants:final,empreinte,...(reference?{revisionDesign:reference.revision}:{})})
+  return {modifie:true,essais,avis,photos:Object.keys(sources).length,photosRefusees:refusees,composants:final.length}
 }

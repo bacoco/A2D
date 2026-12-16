@@ -1,3 +1,4 @@
+import {gestionChartes} from './packages/charte/service.mjs'
 import {cheminBase,originePublique} from './packages/base.mjs'
 import {preparation} from './catalogues/dsfr/variantes.mjs'
 import {oeuvres} from './catalogues/dsfr/page.mjs'
@@ -9,6 +10,7 @@ import {gabarits} from './catalogues/dsfr/gabarits/index.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
+import {readFileSync} from 'node:fs'
 import {readFile,mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {resolve} from 'node:path'
@@ -54,13 +56,17 @@ options.profil=profil(dossier)
 // Sans dossier de projet, les images ajoutées vivent le temps de la session.
 options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/shape-images-')
 if(dossier)persister(options,dossier)
+const {styleCatalogue,fontesCatalogue}=await import('./catalogues/dsfr/charte.mjs')
+Object.assign(options,{styleCatalogue,fontesCatalogue})
+options.referencesCatalogue=exemple=>['planche',exemple==='preferences'?'preferences':'dossier'].map(n=>readFileSync('essais/produit/'+n+'.png','base64'))
+options.chartes=gestionChartes(options)
 const client=await clientLocal(options)
 // Le MCP n'appelle aucun modèle. Le module LLM, absent avec --mcp, est un client du MCP comme un autre.
 let moduleLlm
 if(!process.argv.includes('--mcp')){
   const [{llm},{configuration,ecoute,dessin}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
   moduleLlm=await llm(client,configuration(process.env),{
-    preparation,capturer,consigneRefonte,preparerRefonte,communs,dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
+    atelier:options,chartes:options.chartes,preparation,capturer,consigneRefonte,preparerRefonte,communs,dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
     ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env),image:process.env.A2UI_SIMULATION==='1'?undefined:dessin(process.env),reglages:dossier?dossier+'/reglages.json':undefined})
 }
 http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

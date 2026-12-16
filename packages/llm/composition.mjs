@@ -67,3 +67,19 @@ export function ressemblent(a,b){
   const ecart=a.pixels.reduce((s,v,i)=>s+Math.abs(v-b.pixels[i]),0)/a.pixels.length
   return ecart<1.6||structure(a.plan)===structure(b.plan)
 }
+
+// Les contraintes du dessin et les demandes explicites priment sur la recherche de contraste.
+export function direction(k,demande,references,blocs){
+  const libre=references.length||/croquis|esquisse|colonne|grille|disposition|côte à côte/i.test(demande)||blocs.length<4
+  if(libre)return {texte:'Respecte le dessin et la disposition demandée en priorité. Varie seulement les choix libres de hiérarchie et de rythme. '+({
+    A:'Privilégie la lecture.',B:'Facilite l’accès aux actions.',C:'Fais ressortir la hiérarchie visuelle.'
+  })[k]}
+  const texte=axes['ABC'.indexOf(k)][1]
+  const geometrie={
+    A:['Une seule colonne par ligne.',l=>l.length===1],
+    B:['Au moins une ligne avec deux colonnes de largeurs différentes pour rapprocher contenu et action.',l=>l.length===2&&l[0].largeur!==l[1].largeur],
+    C:['Au moins une ligne avec deux ou trois colonnes de même largeur pour comparer les sections.',l=>l.length>=2&&l.every(c=>c.largeur===l[0].largeur)]
+  }[k]
+  const [regle,accepte]=geometrie
+  return {texte:texte+' '+regle,ecart:plan=>(k==='A'?plan.lignes.every(accepte):plan.lignes.some(accepte))?'':regle}
+}

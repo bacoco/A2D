@@ -1,3 +1,4 @@
+import {Charte,type Import} from './Charte'
 import {adresse,canalLocal} from '../adresse'
 import {tr,english} from './langue'
 import {Destination} from './Parcours'
@@ -47,6 +48,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const [cible,viser]=useState<string>()
   const controle=useRef<((action:string,texte?:string)=>void|Promise<void>)|undefined>(undefined)
   const rien=useCallback(()=>{},[])
+  const [source,importer]=useState<Import>()
   const [preparation,preparationEnCours]=useState(false)
   const page=pages.find(p=>p.id===surfaceId)
   function ongletActif(nom:string){
@@ -690,6 +692,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       occupe={traitement||actif&&!esquisseEnregistree.current||etat==='Abandon'}
       variantes={disponible&&!surAccueil&&page&&pret?()=>{ongletActif('Conversation');deplier(true);void controle.current?.('variantes')}:undefined}
       commencer={annoterPage} reprendre={reprendreDessin} arreter={abandonnerDessin}/>}
+    {source&&<Charte source={source} surfaceId={surfaceId} nomCatalogue={modeleStyle.nom} fermer={()=>importer(undefined)}/>}
     {couple&&<SuiviMiseEnForme etat={projet.etat.miseEnForme}/>}
     {apercuFerme&&<div className="apercu-ferme" role="status"><span>{tr('La maquette est fermée.','The mockup window is closed.')}</span>
       <button onClick={rouvrirApercu}>{tr('Rouvrir la maquette','Reopen the mockup')}</button></div>}
@@ -705,7 +708,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         lien={cible&&<Destination key={surfaceId+'/'+cible} projet={projet} cible={cible} occupe={!pret||!!plan} ouvrir={p=>{proposer(p);choisirOnglet('Pages')}} generer={s=>void preparerPlan(s).catch(()=>{})}/>}
         />
     </div>}
-    {couple&&onglet==='Style'&&<Style modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
+    {couple&&onglet==='Style'&&<Style importer={()=>importer({})} modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
     {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={annoterPage} occupe={!pret} nouveau={nouveauProjet}/></div>}
     {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?statut:question||resultat}</button>}
     <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
@@ -738,7 +741,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     </form>}
     {disponible&&<div className="pli">
 
-      <Atelier versPlan={surAccueil} nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact envoyerDictee={couple?envoyerDictee:undefined} espace={projet.etat.espace} key={couple?projet.etat.espace:surfaceId} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
+      <Atelier importer={couple?importer:undefined} versPlan={surAccueil} nomModele={modeleStyle.nom} repondre={question?s=>interpreter(s):undefined} publier={publier} compact envoyerDictee={couple?envoyerDictee:undefined} espace={projet.etat.espace} key={couple?projet.etat.espace:surfaceId} page={surfaceId} controle={controle} preparer={couple?preparerPlan:undefined} vision={service?.vision} fichiers={service?.multiImages&&service.fichiers} signalerAttente={signalerAttente} bloque={etat!=='Prêt'} discussion={chat} basculer={()=>deplier(!chat)} ouvrir={()=>deplier(true)} catalogue={catalogue}/>
       {!couple&&(question||chat&&!!dialogue.length)&&!traitement&&!actif&&<button className="nouvelle" disabled={!pret||!!directive} onClick={nouvelleDemande}>{tr('Nouvelle demande','New request')}</button>}
     </div>}
   </section>

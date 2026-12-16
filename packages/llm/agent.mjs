@@ -1,3 +1,4 @@
+import {joindreCharte} from './controle-visuel.mjs'
 import {designGuidance,referenceDesign} from '../mcp/design.mjs'
 import {A2uiGenerator,CatalogConfig,DirectJsonFormatFactory,readRendererCapabilities} from '@a2ui/agent'
 import {Catalog} from '@a2ui/web_core'
@@ -138,7 +139,7 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     if(cible&&!selection)return reponse('Sélection périmée.')
     const illustrerPage=existant&&ajoutPhoto(demande,historique)
     const photos=new Map()
-    const liste=structuredClone(outils).filter(t=>existant?t.name!=='creer_surface':
+    const liste=structuredClone(outils).filter(t=>!config.charte||t.name!=='modifier_design').filter(t=>existant?t.name!=='creer_surface':
       ['creer_surface','decrire_composant','valider','lister_composants'].includes(t.name))
     if(generer)liste.push(structuredClone(outilImage))
     const style=liste.find(t=>t.name==='modifier_theme')
@@ -183,8 +184,12 @@ export async function agent(client,parametres=configuration({}),commandeCatalogu
     }
     const initiale=existant&&await illustrer(contenu)
     // Pour créer une page, ou sur demande, le modèle voit les pages de référence du catalogue : la planche de tous les composants et les pages d'exemple.
-    const reference=config.vision&&(image||!existant)
-    if(reference){
+    const charte=config.charte?.(surfaceId)
+    if(charte&&existant&&!initiale)return reponse('La capture de la page actuelle est indisponible. Aucun changement appliqué.')
+    if(charte?.brief&&initiale)contenu.content[0].text+='\nBrief initial du projet, la nouvelle demande reste prioritaire : '+charte.brief
+    joindreCharte(config,contenu,charte)
+    const reference=config.vision&&(image||!existant||!!charte)
+    if(reference&&!charte){
       const {resources}=await client.listResources()
       for(const {uri} of resources.filter(r=>r.uri.startsWith('a2ui://images/')).sort((a,b)=>+b.uri.endsWith('/planche')-+a.uri.endsWith('/planche'))){
         // Un exemple sans image rendue est ignoré : il ne doit pas faire échouer la demande.

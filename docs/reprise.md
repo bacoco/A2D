@@ -2,6 +2,18 @@
 
 État du 16 décembre 2026. Travail sur main, une seule branche. Développement sur le serveur. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Importer et vérifier une charte visuelle · 16 décembre 2026
+
+Dans **Style → Importer un design**, ou dans le chat avec « Importe le design de cette maquette », choisir une adresse HTTPS publique, une à quatre images, un PDF ou la page ouverte. Vérifier les mesures locales et les estimations du modèle. Régler la palette, la typographie, les invariants et l’exemple de page. La personnalisation du catalogue conserve sa typographie et ses formes. Le mode libre permet de les régler. Le thème officiel reste accessible dans Style.
+
+Le serveur rend deux planches HTML en PNG. La télécommande montre les deux PNG qui accompagneront les demandes au modèle. **Appliquer à tout le projet** modifie le thème clair et la référence de design du projet partagé en conservant les exceptions locales. **Modifier cette charte** reprend les réglages sans nouvel appel au modèle. **Annuler l’import** retrouve le thème antérieur. L’historique permet de restaurer une version ou de réanalyser ses sources.
+
+Le MCP propose `extraire_charte` pour mesurer une page, un site ou une version, `lire_charte`, `editer_charte`, `previsualiser_charte`, `appliquer_charte`, `lire_planche` et `restaurer_charte`. Les fichiers et l’analyse visuelle passent par `extraire_charte` sur la route LLM. Les aperçus non validés expirent après trente minutes ou un redémarrage. Les images validées vivent dans `images/chartes` du dossier de données. Le fichier du projet conserve leurs empreintes, les mesures et la référence textuelle. Une URL est conservée sous forme de capture.
+
+Avec vision, les variantes et la mise en forme reçoivent le guide entier, le brief disponible et les deux planches du projet ou du catalogue. Le navigateur vérifie la proposition avant publication. Le modèle évalue le rendu dans une conversation distincte. La note donne 30 points au brief, 25 à la charte, 20 à la composition, 15 à la lisibilité et 10 à la cohérence. Sans brief identifiable elle porte sur 70. Les illustrations facultatives sont exclues. Une note absente est signalée. Cet avis ne certifie ni l’accessibilité ni le fonctionnement des interactions.
+
+La comparaison et la mise en forme permettent deux corrections au plus. Parmi les rendus valides, une variante différenciée passe avant un doublon, puis la meilleure note départage les propositions. La comparaison conserve la page jusqu’au choix. Le chat visuel essaie les actions sur une copie, compare les défauts du navigateur et vérifie que les versions sont encore actuelles avant publication. Une retouche ciblée reçoit un avis sans déclencher de refonte automatique.
+
 ## Mise en forme et vérification du rendu · 16 décembre 2026
 
 Le guide français complet d’Impeccable et de Taste accompagne chaque tentative. Les contrats du catalogue sont factorisés pour le modèle, avec les propriétés et contraintes des 60 composants. Le MCP valide toujours avec les schémas complets. Le brouillon conserve le titre sans ajouter de surtitre ni imposer la composition guide. Les anciennes pages ne sont pas réécrites au démarrage.

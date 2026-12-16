@@ -1,3 +1,5 @@
+import {essaiChat} from './essai-chat.mjs'
+import {demandeCharte} from '../charte/service.mjs'
 import {rendusTemporaires} from './rendu.mjs'
 import {variantes,demandesVariantes} from './variantes.mjs'
 import {z} from 'zod'
@@ -15,6 +17,7 @@ const chaine=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
 const session={surfaceId:chaine,prise:z.string().uuid()}
 const schemas={
   ...demandesVariantes,
+  extraire_charte:demandeCharte,
   apercu_audio:z.object({...session,data:z.string().max(180000)}),
   terminer_prise:z.object({...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.array(z.number()).length(2)).optional()}),
   interpreter_prise:z.object({...session,consigne:z.string().max(6000).default(''),
@@ -85,8 +88,12 @@ async function candidats(role,c){
 // Sans format demandé, l'image est un carré de 512 px : plus rapide à générer et assez grand pour une maquette.
 const tailles={paysage:'1344x768',portrait:'768x1344',carre:'512x512'}
 
-export async function llm(client,modele,{preparation,capturer,consigneRefonte,preparerRefonte,communs,ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
+export async function llm(client,modele,{atelier,chartes,preparation,capturer,consigneRefonte,preparerRefonte,communs,ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
+  if(chartes&&modele&&!modele.simulation)modele.charte=(...args)=>{
+    const reference=chartes.contexte(...args)
+    if(modele.vision||reference?.importee)return reference
+  }
   const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute,image}
   if(reglages&&existsSync(reglages))for(const [role,{modele:nom}={}] of Object.entries(JSON.parse(readFileSync(reglages,'utf8'))))
     if(roles[role]&&typeof nom==='string')roles[role].modele=nom
@@ -124,6 +131,7 @@ export async function llm(client,modele,{preparation,capturer,consigneRefonte,pr
   const rendus=rendusTemporaires(capturer)
   const comparateur=variantes({lire,client,modele,preparation,capturer})
   const actions={
+    extraire_charte:a=>chartes.extraire(a,modele),
     ...comparateur,
     apercu_variante:a=>rendus.lire(a.id)??comparateur.apercu_variante(a),
     async apercu_audio({surfaceId,prise,data}){
@@ -158,8 +166,14 @@ export async function llm(client,modele,{preparation,capturer,consigneRefonte,pr
     preparer_plan:a=>preparerPlan(lire,modele,a),
     mettre_en_forme:a=>mettreEnForme(lire,modele,doc,image?generer:undefined,a,{consigneRefonte,preparerRefonte,communs,verifier:rendus.verifier})
   }
+  const direct=await agent(client,modele,commandeCatalogue,image?generer:undefined)
   return {
-    conversation:await agent(client,modele,commandeCatalogue,image?generer:undefined),
+    themeEssai:rendus.theme,
+    async conversation(a){
+      if(!atelier||!modele?.charte||!modele.vision)return direct(a)
+      try{return await essaiChat(atelier,modele,rendus,commandeCatalogue,image?generer:undefined,a)}
+      catch{return {modifie:false,bilan:[],texte:'Impossible de valider la retouche. Le projet est conservé. Vérifiez la page, la sélection et la charte puis réessayez.'}}
+    },
     get etat(){return {albert:!!ecoute?.cle,modele:modele?.modele,vision:modele?.vision}},
     // Même forme de réponse qu'un outil MCP, pour que la télécommande lise les deux de la même façon.
     async appeler({name,arguments:args}){

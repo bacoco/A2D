@@ -1,3 +1,4 @@
+import type {Import} from '../editeur/Charte'
 import {comparer,demandeVariantes,lotActif} from '../editeur/comparaison'
 import {adresse} from '../adresse'
 import {tr,english} from '../editeur/langue'
@@ -16,7 +17,7 @@ import type {Catalog} from '@a2ui/web_core'
 import '../editeur/atelier.css'
 import {intitule} from '../editeur/Fiche'
 
-export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,repondre,envoyerDictee,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {versPlan?:boolean,espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,envoyerDictee?:(s:string)=>Promise<boolean>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void|Promise<void>)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
+export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,preparer,repondre,envoyerDictee,controle,catalogue,compact=false,discussion=true,basculer,ouvrir,signalerAttente,bloque=false,vision=false,fichiers=false}: {importer?:(s:Import)=>void,versPlan?:boolean,espace?:string,nomModele?:string,publier?:(v:{piece?:string,reponse?:string})=>void,page?:string,repondre?:(s:string)=>Promise<void>,preparer?:(s:string)=>Promise<void>,envoyerDictee?:(s:string)=>Promise<boolean>,controle?:React.MutableRefObject<((action:string,texte?:string)=>void|Promise<void>)|undefined>,catalogue:Catalog<any,any>,compact?:boolean,discussion?:boolean,basculer?:()=>void,ouvrir?:()=>void,signalerAttente?:(directive:string)=>void,bloque?:boolean,vision?:boolean,fichiers?:boolean}){
   const params=new URLSearchParams(location.search)
   const seul=compact||params.has('chat')
   const [surfaceLocale,surface]=useState(params.get('surface')||'ecran')
@@ -150,6 +151,15 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     const vider=()=>{if(!vocal)saisir('')}
     signaler('')
     enBas.current=true
+    if(importer&&!esquisse&&!variantes&&/(?:importe[rz]?|extrais|extraire|analyse[rz]?|reprends?|adopte[rz]?).{0,55}(?:design|charte|style|identité visuelle)/i.test(message)){
+      const adresse=message.match(/https:\/\/[^\s]+/i)?.[0]
+      importer(adresse?{adresse}:refs.length?{fichiers:refs.map(r=>r.url!)}:{maquette:/maquette|cette page/i.test(message)})
+      if(!adresse&&refs.length)joindre([])
+      ajouter('user',adresse?'Importer le design d’un site':message)
+      ajouter('assistant','Vérifiez les deux planches avant d’appliquer la charte au projet.')
+      vider()
+      return
+    }
     if(filProjet&&!esquisse&&!versPlan&&(variantes||demandeVariantes(message)||lotActif(surface))){
       const historique=contexte()
       ouvrir?.();patienter(true)
@@ -183,7 +193,8 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     try{
       const rep=await fetch(adresse('/conversation'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId:surface,cible:esquisse?undefined:cible,image:esquisse?true:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
       if(!rep.ok)throw Error(rep.status===413?'Images trop volumineuses.':'Envoi impossible.')
-      const {texte,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
+      const {texte:messageRecu,avis,duree,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
+      const texte=messageRecu+(avis?'\n'+(avis.total===undefined?avis.constat:'Avis IA · '+avis.total+' / '+avis.maximum)+' · '+Math.round(duree/1000)+' s':'')
       const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'
       if(piece){
         confirmer(index,imageAcceptee?tr('Reçue par le modèle','Received by model'):tr('Envoi non confirmé','Delivery unconfirmed'))

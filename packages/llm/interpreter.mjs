@@ -1,3 +1,4 @@
+import {joindreCharte} from './controle-visuel.mjs'
 import {annotations,demander,joindre} from './modele.mjs'
 import {associer,changement} from '../mcp/dictee.mjs'
 import {referenceDesign} from '../mcp/design.mjs'
@@ -9,7 +10,8 @@ export async function interpreter(lire,client,doc,modele,commandeCatalogue,{surf
   if(!p?.transcription||p.prise!==prise)throw Error('La transcription absente.')
   const version=(await lire('versions',{surfaceId})).at(-1)?.numero
   if(!version||version!==p.version||p.evenements.some(e=>e.version!==version))throw Error('Écran absent ou modifié depuis les gestes.')
-  const enregistrer=r=>lire('enregistrer_interpretation',{surfaceId,prise,version,consigne,...r})
+  const reference=modele.charte?.(surfaceId)
+  const enregistrer=r=>lire('enregistrer_interpretation',{surfaceId,prise,version,consigne,...r,revisionDesign:reference?.revision})
   const etat=await lire('lire_surface',{surfaceId})
   const messagesRecents=discussion.length?discussion:(p.historique??[]).map(h=>({role:'user',content:h.texte}))
   const precision=consigne.match(/(?:^|\n)Réponse de l’utilisateur — ([^\n]+)$/)?.[1]
@@ -52,7 +54,7 @@ Pour insérer un composant du catalogue, utilise {"operation":"ajouter_composant
 Ne demande jamais d’identifiant, de nom technique, de type de composant, de clé ni de JSON. Choisis toi-même dans le catalogue. Si le besoin reste ambigu, parle des éléments visibles ou demande à la personne de cliquer sur sa cible. Ne transforme pas une demande de nouveau composant en renommage.`},
     {role:'system',content:guidance+' '+design},
     ...discussion,
-    {role:'user',content:JSON.stringify({historique:p.historique,contexte:annotations(await lire('lire_contexte',{surfaceId})),catalogue,texte:p.transcription.texte,segments:associer(p).map(({question,...segment})=>segment),selectionInitiale:p.selection,gestes,consigne,choix,composants:etat.components})}
+    {role:'user',content:JSON.stringify({brief:reference?.brief,historique:p.historique,contexte:annotations(await lire('lire_contexte',{surfaceId})),catalogue,texte:p.transcription.texte,segments:associer(p).map(({question,...segment})=>segment),selectionInitiale:p.selection,gestes,consigne,choix,composants:etat.components})}
   ]
   const config={...modele}
   if(config.albert&&!config.cle)throw Error('Modèle indisponible.')
@@ -61,10 +63,12 @@ Ne demande jamais d’identifiant, de nom technique, de type de composant, de cl
     if(r&&!r.isError&&r.content[0]?.type==='image')joindre(messages.at(-1),r.content[0].data,'Rendu actuel de la maquette.')
     else config.vision=false
   }
+  joindreCharte(config,messages.at(-1),reference)
   let resultat
   // Le serveur vérifie le lot sur une copie ; son refus exact est rendu une fois au modèle pour correction.
   for(let essai=0;;essai++){
     const r=await demander(config,messages,{response_format:{type:'json_object'}})
+    reference?.verifier()
     if(!r.ok)throw Error('Interprétation refusée, HTTP '+r.status)
     let brut
     try{

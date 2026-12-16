@@ -9,8 +9,9 @@ function retirerPage(o,id){
   o.contextes.delete(id)
   for(const [k,p] of o.propositions??[])if(k===id||p.surfaceId===id)o.propositions.delete(k)
   o.prises?.delete(id)
+  const {[id]:ancien,...briefs}=o.projet.briefs??{}
   const {[id]:_,...positions}=o.projet.positions??{}
-  o.projet={...o.projet,noms:o.projet.noms.filter(([n])=>n!==id),positions}
+  o.projet={...o.projet,briefs,noms:o.projet.noms.filter(([n])=>n!==id),positions}
   if(o.theme)o.theme={...o.theme,revision:o.theme.revision+1,styles:Object.fromEntries(Object.entries(o.theme.styles).filter(([k])=>k!==id&&!k.startsWith(id+'/')))}
 }
 

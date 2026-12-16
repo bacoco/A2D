@@ -1,9 +1,10 @@
+import {evaluer,mieux,revoir} from './controle-visuel.mjs'
 import {randomUUID,createHash} from 'node:crypto'
 import {z} from 'zod'
 import {annotations,demander,joindre} from './modele.mjs'
 import {designGuidance,referenceDesign} from '../mcp/design.mjs'
 import {joindreReferences,referencesValides} from '../chatbot/piece.mjs'
-import {axes,combiner,empreinte,ressemblent,verifierPlan} from './composition.mjs'
+import {axes,direction,combiner,empreinte,ressemblent,verifierPlan} from './composition.mjs'
 
 const surfaceId=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
 const id=z.string().uuid()
@@ -39,7 +40,7 @@ export function variantes({lire,client,modele,preparation,capturer}){
     return {lot:l.lot,surfaceId:l.surfaceId,nom:l.nom,original:l.original,version:l.version,
       propositions:Object.entries(l.cartes).map(([lettre,c])=>({
         lettre,axe:axes['ABC'.indexOf(lettre)]?.[0]??'Combinaison',id:c.id,etape:c.etape,
-        resume:c.plan?.resume,erreur:c.erreur,proche:c.proche,essais:c.essais,
+        avis:c.avis,resume:c.plan?.resume,erreur:c.erreur,proche:c.proche,essais:c.essais,
         lignes:c.plan?.lignes.map(ligne=>ligne.flatMap(col=>col.blocs).map(i=>l.libelles.get(i)).join(' · ').slice(0,100)),
         duree:Math.round(((c.fin??Date.now())-c.debut)/1000)
       }))}
@@ -52,11 +53,12 @@ export function variantes({lire,client,modele,preparation,capturer}){
   async function preparer(l,a,base){
     const ref=async nom=>(await client.readResource({uri:'a2ui://images/'+nom})).contents[0].blob
     const [planche,exemple,photo,theme,design,contexte]=await Promise.all([
-      ref('planche'),ref(l.adapt.reference),capturer({surfaceId:l.surfaceId,essai:l.original}),
+      l.charte?.png[0]??ref('planche'),l.charte?.png[1]??ref(l.adapt.reference),capturer({surfaceId:l.surfaceId,essai:l.original}),
       lire('lire_theme'),lire('lire_design'),lire('lire_contexte',{surfaceId:l.surfaceId})])
     if(!planche||!exemple||!photo.data)throw Error('Références incomplètes.')
     l.vues.get(l.original).data=photo.data
-    const donnees={page:l.nom,composants:l.surface.components,donnees:l.surface.dataModel,blocsAutorises:l.adapt.blocs,titre:l.adapt.titre,visuels:l.adapt.visuels,
+    l.controle={demande:a.demande,references:a.references,original:photo.data,contexte:annotations(contexte)}
+    const donnees={brief:l.charte?.brief,page:l.nom,composants:l.surface.components,donnees:l.surface.dataModel,blocsAutorises:l.adapt.blocs,titre:l.adapt.titre,visuels:l.adapt.visuels,
       contexte:annotations(contexte),discussion:a.historique,demande:a.demande,depart:base?.plan}
     const user={role:'user',content:JSON.stringify(donnees)}
     joindre(user,planche,'Référence des composants')
@@ -70,7 +72,8 @@ export function variantes({lire,client,modele,preparation,capturer}){
     const carte=l.cartes[k]
     const mix=k==='M'
     const messages=[...l.messages]
-    const axe=mix?'Combine la disposition de base et les éléments demandés de la seconde proposition.':axes['ABC'.indexOf(k)][1]
+    const cible=!mix&&direction(k,[l.controle.demande,info.demande].join(' '),l.controle.references,l.adapt.blocs)
+    const axe=mix?'Combine la disposition de base et les éléments demandés de la seconde proposition.':cible.texte
     const instruction={role:'user',content:axe+' '+(info.demande??'')}
     if(info.base){
       joindre(instruction,info.base.data,'Base '+JSON.stringify(info.base.plan))
@@ -78,9 +81,15 @@ export function variantes({lire,client,modele,preparation,capturer}){
     }
     if(!mix&&info.ancienne?.id)joindre(instruction,info.ancienne.data,'Version à renouveler. Revois la hiérarchie et la disposition.')
     messages.push(instruction)
-    let corrige=false,relance=false
+    let corrige=false,relance=false,meilleur
+    function terminer(){
+      if(info.ancienne?.id)l.vues.delete(info.ancienne.id)
+      Object.assign(carte,meilleur,{etape:'Prête',fin:Date.now()})
+    }
     try{
       for(;;){
+        l.charte?.verifier()
+        if(carte.essais>=3)throw Error('Limite de correction atteinte.')
         carte.essais=(carte.essais??0)+1
         carte.etape=relance?'Différenciation':corrige?'Correction':'Composition'
         let plan
@@ -104,24 +113,62 @@ export function variantes({lire,client,modele,preparation,capturer}){
         const id=randomUUID()
         l.vues.set(id,{surface:{...l.surface,components}})
         carte.etape='Vérification du rendu'
-        let data
-        try{data=(await capturer({surfaceId:l.surfaceId,essai:id})).data}catch(e){l.vues.delete(id);throw e}
+        let rendu
+        try{rendu=await capturer({surfaceId:l.surfaceId,essai:id,controle:!!l.charte})}catch(e){l.vues.delete(id);throw e}
+        const {data,defauts}=rendu
         const pixels=empreinte(data)
-        const voisin=!mix&&Object.values(l.cartes).find(c=>c.id&&ressemblent(c,{plan,pixels}))
-        if(voisin&&!relance){
+        const ajuster=info.ligne===undefined&&carte.essais<3
+        if(l.charte&&(!defauts||defauts.length)){
           l.vues.delete(id)
+          if(!defauts||!ajuster)throw Error('Contrôle navigateur refusé.')
+          const correction={role:'user',content:defauts.join(' ')+' Renvoie une disposition valide en JSON.'}
+          joindre(correction,data,'Rendu refusé')
+          messages.push(correction)
+          corrige=true
+          continue
+        }
+        let avis
+        if(l.charte){
+          carte.etape='Évaluation indépendante'
+          avis=await evaluer(modele,l.charte,data,{...l.controle,demande:[l.controle.demande,info.demande].filter(Boolean).join('\n')})
+        }
+        l.charte?.verifier()
+        const voisin=!mix&&Object.values(l.cartes).find(c=>c.id&&ressemblent(c,{plan,pixels}))
+        const ecart=l.charte&&cible&&cible.ecart?.(plan)
+        const proche=!!(voisin||ecart)
+        // Une proposition qui remplit sa direction prime sur un doublon mieux noté.
+        if(!meilleur||!l.charte||(!proche&&meilleur.proche)||(proche===meilleur.proche&&mieux(avis,meilleur.avis))){
+          if(meilleur)l.vues.delete(meilleur.id)
+          l.vues.get(id).data=data
+          meilleur={id,plan,pixels,data,avis,proche}
+        }else l.vues.delete(id)
+        if(ajuster&&ecart){
           relance=true
-          const correction={role:'user',content:'Trop proche de cette disposition '+JSON.stringify(voisin.plan.lignes)+'. Change la répartition des colonnes et la position des actions. Renvoie le JSON complet.'}
-          joindre(correction,voisin.data,'Proposition à différencier')
+          const correction={role:'user',content:'Cette proposition ne respecte pas sa direction. '+ecart+' Préserve les groupes de contenu. Renvoie le JSON complet.'}
+          joindre(correction,data,'Disposition précédente')
           messages.push(correction)
           continue
         }
-        if(info.ancienne?.id)l.vues.delete(info.ancienne.id)
-        l.vues.get(id).data=data
-        Object.assign(carte,{id,plan,pixels,data,etape:'Prête',fin:Date.now(),proche:!!voisin})
+        if(ajuster&&voisin&&!relance){
+          relance=true
+          const correction={role:'user',content:'Trop proche de cette disposition '+JSON.stringify(voisin.plan.lignes)+'. Différencie la hiérarchie et le rythme en respectant les contraintes de départ. Renvoie le JSON complet.'}
+          joindre(correction,voisin.data,'Proposition à différencier')
+          joindre(correction,data,'Dernier rendu')
+          messages.push(correction)
+          continue
+        }
+        if(ajuster&&revoir(avis)){
+          const correction={role:'user',content:avis.correction+' Préserve les blocs autorisés. Renvoie le JSON complet.'}
+          joindre(correction,data,'Dernier rendu à améliorer')
+          messages.push(correction)
+          corrige=true
+          continue
+        }
+        terminer()
         return
       }
     }catch{
+      if(meilleur){terminer();return}
       if(info.ancienne?.id){
         Object.assign(carte,info.ancienne,{erreur:'La nouvelle tentative a échoué. La version précédente est conservée.'})
       }else Object.assign(carte,{etape:'Échec',erreur:mix?'Combinaison impossible. Choisissez une autre ligne ou changez la consigne.':'Proposition indisponible. Réessayez cette version.',fin:Date.now()})
@@ -137,12 +184,14 @@ export function variantes({lire,client,modele,preparation,capturer}){
       if(!nom)throw Error('Choisissez une page.')
       const version=(await lire('versions',{surfaceId})).at(-1)?.numero
       const surface=await lire('lire_surface',{surfaceId})
+      if(base)obtenir(a).charte?.verifier()
       if(base&&signe(surface)!==signe(obtenir(a).surface))throw Error('La page a changé. Relancez les variantes.')
       const adapt=preparation(surface.components)
       const libelles=new Map(surface.components.map(c=>[c.id,String(c.texte||c.libelle||c.titre||c.alternative||c.component).slice(0,40)]))
       const lot=randomUUID(),original=randomUUID(),vues=new Map([[original,{surface}]])
       const cartes={A:etat('Références'),B:etat('Références'),C:etat('Références')}
-      const l={lot,surfaceId,nom,version,surface,adapt,libelles,original,vues,cartes,espace:projet.espace}
+      const charte=modele.charte?.(surfaceId,adapt.reference)
+      const l={charte,lot,surfaceId,nom,version,surface,adapt,libelles,original,vues,cartes,espace:projet.espace}
       const enCours=[...lots.values()].find(p=>p.surfaceId===surfaceId&&Object.values(p.cartes).some(c=>!c.fin))
       if(enCours)throw Error('Une comparaison est déjà en cours. Attendez la fin de la génération.')
       if(lots.size>=5){
@@ -161,6 +210,7 @@ export function variantes({lire,client,modele,preparation,capturer}){
     image_variante:({id})=>({data:vue(id).data}),
     relancer_variante(a){
       const l=obtenir(a),c=l.cartes[a.lettre]
+      l.charte?.verifier()
       if(!c.fin||!l.messages)throw Error('Relancez la comparaison depuis la page.')
       l.cartes[a.lettre]=etat('Composition')
       void generer(l,a.lettre,{...a,ancienne:c})
@@ -168,6 +218,7 @@ export function variantes({lire,client,modele,preparation,capturer}){
     },
     combiner_variantes(a){
       const l=obtenir(a)
+      l.charte?.verifier()
       if(a.base===a.source||l.cartes.M&&!l.cartes.M.fin)throw Error('Choisissez deux propositions disponibles.')
       const base=prete(l,a.base),source=prete(l,a.source)
       const ancienne=l.cartes.M
@@ -179,7 +230,8 @@ export function variantes({lire,client,modele,preparation,capturer}){
       const l=obtenir(a)
       if(!Object.values(l.cartes).some(c=>c.id===a.id))throw Error('Choisissez une proposition prête.')
       if((await lire('lire_projet')).espace!==l.espace)throw Error('Le projet a changé. Relancez la comparaison.')
-      return lire('remplacer_arbre',{surfaceId:l.surfaceId,version:l.version,empreinte:signe(l.surface),composants:vue(a.id).surface.components})
+      l.charte?.verifier()
+      return lire('remplacer_arbre',{surfaceId:l.surfaceId,...(l.charte?{revisionDesign:l.charte.revision}:{}),version:l.version,empreinte:signe(l.surface),composants:vue(a.id).surface.components})
     }
   }
 }

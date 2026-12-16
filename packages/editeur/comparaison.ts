@@ -3,7 +3,7 @@ import {canalLocal} from '../adresse'
 import {appeler} from '../rendu/direct'
 import {esquissePng} from './Calque'
 
-export type Proposition={lettre:string,axe:string,id?:string,etape:string,resume?:string,erreur?:string,proche?:boolean,lignes?:string[],duree:number}
+export type Proposition={essais?:number,avis?:{total?:number,maximum?:number,constat:string,ms:number,brief:number|null,charte:number,composition:number,lisibilite:number,coherence:number},lettre:string,axe:string,id?:string,etape:string,resume?:string,erreur?:string,proche?:boolean,lignes?:string[],duree:number}
 export type Lot={lot:string,surfaceId:string,nom:string,original:string,version:number,propositions:Proposition[]}
 const cle=(page:string)=>canalLocal('shape:variantes:')+':'+page
 function suivre(fn:()=>void){

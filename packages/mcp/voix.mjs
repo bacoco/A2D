@@ -89,7 +89,7 @@ export function voix(outil,options,chaine){
       delete p.precedente
       return {...p.transcription,associations:p.associations}
     })
-  outil('enregistrer_interpretation',{...session,version:z.number().int().positive(),consigne:z.string().max(6000).default(''),question:z.string().max(2000).default(''),
+  outil('enregistrer_interpretation',{...session,revisionDesign:z.string().optional(),version:z.number().int().positive(),consigne:z.string().max(6000).default(''),question:z.string().max(2000).default(''),
     operations:z.array(changement).max(50).default([]),modele:z.string().max(200),vision:z.boolean().default(false)},
     'Enregistrer l’interprétation d’une prise transcrite : une question, ou des opérations que appliquer_dictee publiera.',a=>{
       const p=trouver(a)
@@ -100,7 +100,7 @@ export function voix(outil,options,chaine){
       const ancienne=options.propositions?.get(a.surfaceId)
       if(ancienne?.prise===a.prise&&!ancienne.acceptes.length)options.propositions.delete(a.surfaceId)
       const tour=p.tour=(p.tour??0)+1
-      p.interpretation={question:a.question,operations:a.question.trim()?[]:a.operations,version,consigne:a.consigne,tour,vision:a.vision,modele:a.modele}
+      p.interpretation={...(a.revisionDesign?{revisionDesign:a.revisionDesign}:{}),question:a.question,operations:a.question.trim()?[]:a.operations,version,consigne:a.consigne,tour,vision:a.vision,modele:a.modele}
       return p.interpretation
     })
   outil('lire_prise',ref,'Lire la dernière prise et sa transcription.',a=>{

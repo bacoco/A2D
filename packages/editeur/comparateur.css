@@ -53,3 +53,7 @@ body:has(.comparateur[open]){overflow:hidden}
   .comparaison-grille,.comparaison-grille:has(article:nth-child(4)){grid-template-columns:1fr}
   .comparateur .vignette,.comparateur .en-attente{height:clamp(220px,62cqw,430px)}
 }
+
+.comparateur .avis-visuel{font-size:14px;line-height:1.45;color:#26336a;margin:0 12px 12px}
+.comparateur .avis-visuel small{font-size:13px}
+.comparateur .avis-visuel small+small{display:block;color:#434c66;margin-top:6px}

@@ -5,7 +5,8 @@ export type Theme={mode:string,gabarit?:string,aspect?:string,revision:number,st
 export function useTheme(){
   const [theme,lire]=useState<Theme>()
   useEffect(()=>{
-    const flux=new EventSource(adresse('/theme'))
+    const essai=new URLSearchParams(location.search).get('essai')
+    const flux=new EventSource(adresse('/theme')+(essai?'?essai='+encodeURIComponent(essai):''))
     flux.onmessage=e=>lire(JSON.parse(e.data))
     return ()=>flux.close()
   },[])

@@ -76,8 +76,10 @@ export function propositions(outil,options,chaine){
     if(a.version!==numero(a.surfaceId))throw Error('Version périmée.')
     if(a.prise){
       const p=options.prises.get(a.surfaceId)
+      if(p?.interpretation?.revisionDesign)options.chartes?.verifier(p.interpretation.revisionDesign)
       if(p?.prise!==a.prise||!isDeepStrictEqual(a.operations,p.interpretation?.operations))
         throw Error('Interprétation remplacée.')
+      if(p.interpretation.revisionDesign)a.revisionDesign=p.interpretation.revisionDesign
     }
     const initial=coeur.lire(a.surfaceId)
     const p={...a,operations:identifier(a.operations,initial,a.version),initial,proposition:randomUUID(),acceptes:[],rejetes:[]}
@@ -92,6 +94,7 @@ export function propositions(outil,options,chaine){
       const r=prise?.interpretation
       if(!r||prise.prise!==a.prise||prise.tour!==a.tour||a.version!==r.version||numero(a.surfaceId)!==a.version)
         throw Error('Prise ou page modifiée.')
+      if(r.revisionDesign)options.chartes?.verifier(r.revisionDesign)
       if(r.question.trim()||!r.operations.length)throw Error('Précision nécessaire.')
       const initial=coeur.lire(a.surfaceId)
       const operations=identifier(r.operations,initial,a.version)
@@ -116,6 +119,7 @@ export function propositions(outil,options,chaine){
       const p=dossiers.get(a.surfaceId)
       if(!p||a.proposition!==p.proposition||a.version!==numero(a.surfaceId)||a.version!==p.version)
         throw Error('Proposition périmée.')
+      if(p.revisionDesign&&nom==='appliquer_modifications')options.chartes?.verifier(p.revisionDesign)
       const annuler=nom==='annuler_modifications'
       if(new Set(a.indices).size!==a.indices.length||a.indices.some(i=>!p.operations[i]||p.rejetes.includes(i)||p.acceptes.includes(i)!==annuler))
         throw Error('Décision incompatible.')

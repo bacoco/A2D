@@ -103,7 +103,13 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
             <Miniature id={c.id} key={c.id}/><span className="zoom">Agrandir ↗</span>
           </button>:<div className="en-attente" role="status">{!c.erreur&&<progress/>}{c.etape}</div>}
           <p>{c.erreur||c.resume||'Préparation de la proposition…'}</p>
-          {c.proche&&<small>Cette version reste proche d’une autre après un deuxième essai.</small>}
+          {c.avis&&<div className="avis-visuel">
+            <strong>{c.avis.total===undefined?'Sans note':'Avis IA · '+c.avis.total+' / '+c.avis.maximum}</strong>
+            <small> · {c.essais} {c.essais===1?'essai':'essais'}</small>
+            {c.avis.total!==undefined&&<small>{c.avis.brief===null?'Brief non vérifiable':'Brief '+c.avis.brief+'/30'} · Charte {c.avis.charte}/25 · Composition {c.avis.composition}/20 · Lisibilité {c.avis.lisibilite}/15 · Cohérence {c.avis.coherence}/10</small>}
+            <small>{c.avis.constat}</small>
+          </div>}
+          {c.proche&&<small>Différenciation insuffisante malgré les corrections.</small>}
           <footer>{c.id?options(c):c.erreur&&c.lettre!=='M'&&<button disabled={attente} onClick={()=>void action('relancer_variante',{lettre:c.lettre})}>Réessayer {c.lettre}</button>}</footer>
         </article>)}
       </div>

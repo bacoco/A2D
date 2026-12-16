@@ -23,7 +23,7 @@ const lecture={...surface,id:chaine.optional()}
 const schemas={
   creer_surface:[creation,'Créer un écran complet avec root et ses descendants.'],
   valider:[creation,'Vérifier sans publier.'],
-  remplacer_arbre:[{...surface,composants,version:z.number().int().positive().optional(),empreinte:z.string().optional()},'Remplacer tout l’écran existant par une page complète avec root, en une version.'],
+  remplacer_arbre:[{...surface,composants,version:z.number().int().positive().optional(),empreinte:z.string().optional(),revisionDesign:z.string().optional()},'Remplacer tout l’écran existant par une page complète avec root, en une version.'],
   modifier_composants:[{...surface,composants,cible:chaine.optional()},'Remplacer des définitions complètes par identifiant.'],
   retoucher:[{...cible,proprietes:objet,cible:chaine.optional()},'Fusionner les seules propriétés fournies.'],
   deplacer_composant:[{...cible,parent:chaine,position:z.number().int().min(0)},'Déplacer à un rang final compté depuis zéro.'],
@@ -47,7 +47,7 @@ export function serveurMcp(options){
         borner(args)
         const r=await (options.executer?options.executer(nom,()=>fn(args)):fn(args))
         if(process.env.A2UI_TRACE==='1')console.log('outil',nom,...(r.proposition?[r.proposition,r.version]:[]))
-        if(['modifier_theme','restaurer_theme','importer_theme','appliquer_gabarit','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
+        if(['appliquer_charte','restaurer_charte','modifier_theme','restaurer_theme','importer_theme','appliquer_gabarit','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
         if(r.content)return r
         if(!r.messages)return {content:[texte(r)]}
         const {messages,...bilan}=r
@@ -59,6 +59,7 @@ export function serveurMcp(options){
   }
   if(options.nouvellePage)themes(outil,options,chaine)
   if(options.nouvellePage)pages(outil,options,chaine)
+  options.chartes?.enregistrer(outil)
   telecommande(outil,options,chaine)
   variantes(outil,options,chaine)
   propositions(outil,options,chaine)
@@ -67,6 +68,7 @@ export function serveurMcp(options){
   if(options.dossierImages)fichiersImages(outil,options)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>{
+      if(nom==='remplacer_arbre'&&a.revisionDesign)options.chartes?.verifier(a.revisionDesign)
       if(nom==='remplacer_arbre'&&(a.version!==undefined&&a.version!==coeur.versions(a.surfaceId).at(-1)?.numero||
         a.empreinte&&a.empreinte!==createHash('sha256').update(JSON.stringify(coeur.lire(a.surfaceId))).digest('hex')))
         throw Error('La page a changé. Relancez la comparaison avant de choisir.')

@@ -59,6 +59,8 @@ function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
   if(v.card)blocs.push(sel+' .fr-card{background-color:var(--card);color:var(--card-foreground);--text-title-grey:var(--card-foreground);--text-default-grey:var(--card-foreground);--text-mention-grey:var(--card-foreground);--text-label-grey:var(--card-foreground)}')
   if(v.accent)blocs.push(sel+' .fr-accordion__btn[aria-expanded=true]{background-color:var(--accent);color:var(--accent-foreground,inherit)}')
   if(libre){
+    if(v['taille-corps'])blocs.push(sel+' main p{font-size:var(--taille-corps);line-height:1.5}')
+    if(v['taille-titre'])blocs.push(sel+' main h1{font-size:min(var(--taille-titre),max(28px,8vw));line-height:1.15}')
     if(v['font-sans'])blocs.push(sel+','+sel+' :is(h1,h2,h3,h4,p,button,input,label,select,textarea){font-family:var(--font-sans)}')
     if(v.spacing)blocs.push(sel+' :is(.fr-callout,.fr-card__body){padding:calc(4 * var(--spacing))}')
     if(v['letter-spacing'])blocs.push(sel+'{letter-spacing:var(--letter-spacing)}')
