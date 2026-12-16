@@ -95,6 +95,7 @@ Know these constraints before exposing it.
 - Serve it over HTTPS. Browsers allow the microphone only in a secure context.
 - Set `A2UI_PUBLIC_ORIGIN` to the exact HTTPS origin, without a trailing slash or path. With this setting, the MCP tool `ajouter_image` accepts local files only inside the project’s `images/` directory. The proxy must authenticate every route, preserve the browser’s Origin and forward the upstream Host (`127.0.0.1:5310` here). The origin check alone does not authenticate users.
 - `/flux`, `/theme` and `/telecommande` are server-sent event streams. Disable proxy buffering for them and allow long read timeouts.
+- Pour le chemin `/llm` sous le préfixe de montage, prévoir un délai de lecture long, par exemple `proxy_read_timeout 3600s` avec nginx. Une mise en forme peut inclure trois appels au modèle (dix minutes maximum par appel), des images et des captures. Les 60 secondes par défaut sont insuffisantes.
 - One server holds one project, shared by everyone who opens it. Use one port and one data directory per team or per test.
 - Open the preview (`/?editeur&duo&surface=maquette`) and the remote (`/?voix&duo&surface=maquette`) as two tabs or windows of the same browser. They talk to each other through a `BroadcastChannel`.
 

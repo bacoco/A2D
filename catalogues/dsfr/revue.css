@@ -10,7 +10,8 @@ main[data-composition] .gravures{display:grid;gap:18px;min-width:0}
 main[data-composition] .gravures figure{margin:0;max-width:100%;width:100%}
 main[data-composition] .gravures img{width:100%;height:auto;max-height:68vh;object-fit:contain;display:block}
 main[data-composition] .gravures figcaption{font-size:.85rem;line-height:1.35;margin-top:12px}
-main[data-composition] .notice-oeuvre{min-width:0;max-width:760px;margin:auto;width:100%}
+main[data-composition] .notice-oeuvre{min-width:0;margin:auto;width:100%}
+main[data-composition=revue] .notice-oeuvre{max-width:760px}
 main[data-composition] .notice-oeuvre p{white-space:pre-line;line-height:1.5;margin:0 0 16px}
 main[data-composition] [data-noeud=rubrique] p{
   text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;
@@ -137,4 +138,9 @@ main[data-presentation=impact] .pile-shape:has(h1):not(:has(h2)){text-align:cent
 main[data-presentation=impact] .fr-grid-row h2{font-size:1.5rem;line-height:1.25}
 @media(max-width:760px){
   main[data-presentation] .fr-grid-row>[data-case]{width:100%;flex-basis:100%;max-width:100%;border:0}
+}
+
+/* Deux sections autonomes accolées à la racine doivent rester distinctes, même après un bouton. */
+main.fr-container:not([data-composition]) > div > a2ui-react-conteneur + a2ui-react-conteneur > [data-noeud] > .fr-container {
+  margin-block-start: 2rem;
 }

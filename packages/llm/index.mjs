@@ -1,3 +1,4 @@
+import {rendusTemporaires} from './rendu.mjs'
 import {variantes,demandesVariantes} from './variantes.mjs'
 import {z} from 'zod'
 import {agent} from './agent.mjs'
@@ -84,7 +85,7 @@ async function candidats(role,c){
 // Sans format demandé, l'image est un carré de 512 px : plus rapide à générer et assez grand pour une maquette.
 const tailles={paysage:'1344x768',portrait:'768x1344',carre:'512x512'}
 
-export async function llm(client,modele,{preparation,capturer,ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
+export async function llm(client,modele,{preparation,capturer,consigneRefonte,preparerRefonte,communs,ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
   const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute,image}
   if(reglages&&existsSync(reglages))for(const [role,{modele:nom}={}] of Object.entries(JSON.parse(readFileSync(reglages,'utf8'))))
@@ -120,8 +121,11 @@ export async function llm(client,modele,{preparation,capturer,ecoute,image,dossi
       return {...await lire('ajouter_image',{chemin:join(dossier,'image')}),modele:c.modele}
     }finally{await rm(dossier,{recursive:true,force:true})}
   }
+  const rendus=rendusTemporaires(capturer)
+  const comparateur=variantes({lire,client,modele,preparation,capturer})
   const actions={
-    ...variantes({lire,client,modele,preparation,capturer}),
+    ...comparateur,
+    apercu_variante:a=>rendus.lire(a.id)??comparateur.apercu_variante(a),
     async apercu_audio({surfaceId,prise,data}){
       const p=await lire('lire_prise',{surfaceId})
       if(p.prise!==prise||!p.active)throw Error('Prise terminée.')
@@ -152,7 +156,7 @@ export async function llm(client,modele,{preparation,capturer,ecoute,image,dossi
     },
     interpreter_prise:a=>interpreter(lire,client,doc,modele,commandeCatalogue,a),
     preparer_plan:a=>preparerPlan(lire,modele,a),
-    mettre_en_forme:a=>mettreEnForme(lire,modele,doc,image?generer:undefined,a)
+    mettre_en_forme:a=>mettreEnForme(lire,modele,doc,image?generer:undefined,a,{consigneRefonte,preparerRefonte,communs,verifier:rendus.verifier})
   }
   return {
     conversation:await agent(client,modele,commandeCatalogue,image?generer:undefined),

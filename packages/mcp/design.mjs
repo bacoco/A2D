@@ -8,11 +8,11 @@ export const designSources = {
 // Guide envoyé au modèle à chaque plan, génération ou retouche : règles d'Impeccable et de Taste applicables à des pages de composants (guide-design.md, sources et licences en tête).
 export const designGuidance=readFileSync(new URL('./guide-design.md',import.meta.url),'utf8')
 
-export const designParDefaut='# DESIGN.md\n\nNo project design reference yet. Follow the live theme and the design guide. At the first visual direction, record it here: direction, palette, typography, shapes, components and voice.'
+export const designParDefaut='# DESIGN.md\n\nLe projet n’a pas encore de référence visuelle. Suis le thème actuel et le guide. Consigne ici la première direction visuelle, la palette, la typographie, les formes, les composants et le ton.'
 
 /** Ce qui accompagne chaque appel du modèle : le DESIGN.md du projet, puis le thème en place. */
 export function referenceDesign(design,theme,surfaceId){
-  return 'Project DESIGN.md, the design reference for every change:\n'+(design||designParDefaut)+'\n'+designActuel(theme,surfaceId)
+  return 'Référence DESIGN.md du projet pour chaque modification:\n'+(design||designParDefaut)+'\n'+designActuel(theme,surfaceId)
 }
 
 const reperes=['background','foreground','primary','primary-foreground','secondary','accent','muted','border','radius','font-sans','font-serif','spacing']
@@ -23,9 +23,9 @@ export function designActuel(theme,surfaceId){
   const styles=theme?.styles??{}
   const page=extraire(styles[surfaceId]?.light)
   const elements=Object.keys(styles).filter(k=>k.startsWith(surfaceId+'/')).map(k=>k.slice(surfaceId.length+1))
-  return 'Current design to keep unless the user asks otherwise: '+JSON.stringify({
+  return 'Design à conserver sauf demande contraire: '+JSON.stringify({
     mode:theme?.mode??'officiel',
-    projet:extraire(styles['*']?.light)??'default catalog theme',
+    projet:extraire(styles['*']?.light)??'thème par défaut du catalogue',
     ...(page?{page}:{}),
     ...(elements.length?{elementsStyles:elements}:{})
   })

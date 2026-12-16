@@ -6,7 +6,7 @@ import {useCallback,useState,useEffect} from 'react'
 import type {Catalog} from '@a2ui/web_core'
 import {Gestes} from './Gestes'
 import {Bienvenue} from './Bienvenue'
-import {diffuser,useCanal} from './canal'
+import {signalerApercu,useCanal} from './canal'
 import {SuiviMiseEnForme} from './MiseEnForme'
 import './atelier.css'
 
@@ -18,13 +18,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
   const projet=useProjet()
   const [effacement,actualiser]=useState(0)
   useCanal(m=>{if(m.type==='effacement'&&m.page===projet.etat.active)actualiser(n=>n+1)})
-  // La télécommande sait ainsi que la maquette est ouverte ; sinon elle propose de la rouvrir.
-  useEffect(()=>{
-    if(!couple)return
-    diffuser({type:'apercu'})
-    const t=setInterval(()=>diffuser({type:'apercu'}),2000)
-    return ()=>clearInterval(t)
-  },[])
+  useEffect(()=>couple?signalerApercu():undefined,[])
   useEffect(()=>{
     if(!couple)return
     const lancer=()=>ouvrir('voix',surfaceId)

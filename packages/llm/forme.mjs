@@ -1,4 +1,6 @@
-import {demander} from './modele.mjs'
+import {createHash} from 'node:crypto'
+import {contrats} from './contrats.mjs'
+import {demander,joindre} from './modele.mjs'
 import {designGuidance,referenceDesign} from '../mcp/design.mjs'
 
 const lisible=r=>{const t=r.trim();return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
@@ -21,7 +23,7 @@ export function aplatir(liste){
  * composants en JSON et les photos à produire ; le MCP valide, l'erreur revient au modèle deux fois au plus.
  * Le chat à outils ne convient pas ici : sur une refonte complète, il annonçait la page refaite sans l'avoir modifiée.
  */
-export async function mettreEnForme(lire,config,doc,generer,{surfaceId,rang=1,total=1}){
+export async function mettreEnForme(lire,config,doc,generer,{surfaceId,rang=1,total=1},options){
   if(!config?.modele||config.albert&&!config.cle)throw Error('Modèle non configuré.')
   const {pages,liens}=await lire('lire_projet')
   const page=pages.find(p=>p.id===surfaceId)
@@ -30,13 +32,16 @@ export async function mettreEnForme(lire,config,doc,generer,{surfaceId,rang=1,to
   const debut=Date.now()
   const suivre=etape=>lire('piloter_page',{miseEnForme:etape&&{page:surfaceId,nom:page.nom,rang,total,debut,etape}}).catch(()=>{})
   await suivre('Composition de la page')
-  try{return await refaire(lire,config,doc,generer,surfaceId,page,liens,suivre)}
+  try{return await refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,options)}
   finally{await suivre(null)}
 }
 
-async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre){
-  const brouillon=(await lire('lire_surface',{surfaceId})).components
+async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre,{consigneRefonte='',preparerRefonte=v=>v,communs,verifier}){
+  const originale=await lire('lire_surface',{surfaceId})
+  const empreinte=createHash('sha256').update(JSON.stringify(originale)).digest('hex')
   const lies=liens.filter(l=>l.source===surfaceId).map(l=>l.element)
+  const brouillon=preparerRefonte(originale.components,lies)
+  const fixes=brouillon.filter(c=>communs?.types.includes(c.component))
   const projetDesign=await lire('lire_design')
   const design=referenceDesign(projetDesign.personnalise&&projetDesign.design,await lire('lire_theme'),surfaceId)
   const garder=lies.filter(id=>brouillon.some(c=>c.id===id))
@@ -46,21 +51,33 @@ async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre){
     'Réponds par un seul objet JSON, sans texte autour : {"composants":[...],"photos":[...]}. '+
     'composants : la page entière, à plat, chaque composant avec id, component et ses propriétés, les enfants par identifiant ; le premier a l’id root. Chaque identifiant cité dans enfants existe dans la liste et n’a qu’un seul parent. '+
     'Respecte exactement les contrats du catalogue ci-dessous : noms des composants, propriétés obligatoires, valeurs permises. '+
+    consigneRefonte+' '+
     (garder.length?'Garde ces identifiants et leur rôle : '+garder.join(', ')+' (les éléments liés portent la navigation vers d’autres pages). ':'')+
     (generer?'photos : de deux à quatre photographies réalistes du sujet à produire quand il s’agit d’un lieu, d’un bien, d’un produit ou d’une œuvre, ou quand la demande parle de photos, chacune {"cle":"/images/photo_1.png","description":"description précise de la photo","format":"paysage"|"portrait"|"carre"} ; utilise exactement la clé comme adresse (source) de l’image dans un composant, avec une alternative précise. Montre le sujet quand il s’y prête : un lieu, un bien, un produit, une œuvre. ':
       'photos : toujours [] ; aucune génération d’image n’est disponible, n’utilise que des images déjà présentes dans le brouillon. ')+
-    '\n\nContrats du catalogue : '+JSON.stringify(doc.components)},
+    '\n\nContrats du catalogue : '+contrats(doc.components)},
     {role:'user',content:'page « '+page.nom+' ». Brouillon : '+JSON.stringify(brouillon)}]
-  let erreur=''
+  const produites=new Map()
+  let erreur='',capture
   for(let essai=0;essai<3;essai++){
-    if(erreur){messages.push({role:'user',content:'Refusé par le serveur : '+erreur+' Corrige et renvoie l’objet JSON complet.'});await suivre('Correction demandée au modèle (essai '+(essai+1)+'/3)')}
-    const rep=await demander({...config,delai:240000},messages,{response_format:{type:'json_object'}})
+    if(erreur){
+      const correction={role:'user',content:'Refusé par le serveur : '+erreur+' Corrige et renvoie l’objet JSON complet.'}
+      if(capture&&config.vision)joindre(correction,capture,'Rendu refusé à corriger')
+      capture=undefined
+      messages.push(correction)
+      await suivre('Correction demandée au modèle (essai '+(essai+1)+'/3)')
+    }
+    const rep=await demander({...config,delai:600000},messages,{response_format:{type:'json_object'}})
     if(!rep.ok)throw Error('Le modèle a répondu HTTP '+rep.status+'.')
     const contenu=(await rep.json())?.choices?.[0]?.message?.content??''
     messages.push({role:'assistant',content:contenu})
     let r
     try{r=lisible(contenu)}catch{erreur='réponse qui n’est pas un objet JSON.';continue}
-    const composants=Array.isArray(r.composants)?aplatir(r.composants):[]
+    if(!Array.isArray(r?.composants)||r.composants.some(c=>!c||typeof c.id!=='string')){erreur='liste de composants invalide.';continue}
+    const composants=preparerRefonte(aplatir(r.composants),lies)
+    const absents=fixes.filter(c=>!composants.some(v=>v.id===c.id&&v.component===c.component))
+    if(absents.length){erreur='composants communs manquants : '+absents.map(c=>c.id).join(', ');continue}
+    for(const c of fixes)composants[composants.findIndex(v=>v.id===c.id)]=c
     // Une clé de photo est une adresse d'image : elle ne peut pas coïncider avec un texte ou un identifiant remplacé plus bas.
     const photos=generer&&Array.isArray(r.photos)?r.photos.filter((p,i,l)=>/^\/images\/[\w-]+\.(?:png|jpe?g|webp)$/.test(p?.cle)&&typeof p.description==='string'&&l.findIndex(q=>q?.cle===p.cle)===i).slice(0,4):[]
     const manquants=garder.filter(id=>!composants.some(c=>c?.id===id))
@@ -74,21 +91,30 @@ async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre){
     const inventees=[...new Set([...texteComposants.matchAll(image)].map(m=>m[1]).filter(s=>!permises.has(s)))]
     if(inventees.length){erreur='images qui n’existent pas : '+inventees.join(', ')+'. Pour montrer une photo, déclare-la dans photos avec sa clé et une description.';continue}
     if(manquants.length){erreur='identifiants à garder absents : '+manquants.join(', ')+'.';continue}
-    try{await lire('valider',{surfaceId,composants})}catch(e){erreur=e.message;continue}
+    try{await lire('valider',{surfaceId,composants,donnees:originale.dataModel})}catch(e){erreur=e.message;continue}
     // Les photos ne sont produites qu'une fois la page acceptée ; le composant d'une photo impossible est retiré, signalé dans le bilan.
     const sources={},refusees=[]
     for(const [i,p] of photos.entries()){
       await suivre('Photo '+(i+1)+'/'+photos.length)
-      try{sources[p.cle]=(await generer({description:p.description.slice(0,2000),format:['paysage','portrait','carre'].includes(p.format)?p.format:'paysage'})).source}
+      const demande={description:p.description.slice(0,2000),format:['paysage','portrait','carre'].includes(p.format)?p.format:'paysage'}
+      const cle=JSON.stringify(demande)
+      try{
+        if(!produites.has(cle))produites.set(cle,(await generer(demande)).source)
+        sources[p.cle]=produites.get(cle)
+      }
       catch{refusees.push(p.cle)}
     }
     const remplacer=v=>typeof v==='string'&&Object.hasOwn(sources,v)?sources[v]:Array.isArray(v)?v.map(remplacer):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,remplacer(x)])):v
     const retires=new Set(composants.filter(c=>Object.values(c).some(v=>refusees.includes(v))).map(c=>c.id))
     const final=remplacer(composants).filter(c=>!retires.has(c.id)).map(c=>Array.isArray(c.enfants)?{...c,enfants:c.enfants.filter(id=>!retires.has(id))}:c)
-    // shortcut: comparaison juste avant l'écriture, pas de verrou ; suffit pour une retouche faite pendant les minutes d'attente.
-    if(JSON.stringify((await lire('lire_surface',{surfaceId})).components)!==JSON.stringify(brouillon))
+    try{await lire('valider',{surfaceId,composants:final,donnees:originale.dataModel})}catch(e){erreur=e.message;continue}
+    await suivre('Vérification du rendu')
+    const rendu=await verifier({...originale,components:final})
+    if(rendu.defauts.length){erreur=rendu.defauts.join(' ');capture=rendu.data;continue}
+    // La seconde vérification est atomique dans le MCP, même si une retouche arrive après la relecture.
+    if(JSON.stringify(await lire('lire_surface',{surfaceId}))!==JSON.stringify(originale))
       throw Error('la page a été modifiée pendant la mise en forme ; votre version est conservée.')
-    try{await lire('remplacer_arbre',{surfaceId,composants:final})}catch(e){erreur=e.message;continue}
+    await lire('remplacer_arbre',{surfaceId,composants:final,empreinte})
     return {modifie:true,essais:essai+1,photos:Object.keys(sources).length,photosRefusees:refusees,composants:final.length}
   }
   throw Error('Mise en forme refusée : '+erreur)

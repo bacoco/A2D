@@ -1,3 +1,4 @@
+import {designGuidance} from '../../packages/mcp/design.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readdir,readFile} from 'node:fs/promises'
@@ -88,7 +89,7 @@ test('Le module LLM transcrit, interprète et propose un plan en passant uniquem
   const interpretation=await action('interpreter_prise',{prise})
   assert.equal(interpretation.modele,'simulation')
   assert.equal((await appel('lire_prise')).interpretation.tour,interpretation.tour)
-  assert.match(JSON.stringify(requetes[0].corps.messages),/Design guide for every page/)
+  assert.ok(JSON.stringify(requetes[0].corps.messages).includes(JSON.stringify(designGuidance).slice(1,-1)))
   await appel('appliquer_dictee',{prise,version:1,tour:interpretation.tour})
   assert.equal(coeur.lire(surfaceId).components.find(c=>c.id==='titre').texte,'Mes démarches')
   const plan=await action('preparer_plan',{demande:'Ajoute une page de confirmation'})

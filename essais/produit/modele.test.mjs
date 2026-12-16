@@ -1,3 +1,4 @@
+import {designGuidance} from '../../packages/mcp/design.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
@@ -114,9 +115,9 @@ test('Simulation HTTP compatible OpenAI, retouche MCP sans image et repli explic
       assert.equal(r.adresse,'/api/v1/chat/completions')
       assert.match(JSON.stringify(r.messages),/Mes démarches/)
       // Chat sur une page existante comme interprétation vocale : guide de design et design en place à chaque requête.
-      assert.match(JSON.stringify(r.messages),/Design guide for every page/)
-      assert.match(JSON.stringify(r.messages),/Current design to keep unless the user asks otherwise/)
-      assert.match(JSON.stringify(r.messages),/Project DESIGN.md, the design reference for every change/)
+      assert.ok(JSON.stringify(r.messages).includes(JSON.stringify(designGuidance).slice(1,-1)))
+      assert.match(JSON.stringify(r.messages),/Design à conserver sauf demande contraire/)
+      assert.match(JSON.stringify(r.messages),/Référence DESIGN.md du projet pour chaque modification/)
       assert.equal(JSON.stringify(r.messages).includes('Repère initial'),r.outils)
     }
     if(choix==='1'){

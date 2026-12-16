@@ -43,8 +43,8 @@ test('Le client MCP reçoit le guide de design et peut le lire',async t=>{
   const response=await client.callTool({name:'lire_guide_design',arguments:{}})
   assert.equal(!!response.isError,false)
   const {guidance,sources}=JSON.parse(response.content[0].text)
-  assert.match(guidance,/Refinement preserves/)
-  assert.match(guidance,/Craft floor \(Impeccable\)/);assert.match(guidance,/House rules \(Taste\)/)
+  assert.match(guidance,/Une retouche préserve/)
+  assert.match(guidance,/Exigences de réalisation \(Impeccable\)/);assert.match(guidance,/Règles de composition \(Taste\)/)
   assert.match(sources.Impeccable,/github\.com\/pbakaus\/impeccable/)
   assert.match(sources.Taste,/github\.com\/Leonxlnx\/taste-skill/)
 })
@@ -59,7 +59,7 @@ test('Le DESIGN.md du projet se lit, se remplace et part avec chaque référence
   assert.deepEqual(await lire(),{design,personnalise:true})
   const {referenceDesign}=await import('../../packages/mcp/design.mjs')
   assert.match(referenceDesign(design,undefined,'ecran'),/Musée calme, bleu de Prusse/)
-  assert.match(referenceDesign(undefined,undefined,'ecran'),/No project design reference yet/)
+  assert.match(referenceDesign(undefined,undefined,'ecran'),/Le projet n’a pas encore de référence visuelle/)
 })
 
 test('Le plan exporté de la vidéo recrée les quatre pages et leurs six liens via MCP',async t=>{
@@ -121,7 +121,7 @@ test('La mise en forme retire une photo impossible, suit son état et ne remplac
         if(nom==='lire_surface')return {components:modifiee&&lectures++?[...brouillon,{id:'x',component:'Texte',texte:'retouche'}]:brouillon}
         if(nom==='lire_design'||nom==='lire_theme')return {}
       }
-      const r=await mettreEnForme(lire,{modele:'m',adresse:'http://modele.test'},{components:{}},async()=>{throw Error('refus')},{surfaceId:'p',rang:2,total:3}).catch(e=>e)
+      const r=await mettreEnForme(lire,{modele:'m',adresse:'http://modele.test'},{components:{}},async()=>{throw Error('refus')},{surfaceId:'p',rang:2,total:3},{verifier:async()=>({defauts:[]})}).catch(e=>e)
       return {r,appels}
     }
     const {r,appels}=await essai(false)

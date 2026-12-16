@@ -3,7 +3,8 @@ import {preparation} from './catalogues/dsfr/variantes.mjs'
 import {oeuvres} from './catalogues/dsfr/page.mjs'
 import {restaurerCouleurs} from './catalogues/dsfr/fonds.mjs'
 import {commande as commandeCatalogue} from './catalogues/dsfr/commande.mjs'
-import {nouvellePage,navigable,accueil,communs} from './catalogues/dsfr/page.mjs'
+import {defautsRendu} from './packages/llm/rendu.mjs'
+import {consigneRefonte,preparerRefonte,nouvellePage,navigable,accueil,communs} from './catalogues/dsfr/page.mjs'
 import {gabarits} from './catalogues/dsfr/gabarits/index.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
@@ -24,7 +25,7 @@ const port=Number(process.env.A2UI_PORT??5187)
 const base=cheminBase(process.env.A2UI_BASE_PATH)
 const origine='http://127.0.0.1:'+port+base.slice(0,-1)
 const coeur=new Coeur(doc,controle,reorganiser,communs)
-async function capturer({surfaceId,reperes,essai}){
+async function capturer({surfaceId,reperes,essai,controle=false}){
   const dir=await mkdtemp(tmpdir()+'/shape-')
   const fichier=dir+'/surface.png'
   const ab=(...args)=>promisify(execFile)(process.execPath,[commande,'--session',dir.split('/').pop(),...args],{env:environnement(),timeout:15000})
@@ -35,8 +36,9 @@ async function capturer({surfaceId,reperes,essai}){
     await ab('wait','[data-numero] main')
     await ab('eval','Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode().catch(()=>{}))]).then(()=>true)')
     const correspondance=JSON.parse((await ab('eval','Object.fromEntries([...document.querySelectorAll("[data-numero]")].map(e=>[e.dataset.numero,e.dataset.noeud]))')).stdout)
+    const defauts=controle?JSON.parse((await ab('eval','('+defautsRendu.toString()+')()')).stdout):undefined
     await ab('screenshot','--full',fichier)
-    return {data:await readFile(fichier,'base64'),correspondance}
+    return {data:await readFile(fichier,'base64'),correspondance,defauts}
   }catch(e){throw Error('Capture impossible, étape '+e.cmd?.split(' ')[3])}
   finally{
     await ab('close').catch(()=>{})
@@ -58,7 +60,7 @@ let moduleLlm
 if(!process.argv.includes('--mcp')){
   const [{llm},{configuration,ecoute,dessin}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
   moduleLlm=await llm(client,configuration(process.env),{
-    preparation,capturer,dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
+    preparation,capturer,consigneRefonte,preparerRefonte,communs,dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
     ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env),image:process.env.A2UI_SIMULATION==='1'?undefined:dessin(process.env),reglages:dossier?dossier+'/reglages.json':undefined})
 }
 http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

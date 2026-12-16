@@ -4,11 +4,10 @@ export const oeuvres={
 }
 
 // Each section, image, and action remains addressable in the editor.
-export function nouvellePage({nom,description,boutons=[],rubrique,studio,sections=[],visuels=[]}){
-  const composition=studio?undefined:visuels.length?'revue':sections.length||rubrique?'guide':undefined
+export function nouvellePage({nom,description,boutons=[],studio,sections=[],visuels=[]}){
+  const composition=!studio&&visuels.length?'revue':undefined
   const blocs=[]
-  if(rubrique)blocs.push({id:'rubrique',component:'Texte',texte:rubrique,taille:'petit'})
-  if(description!==undefined||composition||studio){
+  if(description!==undefined||composition||studio||sections.length){
     blocs.push({id:'titre',component:'Titre',texte:nom,niveau:1})
     if(description)blocs.push({id:'intro',component:'Texte',texte:description})
   }
@@ -45,3 +44,32 @@ export const accueil=[
     texte:'Dessinez les blocs dans cette fenêtre (télécommande, Édition puis Dessiner) en décrivant chacun à voix haute.\n«\u00a0Crée une application de prise de rendez-vous en trois pages.\u00a0»\n«\u00a0Ajoute une page Contact reliée au bouton Envoyer.\u00a0»\n«\u00a0Passe le thème en couleurs chaudes.\u00a0»'},
   {id:'fin',component:'Texte',taille:'petit',texte:'Cette page d’accueil disparaît dès que vous créez votre première page. «\u00a0Nouveau projet\u00a0» la fait revenir.'}
 ]
+
+// Ces composants produisent leur propre h3 dans react-dsfr, même sans champ niveau.
+export const consigneRefonte='Chaque Grille contient exclusivement des Colonne dont la somme des largeurs vaut exactement 12 pour cette ligne. Une Colonne unique occupe 12 unités. Sans juxtaposition, place directement le bloc dans son parent. Carte, Tuile, Accordeon, Transcription, MiseEnAvant et Alerte avec titre produisent un titre de niveau 3. Place-les sous un titre de section de niveau 2, jamais directement après le titre principal de niveau 1.'
+
+// Ancien brouillon de plan. Ne pas toucher à l'accueil, à la navigation ni aux textes personnalisés.
+export function preparerRefonte(composants,liens){
+  const root=composants.find(c=>c.id==='root')
+  const premier=composants.find(c=>c.id==='rubrique')
+  const retirer=root?.composition==='guide'&&premier?.component==='Texte'&&premier.taille==='petit'&&
+    root.enfants?.[0]==='marque_entete'&&root.enfants[1]==='rubrique'&&root.enfants[2]==='titre'&&!liens.includes('rubrique')
+  // Si les proportions se convertissent exactement en douzièmes, corriger l’unité sans changer le rapport.
+  const table=new Map(composants.map(c=>[c.id,c]))
+  const largeurs=new Map()
+  for(const ligne of composants){
+    if(ligne.component!=='Grille'||!Array.isArray(ligne.enfants)||!ligne.enfants.length)continue
+    const colonnes=ligne.enfants.map(id=>table.get(id))
+    if(!colonnes.every(c=>c?.component==='Colonne'&&Number.isSafeInteger(c.largeur)&&c.largeur>0&&c.largeur<=12))continue
+    const somme=colonnes.reduce((n,c)=>n+c.largeur,0)
+    if(somme!==12&&colonnes.every(c=>12*c.largeur%somme===0))
+      for(const c of colonnes)largeurs.set(c,12*c.largeur/somme)
+  }
+  return composants.filter(c=>!retirer||c!==premier).map(c=>{
+    if(largeurs.has(c))return {...c,largeur:largeurs.get(c)}
+    if(c!==root||root.composition!=='guide')return c
+    const {composition,...page}=root
+    if(retirer)page.enfants=page.enfants.filter(id=>id!=='rubrique')
+    return page
+  })
+}
