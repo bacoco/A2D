@@ -17,7 +17,7 @@ const schemas={
   interpreter_prise:z.object({...session,consigne:z.string().max(6000).default(''),
     discussion:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).optional()}),
   preparer_plan:z.object({surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)}),
-  mettre_en_forme:z.object({surfaceId:chaine}),
+  mettre_en_forme:z.object({surfaceId:chaine,rang:z.number().int().min(1).optional(),total:z.number().int().min(1).optional()}),
   lire_modeles:z.object({}),
   generer_image:z.object({description:z.string().trim().min(1).max(2000),format:z.enum(['paysage','portrait','carre']).optional()}),
   choisir_modele:z.object({role:z.enum(['chat','transcription','image']),modele:z.string().min(1).max(200)})

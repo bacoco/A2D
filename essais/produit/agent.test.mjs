@@ -104,3 +104,46 @@ test('La mise en forme remet à plat les composants imbriqués par le modèle',a
   assert.deepEqual(r.find(c=>c.id==='root').enfants,['a'])
   assert.deepEqual(r.find(c=>c.id==='a').enfants,['b','c'])
 })
+
+test('La mise en forme retire une photo impossible, suit son état et ne remplace pas une page modifiée entre-temps',async()=>{
+  const {mettreEnForme}=await import('../../packages/llm/forme.mjs')
+  const brouillon=[{id:'root',component:'Page',enfants:['t']},{id:'t',component:'Titre',texte:'Maison'}]
+  const reponse={composants:[{id:'root',component:'Page',enfants:['t','img']},{id:'t',component:'Titre',texte:'Maison'},
+    {id:'img',component:'ContenuMedias',source:'/images/photo_1.png',alternative:'Façade'}],photos:[{cle:'/images/photo_1.png',description:'Façade'}]}
+  const avant=globalThis.fetch
+  globalThis.fetch=async()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(reponse)}}]}))
+  try{
+    const essai=async modifiee=>{
+      const appels=[];let lectures=0
+      const lire=async(nom,a)=>{
+        appels.push([nom,a])
+        if(nom==='lire_projet')return {pages:[{id:'p',nom:'Maison'}],liens:[]}
+        if(nom==='lire_surface')return {components:modifiee&&lectures++?[...brouillon,{id:'x',component:'Texte',texte:'retouche'}]:brouillon}
+        if(nom==='lire_design'||nom==='lire_theme')return {}
+      }
+      const r=await mettreEnForme(lire,{modele:'m',adresse:'http://modele.test'},{components:{}},async()=>{throw Error('refus')},{surfaceId:'p',rang:2,total:3}).catch(e=>e)
+      return {r,appels}
+    }
+    const {r,appels}=await essai(false)
+    assert.deepEqual(r.photosRefusees,['/images/photo_1.png'])
+    const ecrit=appels.find(([n])=>n==='remplacer_arbre')[1].composants
+    assert.deepEqual(ecrit.map(c=>c.id),['root','t'])
+    assert.deepEqual(ecrit[0].enfants,['t'])
+    const suivi=appels.filter(([n])=>n==='piloter_page').map(([,a])=>a.miseEnForme)
+    assert.equal(suivi[0].rang,2);assert.equal(suivi[0].total,3);assert.equal(suivi.at(-1),null)
+    const modifiee=await essai(true)
+    assert.match(modifiee.r.message,/modifiée pendant la mise en forme/)
+    assert.ok(!modifiee.appels.some(([n])=>n==='remplacer_arbre'))
+    assert.equal(modifiee.appels.filter(([n])=>n==='piloter_page').at(-1)[1].miseEnForme,null)
+  }finally{globalThis.fetch=avant}
+})
+
+test('Une page refaite garde l’en-tête commun du projet',()=>{
+  const c=new Coeur(catalogue,undefined,undefined,{types:['PiedPage'],propres:[]})
+  const pied={id:'pied',component:'PiedPage',ministere:'République française'}
+  c.appliquer('creer_surface',{surfaceId:'a',composants:[{id:'root',component:'Page',enfants:['pied']},pied]})
+  c.appliquer('creer_surface',{surfaceId:'b',composants:[{id:'root',component:'Page',enfants:['pied']},pied]})
+  c.appliquer('remplacer_arbre',{surfaceId:'b',composants:[{id:'root',component:'Page',enfants:['pied']},{...pied,ministere:'Ville de Paris'}]})
+  assert.equal(c.lire('a').components.find(x=>x.id==='pied').ministere,'République française')
+  assert.equal(c.lire('b').components.find(x=>x.id==='pied').ministere,'République française')
+})

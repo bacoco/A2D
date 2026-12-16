@@ -177,6 +177,8 @@ export class Coeur {
       }
       liste.splice(rang,0,ajouter(args))
     }else if(operation==='remplacer_arbre'){
+      // Une page refaite garde l'en-tête et le pied de page communs : sinon sa variante serait diffusée à tout le projet.
+      if(this.communs)this.#reprendre(composants)
       table.clear()
       for(const c of composants)table.set(c.id,c)
       exige(table.size===composants.length,'Doublon')

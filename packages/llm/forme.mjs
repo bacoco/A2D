@@ -21,11 +21,20 @@ export function aplatir(liste){
  * composants en JSON et les photos à produire ; le MCP valide, l'erreur revient au modèle deux fois au plus.
  * Le chat à outils ne convient pas ici : sur une refonte complète, il annonçait la page refaite sans l'avoir modifiée.
  */
-export async function mettreEnForme(lire,config,doc,generer,{surfaceId}){
+export async function mettreEnForme(lire,config,doc,generer,{surfaceId,rang=1,total=1}){
   if(!config?.modele||config.albert&&!config.cle)throw Error('Modèle non configuré.')
   const {pages,liens}=await lire('lire_projet')
   const page=pages.find(p=>p.id===surfaceId)
   if(!page)throw Error('page inconnue.')
+  // L'état vit côté serveur : la maquette et la télécommande le montrent, même après un rechargement.
+  const debut=Date.now()
+  const suivre=etape=>lire('piloter_page',{miseEnForme:etape&&{page:surfaceId,nom:page.nom,rang,total,debut,etape}}).catch(()=>{})
+  await suivre('Composition de la page')
+  try{return await refaire(lire,config,doc,generer,surfaceId,page,liens,suivre)}
+  finally{await suivre(null)}
+}
+
+async function refaire(lire,config,doc,generer,surfaceId,page,liens,suivre){
   const brouillon=(await lire('lire_surface',{surfaceId})).components
   const lies=liens.filter(l=>l.source===surfaceId).map(l=>l.element)
   const projetDesign=await lire('lire_design')
@@ -44,34 +53,41 @@ export async function mettreEnForme(lire,config,doc,generer,{surfaceId}){
     {role:'user',content:'page « '+page.nom+' ». Brouillon : '+JSON.stringify(brouillon)}]
   let erreur=''
   for(let essai=0;essai<3;essai++){
-    if(erreur)messages.push({role:'user',content:'Refusé par le serveur : '+erreur+' Corrige et renvoie l’objet JSON complet.'})
+    if(erreur){messages.push({role:'user',content:'Refusé par le serveur : '+erreur+' Corrige et renvoie l’objet JSON complet.'});await suivre('Correction demandée au modèle (essai '+(essai+1)+'/3)')}
     const rep=await demander({...config,delai:240000},messages,{response_format:{type:'json_object'}})
     if(!rep.ok)throw Error('Le modèle a répondu HTTP '+rep.status+'.')
-    const contenu=(await rep.json()).choices[0].message.content??''
+    const contenu=(await rep.json())?.choices?.[0]?.message?.content??''
     messages.push({role:'assistant',content:contenu})
     let r
     try{r=lisible(contenu)}catch{erreur='réponse qui n’est pas un objet JSON.';continue}
     const composants=Array.isArray(r.composants)?aplatir(r.composants):[]
-    const photos=generer&&Array.isArray(r.photos)?r.photos.slice(0,4).filter(p=>typeof p?.cle==='string'&&typeof p.description==='string'):[]
+    // Une clé de photo est une adresse d'image : elle ne peut pas coïncider avec un texte ou un identifiant remplacé plus bas.
+    const photos=generer&&Array.isArray(r.photos)?r.photos.filter((p,i,l)=>/^\/images\/[\w-]+\.(?:png|jpe?g|webp)$/.test(p?.cle)&&typeof p.description==='string'&&l.findIndex(q=>q?.cle===p.cle)===i).slice(0,4):[]
     const manquants=garder.filter(id=>!composants.some(c=>c?.id===id))
     // Une photo demandée doit être montrée : le modèle en annonçait quatre et n'en plaçait qu'une.
     const texteComposants=JSON.stringify(composants)
     const absentes=photos.filter(p=>!texteComposants.includes(JSON.stringify(p.cle)))
     if(absentes.length){erreur='photos demandées mais placées dans aucun composant : '+absentes.map(p=>p.cle).join(', ')+'. Place chacune dans la page, comme source d’une image (galerie, colonnes, cartes).';continue}
     // Une adresse d'image inventée s'affiche cassée : seules les images du brouillon et les photos demandées sont permises.
-    const permises=new Set([...JSON.stringify(brouillon).matchAll(/"(\/images\/[^"]+)"/g)].map(m=>m[1]).concat(photos.map(p=>p.cle)))
-    const inventees=[...new Set([...texteComposants.matchAll(/"(\/images\/[^"]+)"/g)].map(m=>m[1]).filter(s=>!permises.has(s)))]
+    const image=/"(\/[\w/.-]+\.(?:png|jpe?g|webp|svg))"/g
+    const permises=new Set([...JSON.stringify(brouillon).matchAll(image)].map(m=>m[1]).concat(photos.map(p=>p.cle)))
+    const inventees=[...new Set([...texteComposants.matchAll(image)].map(m=>m[1]).filter(s=>!permises.has(s)))]
     if(inventees.length){erreur='images qui n’existent pas : '+inventees.join(', ')+'. Pour montrer une photo, déclare-la dans photos avec sa clé et une description.';continue}
     if(manquants.length){erreur='identifiants à garder absents : '+manquants.join(', ')+'.';continue}
     try{await lire('valider',{surfaceId,composants})}catch(e){erreur=e.message;continue}
-    // Les photos ne sont produites qu'une fois la page acceptée ; une photo impossible laisse son emplacement, signalé dans le bilan.
+    // Les photos ne sont produites qu'une fois la page acceptée ; le composant d'une photo impossible est retiré, signalé dans le bilan.
     const sources={},refusees=[]
-    for(const p of photos){
+    for(const [i,p] of photos.entries()){
+      await suivre('Photo '+(i+1)+'/'+photos.length)
       try{sources[p.cle]=(await generer({description:p.description.slice(0,2000),format:['paysage','portrait','carre'].includes(p.format)?p.format:'paysage'})).source}
       catch{refusees.push(p.cle)}
     }
     const remplacer=v=>typeof v==='string'&&Object.hasOwn(sources,v)?sources[v]:Array.isArray(v)?v.map(remplacer):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,remplacer(x)])):v
-    const final=remplacer(composants)
+    const retires=new Set(composants.filter(c=>Object.values(c).some(v=>refusees.includes(v))).map(c=>c.id))
+    const final=remplacer(composants).filter(c=>!retires.has(c.id)).map(c=>Array.isArray(c.enfants)?{...c,enfants:c.enfants.filter(id=>!retires.has(id))}:c)
+    // shortcut: comparaison juste avant l'écriture, pas de verrou ; suffit pour une retouche faite pendant les minutes d'attente.
+    if(JSON.stringify((await lire('lire_surface',{surfaceId})).components)!==JSON.stringify(brouillon))
+      throw Error('la page a été modifiée pendant la mise en forme ; votre version est conservée.')
     try{await lire('remplacer_arbre',{surfaceId,composants:final})}catch(e){erreur=e.message;continue}
     return {modifie:true,essais:essai+1,photos:Object.keys(sources).length,photosRefusees:refusees,composants:final.length}
   }

@@ -141,7 +141,7 @@ export const autres:Record<string,(p:any,contenu:()=>ReactNode)=>ReactNode>={
   MiseEnAvant:p=><CallOut title={p.titre}>{p.texte}</CallOut>,
   MiseEnExergue:p=><Highlight>{p.texte}</Highlight>,
   Citation:p=><Quote text={p.texte} author={p.auteur}/>,
-  ContenuMedias:p=><ContentMedia type="img" imgProps={{src:/^\/(assets\/|images\/|illustration\.svg$)/.test(p.source)?adresse(p.source):p.source,alt:p.alternative}} caption={p.legende}/>,
+  ContenuMedias:p=><ContentMedia type="img" imgProps={{src:/^\/(assets\/|images\/|illustration\.svg$)/.test(p.source)?adresse(p.source):p.source,alt:p.alternative}} caption={p.legende||undefined}/>,
   BandeauInformation:p=><Notice title={p.titre}/>,
   Transcription:p=><section className="fr-transcription"><Accordion label="Transcription">{p.texte}</Accordion></section>,
   Partage:p=><Share title={p.titre} buttons={[{type:'mail',linkProps:{href:'mailto:?subject='+encodeURIComponent(p.titre)}}]}/>,

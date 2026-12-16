@@ -99,20 +99,26 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
       const suite=destination??(r.pages.some((x:{id:string})=>x.id===active)?active:r.active)
       await piloter({active:suite,mode:'Utiliser'})
       // Le gabarit du serveur n'est qu'un brouillon : le modèle refait chaque nouvelle page avec le guide de design. S'il échoue, le brouillon reste.
-      const brouillons=p.pages.filter(x=>!x.composants&&!x.copie&&!pages.some(e=>e.id===x.id))
+      // Une page blanche (nom seul) reste blanche : seule une page décrite par le plan a un contenu à mettre en forme.
+      const brouillons=p.pages.filter(x=>!x.composants&&!x.copie&&!pages.some(e=>e.id===x.id)&&(x.description||x.sections?.length||x.boutons?.length||x.visuels?.length))
       const refus:string[]=[]
       for(const [i,x] of brouillons.entries()){
-        dire(tr('Mise en forme de « '+x.nom+' » ('+(i+1)+'/'+brouillons.length+')…','Designing “'+x.nom+'” ('+(i+1)+'/'+brouillons.length+')…'))
         await piloter({active:x.id,mode:'Utiliser'})
-        if(!await mettreEnForme(x))refus.push(x.nom)
+        const r=await mettreEnForme(x,i+1,brouillons.length)
+        if(r)refus.push('« '+x.nom+' » : '+r)
       }
       if(brouillons.length)await piloter({active:suite,mode:'Utiliser'})
-      dire(refus.length?tr('Brouillon conservé, mise en forme impossible : ','Draft kept, design failed: ')+refus.join(', '):'')
+      dire(refus.join(' · '))
     }catch(e){dire(String(e))}finally{patienter(false)}
   }
   // Le serveur refait la page brouillon avec le guide de design et la valide ; en cas d'échec, le brouillon reste.
-  async function mettreEnForme(x:Fiche){
-    try{return (await appeler('mettre_en_forme',{surfaceId:x.id},'/llm')).modifie===true}catch{return false}
+  // Renvoie la raison d'un échec, ou une chaîne vide.
+  async function mettreEnForme(x:Fiche,rang:number,total:number){
+    try{
+      const r=await appeler('mettre_en_forme',{surfaceId:x.id,rang,total},'/llm')
+      if(r.modifie!==true)return tr('brouillon conservé.','draft kept.')
+      return r.photosRefusees?.length?tr(r.photosRefusees.length+' photo(s) impossible(s) à produire, retirée(s) de la page.',r.photosRefusees.length+' photo(s) could not be made and were removed.'):''
+    }catch(e){return tr('brouillon conservé, ','draft kept, ')+String(e).replace(/^Error: /,'')}
   }
   const [suppression,supprimer]=useState('')
   async function reset(){

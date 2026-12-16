@@ -11,6 +11,7 @@ import {couple,initial,useProjet,demandePages,demandeNouveauProjet,type Plan} fr
 import {Pages,lireCadre} from './Pages'
 import {CommandesEsquisse} from './CommandesEsquisse'
 import {diffuser,useCanal} from './canal'
+import {SuiviMiseEnForme} from './MiseEnForme'
 import {Gestes} from './Gestes'
 import {Icone,Signature} from './Icone'
 import {Atelier} from '../chatbot/Atelier'
@@ -692,6 +693,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       dessin={onglet==='Édition'&&outil==='Annoter'} prise={actif&&esquisseEnregistree.current}
       occupe={traitement||actif&&!esquisseEnregistree.current||etat==='Abandon'}
       commencer={annoterPage} reprendre={reprendreDessin} arreter={abandonnerDessin}/>}
+    {couple&&<SuiviMiseEnForme etat={projet.etat.miseEnForme}/>}
     {apercuFerme&&<div className="apercu-ferme" role="status"><span>{tr('La maquette est fermée.','The mockup window is closed.')}</span>
       <button onClick={rouvrirApercu}>{tr('Rouvrir la maquette','Reopen the mockup')}</button></div>}
     <div ref={defilement} className={couple?'defilement':undefined} data-onglet={onglet}>

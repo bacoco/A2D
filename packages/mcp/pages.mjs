@@ -46,7 +46,8 @@ export function pages(outil,options,chaine){
   outil('lire_projet',{},'Pages et interactions du prototype.',lire)
   outil('piloter_page',{active:chaine.optional(),retour:z.boolean().optional(),mode:z.enum(['Utiliser','Montrer','Annoter']).optional(),
     forme:z.enum(['Sélection','Cercle','Rectangle','Lasso','Flèche','Dessin','Objet']).optional(),multiple:z.boolean().optional(),deplacement:z.boolean().optional(),numeros:z.boolean().optional(),
-    esquisse:z.object({page:chaine,debut:z.number()}).nullable().optional(),finEsquisse:z.enum(['terminer','annuler']).nullable().optional()},
+    esquisse:z.object({page:chaine,debut:z.number()}).nullable().optional(),finEsquisse:z.enum(['terminer','annuler']).nullable().optional(),
+    miseEnForme:z.object({page:chaine,nom:z.string(),rang:z.number(),total:z.number(),debut:z.number(),etape:z.string()}).nullable().optional()},
     'Changer la page ou les outils affichés.',a=>{
       if(a.active)coeur.lire(a.active)
       if(a.active&&a.active!==options.navigation?.active){
