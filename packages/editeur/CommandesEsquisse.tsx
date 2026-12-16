@@ -1,3 +1,4 @@
+import {useComparaison,montrer} from './comparaison'
 import {useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
 import {diffuser} from './canal'
@@ -7,10 +8,11 @@ import {nouvelleEsquisse} from './Pages'
 import type {Projet} from './projet'
 
 type Props={projet:Projet,esquisse:boolean,dessin:boolean,prise:boolean,occupe:boolean,
-  commencer:(id:string)=>void,reprendre:()=>void,arreter:()=>void}
+  variantes?:()=>void,commencer:(id:string)=>void,reprendre:()=>void,arreter:()=>void}
 
-export function CommandesEsquisse({projet,esquisse,dessin,prise,occupe,commencer,reprendre,arreter}:Props){
+export function CommandesEsquisse({projet,esquisse,dessin,prise,occupe,variantes,commencer,reprendre,arreter}:Props){
   const {active}=projet.etat
+  const comparaison=useComparaison(active)
   const modal=useRef<HTMLDialogElement>(null)
   const contexte=useRef<Parameters<typeof effacerEsquisse>[1]>(undefined)
   const [envoi,patienter]=useState(false)
@@ -48,6 +50,7 @@ export function CommandesEsquisse({projet,esquisse,dessin,prise,occupe,commencer
     {esquisse&&dessin&&<button disabled={bloque} onClick={()=>void agir(()=>confirmer(false))}>Réinitialiser l’esquisse</button>}
     <button disabled={bloque} title="Conserver cette page et dessiner sur une nouvelle page"
       onClick={()=>void agir(()=>confirmer(true))}><Icone nom="Plus"/>Nouvelle esquisse</button>
+    {variantes&&!esquisse&&<button disabled={bloque} onClick={comparaison?()=>montrer(active,''):variantes}><Icone nom="Structure"/>{comparaison?'Fermer la comparaison':'Proposer 3 variantes'}</button>}
     <dialog ref={modal} aria-labelledby="titre-effacer">
       <strong id="titre-effacer">{nouvelle?'Commencer une nouvelle esquisse ?':'Réinitialiser l’esquisse ?'}</strong>
       <p>{nouvelle?'Le dessin actuel sera conservé dans Pages.':'Les traits de cette version et leurs commentaires seront effacés. Les autres pages seront conservées.'}

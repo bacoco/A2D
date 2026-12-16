@@ -74,7 +74,8 @@ export function http(options,client,llm){
       if(req.method!=='POST')return res.writeHead(404).end()
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return res.writeHead(415).end()
       const chat=pathname==='/conversation'&&conversation
-      const limite=262144+(chat?maxReferences*(4*Math.ceil(tailleMax/3)+128):0)
+      const avecImages=chat||pathname==='/llm'&&llm
+      const limite=262144+(avecImages?maxReferences*(4*Math.ceil(tailleMax/3)+128):0)
       const blocs=[]
       let taille=0
       for await(const b of req){
@@ -82,7 +83,11 @@ export function http(options,client,llm){
         blocs.push(b)
       }
       const corps=JSON.parse(Buffer.concat(blocs).toString())
-      if(chat&&(Object.hasOwn(corps,'fichier')||Object.hasOwn(corps,'references'))){
+      if(pathname==='/llm'&&llm&&corps.name==='proposer_variantes'&&corps.arguments?.references){
+        const {references,...reste}=corps.arguments
+        borner({...corps,arguments:reste})
+        if(!referencesValides(references))return res.writeHead(400).end()
+      }else if(chat&&(Object.hasOwn(corps,'fichier')||Object.hasOwn(corps,'references'))){
         const {fichier,references,...reste}=corps
         borner(reste)
         if(references!==undefined?fichier!==undefined||!referencesValides(references):!lireImage(fichier))return res.writeHead(400).end()

@@ -1,3 +1,4 @@
+import {variantes,demandesVariantes} from './variantes.mjs'
 import {z} from 'zod'
 import {agent} from './agent.mjs'
 import {interpreter} from './interpreter.mjs'
@@ -12,6 +13,7 @@ import {join} from 'node:path'
 const chaine=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
 const session={surfaceId:chaine,prise:z.string().uuid()}
 const schemas={
+  ...demandesVariantes,
   apercu_audio:z.object({...session,data:z.string().max(180000)}),
   terminer_prise:z.object({...session,debut:z.number().optional(),fin:z.number(),pauses:z.array(z.array(z.number()).length(2)).optional()}),
   interpreter_prise:z.object({...session,consigne:z.string().max(6000).default(''),
@@ -82,7 +84,7 @@ async function candidats(role,c){
 // Sans format demandé, l'image est un carré de 512 px : plus rapide à générer et assez grand pour une maquette.
 const tailles={paysage:'1344x768',portrait:'768x1344',carre:'512x512'}
 
-export async function llm(client,modele,{ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
+export async function llm(client,modele,{preparation,capturer,ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
   const roles={chat:modele?.simulation?undefined:modele,transcription:ecoute,image}
   if(reglages&&existsSync(reglages))for(const [role,{modele:nom}={}] of Object.entries(JSON.parse(readFileSync(reglages,'utf8'))))
@@ -119,6 +121,7 @@ export async function llm(client,modele,{ecoute,image,dossierImages,commandeCata
     }finally{await rm(dossier,{recursive:true,force:true})}
   }
   const actions={
+    ...variantes({lire,client,modele,preparation,capturer}),
     async apercu_audio({surfaceId,prise,data}){
       const p=await lire('lire_prise',{surfaceId})
       if(p.prise!==prise||!p.active)throw Error('Prise terminée.')

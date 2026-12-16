@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {designGuidance,designSources} from './design.mjs'
 import {themes} from '../themes/theme.mjs'
 import {pages} from './pages.mjs'
@@ -22,7 +23,7 @@ const lecture={...surface,id:chaine.optional()}
 const schemas={
   creer_surface:[creation,'Créer un écran complet avec root et ses descendants.'],
   valider:[creation,'Vérifier sans publier.'],
-  remplacer_arbre:[{...surface,composants},'Remplacer tout l’écran existant par une page complète avec root, en une version.'],
+  remplacer_arbre:[{...surface,composants,version:z.number().int().positive().optional(),empreinte:z.string().optional()},'Remplacer tout l’écran existant par une page complète avec root, en une version.'],
   modifier_composants:[{...surface,composants,cible:chaine.optional()},'Remplacer des définitions complètes par identifiant.'],
   retoucher:[{...cible,proprietes:objet,cible:chaine.optional()},'Fusionner les seules propriétés fournies.'],
   deplacer_composant:[{...cible,parent:chaine,position:z.number().int().min(0)},'Déplacer à un rang final compté depuis zéro.'],
@@ -66,6 +67,9 @@ export function serveurMcp(options){
   if(options.dossierImages)fichiersImages(outil,options)
   for(const [nom,[schema,description]] of Object.entries(schemas))
     outil(nom,schema,description,a=>{
+      if(nom==='remplacer_arbre'&&(a.version!==undefined&&a.version!==coeur.versions(a.surfaceId).at(-1)?.numero||
+        a.empreinte&&a.empreinte!==createHash('sha256').update(JSON.stringify(coeur.lire(a.surfaceId))).digest('hex')))
+        throw Error('La page a changé. Relancez la comparaison avant de choisir.')
       const nouvelle=nom==='creer_surface'&&!coeur.surfaces().includes(a.surfaceId)
       const r=coeur.appliquer(nom,a)
       if(nouvelle)retirerAccueil(options,[a.surfaceId])

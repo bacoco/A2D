@@ -17,6 +17,14 @@
             "component": {
               "const": "Page"
             },
+            "presentation": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "pratique",
+                "impact"
+              ]
+            },
             "studio": {
               "type": "string",
               "enum": [

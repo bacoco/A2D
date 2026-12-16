@@ -30,6 +30,17 @@ export function Direct({catalogue,capture,reperes=false,action,maj}:{catalogue:C
   },[])
   const [moteur,setMoteur]=useState<ReturnType<typeof creerMoteur>>()
   useEffect(()=>{
+    const essai=new URLSearchParams(location.search).get('essai')
+    if(essai&&capture){
+      let ouvert=true
+      appeler('apercu_variante',{id:essai},'/llm').then(surface=>{
+        if(!ouvert||surface.surfaceId!==capture)return
+        const local=creerMoteur([catalogue],()=>{})
+        local.processMessages({version:'1.0',createSurface:surface})
+        setMoteur(local)
+      }).catch(()=>{})
+      return ()=>{ouvert=false}
+    }
     const flux=new EventSource(adresse('/flux'))
     let actif:ReturnType<typeof creerMoteur>
     flux.onopen=()=>{

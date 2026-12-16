@@ -49,7 +49,7 @@ export const Page = creerComposantParent(C.PageApi, ({enfants,buildChild,props})
     {!entete&&actions&&<header className="fr-container fr-pt-2w">{actions}</header>}
     <MenuEntete.Provider value={menu}>{debut.filter(type=>!(entete&&type==='NavigationPrincipale')).map(type=>enfants.filter(e=>e.type===type).map(e=>
       <OutilsEntete.Provider key={e.id} value={e===entete?actions:null}>{buildChild(e.jeton)}</OutilsEntete.Provider>))}</MenuEntete.Provider>
-    <main data-composition={props.composition} id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
+    <main data-presentation={props.presentation} data-composition={props.composition} id={id} tabIndex={-1} className={fr.cx('fr-container','fr-my-4w')}>
       {props.composition&&visuels.length>0&&<div className="gravures">{visuels.map(e=>buildChild(e.jeton))}</div>}
       <div style={props.composition?undefined:{display:'contents'}} className={props.composition?'notice-oeuvre':undefined}>
       {contenu.filter(e=>!props.composition||!visuels.includes(e)).map(e=>{
@@ -155,7 +155,7 @@ const vues:Record<string,(p:any,contenu:()=>React.ReactNode)=>React.ReactNode>={
   Tag:p=><Tag>{p.texte}</Tag>,
   Pagination:p=><Pages key={p.page+'-'+p.nombre} page={p.page} nombre={p.nombre}/>,
   Conteneur:(_,contenu)=><div className="fr-container">{contenu()}</div>,
-  Pile:(_,contenu)=><div style={{display:'grid',gap:'1.5rem'}}>{contenu()}</div>
+  Pile:(_,contenu)=><div className="pile-shape" style={{display:'grid',gap:'var(--ecart-pile,1.5rem)'}}>{contenu()}</div>
 }
 const suite=C.CONTRATS.slice(C.BASE.length).map(api=>createComponentImplementation(api,({props,buildChild})=>
   <>{vues[api.name](props,()=>jetons((props as any).enfants).map(e=>buildChild(e)))}</>))

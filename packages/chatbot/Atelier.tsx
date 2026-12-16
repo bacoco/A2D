@@ -1,3 +1,4 @@
+import {comparer,demandeVariantes,lotActif} from '../editeur/comparaison'
 import {adresse} from '../adresse'
 import {tr,english} from '../editeur/langue'
 import {maxReferences} from './piece.mjs'
@@ -95,6 +96,7 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     }catch{afficher(voix?'Aucune dictée disponible.':'Aucune remarque disponible.')}
   }
   if(controle)controle.current=(action,texte)=>{
+    if(action==='variantes')return envoyer(undefined,undefined,true)
     if(action==='envoyer_dictee')return envoyer(texte)
     if(action==='envoyer_esquisse'){
       const {page,nom,remarques,chronologie,cadre=[],autres=[],url}=JSON.parse(texte!)
@@ -137,17 +139,29 @@ export function Atelier({versPlan=false,espace,nomModele,publier,page,preparer,r
     for(const e of [zone,...zone.children])suivre.observe(e)
     return ()=>suivre.disconnect()
   },[])
-  async function envoyer(transcription?:string,esquisse?:{page:string,url:string,affiche:string[]}){
+  async function envoyer(transcription?:string,esquisse?:{page:string,url:string,affiche:string[]},variantes=false){
     // Une esquisse part avec sa propre image, vers la page créée pour elle : les pièces jointes en cours restent en place.
     const pieces=esquisse?[{nom:'Esquisse',numero:1,url:esquisse.url}]:jointes
     const piece=pieces.length>0,refs=pieces.filter(p=>p.url),surface=esquisse?.page??surfaceId
     const vocal=transcription!==undefined
-    const message=vocal?transcription.trim():demande
+    const message=variantes?'Propose trois variantes de cette page. '+demande:vocal?transcription.trim():demande
     if(!message.trim()||(vocal?attente||lecture:indisponible))return
     // Le texte vocal devient un message. Un brouillon saisi séparément reste en place.
     const vider=()=>{if(!vocal)saisir('')}
     signaler('')
     enBas.current=true
+    if(filProjet&&!esquisse&&!versPlan&&(variantes||demandeVariantes(message)||lotActif(surface))){
+      const historique=contexte()
+      ouvrir?.();patienter(true)
+      try{
+        const reponse=await comparer(surface,message,historique,refs.map(({numero,url})=>({numero:numero!,url:url!})))
+        ajouter('user',message);ajouter('assistant',reponse)
+        vider()
+        if(demandeVariantes(message))joindre([])
+      }catch(e){ajouter('assistant',(e as Error).message)}
+      finally{patienter(false)}
+      return
+    }
     if(vocal&&envoyerDictee&&!piece&&await envoyerDictee(message))return
     if(repondre&&!piece){
       vider()

@@ -1,4 +1,5 @@
 import {cheminBase,originePublique} from './packages/base.mjs'
+import {preparation} from './catalogues/dsfr/variantes.mjs'
 import {oeuvres} from './catalogues/dsfr/page.mjs'
 import {restaurerCouleurs} from './catalogues/dsfr/fonds.mjs'
 import {commande as commandeCatalogue} from './catalogues/dsfr/commande.mjs'
@@ -23,16 +24,16 @@ const port=Number(process.env.A2UI_PORT??5187)
 const base=cheminBase(process.env.A2UI_BASE_PATH)
 const origine='http://127.0.0.1:'+port+base.slice(0,-1)
 const coeur=new Coeur(doc,controle,reorganiser,communs)
-async function capturer({surfaceId,reperes}){
+async function capturer({surfaceId,reperes,essai}){
   const dir=await mkdtemp(tmpdir()+'/shape-')
   const fichier=dir+'/surface.png'
   const ab=(...args)=>promisify(execFile)(process.execPath,[commande,'--session',dir.split('/').pop(),...args],{env:environnement(),timeout:15000})
   try{
     await ab('set','viewport','1440','900')
-    await ab('open',origine+'/?capture='+surfaceId+(reperes?'&reperes=1':''))
+    await ab('open',origine+'/?capture='+surfaceId+(essai?'&essai='+essai:'')+(reperes?'&reperes=1':''))
     // Le catalogue peut envelopper la page (div.page-dsfr) : main est cherché parmi les descendants, pas seulement les enfants.
     await ab('wait','[data-numero] main')
-    await ab('eval','document.fonts.ready.then(()=>true)')
+    await ab('eval','Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode().catch(()=>{}))]).then(()=>true)')
     const correspondance=JSON.parse((await ab('eval','Object.fromEntries([...document.querySelectorAll("[data-numero]")].map(e=>[e.dataset.numero,e.dataset.noeud]))')).stdout)
     await ab('screenshot','--full',fichier)
     return {data:await readFile(fichier,'base64'),correspondance}
@@ -57,7 +58,7 @@ let moduleLlm
 if(!process.argv.includes('--mcp')){
   const [{llm},{configuration,ecoute,dessin}]=await Promise.all([import('./packages/llm/index.mjs'),import('./packages/llm/modele.mjs')])
   moduleLlm=await llm(client,configuration(process.env),{
-    dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
+    preparation,capturer,dossierImages:options.originePublique?resolve(options.dossierImages):undefined,commandeCatalogue,
     ecoute:process.env.A2UI_SIMULATION==='1'?undefined:ecoute(process.env),image:process.env.A2UI_SIMULATION==='1'?undefined:dessin(process.env),reglages:dossier?dossier+'/reglages.json':undefined})
 }
 http(options,client,moduleLlm).listen(port,'127.0.0.1',()=>console.log(origine))

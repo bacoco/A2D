@@ -118,3 +118,23 @@ main[data-composition=editorial] .fr-input {
     grid-row: 1;
   }
 }
+
+/* Présentations du comparateur. Les espacements de la grille remplacent les marges de texte. */
+main[data-presentation] :is(h1,h2,h3,p,figure){margin-block:0;text-wrap:pretty}
+main[data-presentation] h1{text-wrap:balance}
+main[data-presentation] [data-fond]{padding:1.5rem}
+main[data-presentation] .pile-shape{--ecart-pile:1.75rem}
+main[data-presentation] .pile-shape .pile-shape{--ecart-pile:.75rem}
+main[data-presentation=lecture]{max-width:52rem;padding-block:1.5rem}
+main[data-presentation=lecture] h2{border-top:1px solid var(--border-default-grey);padding-top:1.5rem;margin-top:.75rem}
+main[data-presentation=lecture] h1{font-size:clamp(2.5rem,5vw,4.5rem);line-height:1.06}
+main[data-presentation=pratique] h1{font-size:2.5rem;line-height:1.2}
+main[data-presentation=pratique] h2{font-size:1.375rem;line-height:1.3}
+main[data-presentation=pratique] .fr-grid-row>[data-case]:last-child{border-left:1px solid var(--border-default-grey);padding-left:1.5rem}
+main[data-presentation=impact] h1{font-size:clamp(2.5rem,5vw,4rem);line-height:1.1;color:var(--text-title-blue-france)}
+main[data-presentation=impact] .fr-grid-row>[data-case]>[data-noeud]:not([data-fond]) .pile-shape{background:var(--background-alt-blue-france);padding:1.5rem;height:100%;align-content:start}
+main[data-presentation=impact] .pile-shape:has(h1):not(:has(h2)){text-align:center;background:var(--background-alt-blue-france);padding:2rem}
+main[data-presentation=impact] .fr-grid-row h2{font-size:1.5rem;line-height:1.25}
+@media(max-width:760px){
+  main[data-presentation] .fr-grid-row>[data-case]{width:100%;flex-basis:100%;max-width:100%;border:0}
+}

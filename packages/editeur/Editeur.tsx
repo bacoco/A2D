@@ -1,3 +1,4 @@
+import {Comparateur} from './Comparateur'
 import {couple,useProjet} from './projet'
 import {Signature} from './Icone'
 import {Fenetres,ouvrir} from './Fenetres'
@@ -33,6 +34,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
   if(couple)return <div className="apercu prototype">
     <Bienvenue projet={projet}/>
     <SuiviMiseEnForme etat={projet.etat.miseEnForme} flottant/>
+    <Comparateur page={projet.etat.active}/>
     {projet.etat.esquisse?.page===projet.etat.active&&<PastilleEsquisse debut={projet.etat.esquisse.debut} finir={fin=>void projet.piloter({finEsquisse:fin})}/>}
     <Gestes key={projet.etat.active+':'+projet.etat.session+':'+effacement} projet={projet} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>
   </div>

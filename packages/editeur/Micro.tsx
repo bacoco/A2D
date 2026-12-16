@@ -692,6 +692,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     {couple&&!!projet.etat.demarrage&&<CommandesEsquisse key={surfaceId+':'+projet.etat.session} projet={projet} esquisse={dessinPossible}
       dessin={onglet==='Édition'&&outil==='Annoter'} prise={actif&&esquisseEnregistree.current}
       occupe={traitement||actif&&!esquisseEnregistree.current||etat==='Abandon'}
+      variantes={disponible&&!surAccueil&&page&&pret?()=>{ongletActif('Conversation');deplier(true);void controle.current?.('variantes')}:undefined}
       commencer={annoterPage} reprendre={reprendreDessin} arreter={abandonnerDessin}/>}
     {couple&&<SuiviMiseEnForme etat={projet.etat.miseEnForme}/>}
     {apercuFerme&&<div className="apercu-ferme" role="status"><span>{tr('La maquette est fermée.','The mockup window is closed.')}</span>

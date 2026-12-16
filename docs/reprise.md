@@ -1,6 +1,14 @@
 # Shape — Agent to Design
 
-État du 15 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
+État du 16 décembre 2026. Travail sur main, une seule branche. Aucun déploiement. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
+
+## Comparer trois variantes d’une page · 16 décembre 2026
+
+Dans la télécommande, ouvrir une page avec du contenu et cliquer sur **Proposer 3 variantes**, ou dire « Propose trois versions de cette page ». Le brouillon du chat peut préciser l’objectif. Le modèle avec vision reçoit la page, sa capture, la planche, un exemple du catalogue, les annotations et les références jointes. Trois appels en parallèle proposent des dispositions des blocs existants. Cette action conserve les textes, les liens et les photos. Elle ne commande pas de nouvelles illustrations.
+
+Dans le panneau de la maquette, agrandir une proposition, la comparer à l’original, puis choisir une version. Le menu de chaque version permet de la relancer, de la décliner et de reprendre une ligne d’une autre proposition. Le chat permet aussi de demander « Je préfère la B avec les sections de C ». La combinaison apparaît en M. Elle attend un choix comme les autres.
+
+Les essais restent en mémoire sur le serveur, dans une limite de cinq comparaisons. Un redémarrage les efface. Seul le choix est enregistré dans l’historique ordinaire de la page, avec contrôle de la version et du contenu de départ. Le bouton Annuler restaure la page précédente. Si la disposition ou la capture ressemble trop à une proposition déjà prête, la nouvelle est recalculée une fois. Ce contrôle ne mesure pas la qualité du design.
 
 ## Capture, en-tête et titre réglables · 14 et 15 décembre 2026
 
@@ -105,7 +113,7 @@ Sur 6ffdb04, le MCP refusait l’opération `placer`. Le [guide](technique.md#d�
 
 La [fiche locale](../.agents/skills/atelier-shape/SKILL.md) guide la conception des commandes. Elle ne modifie ni le catalogue DSFR ni les consignes du modèle.
 
-**Observé avec agent-browser**. Sur 5f1aa12, le menu proposait un sélecteur sans destination. Le [test 14](../essais/atelier/14.mjs) vérifie désormais la [première copie](../essais/atelier/variantes-vides.png), la [sélection](../essais/atelier/variantes-creees.png), le doublon, la comparaison et la copie d’un groupe. Une panne simulée vérifie la conservation de la saisie. Voir les [résultats](../essais/atelier/variantes.txt). La génération de trois variantes par axe reste à développer.
+**Observé avec agent-browser**. Sur 5f1aa12, le menu proposait un sélecteur sans destination. Le [test 14](../essais/atelier/14.mjs) vérifie désormais la [première copie](../essais/atelier/variantes-vides.png), la [sélection](../essais/atelier/variantes-creees.png), le doublon, la comparaison et la copie d’un groupe. Une panne simulée vérifie la conservation de la saisie. Voir les [résultats](../essais/atelier/variantes.txt). La génération par axe est décrite dans la section du 16 décembre.
 
 ## Traitement après relâchement · 13 décembre 2026
 

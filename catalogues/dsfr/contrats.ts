@@ -22,7 +22,7 @@ const composant = <T extends z.ZodRawShape>(description: string, forme: T) =>
 
 export const PageApi = {
   name: 'Page',
-  schema: composant('Racine de l’écran. Pour changer la couleur du fond de page, retoucher fond sur root. Une demande de fond sans cible désigne la page.', {studio:z.enum(['artwork','type','color','export']).optional(),composition:z.enum(['revue','guide','editorial']).optional().describe('Editorial uses a two-panel layout, with artwork and an area for content and actions.'),enfants: ChildList.describe('Les composants de la page, de haut en bas.')}),
+  schema: composant('Racine de l’écran. Pour changer la couleur du fond de page, retoucher fond sur root. Une demande de fond sans cible désigne la page.', {presentation:z.enum(['lecture','pratique','impact']).optional(),studio:z.enum(['artwork','type','color','export']).optional(),composition:z.enum(['revue','guide','editorial']).optional().describe('Editorial uses a two-panel layout, with artwork and an area for content and actions.'),enfants: ChildList.describe('Les composants de la page, de haut en bas.')}),
   allowedParents: ['Surface'],
 };
 
