@@ -216,6 +216,7 @@ for(const demande of [
   'Tu peux prévisualiser ce bouton ?',
   'J’aimerais prévisualiser le résultat.',
   'Fais une prévisualisation.',
+  'Renomme ce bouton « Choisir un atelier ». Fais un aperçu.',
   'Montre-moi avant de valider.'
 ]){
   test(demande,async t=>{

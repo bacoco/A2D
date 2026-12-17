@@ -10,7 +10,7 @@ Dans Ink Club, en mode duo, ouvrir Édition sur l’accueil et sélectionner « 
 
 Le chat et la dictée reconnaissent aussi des formulations comme « Renomme-le “Choisir un atelier”. Montre-moi un aperçu avant de l’appliquer. » La reconnaissance par mots-clés reste partielle. Pour obtenir une décision humaine indépendamment du vocabulaire, utiliser **Prévisualiser**. Un envoi ordinaire peut modifier la maquette directement.
 
-La commande transmet au serveur le mode aperçu, la cible et les révisions affichées. Si la sélection a changé ou si le rendu est refusé, la voie directe reste fermée. Le chat conserve la demande saisie. Une relance par Entrée sur ce même brouillon conserve le mode aperçu, y compris après rechargement si le stockage local est disponible. Après modification du texte, choisir de nouveau **Prévisualiser**.
+La commande transmet au serveur le mode aperçu, la cible et les révisions affichées. Si la sélection a changé ou si le rendu est refusé, la voie directe reste fermée. Le chat conserve la demande saisie. Appuyer sur Entrée pour relancer l’aperçu, y compris après correction du brouillon ou rechargement si le stockage local est disponible. Effacer entièrement le brouillon pour repartir sur une nouvelle demande.
 
 La télécommande présente deux captures réelles du bouton et sa destination. Rejeter conserve la page. Appliquer publie ensemble le texte et l’arrondi. Le bouton ouvre toujours Sessions. Annuler la retouche du bouton restaure sa valeur et son style antérieurs, même après réouverture et modification d’un autre composant. Une modification ultérieure du même bouton peut empêcher cette annulation.
 

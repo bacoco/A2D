@@ -102,3 +102,20 @@ Après la relecture d’Opus 5.5, ajout de cinq phrases d’aperçu usuelles, do
 Avant leur correction : ℹ fail 5, chacune publie par le chemin d’édition simulé.
 Après : ℹ tests 22 · ℹ pass 22 · ℹ fail 0.
 Le navigateur vérifie aussi qu’après un refus, l’effacement manuel du brouillon rétablit l’envoi ordinaire.
+
+Validation avant fusion — demande « Fais un aperçu », révision initiale c6a2e437
+Node 24.24.0, Chrome 136, maquette de démonstration Ink Club dans un serveur isolé.
+node --test --test-name-pattern='Fais un aperçu' essais/produit/retouche.test.mjs
+Avant : la voie d’édition simulée publie (true !== false). Après : 23 tests de retouche passent, y compris les demandes de placement ordinaires.
+
+Parcours chat dans Chromium avec albert/openweight-medium via la configuration existante. Sélectionner home/action_0, saisir « Renomme ce bouton “Réserver” et arrondis-le à 18 px. Fais un aperçu. », puis Entrée. Rejeter le premier aperçu, appliquer le suivant, puis annuler.
+{"modele":"albert/openweight-medium","apercu":true,"action":"Rejeter","avantAccord":"Choose a session","liens":6}
+{"action":"Rejeter","apresDecision":"Choose a session","liens":6}
+{"modele":"albert/openweight-medium","apercu":true,"action":"Appliquer","avantAccord":"Choose a session","liens":6}
+{"action":"Appliquer","apresDecision":"Réserver","liens":6}
+{"action":"Annuler","apresDecision":"Choose a session","liens":6}
+
+Parcours dictée dans la télécommande. Phrase française synthétisée en WAV puis injectée dans le flux audio du navigateur. Enregistrement MediaRecorder et transcription par albert/openweight-audio, conversation par albert/openweight-medium, choix de rejet exercé à l’écran.
+{"entree":"voix synthétique","transcription":"albert/openweight-audio","texte":" un homme se bout pour réserver.Fais un aperçu avant de l'appliquer."}
+{"modele":"albert/openweight-medium","apercu":true,"action":"Rejeter","bouton":"Choose a session","liens":6}
+La transcription initiale est inexacte. La demande d’aperçu a été reconnue par le chat. Le micro physique et la qualité générale de la transcription ne sont pas mesurés.

@@ -9,6 +9,7 @@ export function demandeApercu(texte){
   if(/\b(?:previsualis\w*|preview)\b/.test(t))return true
   if(/\ben (?:apercu|previsualisation)\b|\bapercu (?:seulement|d'abord)\b/.test(t))return true
   if(/(?:^|[.,!?;]\s*)(?:un |l')?apercu\b/.test(t))return true
+  if(/\bfai(?:s|tes)(?:-moi)? (?:un |l')apercu\b/.test(t))return true
   if(/\b(?:montre\w*|voir|affiche\w*|donne\w*|voudrais|veux|show|see)\b[^.!?;]{0,80}\b(?:apercu|preview)\b/.test(t))return true
   // Un ordre dans la maquette (« avant de valider le formulaire ») ne fixe pas le moment de publication.
   if(/\bavant (?:de |d'|que je |que j')(?:l'|les? |la )(?:appliqu|modifi|valid|enregistr|publi)\w*\b/.test(t))return true
