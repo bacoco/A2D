@@ -29,6 +29,18 @@ const mode=z.enum(['officiel','personnalise','libre'])
 const aspect=z.enum(['light','dark','system'])
 const initial={revision:0,mode:'officiel',styles:{}}
 
+// Les palettes intégrées contiennent aussi quelques valeurs absentes du formulaire
+// (par exemple l’interlettrage « normal »). Les accepter uniquement sur la même clé.
+const sauvegardees=variables.extend(Object.fromEntries(Object.entries(variables.shape).map(([k,schema])=>
+  [k,schema.or(z.string().refine(v=>Object.values(palettes).some(p=>p.light[k]===v||p.dark[k]===v)))])))
+export function verifierTheme(theme,gabarits){
+  borner(theme)
+  const cible=z.string().regex(/^(\*|[A-Za-z_][A-Za-z0-9_]{0,80}(\/[A-Za-z_][A-Za-z0-9_]{0,80})?)$/)
+  const style=z.object({light:sauvegardees,dark:sauvegardees}).strict()
+  return z.object({mode,aspect:aspect.optional(),gabarit:z.enum(Object.keys(gabarits)).optional(),
+    styles:z.record(cible,style)}).strict().parse(theme)
+}
+
 export function lireCSS(css){
   const r={light:{},dark:{}}
   try{

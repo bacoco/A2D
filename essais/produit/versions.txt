@@ -1,0 +1,12 @@
+✔ Git local · deux exports identiques, une ligne pour le bouton, restauration des quatre pages et six liens par MCP (5613.742834ms)
+✔ Refuser les travaux non enregistrés, les suppressions, les liens symboliques et les dossiers étrangers (448.547751ms)
+✔ Un document incohérent ne laisse aucun atelier partiel (196.005795ms)
+✔ La validation accepte les palettes et gabarits intégrés, y compris les valeurs propres à ces palettes (32.240851ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7265.377948
