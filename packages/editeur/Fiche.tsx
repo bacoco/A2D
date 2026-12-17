@@ -1,3 +1,4 @@
+import {Inspecteur} from './Inspecteur'
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import type {Catalog} from '@a2ui/web_core'
 import {Icone} from './Icone'
@@ -38,7 +39,7 @@ export function blocMobile(id:string,parent:Outils['parent']){
   return b
 }
 
-export function Fiche({choix,schema,lien,demander,dupliquer,supprimer,modifier,...o}:Outils&{choix:ElementUI,schema:Record<string,any>,lien?:ReactNode,
+export function Fiche({surfaceId,choix,schema,lien,demander,dupliquer,supprimer,modifier,...o}:Outils&{surfaceId:string,choix:ElementUI,schema:Record<string,any>,lien?:ReactNode,
   demander:()=>void,dupliquer:()=>void,supprimer:()=>void,modifier:(cle:string,valeur:any)=>void}){
   const {liste,parent,viser}=o
   const parents:ElementUI[]=[]
@@ -79,6 +80,7 @@ export function Fiche({choix,schema,lien,demander,dupliquer,supprimer,modifier,.
     })()}</h2>
     <div className="actions-element">
       <button className="primaire chat" onClick={demander}><Icone nom="Discussion"/>Modifier par chat</button>
+      <Inspecteur key={surfaceId+'/'+choix.id} surfaceId={surfaceId} id={choix.id}/>
       {choix.id!=='root'&&<>
         <button onClick={dupliquer} {...viseur(choix.id)}><Icone nom="Dupliquer"/>Dupliquer</button>
         <button className="retirer" onClick={supprimer} {...viseur(choix.id)}><Icone nom="Supprimer"/>Supprimer</button>

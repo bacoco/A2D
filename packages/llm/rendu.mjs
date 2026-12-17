@@ -3,17 +3,21 @@ import {randomUUID} from 'node:crypto'
 // Le navigateur charge une copie éphémère, sans publier de version du projet.
 export function rendusTemporaires(capturer){
   const vues=new Map()
+  async function avecVue(surface,theme,lire){
+    const essai=randomUUID()
+    vues.set(essai,{surface,theme})
+    try{return await lire(essai)}finally{vues.delete(essai)}
+  }
   return {
     lire:id=>vues.get(id)?.surface,
     theme:id=>vues.get(id)?.theme,
-    async verifier(surface,theme,cible){
-      const essai=randomUUID()
-      vues.set(essai,{surface,theme})
-      try{
+    avecVue,
+    verifier(surface,theme,cible){
+      return avecVue(surface,theme,async essai=>{
         const capture=await capturer({surfaceId:surface.surfaceId,essai,controle:true,...(cible?{cible}:{})})
         if(!capture?.data||!Array.isArray(capture.defauts))throw Error('Rendu non vérifié.')
         return capture
-      }finally{vues.delete(essai)}
+      })
     }
   }
 }

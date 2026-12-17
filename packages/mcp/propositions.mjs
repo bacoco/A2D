@@ -47,6 +47,15 @@ export function propositions(outil,options,chaine){
     coeur.appliquer('valider',{surfaceId,composants:resultat.components,donnees:resultat.dataModel})
     return resultat.components
   }
+  // Même simulation que « Tout accepter », sans écrire de version ou de décision.
+  options.apercuModifications=({surfaceId,proposition})=>{
+    const p=dossiers.get(surfaceId)
+    if(!p||p.proposition!==proposition||p.version!==numero(surfaceId))throw Error('Proposition périmée.')
+    if(p.revisionDesign)options.chartes?.verifier(p.revisionDesign)
+    const indices=p.operations.map((_,i)=>i).filter(i=>!p.rejetes.includes(i))
+    if(indices.length===p.acceptes.length)throw Error('Aucun changement en attente.')
+    return {surface:{...p.initial,components:simuler(p,indices)},theme:options.theme}
+  }
   function ecarts(avant,apres){
     const anciens=new Map(avant.map(c=>[c.id,c]))
     const changements=[]

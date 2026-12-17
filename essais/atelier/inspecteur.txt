@@ -1,0 +1,14 @@
+MCP sans chatbot · 390 light / 1440 light / 390 dark / 1440 dark
+b_valider button 86 16px 21px / button 86 16px 21px / button 86 16px 14px / button 86 16px 14px
+Bouton du groupe · variable locale 21px, variable CSS héritée 3px, arrondi rendu 21px.
+titre h1 358 32px 0px / h1 1200 40px 0px / h1 358 32px 0px / h1 1200 40px 0px
+champ input 108.7 16px 9px / input 384 16px 9px / input 108.7 16px 9px / input 384 16px 9px
+La grille ne reprend pas le lien de la carte enfant.
+groupe ul 374 16px 0px / ul 1216 16px 0px / ul 374 16px 0px / ul 1216 16px 0px
+carte div 233.3 16px 3px / div 792 16px 3px / div 233.3 16px 3px / div 792 16px 3px
+carte proposée div 233.3 16px 3px / div 792 16px 3px / div 233.3 16px 3px / div 792 16px 3px
+Éditeur · lien de carte modifié signalé, clavier et souris, aucune mutation.
+Mesure simultanée refusée, thème concurrent signalé, nouvelle mesure réussie.
+Cas forcé · La page déborde horizontalement. L’élément déborde horizontalement. Du texte est peut-être coupé.
+Télécommande de 390 px · bouton sans sélection absent, destination sessions, fermeture au clavier.
+Retouche · vignettes Playwright, arrondi proposé de 18 px, Échap conserve la décision, rejet sans mutation.

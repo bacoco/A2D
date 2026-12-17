@@ -1,0 +1,27 @@
+button.inspecter-rendu,.mesures-rendu button{
+  min-height:44px;padding:8px 16px;border:1px solid var(--p-surface);border-radius:var(--r-btn,12px);
+  background:white;color:var(--p-action);font:600 14px/1.35 var(--font-text);cursor:pointer
+}
+button.inspecter-rendu:focus-visible,.mesures-rendu button:focus-visible{outline:2px solid var(--p-action);outline-offset:2px}
+button.inspecter-rendu:disabled{opacity:.6;cursor:progress}
+.actions-element button.inspecter-rendu{grid-column:1/-1}
+dialog.mesures-rendu[open]{
+  box-sizing:border-box;margin:auto;padding:0 16px 16px;width:min(680px,calc(100% - 24px));max-height:92dvh;
+  background:white;color:var(--p-ink);color-scheme:light;overflow-wrap:anywhere;overscroll-behavior:contain;
+  border:0;border-radius:var(--r-lg,16px);font:14px/1.45 var(--font-text);box-shadow:0 16px 48px #0f173a30
+}
+.mesures-rendu::backdrop{background:#141c465c}
+.mesures-rendu header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 0 8px;position:sticky;top:0;background:white;z-index:1}
+.mesures-rendu h2{margin:0;color:inherit;font:650 22px/1.2 var(--font-display)}
+.mesures-rendu p,.mesures-rendu small{margin:0 0 16px;font:inherit;color:var(--p-muted)}
+.mesures-rendu small{display:block;font-size:13px;margin:0}
+.mesures-rendu [role=alert]{padding:8px 16px;background:#fff2e4;color:#812d0c;border-radius:8px}
+.mesures-rendu [role=group]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:8px;margin-bottom:16px}
+.mesures-rendu [role=group] button{padding:8px}
+.mesures-rendu button:hover{background:var(--p-bg)}
+.mesures-rendu button[aria-pressed=true]{--hover:var(--p-action);--active:var(--p-action);background:var(--p-action);color:var(--p-action-ink);border-color:transparent}
+.mesures-rendu table{width:100%;table-layout:fixed;border-collapse:collapse;font:inherit;margin:0 0 16px;color:inherit}
+.mesures-rendu :is(th,td){padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--p-surface)}
+.mesures-rendu thead{background:var(--p-bg)}
+.mesures-rendu th{font-weight:600}
+.mesures-rendu strong{color:var(--p-action)}

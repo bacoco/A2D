@@ -1,3 +1,4 @@
+import {Inspecteur} from './Inspecteur'
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {appeler} from '../rendu/direct'
@@ -5,7 +6,7 @@ import type {Projet} from './projet'
 import './retouche.css'
 
 type Rendu={texte:string,rayon:string,png:string}
-type Detail={avant:Rendu,apres:Rendu,destination?:string,personnalise:boolean}
+type Detail={page:string,id:string,avant:Rendu,apres:Rendu,destination?:string,personnalise:boolean}
 function Exemple({titre,rendu}:{titre:string,rendu:Rendu}){
   return <figure><figcaption>{titre} · arrondi de {rendu.rayon}</figcaption>
     <div><img src={'data:image/png;base64,'+rendu.png} alt={rendu.texte}/></div>
@@ -44,6 +45,7 @@ export function Retouche({projet}:{projet:Projet}){
     <h2 id="titre-retouche">Modifier ce bouton ?</h2>
     {detail?<><Exemple titre="Actuel" rendu={detail.avant}/><Exemple titre="Proposition" rendu={detail.apres}/>
       {detail.destination&&<p>Le bouton ouvrira toujours <strong>{pages.find(p=>p.id===detail.destination)?.nom??detail.destination}</strong>.</p>}
+      <Inspecteur key={proposition} surfaceId={detail.page} id={detail.id} proposition={proposition}/>
       {detail.personnalise&&<p>L’arrondi active le mode personnalisé pour ce projet.</p>}
     </>:!erreur&&<p role="status">Chargement de l’aperçu…</p>}
     {erreur&&<p role="alert">{erreur}</p>}

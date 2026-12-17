@@ -97,6 +97,13 @@ export function retouches(o){
     const {avant,apres,page,id,theme}=attente
     return {proposition,page,id,avant,apres,destination:destination(o,attente),personnalise:theme.mode!==o.theme.mode}
   }
+  function apercu({proposition,surfaceId,id}){
+    const d=detail({proposition})
+    if(d.page!==surfaceId||d.id!==id)throw invalide()
+    const surface=o.coeur.lire(surfaceId)
+    surface.components.find(v=>v.id===id)[attente.champ]=attente.texte
+    return {surface,theme:attente.theme}
+  }
   function etat(){
     if(attente&&attente.expire<Date.now())attente=undefined
     if(attente&&attente.page===actif(o))return {proposition:attente.proposition}
@@ -138,5 +145,5 @@ export function retouches(o){
     outil('decider_retouche',{proposition:identifiant,decision:z.enum(['accepter','rejeter'])},'Décision de la télécommande.',decider,true)
     outil('annuler_retouche',{proposition:identifiant},'Annuler uniquement la dernière retouche de cette cible.',annuler,true)
   }
-  return {enregistrer,etat,terminee:()=>{attente=undefined}}
+  return {enregistrer,etat,apercu,terminee:()=>{attente=undefined}}
 }

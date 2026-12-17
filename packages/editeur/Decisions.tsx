@@ -1,3 +1,4 @@
+import {Inspecteur} from './Inspecteur'
 import {useEffect,useState} from 'react'
 import {appeler} from '../rendu/direct'
 
@@ -53,6 +54,7 @@ export function Decisions({surfaceId}:{surfaceId:string}){
         'déplacement dans '+op.parent+' au rang '+(op.position+1))}</span>
       {p.acceptes.includes(i)?<button onClick={()=>decider('annuler',[i])}>Annuler ce changement</button>:
         p.rejetes.includes(i)?'Rejeté':<>
+        {op.id&&!['retirer_composant','ajouter_composant'].includes(op.operation)&&<Inspecteur key={p.proposition} surfaceId={surfaceId} id={op.id} proposition={p.proposition}/>}
         <button onClick={()=>decider('appliquer',[i])}>Accepter</button>
         <button onClick={()=>decider('rejeter',[i])}>Rejeter</button></>}
     </div>)}
