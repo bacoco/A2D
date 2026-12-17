@@ -8,6 +8,7 @@
     "claude": "node atelier.mjs claude",
     "codex": "node atelier.mjs codex",
     "atelier": "node atelier.mjs",
+    "application": "node packages/application/cli.mjs",
     "piloter": "node atelier.mjs --piloter",
     "test": "node --test essais/produit/*.test.mjs",
     "types": "tsc --noEmit",
