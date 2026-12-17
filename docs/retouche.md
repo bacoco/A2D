@@ -57,6 +57,16 @@ Les deux voies reçoivent la même consigne, le même exemple, le guide intégra
 
 [Premier essai exploratoire](../essais/retouche/pilote.jsonl) avec une consigne ambiguë sur la non-application des changements. La façade a échoué trois fois avant la proposition, avec une erreur non détaillée. Un appel de diagnostic a renvoyé du texte sans outil. Les deux voies précisent désormais que les outils agissent sur un brouillon et relancent une fois en l’absence d’appel. Les mesures du tableau portent sur la série complète avec cette consigne.
 
+## Corriger un brouillon après un refus
+
+Sur Ink Club, sélectionner le bouton de l’accueil, cliquer sur **Prévisualiser** et simuler un refus de la demande « Renomme-le “Un atelie” ». Corriger le libellé dans la saisie et appuyer sur Entrée. La relance envoie un aperçu de la même sélection. Effacer entièrement la saisie remet le prochain envoi en mode ordinaire.
+
+| Avant · `0c5ea98` | Après la correction |
+| --- | --- |
+| ![La relance corrigée emprunte la voie d’écriture directe dans la simulation](../essais/retouche/brouillon-refuse-avant.png) | ![La relance corrigée reste une proposition dans la simulation](../essais/retouche/brouillon-refuse-apres.png) |
+
+Réponses HTTP simulées. Les captures agent-browser montrent la télécommande à 960 × 900. Le [relevé de vérification](../essais/retouche/verification-apercu.txt) couvre aussi le parcours serveur et les formulations ordinaires.
+
 ## Correspondance avec Paper
 
 Le [banc](../essais/atelier/paper-adaptateur.mjs) traduit cinq opérations inspirées des [lectures](https://github.com/arshit09/OpenPaper/blob/e67942199c314871a0f75d7e979b5bbcc73c5013/packages/server/src/tools/read-tools.ts#L134-L260) et [écritures](https://github.com/arshit09/OpenPaper/blob/e67942199c314871a0f75d7e979b5bbcc73c5013/packages/server/src/tools/write-tools.ts#L213-L300) d’OpenPaper. Les trois lectures sont pilotées par le banc. Seules les écritures sont choisies par le modèle. La compatibilité avec un client Paper complet et sa capacité à découvrir les outils restent inconnues.

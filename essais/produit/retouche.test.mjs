@@ -138,6 +138,9 @@ test('Une consigne de positionnement reste une édition ordinaire',()=>{
   assert.equal(demandeApercu('Ajoute un bouton avant le formulaire'),false)
   assert.equal(demandeApercu('Propose un bouton de connexion'),false)
   assert.equal(demandeApercu('Place ce bouton avant le formulaire.'),false)
+  assert.equal(demandeApercu('Ajoute une case à cocher avant de valider le formulaire.'),false)
+  assert.equal(demandeApercu('Affiche un message de confirmation avant de payer.'),false)
+  assert.equal(demandeApercu('Ajoute un bouton « Prévisualiser » avant le formulaire.'),false)
   assert.equal(demandeApercu('Montre un aperçu de ce bouton sur la page.'),true)
 })
 
@@ -207,7 +210,13 @@ const renommer='Renomme-le « Choisir un atelier ».'
 for(const demande of [
   'Renomme ce bouton « Choisir un atelier ». Montre-moi un aperçu avant de l’appliquer.',
   renommer+' Montre-moi un aperçu avant de l’appliquer.',
-  'Renomme ce bouton « Choisir un atelier » sans rien changer pour le moment.'
+  'Renomme ce bouton « Choisir un atelier » sans rien changer pour le moment.',
+  renommer+' Fais-moi voir ce que ça donnerait, sans toucher à la page.',
+  'Arrondis ce bouton, peux-tu le prévisualiser ?',
+  'Tu peux prévisualiser ce bouton ?',
+  'J’aimerais prévisualiser le résultat.',
+  'Fais une prévisualisation.',
+  'Montre-moi avant de valider.'
 ]){
   test(demande,async t=>{
     const {envoyer,appels,lire,etat}=await conversation(t)

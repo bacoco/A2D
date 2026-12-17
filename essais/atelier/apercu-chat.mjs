@@ -24,7 +24,7 @@ await essai(async({url,appel})=>{
     await page.route(url+'/conversation',route=>{
       const {demande,apercu,cible,surfaceId,contexteApercu}=route.request().postDataJSON()
       demandes.push({demande,apercu,cible,surfaceId,contexteApercu})
-      const refus=demandes.length===1
+      const refus=[1,3,5].includes(demandes.length)
       return route.fulfill({json:refus?{texte:'Réessayez la demande.',modifie:false}:
         {texte:'Proposition simulée.',modifie:false,proposition:'essai'}})
     })
@@ -47,15 +47,35 @@ await essai(async({url,appel})=>{
     await page.getByText('Proposition simulée.',{exact:true}).first().waitFor()
     assert.deepEqual(demandes[1],{demande,...cibleAttendue})
     await page.setViewportSize({width:960,height:900})
-    // Cette formulation déclencherait normalement le comparateur.
     const suite='Renomme-le « Trois variantes »'
-    await saisie.fill(suite)
-    await bouton.press('Enter')
+    // Corriger le texte après un refus ne bascule pas vers le comparateur.
+    await saisie.fill('Renomme-le « Trois variante »')
+    await bouton.click()
+    await page.getByText('Réessayez la demande.',{exact:true}).nth(1).waitFor()
+    await saisie.press('End')
+    await saisie.press('ArrowLeft')
+    await saisie.press('ArrowLeft')
+    await saisie.press('s')
+    assert.equal(await saisie.inputValue(),suite)
+    await saisie.press('Enter')
     await page.getByText('Proposition simulée.',{exact:true}).nth(1).waitFor()
-    assert.deepEqual(demandes.slice(2),[{demande:suite,...cibleAttendue}])
+    assert.deepEqual(demandes.slice(2),[{demande:'Renomme-le « Trois variante »',...cibleAttendue},{demande:suite,...cibleAttendue}])
     assert.equal(await saisie.inputValue(),'')
+    await saisie.fill(suite)
+    await bouton.click()
+    await page.getByText('Réessayez la demande.',{exact:true}).nth(2).waitFor()
+    assert.deepEqual(demandes[4],{demande:suite,...cibleAttendue})
+    // Effacer un brouillon refusé permet de saisir une nouvelle édition ordinaire.
+    await saisie.fill('')
+    const ordinaire='Renomme-le « Réserver »'
+    await saisie.fill(ordinaire)
+    await saisie.press('Enter')
+    await page.getByText('Proposition simulée.',{exact:true}).nth(2).waitFor()
+    assert.equal(demandes[5].demande,ordinaire)
+    assert.equal(demandes[5].apercu,false)
+    assert.equal(demandes[5].contexteApercu,undefined)
     assert.deepEqual(autres,[])
     assert.deepEqual(await appel('lire_surface',{surfaceId}),avant)
-    console.log('Chat · clic à 390 px, refus, rechargement et relance protégée, Entrée à 960 px, trois demandes d’aperçu ciblées, aucun autre appel /llm.')
+    console.log('Chat · aperçu à 390 px, refus et rechargement. Correction après un autre refus et relance à 960 px, puis envoi direct après effacement du brouillon.')
   }finally{await nav.close()}
 },{A2UI_SIMULATION:'1',A2UI_VISION:'1'},true)

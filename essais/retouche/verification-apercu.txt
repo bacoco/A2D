@@ -80,3 +80,25 @@ Relecture du 17 décembre · validation avant analyse, libellé « Aperçu » et
 ℹ duration_ms 5993.274037
 ✓ built in 1.25s
 Chat · clic à 390 px, refus, rechargement et relance protégée, Entrée à 960 px, trois demandes d’aperçu ciblées, aucun autre appel /llm.
+
+Contre-expertise de la PR #9 — brouillon corrigé et demandes usuelles, Node 24.24.0, Chrome 136
+Base 0c5ea980. Projet Ink Club, accueil, bouton action_0. Le modèle et les réponses HTTP du test d’interface sont simulés.
+
+node --test essais/produit/retouche.test.mjs
+Avant : ℹ fail 2. Échec sur le placement avant validation du formulaire et sur « Fais-moi voir ce que ça donnerait, sans toucher à la page. »
+Après : ℹ tests 17 · ℹ pass 17 · ℹ fail 0.
+
+npm run build
+PORT_ESSAI=15911 node essais/atelier/apercu-chat.mjs
+Avant : AssertionError [ERR_ASSERTION]. Après refus et correction du texte, la requête porte apercu: false et aucun contexteApercu.
+Après : Chat · aperçu à 390 px, refus et rechargement. Correction après un autre refus et relance à 960 px, puis envoi direct après effacement du brouillon.
+
+Même scénario à 960 × 900, capturé avec agent-browser sur le navigateur du test. Le message affiché dépend du champ apercu de la requête, sans écriture sur la maquette.
+Avant : {"demande":"Renomme-le « Un atelier »","apercu":false}
+Après : {"demande":"Renomme-le « Un atelier »","apercu":true}
+Captures : brouillon-refuse-avant.png et brouillon-refuse-apres.png.
+
+Après la relecture d’Opus 5.5, ajout de cinq phrases d’aperçu usuelles, dont « peux-tu le prévisualiser ? » et « Montre-moi avant de valider. »
+Avant leur correction : ℹ fail 5, chacune publie par le chemin d’édition simulé.
+Après : ℹ tests 22 · ℹ pass 22 · ℹ fail 0.
+Le navigateur vérifie aussi qu’après un refus, l’effacement manuel du brouillon rétablit l’envoi ordinaire.

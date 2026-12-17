@@ -79,11 +79,13 @@ export function useFil(surfaceId:string,espace='',projet=false){
   }
   // Nouvelle conversation : fil affiché, contexte du modèle et saisie repartent de zéro.
   function vider(){sauver(vide)}
-  function saisirBrouillon(suite:string|((ancien:string)=>string),apercu=false){
+  function saisirBrouillon(suite:string|((ancien:string)=>string),apercu?:boolean){
     const avant=lireFil()
     const brouillon=typeof suite==='string'?suite:suite(avant.brouillon??'')
-    if(brouillon!==(avant.brouillon??'')||apercu&&!avant.brouillonApercu)
-      sauver({...avant,brouillon,brouillonApercu:apercu})
+    // Corriger un brouillon refusé ne change pas son mode d’envoi. Le vider ouvre une nouvelle demande.
+    const brouillonApercu=!!brouillon.trim()&&(apercu??!!avant.brouillonApercu)
+    if(brouillon!==(avant.brouillon??'')||brouillonApercu!==!!avant.brouillonApercu)
+      sauver({...avant,brouillon,brouillonApercu})
   }
   return {dialogue:fil.messages,brouillon:fil.brouillon??'',brouillonApercu:fil.brouillonApercu,saisirBrouillon,ajouter,confirmer,contexte,separer,vider}
 }
