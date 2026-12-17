@@ -38,8 +38,11 @@ Les [tests Node](../essais/produit/lot.test.mjs) exercent le MCP, les conflits, 
 npm run build
 node --test essais/produit/lot.test.mjs
 PORT_ESSAI=15521 CHROME_PATH=/chemin/vers/chromium node essais/atelier/lot.mjs
+PORT_ESSAI=15522 CHROME_PATH=/chemin/vers/chromium node essais/atelier/lot-conversation.mjs
 ```
 
 Sorties [Node](../essais/produit/lot.txt) et [Chromium](../essais/atelier/lot.txt).
+
+Le parcours [lot et conversation](../essais/atelier/lot-conversation.txt) valide un lot de style pendant que le chat attend son avis visuel. Le chat refuse alors de publier sa retouche, le lot reste annulable et une demande ordinaire aboutit après l’annulation. Le modèle est simulé, le serveur, le navigateur et les mutations MCP sont réels.
 
 Shape est un projet non officiel. Le DSFR est réservé aux services de l’État. Le bloc-marque dépend du droit d’usage du service. Licence Ouverte 2.0.
