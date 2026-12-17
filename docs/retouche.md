@@ -6,7 +6,11 @@
 
 ## Essayer
 
-Dans Ink Club, ouvrir Édition sur l’accueil, sélectionner « Choose a session » puis demander dans le chat « Arrondis uniquement ce bouton et affiche “Choisir un atelier”. Montre-moi le résultat avant de l’appliquer. »
+Dans Ink Club, en mode duo, ouvrir Édition sur l’accueil et sélectionner « Choose a session ». Dans Chat, saisir « Renomme-le “Choisir un atelier” et arrondis-le à 18 px », puis choisir **Prévisualiser** près de la sélection. La commande apparaît pour un seul bouton simple. Un modèle avec vision est nécessaire. Seuls le libellé et l’arrondi de 0 à 48 px sont pris en charge dans ce parcours.
+
+Le chat et la dictée reconnaissent aussi des formulations comme « Renomme-le “Choisir un atelier”. Montre-moi un aperçu avant de l’appliquer. » La reconnaissance par mots-clés reste partielle. Pour obtenir une décision humaine indépendamment du vocabulaire, utiliser **Prévisualiser**. Un envoi ordinaire peut modifier la maquette directement.
+
+La commande transmet au serveur le mode aperçu, la cible et les révisions affichées. Si la sélection a changé ou si le rendu est refusé, la voie directe reste fermée. Le chat conserve la demande saisie. Appuyer sur Entrée pour relancer l’aperçu, y compris après correction du brouillon ou rechargement si le stockage local est disponible. Effacer entièrement le brouillon pour repartir sur une nouvelle demande.
 
 La télécommande présente deux captures réelles du bouton et sa destination. Rejeter conserve la page. Appliquer publie ensemble le texte et l’arrondi. Le bouton ouvre toujours Sessions. Annuler la retouche du bouton restaure sa valeur et son style antérieurs, même après réouverture et modification d’un autre composant. Une modification ultérieure du même bouton peut empêcher cette annulation.
 
@@ -17,6 +21,18 @@ La télécommande présente deux captures réelles du bouton et sa destination. 
 [Page avant](../essais/retouche/avant.png) · [Après à 390 px](../essais/retouche/focus-390.png) · [Après à 1440 px](../essais/retouche/focus-1440.png)
 
 Le [témoin initial](../essais/retouche/temoin.jsonl) part de la page en version 1. Après sélection, retoucher change immédiatement son libellé en version 2. Il faut ensuite modifier_theme pour demander 18 px et passer le thème en révision 1. Ces deux opérations ne proposent aucune décision commune. Le [rejeu avec décision](../essais/retouche/navigateur.txt) fixe aussi le rayon à 18 px pour être reproductible. Les essais Albert ci-dessous laissent le modèle choisir le rayon.
+
+## Contrôle de la conversation · 17 décembre 2026
+
+| Dans Chat, la commande suit la sélection | Les deux rendus avant la décision |
+|---|---|
+| ![Prévisualiser à côté du bouton sélectionné](../essais/retouche/apercu-bouton.png) | ![Choisir un atelier, aperçu du bouton et destination Sessions](../essais/retouche/apercu-dialogue.png) |
+
+Captures de la télécommande réelle sur Ink Club avec un fournisseur simulé. Le serveur de test utilisait Playwright pour les captures de boutons, le démon agent-browser ne pouvant pas ouvrir son socket dans cet environnement.
+
+Sur la base `be4bb69`, les 9 tests de retouche passaient. Deux demandes du test supplémentaire modifiaient le libellé immédiatement avec un modèle simulé qui tente d’écrire dès qu’il en a le moyen. Le mot « bouton » manquait dans la première. La seconde disait « sans rien changer pour le moment ». Le [test de conversation](../essais/produit/retouche.test.mjs) couvre ces deux cas, la commande explicite, les refus et un témoin en modification directe. [Résultats et conditions du rejeu](../essais/retouche/verification-apercu.txt).
+
+Ces tests portent sur le routage, la sélection et la décision. Les mesures historiques ci-dessous appellent directement la fonction d’aperçu. Elles ne mesurent ni le routage par le chat ni l’application OpenPaper en fonctionnement.
 
 ## Ce qui a été mesuré
 
@@ -40,6 +56,16 @@ Les deux voies reçoivent la même consigne, le même exemple, le guide intégra
 [Traces anonymisées](../essais/retouche/albert.jsonl) avec albert/openweight-medium. Chaque essai a utilisé cinq appels MCP pendant la préparation et un tour du modèle. Aucune intervention manuelle, aucune erreur de cible dans les arbres et aucun des six liens perdu. Le contrôle visuel des trois autres arrondis est effectué séparément dans le navigateur. Les rayons sont les valeurs calculées par le navigateur en CSS. L’arrondi visible peut être limité par la hauteur du bouton.
 
 [Premier essai exploratoire](../essais/retouche/pilote.jsonl) avec une consigne ambiguë sur la non-application des changements. La façade a échoué trois fois avant la proposition, avec une erreur non détaillée. Un appel de diagnostic a renvoyé du texte sans outil. Les deux voies précisent désormais que les outils agissent sur un brouillon et relancent une fois en l’absence d’appel. Les mesures du tableau portent sur la série complète avec cette consigne.
+
+## Corriger un brouillon après un refus
+
+Sur Ink Club, sélectionner le bouton de l’accueil, cliquer sur **Prévisualiser** et simuler un refus de la demande « Renomme-le “Un atelie” ». Corriger le libellé dans la saisie et appuyer sur Entrée. La relance envoie un aperçu de la même sélection. Effacer entièrement la saisie remet le prochain envoi en mode ordinaire.
+
+| Avant · `0c5ea98` | Après la correction |
+| --- | --- |
+| ![La relance corrigée emprunte la voie d’écriture directe dans la simulation](../essais/retouche/brouillon-refuse-avant.png) | ![La relance corrigée reste une proposition dans la simulation](../essais/retouche/brouillon-refuse-apres.png) |
+
+Réponses HTTP simulées. Les captures agent-browser montrent la télécommande à 960 × 900. Le [relevé de vérification](../essais/retouche/verification-apercu.txt) couvre aussi le parcours serveur et les formulations ordinaires.
 
 ## Correspondance avec Paper
 
@@ -65,10 +91,14 @@ Node 24.24.0, npm 11.21.3, Chrome 136.0.7103.92, Playwright Core 1.66.0 et Agent
 npm run -s types
 npm test
 npm run -s build
+node essais/atelier/apercu-chat.mjs
+node essais/atelier/apercu-decision.mjs
 node essais/atelier/retouche-navigateur.mjs
 ```
 
-Le navigateur fonctionne sans appel au modèle. CHROME_PATH permet d’indiquer Chrome. Les captures vont dans essais/retouche-local/. Le test vérifie Tab puis Entrée, le texte visible, la navigation au clic à deux largeurs, le refus, la persistance et l’annulation. Le test déterministe injecte aussi une destination inexistante et des changements concurrents.
+Exécuter les essais un à un. Les deux premiers utilisent le port 5291, modifiable via `PORT_ESSAI`. Le premier vérifie les demandes envoyées par la télécommande avec des réponses de conversation simulées, y compris la relance d’un brouillon après rechargement. Le deuxième simule le fournisseur sur la boucle locale et passe par le véritable serveur de conversation jusqu’au rejet, à l’application puis à l’annulation.
+
+Le troisième fonctionne sans appel au modèle. CHROME_PATH permet d’indiquer Chrome. Les captures vont dans essais/retouche-local/. Le test vérifie Tab puis Entrée, le texte visible, la navigation au clic à deux largeurs, le refus, la persistance et l’annulation. Le test déterministe injecte aussi une destination inexistante et des changements concurrents.
 
 Pour les six mesures avec le modèle réel, configurer la vision et la connexion dans un fichier privé extérieur au dépôt, puis exécuter séparément la commande suivante.
 

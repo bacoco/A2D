@@ -10,6 +10,8 @@ import plan from '../../examples/ink-club.json' with {type:'json'}
 import {paper} from '../atelier/paper-adaptateur.mjs'
 import {verifierLiens} from '../atelier/retouche-graphe.mjs'
 import {natif,refusRetouche} from '../../packages/llm/retouche.mjs'
+import {llm} from '../../packages/llm/index.mjs'
+import {commande} from '../../catalogues/dsfr/commande.mjs'
 import {demandeApercu} from '../../packages/chatbot/apercu.mjs'
 
 const page={surfaceId:'home'},cible={...page,id:'action_0'}
@@ -38,7 +40,7 @@ async function projet(t){
   }
   await choisir()
   const proposer=async()=>lire('proposer_retouche',{cible:(await lire('lire_selection')).cible,...changements})
-  return {o,lire,choisir,proposer}
+  return {o,lire,choisir,proposer,client}
 }
 
 test('Aperçu du bouton, rejet, application et annulation ciblée malgré une autre retouche',async t=>{
@@ -136,6 +138,9 @@ test('Une consigne de positionnement reste une édition ordinaire',()=>{
   assert.equal(demandeApercu('Ajoute un bouton avant le formulaire'),false)
   assert.equal(demandeApercu('Propose un bouton de connexion'),false)
   assert.equal(demandeApercu('Place ce bouton avant le formulaire.'),false)
+  assert.equal(demandeApercu('Ajoute une case à cocher avant de valider le formulaire.'),false)
+  assert.equal(demandeApercu('Affiche un message de confirmation avant de payer.'),false)
+  assert.equal(demandeApercu('Ajoute un bouton « Prévisualiser » avant le formulaire.'),false)
   assert.equal(demandeApercu('Montre un aperçu de ce bouton sur la page.'),true)
 })
 
@@ -158,4 +163,130 @@ test('Le chat nomme la propriété refusée sans transmettre un lot partiel',asy
     await assert.rejects(voie.proposer({},[{name:'proposer_retouche',arguments:JSON.stringify(args)}]),e=>refusRetouche(e).includes(nom))
     assert.equal(appele,false)
   }
+})
+
+test('Une phrase de dictée peut désigner la sélection par un pronom',()=>{
+  for(const phrase of ['Aperçu seulement pour ce bouton','Renomme ce bouton, montre-moi le résultat avant que je valide',
+    'Arrondis ce bouton, montre-moi le résultat avant de le modifier.',
+    'Montre-moi ce bouton sans appliquer les changements.',
+    'Arrondis ce bouton, montre-moi le rendu avant que je confirme.',
+    'Arrondis-le, montre-moi un apercu','Prévisualise-le','Change le libellé sans l’appliquer','Show me a preview'])
+    assert.equal(demandeApercu(phrase),true,phrase)
+  for(const phrase of ['Ajoute une page horaires sans modifier les liens','Renomme ce bouton sans changer son action',
+    'Sans modifier la page, décris cette image','Déplace le bouton avant de changer son texte'])
+    assert.equal(demandeApercu(phrase),false,phrase)
+})
+
+// Le faux modèle écrit dès que le chat lui présente la voie directe. On vérifie
+// ainsi la garantie du serveur, indépendamment du comportement réel d’Albert.
+async function conversation(t){
+  const {client,o,lire,choisir}=await projet(t)
+  const modele={adresse:'http://127.0.0.1:5188/v1',modele:'simulation-locale',vision:true,
+    charte:()=>({png:['AA==','AA=='],verifier(){}})}
+  const capturer=async()=>({data:'AA==',defauts:[],correspondance:{}})
+  const chat=await llm(client,modele,{atelier:o,capturer,commandeCatalogue:commande})
+  const appels=[]
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,modele.adresse+'/chat/completions')
+    const {tools,messages,response_format}=JSON.parse(options.body)
+    const message={role:'assistant',content:'Simulation'}
+    if(response_format)message.content=JSON.stringify({brief:20,charte:20,composition:14,lisibilite:14,
+      coherence:9,constat:'Simulation',correction:''})
+    else if(!messages.some(m=>m.role==='tool')){
+      const noms=tools.map(t=>t.function.name)
+      const name=noms.includes('retoucher')?'retoucher':'proposer_retouche'
+      const args=name==='retoucher'?{id:cible.id,proprietes:{libelle:changements.texte}}:changements
+      appels.push(name)
+      message.tool_calls=[{id:'essai1',type:'function',function:{name,arguments:JSON.stringify(args)}}]
+    }
+    return Response.json({choices:[{message}]})
+  })
+  const envoyer=a=>chat.conversation({...page,cible:cible.id,...a})
+  const etat=()=>structuredClone([o.coeur.exporter(),o.theme,o.projet])
+  return {envoyer,appels,lire,choisir,modele,etat}
+}
+
+const renommer='Renomme-le « Choisir un atelier ».'
+for(const demande of [
+  'Renomme ce bouton « Choisir un atelier ». Montre-moi un aperçu avant de l’appliquer.',
+  renommer+' Montre-moi un aperçu avant de l’appliquer.',
+  'Renomme ce bouton « Choisir un atelier » sans rien changer pour le moment.',
+  renommer+' Fais-moi voir ce que ça donnerait, sans toucher à la page.',
+  'Arrondis ce bouton, peux-tu le prévisualiser ?',
+  'Tu peux prévisualiser ce bouton ?',
+  'J’aimerais prévisualiser le résultat.',
+  'Fais une prévisualisation.',
+  'Renomme ce bouton « Choisir un atelier ». Fais un aperçu.',
+  'Montre-moi avant de valider.'
+]){
+  test(demande,async t=>{
+    const {envoyer,appels,lire,etat}=await conversation(t)
+    const avant=etat()
+    const r=await envoyer({demande})
+    assert.equal(r.modifie,false)
+    assert.ok(r.proposition)
+    assert.deepEqual(appels,['proposer_retouche'])
+    assert.deepEqual(etat(),avant)
+    assert.equal(verifierLiens(plan.pages,await lire('lire_parcours'),plan.liens),6)
+  })
+}
+
+test('Un contenu nommé aperçu reste une édition. Une consigne hors limites ne part jamais au modèle.',async t=>{
+  for(const phrase of ['Ajoute un aperçu de texte','Ajoute un bouton « Aperçu »','Renomme ce bouton « Aperçu »'])
+    assert.equal(demandeApercu(phrase),false,phrase)
+  for(const phrase of ['Arrondis-le, un aperçu svp','Arrondis-le, donne-moi un aperçu','Je veux voir l’aperçu','Un aperçu avant de continuer'])
+    assert.equal(demandeApercu(phrase),true,phrase)
+  const {envoyer,appels,etat}=await conversation(t)
+  const avant=etat()
+  for(const demande of ['montre '.repeat(32000),'Prévisualise-le'.padEnd(6001),'  ',{},null]){
+    assert.equal(demandeApercu(demande),false)
+    for(const apercu of [false,true]){
+      const r=await envoyer({demande,apercu})
+      assert.equal(r.modifie,false)
+      assert.match(r.texte,/trop longue/)
+    }
+  }
+  assert.deepEqual(appels,[])
+  assert.deepEqual(etat(),avant)
+})
+
+test('Prévisualiser protège la demande même sans mot-clé. Le chat direct reste disponible.',async t=>{
+  const {envoyer,appels,lire,etat}=await conversation(t)
+  const {version,revision,cibleApercu}=await lire('lire_contexte',page)
+  assert.equal(cibleApercu,cible.id)
+  const avant=etat()
+  const r=await envoyer({demande:renommer,apercu:true,contexteApercu:{espace:'',version,revision}})
+  assert.ok(r.proposition)
+  assert.deepEqual(etat(),avant)
+  await lire('decider_retouche',{proposition:r.proposition,decision:'rejeter'})
+  assert.deepEqual(etat(),avant)
+  const direct=await envoyer({demande:'Renomme ce bouton « Choisir un atelier ».'})
+  assert.equal(direct.modifie,true)
+  assert.deepEqual(appels,['proposer_retouche','retoucher'])
+  assert.equal((await lire('lire_surface',cible)).components[0].libelle,changements.texte)
+  assert.equal(verifierLiens(plan.pages,await lire('lire_parcours'),plan.liens),6)
+})
+
+test('Un aperçu refusé ne bascule jamais sur le chat direct',async t=>{
+  const {envoyer,appels,lire,choisir,modele,etat}=await conversation(t)
+  const {version,revision}=await lire('lire_contexte',page)
+  const initial={version,revision,espace:''}
+  const verifier=async(args={})=>{
+    const avant=etat()
+    const r=await envoyer({demande:renommer,apercu:true,...args})
+    assert.equal(r.modifie,false)
+    assert.ok(!r.proposition)
+    assert.deepEqual(etat(),avant)
+    assert.deepEqual(appels,[])
+  }
+  await verifier({apercu:'true'})
+  await verifier({contexteApercu:{...initial,espace:'autre'}})
+  await verifier({contexteApercu:{...initial,version:version+1}})
+  await choisir('titre')
+  assert.equal((await lire('lire_contexte',page)).cibleApercu,undefined)
+  await verifier()
+  await choisir()
+  await verifier({contexteApercu:initial})
+  modele.vision=false
+  await verifier()
 })

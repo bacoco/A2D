@@ -24,7 +24,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
   const [surfaceLocale,surface]=useState(params.get('surface')||'ecran')
   const surfaceId=page??surfaceLocale
   const filProjet=compact&&couple
-  const {dialogue,contexte,ajouter,confirmer,brouillon,saisirBrouillon}=useFil(surfaceId,espace,filProjet)
+  const {dialogue,contexte,ajouter,confirmer,brouillon,brouillonApercu,saisirBrouillon}=useFil(surfaceId,espace,filProjet)
   const journal=useRef<HTMLElement>(null)
   // Dans la télécommande, la saisie est la dernière bulle du fil : c'est alors le panneau entier qui défile.
   const panneau=useRef<HTMLElement>(null)
@@ -58,10 +58,12 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
   const indisponible=attente||bloque||lecture
   const [etat,afficher]=useState('')
   const action=useCallback((m:any)=>afficher(m.action?'Action reçue · '+m.action.name:'Erreur de rendu'),[])
-  const [selection,selectionner]=useState<string[]>([])
+  const [repere,selectionner]=useState<{page:string,ids:string[],cibleApercu?:string,version:number,revision:number}>()
+  const selection=repere?.page===surfaceId?repere.ids:[]
+  const bouton=repere?.page===surfaceId?repere.cibleApercu:undefined
   // La pastille nomme les éléments comme l'arbre de la télécommande, pas par leur identifiant technique.
   const [noms,nommer]=useState<Record<string,string>>({})
-  const cleSelection=selection.join(',')
+  const cleSelection=selection.length?[repere?.version,...selection].join(','):''
   useEffect(()=>{
     if(!cleSelection)return
     let actif=true
@@ -74,7 +76,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     if(!compact)return
     let actif=true
     const lire=()=>appeler('lire_contexte',{surfaceId}).then(r=>{
-      if(actif)selectionner(r.selection.map((c:any)=>c.id))
+      if(actif)selectionner({page:surfaceId,ids:r.selection.map((c:any)=>c.id),cibleApercu:r.cibleApercu,version:r.version,revision:r.revision})
     }).catch(()=>{})
     lire()
     const timer=setInterval(lire,900)
@@ -85,7 +87,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     try{
       const c=await appeler('lire_contexte',{surfaceId})
       await appeler('enregistrer_contexte',{surfaceId,version:c.version,revision:c.revision,selection:[]})
-      selectionner([])
+      selectionner(undefined)
     }catch(e){afficher(String(e))}
   }
   async function reprendre(voix:boolean){
@@ -98,7 +100,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     }catch{afficher(voix?'Aucune dictée disponible.':'Aucune remarque disponible.')}
   }
   if(controle)controle.current=(action,texte)=>{
-    if(action==='variantes')return envoyer(undefined,undefined,true)
+    if(action==='variantes')return envoyer(undefined,undefined,'variantes')
     if(action==='envoyer_dictee')return envoyer(texte)
     if(action==='envoyer_esquisse'){
       const {page,nom,remarques,chronologie,cadre=[],autres=[],url}=JSON.parse(texte!)
@@ -141,7 +143,8 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     for(const e of [zone,...zone.children])suivre.observe(e)
     return ()=>suivre.disconnect()
   },[])
-  async function envoyer(transcription?:string,esquisse?:{page:string,url:string,affiche:string[]},variantes=false){
+  async function envoyer(transcription?:string,esquisse?:{page:string,url:string,affiche:string[]},commande?:'variantes'|'apercu'){
+    const variantes=commande==='variantes'
     // Une esquisse part avec sa propre image, vers la page créée pour elle : les pièces jointes en cours restent en place.
     const pieces=esquisse?[{nom:'Esquisse',numero:1,url:esquisse.url}]:jointes
     const piece=pieces.length>0,refs=pieces.filter(p=>p.url),surface=esquisse?.page??surfaceId
@@ -152,7 +155,13 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     const vider=()=>{if(!vocal)saisir('')}
     signaler('')
     enBas.current=true
-    if(importer&&!esquisse&&!variantes&&/(?:importe[rz]?|extrais|extraire|analyse[rz]?|reprends?|adopte[rz]?).{0,55}(?:design|charte|style|identité visuelle)/i.test(message)){
+    // Après un refus ou une panne, Entrée sur la même saisie doit rester un aperçu.
+    const apercu=commande==='apercu'||(!esquisse&&!variantes&&(demandeApercu(message)||!vocal&&filProjet&&brouillonApercu===true))
+    if(apercu&&!filProjet){
+      signaler(tr('Pour vérifier la retouche, ouvrez le chat de la télécommande en mode duo.','Use the remote chat in dual mode to preview this change.'))
+      return
+    }
+    if(!apercu&&importer&&!esquisse&&!variantes&&/(?:importe[rz]?|extrais|extraire|analyse[rz]?|reprends?|adopte[rz]?).{0,55}(?:design|charte|style|identité visuelle)/i.test(message)){
       const adresse=message.match(/https:\/\/[^\s]+/i)?.[0]
       importer(adresse?{adresse}:refs.length?{fichiers:refs.map(r=>r.url!)}:{maquette:/maquette|cette page/i.test(message)})
       if(!adresse&&refs.length)joindre([])
@@ -161,7 +170,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
       vider()
       return
     }
-    if(filProjet&&!esquisse&&!versPlan&&(variantes||demandeVariantes(message)||lotActif(surface))){
+    if(!apercu&&filProjet&&!esquisse&&!versPlan&&(variantes||demandeVariantes(message)||lotActif(surface))){
       const historique=contexte()
       ouvrir?.();patienter(true)
       try{
@@ -173,15 +182,15 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
       finally{patienter(false)}
       return
     }
-    if(vocal&&envoyerDictee&&!piece&&await envoyerDictee(message))return
-    if(repondre&&!piece){
+    if(!apercu&&vocal&&envoyerDictee&&!piece&&await envoyerDictee(message))return
+    if(!apercu&&repondre&&!piece){
       vider()
       await repondre(message)
       return
     }
     const historique=contexte()
     const index=ajouter('user',message,piece?pieces:undefined,esquisse?.affiche)
-    if(preparer&&!piece&&!demandeApercu(message)&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
+    if(preparer&&!piece&&!apercu&&(versPlan||demandePages(message)||directiveTheme(message,nomModele))){
       // Le message est déjà dans le fil : la saisie se vide aussi quand le plan échoue.
       vider()
       try{await preparer(message)}catch{}
@@ -190,18 +199,25 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     ouvrir?.()
     patienter(true)
     signalerAttente?.(message)
-    vider()
+    // Le brouillon et le mode restent liés, y compris si la fenêtre est rechargée.
+    if(apercu&&!vocal)saisirBrouillon(message,true)
+    else vider()
     try{
-      const rep=await fetch(adresse('/conversation'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demande:message,surfaceId:surface,cible:esquisse?undefined:cible,image:esquisse?true:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
+      const contexteApercu=apercu&&bouton&&repere?{version:repere.version,revision:repere.revision,espace:espace??''}:undefined
+      const cibleMessage=apercu&&bouton?bouton:cible
+      const rep=await fetch(adresse('/conversation'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        demande:message,surfaceId:surface,cible:esquisse?undefined:cibleMessage,apercu,contexteApercu,
+        image:esquisse?true:compact?pieces.some(p=>p.planche):image,references:refs.map(({numero,url})=>({numero,url})),historique})})
       if(!rep.ok)throw Error(rep.status===413?'Images trop volumineuses.':'Envoi impossible.')
-      const {texte:messageRecu,avis,duree,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
+      const {texte:messageRecu,proposition,avis,duree,vision,planche,controleVisuel,simulation,modele,modifie,version,imageAcceptee}=await rep.json()
       const texte=messageRecu+(avis?'\n'+(avis.total===undefined?avis.constat:'Avis IA · '+avis.total+' / '+avis.maximum)+' · '+Math.round(duree/1000)+' s':'')
       const details=[vision&&'Capture de la maquette',planche&&'Planche',controleVisuel&&'Capture après modification'].filter(Boolean).join(' · ')||'Sans image'
+      if(apercu&&proposition&&!vocal)saisir(actuel=>actuel===message?'':actuel)
       if(piece){
         confirmer(index,imageAcceptee?tr('Reçue par le modèle','Received by model'):tr('Envoi non confirmé','Delivery unconfirmed'))
         // Une esquisse est une demande composée par l'atelier : elle ne revient jamais dans la saisie.
         if(!esquisse){
-          if(imageAcceptee)joindre([])
+          if(imageAcceptee&&(!apercu||proposition))joindre([])
           else saisir(actuel=>actuel||message)
         }
       }
@@ -209,7 +225,7 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     }catch{
       if(piece)confirmer(index,'Envoi non confirmé')
       ajouter('assistant','Envoi impossible.')
-      if(!esquisse)saisir(actuel=>actuel||message)
+      if(!esquisse&&!apercu)saisir(actuel=>actuel||message)
       signaler('Envoi impossible. Vérifiez la connexion et réessayez.')
     }
     finally{patienter(false);signalerAttente?.('')}
@@ -250,8 +266,11 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
           <button type="button" className="discussion" aria-expanded={discussion} onClick={basculer}><Icone nom="Discussion"/>{discussion?tr('Masquer','Hide'):tr('Historique','History')}</button>
         </div>}
         <div className="annexes-chat">
-          {compact&&!!selection.length&&<span className="selection-chat"><small>{tr("Sélection","Selection")} · {selection.map(id=>noms[id]??id).join(', ')}</small>
-            <button type="button" aria-label={tr('Retirer la sélection','Clear selection')} title={tr('Retirer la sélection','Clear selection')} onClick={retirerSelection}>×</button></span>}
+          {compact&&!!selection.length&&<div className="ligne-selection"><span className="selection-chat"><small>{tr("Sélection","Selection")} · {selection.map(id=>noms[id]??id).join(', ')}</small>
+            <button type="button" aria-label={tr('Retirer la sélection','Clear selection')} title={tr('Retirer la sélection','Clear selection')} onClick={retirerSelection}>×</button></span>
+            {filProjet&&bouton&&<button type="button" className="previsualiser" disabled={indisponible||!demande.trim()}
+              onClick={()=>void envoyer(undefined,undefined,'apercu')}>{tr('Prévisualiser','Preview')}</button>}
+          </div>}
         {piece&&!attente&&<div className="references">
           {pieces.map(p=><div key={p.numero??0} className="piece-jointe">
             {miniature(p,tr('Agrandir','Enlarge'))}

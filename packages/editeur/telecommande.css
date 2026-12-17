@@ -252,6 +252,14 @@ body:has(.micro){background:var(--p-bg)}
   .micro .commande .prise{width:64px}
 }
 .conversation .annexes-chat {display:contents}
+.micro .conversation .ligne-selection{display:flex;align-items:center;gap:8px;min-width:0}
+.micro .conversation .ligne-selection .selection-chat{min-width:0}
+.micro .conversation .ligne-selection button.previsualiser{
+  flex:none;min-height:44px;padding:0 12px;border:1px solid var(--ligne);border-radius:var(--r-btn);
+  background:var(--panneau);color:var(--accent);font:600 13px var(--font-text)
+}
+.micro .conversation .ligne-selection button.previsualiser:disabled{opacity:.55}
+.micro .conversation .ligne-selection button.previsualiser:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 
 .audio .choix-modele{display:flex;flex-direction:column;gap:6px;width:100%;font-size:13px;font-weight:600;color:var(--encre);text-align:left}
 .audio .choix-modele select{width:100%;padding:6px 8px;border:1px solid #d6dcef;border-radius:10px;font-size:13px;background:white}

@@ -172,15 +172,23 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
   return {
     themeEssai:rendus.theme,
     async conversation(a){
-      if(atelier?.retouches&&demandeApercu(a.demande)){
-        // Une demande explicite de prévisualisation ne peut pas déclencher une écriture directe.
+      // Ne jamais réessayer un aperçu par la voie ordinaire, qui peut publier.
+      const refus=texte=>({modifie:false,bilan:[],texte})
+      if(typeof a?.demande!=='string'||a.demande.length>6000||!a.demande.trim())return refus('Demande vide ou trop longue.')
+      if(a.apercu!==undefined&&typeof a.apercu!=='boolean')return refus('Commande de prévisualisation invalide.')
+      if(a.apercu||demandeApercu(a.demande)){
+        if(!atelier?.retouches||!modele?.vision)return refus('Aperçu indisponible. Utilisez un modèle avec vision.')
         try{
           const page=a.surfaceId
-          const selection=page&&atelier.coeur.surfaces().includes(page)?atelier.lireContexte(page).selection:[]
-          if(selection.length!==1||!atelier.champRetouchable(atelier.coeur.lire(page).components.find(c=>c.id===selection[0].id)))
-            return {modifie:false,bilan:[],texte:'Sélectionnez un seul bouton dans Édition pour afficher son aperçu.'}
+          const contexte=atelier.coeur.surfaces().includes(page)?atelier.lireContexte(page):undefined
+          const selection=contexte?.selection
+          if(selection?.length!==1||!atelier.champRetouchable(atelier.coeur.lire(page).components.find(c=>c.id===selection[0].id)))
+            return refus('Sélectionnez un seul bouton dans Édition pour afficher son aperçu.')
+          const attendu=a.contexteApercu
+          if(attendu&&(attendu.version!==contexte.version||attendu.revision!==contexte.revision||
+            attendu.espace!==(atelier.projet.espace??'')||a.cible!==selection[0].id))throw Error('Sélection périmée.')
           return await apercuBouton(lire,modele,a)
-        }catch(e){return {modifie:false,bilan:[],texte:refusRetouche(e)}}
+        }catch(e){return refus(refusRetouche(e))}
       }
       if(!atelier||!modele?.charte||!modele.vision)return direct(a)
       try{return await essaiChat(atelier,modele,rendus,commandeCatalogue,image?generer:undefined,a)}

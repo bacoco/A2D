@@ -17,7 +17,15 @@ export function partage(outil,options,chaine){
     return {version:v,revision:ancien?.revision??0,selection,remarques:ancien?.remarques??{},dessins:ancien?.dessins??[]}
   }
   options.lireContexte=lire
-  outil('lire_contexte',surface,'Lire la sélection et les annotations.',a=>lire(a.surfaceId))
+  outil('lire_contexte',surface,'Lire la sélection et les annotations.',a=>{
+    const contexte=lire(a.surfaceId)
+    const [cible]=contexte.selection
+    if(contexte.selection.length===1&&(!cible.chemin||cible.chemin.startsWith('dom/'))&&options.retouches){
+      const element=coeur.lire(a.surfaceId).components.find(c=>c.id===cible.id)
+      if(options.champRetouchable?.(element))contexte.cibleApercu=cible.id
+    }
+    return contexte
+  })
   outil('enregistrer_contexte',{...surface,version,revision:z.number().int(),remarques:z.record(chaine,z.string()).optional(),selection:cibles.optional(),dessins:z.array(note).optional()},
     'Enregistrer la sélection ou les annotations après lecture de la révision.',a=>{
       const actuel=lire(a.surfaceId)
