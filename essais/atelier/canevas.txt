@@ -1,0 +1,17 @@
+Chromium 158.0.8127.0 1280 850
+concurrence 1 ms 7115 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+concurrence 2 ms 5082 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+concurrence 3 ms 5803 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+carte 4 ouverture_ms 676 appels_ouverture 3 total_ms 742 appels_total 3 rendus 0 max_simultanes 0
+canevas 4 ouverture_ms 1623 appels_ouverture 5 total_ms 1627 appels_total 5 rendus 4 max_simultanes 4
+carte 4 ouverture_ms 624 appels_ouverture 3 total_ms 644 appels_total 3 rendus 0 max_simultanes 0
+canevas 4 ouverture_ms 1235 appels_ouverture 5 total_ms 1238 appels_total 5 rendus 4 max_simultanes 4
+carte 4 ouverture_ms 373 appels_ouverture 3 total_ms 381 appels_total 3 rendus 0 max_simultanes 0
+canevas 4 ouverture_ms 618 appels_ouverture 5 total_ms 658 appels_total 5 rendus 4 max_simultanes 4
+carte 20 ouverture_ms 672 appels_ouverture 3 total_ms 752 appels_total 3 rendus 0 max_simultanes 0
+canevas 20 ouverture_ms 5924 appels_ouverture 14 total_ms 10458 appels_total 24 rendus 20 max_simultanes 12
+carte 20 ouverture_ms 842 appels_ouverture 3 total_ms 886 appels_total 3 rendus 0 max_simultanes 0
+canevas 20 ouverture_ms 2607 appels_ouverture 14 total_ms 3543 appels_total 23 rendus 20 max_simultanes 12
+carte 20 ouverture_ms 366 appels_ouverture 3 total_ms 418 appels_total 3 rendus 0 max_simultanes 0
+canevas 20 ouverture_ms 1603 appels_ouverture 13 total_ms 2139 appels_total 22 rendus 20 max_simultanes 12
+OK · état vide, clavier, souris, 360 et 1280 px, reconnexions, aucune erreur JS

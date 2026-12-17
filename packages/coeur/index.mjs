@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {isDeepStrictEqual as egal} from 'node:util'
 import Ajv from 'ajv/dist/2020.js'
@@ -142,9 +143,9 @@ export class Coeur {
     return s
   }
   versions(surfaceId){
-    return structuredClone((this.#journal.get(surfaceId)??[]).map(({etat,...v})=>v))
+    return structuredClone((this.#journal.get(surfaceId)??[]).map(({etat,origine,intervention,...v})=>v))
   }
-  appliquer(operation,args){
+  appliquer(operation,args,intervention){
     borner(args)
     const {surfaceId,id,parent,position,composants:bruts,donnees,cible}=structuredClone(args)
     const composants=Array.isArray(bruts)?bruts.map(c=>c&&typeof c==='object'?nombres(this.document,c.component,c):c):bruts
@@ -239,6 +240,13 @@ export class Coeur {
     if(!initial&&!egal(avant.dataModel,s.dataModel))
       messages.push({version:'1.0',updateDataModel:{surfaceId,path:'/',value:s.dataModel}})
     const bilan={operation,touches,horsCible:cible?touches.filter(k=>k!==cible):[],numero:(journal.at(-1)?.numero??0)+Number(messages.length>0)}
+    // Une intervention d’agent est attribuée à sa version, y compris après restauration.
+    // Contrôler le résultat réel avant tout envoi, même si le catalogue a réorganisé la page.
+    if(intervention){
+      const {champ}=intervention
+      exige(operation==='retoucher'&&egal(touches,[id])&&egal(table.get(id),{...ancien.get(id),[champ]:args.proprietes[champ]})
+        &&!this.communs?.types.includes(table.get(id).component),'La retouche doit modifier un seul champ local.',id)
+    }
     if(messages.length){
       if(operation==='annuler'&&!id)suites.push(avant)
       else if(operation==='retablir')suites.pop()
@@ -247,7 +255,9 @@ export class Coeur {
       if(operation==='annuler'&&!id) retours.pop()
       else if(avant) retours.push(avant)
       this.#retours.set(surfaceId,retours.slice(-49))
-      journal.push({etat:s,...bilan})
+      // Distinguer une page recréée sous le même identifiant, même à numéro de version égal.
+      const origine=initial?randomUUID():journal.at(-1)?.origine
+      journal.push({etat:s,...bilan,origine,...intervention&&{intervention:structuredClone(intervention)}})
       this.#journal.set(surfaceId,journal.slice(-50))
       for(const fn of this.#abonnements) fn(structuredClone(messages))
       if(!initial)this.#diffuser(surfaceId,modifies)

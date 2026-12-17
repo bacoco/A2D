@@ -1,3 +1,4 @@
+import {Canevas} from './packages/editeur/Canevas'
 import {CarteParcours} from './packages/editeur/Parcours'
 import {Apercu,exemple} from './packages/chatbot/Apercu'
 import {palette} from './catalogues/dsfr/palette'
@@ -20,7 +21,10 @@ import './packages/editeur/bureau.css'
 import './packages/editeur/telecommande.css';import './packages/editeur/pupitre.css'
 if(!params.has('carte')&&!params.has('voix')&&!params.has('catalogue'))startReactDsfr({defaultColorScheme:'light'})
 if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · Shape — Agent to Design'
-if(params.has('carte')){document.title='Parcours · Shape';racine.render(<CarteParcours/>)}else if(params.has('catalogue')){
+if(params.has('canevas')){
+  document.title='Canevas · Shape'
+  racine.render(<><div id="theme-canevas"><ThemePrototype/></div><Canevas catalogue={catalogueDsfr}/></>)
+}else if(params.has('carte')){document.title='Parcours · Shape';racine.render(<CarteParcours/>)}else if(params.has('catalogue')){
   document.title='Exemple du catalogue · Shape'
   racine.render(<Apercu piece={exemple}/>)
 }else if(params.has('voix')){
