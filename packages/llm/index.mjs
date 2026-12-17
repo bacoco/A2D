@@ -174,10 +174,10 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
     async conversation(a){
       // Ne jamais réessayer un aperçu par la voie ordinaire, qui peut publier.
       const refus=texte=>({modifie:false,bilan:[],texte})
+      if(typeof a?.demande!=='string'||a.demande.length>6000||!a.demande.trim())return refus('Demande vide ou trop longue.')
       if(a.apercu!==undefined&&typeof a.apercu!=='boolean')return refus('Commande de prévisualisation invalide.')
       if(a.apercu||demandeApercu(a.demande)){
         if(!atelier?.retouches||!modele?.vision)return refus('Aperçu indisponible. Utilisez un modèle avec vision.')
-        if(typeof a.demande!=='string'||!a.demande.trim()||a.demande.length>6000)return refus('Demande vide ou trop longue.')
         try{
           const page=a.surfaceId
           const contexte=atelier.coeur.surfaces().includes(page)?atelier.lireContexte(page):undefined

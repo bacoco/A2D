@@ -67,3 +67,16 @@ retouche-navigateur.mjs · outils appelés directement
 1440 px · six liens, trois homonymes, focus et Entrée vérifiés
 {"etape":"annulation","version":3,"revision":1,"libelle":"Choose a session","revisionTheme":2}
 Rejet, application, redémarrage, annulation ciblée et conservation de l’autre retouche vérifiés
+
+Relecture du 17 décembre · validation avant analyse, libellé « Aperçu » et rayon du bouton
+✔ Un contenu nommé aperçu reste une édition. Une consigne hors limites ne part jamais au modèle. (43.797412ms)
+ℹ tests 104
+ℹ suites 0
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5993.274037
+✓ built in 1.25s
+Chat · clic à 390 px, refus, rechargement et relance protégée, Entrée à 960 px, trois demandes d’aperçu ciblées, aucun autre appel /llm.

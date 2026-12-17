@@ -221,6 +221,25 @@ for(const demande of [
   })
 }
 
+test('Un contenu nommé aperçu reste une édition. Une consigne hors limites ne part jamais au modèle.',async t=>{
+  for(const phrase of ['Ajoute un aperçu de texte','Ajoute un bouton « Aperçu »','Renomme ce bouton « Aperçu »'])
+    assert.equal(demandeApercu(phrase),false,phrase)
+  for(const phrase of ['Arrondis-le, un aperçu svp','Arrondis-le, donne-moi un aperçu','Je veux voir l’aperçu','Un aperçu avant de continuer'])
+    assert.equal(demandeApercu(phrase),true,phrase)
+  const {envoyer,appels,etat}=await conversation(t)
+  const avant=etat()
+  for(const demande of ['montre '.repeat(32000),'Prévisualise-le'.padEnd(6001),'  ',{},null]){
+    assert.equal(demandeApercu(demande),false)
+    for(const apercu of [false,true]){
+      const r=await envoyer({demande,apercu})
+      assert.equal(r.modifie,false)
+      assert.match(r.texte,/trop longue/)
+    }
+  }
+  assert.deepEqual(appels,[])
+  assert.deepEqual(etat(),avant)
+})
+
 test('Prévisualiser protège la demande même sans mot-clé. Le chat direct reste disponible.',async t=>{
   const {envoyer,appels,lire,etat}=await conversation(t)
   const {version,revision,cibleApercu}=await lire('lire_contexte',page)
