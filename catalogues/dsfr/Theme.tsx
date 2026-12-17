@@ -2,7 +2,7 @@
 import {wcagContrast} from 'culori'
 import {useEffect} from 'react'
 import {useIsDark} from '@codegouvfr/react-dsfr/useIsDark'
-import {useTheme,type Variables} from '../../packages/themes/suivre'
+import {useTheme,type Theme,type Variables} from '../../packages/themes/suivre'
 import './gabarits/epure/epure.css'
 import './gabarits/commun.css'
 import '../../packages/themes/polices.css'
@@ -82,7 +82,9 @@ function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
   return sel+'{'+regles.join(';')+'}'+blocs.join('')
 }
 export function ThemePrototype(){
-  const t=useTheme()
+  return <ThemeRendu theme={useTheme()}/>
+}
+export function ThemeRendu({theme:t}:{theme?:Theme}){
   const {isDark,setIsDark}=useIsDark()
   useEffect(()=>{
     if(t?.aspect)setIsDark(t.aspect==='system'?'system':t.aspect==='dark')
