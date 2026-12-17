@@ -1,3 +1,4 @@
+import {Inspecteur} from './Inspecteur'
 import type {Projet} from './projet'
 import {Dimensions,cadre} from './Dimensions'
 import {Icone} from './Icone'
@@ -340,7 +341,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
       </div>}
       {mode==='Montrer'&&<div className="panneau-mode">
         {selection.length>1&&<p className="vide">{selection.length} éléments sélectionnés. « Modifier par chat » les envoie ensemble.</p>}
-        {choix?<Fiche choix={choix} schema={schema} lien={lien} liste={liste} parent={parent} viser={viser} faire={faire} composer={composer}
+        {choix?<Fiche surfaceId={surfaceId} choix={choix} schema={schema} lien={lien} liste={liste} parent={parent} viser={viser} faire={faire} composer={composer}
           demander={()=>demander('')} dupliquer={()=>void dupliquer(choix.id)} supprimer={()=>faire('retirer_composant',{id:choix.id})}
           modifier={(k,v)=>modifier(k,v,choix.id)}/>
           :<p className="vide">Touchez un élément dans l’aperçu pour le modifier. Glissez-le pour le déplacer : un repère montre où il arrivera.</p>}
@@ -517,6 +518,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
               </div>
             })()}
             {!commandes&&<div className="outils">
+              <Inspecteur key={choix.id} surfaceId={surfaceId} id={choix.id}/>
               {!document.documentElement.hasAttribute('data-autonome')&&<button onClick={()=>{
                 const champ=document.querySelector<HTMLTextAreaElement>('.conversation textarea')
                 if(commandes)demander('')

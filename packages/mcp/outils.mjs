@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {designGuidance,designSources} from './design.mjs'
+import {inspection} from './inspection.mjs'
 import {themes} from '../themes/theme.mjs'
 import {pages} from './pages.mjs'
 import {telecommande} from './telecommande.mjs'
@@ -61,6 +62,7 @@ export function serveurMcp(options,local=false){
   if(options.nouvellePage)themes(outil,options,chaine)
   if(options.nouvellePage)pages(outil,options,chaine)
   options.chartes?.enregistrer(outil)
+  if(options.rendus?.avecVue)inspection(outil,options,chaine)
   telecommande(outil,options,chaine)
   variantes(outil,options,chaine)
   propositions(outil,options,chaine)

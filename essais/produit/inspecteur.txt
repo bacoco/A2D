@@ -1,0 +1,12 @@
+✔ Les exceptions suivent le chemin du composant et le mode sombre hérite du clair par portée (1.718884ms)
+✔ La copie temporaire et son thème disparaissent aussi après erreur (1.01109ms)
+✔ Une vue de capture ne peut pas appeler un outil ou charger une ressource externe (0.693011ms)
+✔ La comparaison d’une retouche lit une copie du bouton et refuse la proposition expirée (190.600495ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2271.871214
