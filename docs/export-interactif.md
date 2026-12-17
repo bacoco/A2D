@@ -38,4 +38,8 @@ Le scénario est reproductible après construction de la révision initiale `71b
 - [Après, le lien apparaît dans Pages](../essais/export/apres.png) et [sortie brute](../essais/export/apres.txt).
 - [Lecteur après l’arrêt complet de Shape](../essais/export/lecteur.png).
 
-La recette sur l’hébergement cible depuis deux appareils physiques reste à effectuer.
+Le 17 décembre 2026, le même parcours a aussi été exécuté sur la révision `48c1d4d8e20f0ed70f17d9cd1b4f665358a0bf15` avec Nginx et un navigateur Chrome de recette dans deux conteneurs distincts, sur un réseau Docker interne. Nginx servait le dossier publié sous `/intranet/maquettes/`. Après l’arrêt de Shape, le navigateur à 390 px a ouvert les deux versions, parcouru les trois pages et retrouvé sa propre saisie après deux retours. Le journal de Nginx confirme les deux réponses HTTP 200 au navigateur de recette.
+
+[Capture du navigateur de recette](../essais/export/navigateur-reseau-prive.png) · [Sortie brute et requêtes Nginx](../essais/export/reseau-prive.txt)
+
+La recette utilise une destination temporaire privée sur un seul serveur. La vérification depuis un appareil sur le réseau de l’hébergement final reste à effectuer après configuration de cette destination.

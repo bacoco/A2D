@@ -1,0 +1,7 @@
+Client de recette Chrome/136.0.7103.92, réseau Docker interne, serveur de fichiers distinct.
+Le navigateur de recette a suivi les trois pages et retrouvé sa propre saisie après deux retours.
+Après · export et copie du lien, échec puis relance, deux versions servies par Nginx sur un réseau Docker interne, atelier arrêté.
+Chromium · trois pages, clavier, retour et lien externe, images, thème et gabarit, saisies isolées, largeur 390 px, aucune requête à Shape.
+Publication refusée avec une origine étrangère ou un corps text/plain. Les saisies d’atelier, le brief et les données non liées restent privés.
+10.244.128.3 - - [17/Dec/2026:19:28:30 +0000] "GET /intranet/maquettes/maquette-3cafe61b-16bc-4855-9e55-610ce5c7ab22/maquette.json HTTP/1.1" 200 4988 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36"
+10.244.128.3 - - [17/Dec/2026:19:28:32 +0000] "GET /intranet/maquettes/maquette-966e5862-22a6-462e-8816-1e4d9598c504/maquette.json HTTP/1.1" 200 6169 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36"
