@@ -1,0 +1,49 @@
+✔ Clic réel, style et position, zones privées et absence de script de la page (756.916529ms)
+✔ URL seule en lecture, aucune association de fichier implicite (1123.644516ms)
+✔ Ligne de commande · incertitude sur deux boutons sans repère, et écriture interdite hors terminal (2989.945201ms)
+✔ Aperçu de la copie, refus, accord, rechargement et retour arrière (6130.327062ms)
+✔ Modification concurrente après aperçu conservée, proposition périmée (2175.230566ms)
+✔ Retour automatique si le serveur sert encore la version précédente (1816.406292ms)
+✔ Aperçu interdit avant écriture si CSP ou !important empêche le rendu voulu (1711.632334ms)
+✔ Modèle local simulé · contexte minimal, id lié par Shape et réponse sans écrasement (104.541736ms)
+✔ Modèle local · rejette champs libres, id imposé, valeurs hors limites et redirection (35.301589ms)
+✔ Modèle local · aucun repli sur Albert, aucune lecture de demande par lien (8.670483ms)
+✔ Sélection · deux libellés identiques, modification d’une seule instance et texte échappé (403.622841ms)
+✔ Ambiguïté, repère introuvable, texte dynamique et composant partagé (242.729154ms)
+✔ L’agent fournit une proposition liée, bornée et dépourvue de commande, chemin ou balise (5.721161ms)
+✔ Adresses de développement locales uniquement, sans identifiants ni paramètres (0.414482ms)
+✔ Projet · refuser traversées et liens, respecter la révision à l’aller comme au retour (11.402624ms)
+✔ Libellé, action et destination du plan Shape et du dernier état enregistré (16.502608ms)
+✔ Les exemples passent dans Node et chaque contrat figure sur la planche (263.004524ms)
+✔ Le code partagé ne nomme aucun composant ni classe du catalogue (9.809953ms)
+✔ Les règles des lots et leurs exemples sont vérifiés dans le cœur (34.731494ms)
+✔ L’en-tête et le pied de page restent communs à toutes les pages, sauf la rubrique courante (193.129038ms)
+✔ Le gabarit Épure s’applique à tout le projet, puis le DSFR d’origine le retire (239.528969ms)
+✔ Chaque gabarit a un thème valide, des contrastes de texte d’au moins 4,5:1 et un DESIGN.md (43.907251ms)
+✔ La structure de page de chaque DESIGN.md de gabarit est acceptée par le catalogue (100.649889ms)
+✔ Un ajout sans rang va avant le pied de page, et jamais avant l’en-tête (29.671257ms)
+✔ Les palettes de la communauté tweakcn et un CSS tweakcn complet passent dans le thème (20.761031ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19832.595686
+
+Contre-expertise de la PR #11 — diff du fichier et dépendances d’exécution, Node 24.24.0, Chrome 136
+Base 51f85e78. La recette ouvre le HTML fictif local et simule la proposition de l’agent.
+
+npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+npm run application -- --aide
+Avant : Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'jsdom'.
+Après : npm run application -- --aide affiche la commande et ses options.
+
+node --test essais/atelier/site-local.mjs
+Avant : le cas « Aperçu de la copie, refus, accord, rechargement et retour arrière » échoue, car le terminal affiche un résumé sans lignes retirées et ajoutées.
+Après : ℹ tests 7 · ℹ pass 7 · ℹ fail 0. Le test applique le diff affiché au HTML de départ et retrouve exactement le fichier approuvé.
+
+Le test de proposer() vérifie aussi la reconstruction du même HTML par application du diff, y compris le texte échappé et le second bouton homonyme inchangé.
+node --test essais/produit/application.test.mjs
+ℹ tests 6 · ℹ pass 6 · ℹ fail 0
