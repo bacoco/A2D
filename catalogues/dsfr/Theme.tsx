@@ -55,6 +55,11 @@ function traduire(sel:string,source:Variables,libre:boolean,cible:boolean){
     blocs.push(sel+' .fr-btn:not(.fr-btn--secondary,.fr-btn--tertiary,.fr-btn--tertiary-no-outline){background-color:var(--primary);color:var(--primary-foreground,white)}',
       sel+' .fr-btn:not(:disabled):hover{background-color:var(--background-action-high-blue-france-hover)}')
   }
+  // Le catalogue rend certains enfants directement sur un bouton, sans enveloppe.
+  if(cible&&v.primary){
+    const enfant=sel.replace(' [data-noeud=', ' [data-noeud] button[data-enfant=')
+    blocs.push(enfant+':not(.fr-btn--secondary,.fr-btn--tertiary,.fr-btn--tertiary-no-outline){background-color:'+v.primary+';color:'+(v['primary-foreground']??'white')+'}')
+  }
   if(v.secondary)blocs.push(sel+' .fr-callout{background-color:var(--secondary);color:var(--secondary-foreground);--text-title-grey:var(--secondary-foreground);--text-default-grey:var(--secondary-foreground);--text-mention-grey:var(--secondary-foreground);--text-label-grey:var(--secondary-foreground)}')
   if(v.card)blocs.push(sel+' .fr-card{background-color:var(--card);color:var(--card-foreground);--text-title-grey:var(--card-foreground);--text-default-grey:var(--card-foreground);--text-mention-grey:var(--card-foreground);--text-label-grey:var(--card-foreground)}')
   if(v.accent)blocs.push(sel+' .fr-accordion__btn[aria-expanded=true]{background-color:var(--accent);color:var(--accent-foreground,inherit)}')
@@ -87,13 +92,16 @@ export function ThemePrototype(){
     if(t?.gabarit)document.documentElement.dataset.gabarit=t.gabarit
     else delete document.documentElement.dataset.gabarit
   },[t?.gabarit])
-  if(!t||t.mode==='officiel')return null
+  if(!t)return null
+  const aspect=isDark?'dark':'light'
+  if(t.mode==='officiel')return <style data-theme-prototype="" data-aspect={aspect}/>
   const css=Object.entries(t.styles).sort(([a],[b])=>a.split('/').length-b.split('/').length||a.localeCompare(b)).map(([cle,v])=>{
     const [page,id]=cle.split('/')
     const sel=(page==='*'?'[data-surface]':'[data-surface="'+page+'"]')+' [data-noeud="'+(id??'root')+'"]'
     const vars={...v.light,...(isDark?v.dark:{})}
-    const enfant=id&&vars.radius?'[data-surface="'+page+'"] button[data-enfant="'+id+'"]{border-radius:'+vars.radius+'}':''
+    // Le bouton groupé est rendu par son parent. Son exception doit primer sur le rayon du groupe et de la page.
+    const enfant=id&&vars.radius?'[data-surface="'+page+'"] [data-noeud] button[data-enfant="'+id+'"]{border-radius:'+vars.radius+'}':''
     return enfant+(!id&&vars.background?sel.split(' ')[0]+'{background:'+vars.background+';min-height:100dvh}':'')+traduire(sel,vars,t.mode==='libre',!!id)
   }).join('\n')
-  return <style data-theme-prototype="">{css}</style>
+  return <style data-theme-prototype="" data-aspect={aspect}>{css}</style>
 }

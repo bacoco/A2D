@@ -10,6 +10,7 @@ import {partage} from './partage.mjs'
 import {images as fichiersImages} from './images.mjs'
 import {z} from 'zod'
 import {McpServer,ResourceTemplate} from '@modelcontextprotocol/sdk/server/mcp.js'
+import {lots} from './lot.mjs'
 import {borner} from '../coeur/index.mjs'
 import {retirerAccueil} from './historique-projet.mjs'
 
@@ -48,7 +49,7 @@ export function serveurMcp(options,local=false){
         const r=await (options.executer?options.executer(nom,()=>fn(args)):fn(args))
         if(process.env.A2UI_TRACE==='1')console.log('outil',nom,...(r.proposition?[r.proposition,r.version]:[]))
         if(nom==='decider_retouche')options.retouches.terminee()
-        if(['decider_retouche','annuler_retouche','appliquer_charte','restaurer_charte','modifier_theme','restaurer_theme','importer_theme','appliquer_gabarit','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
+        if(['appliquer_lot','annuler_lot','decider_retouche','annuler_retouche','appliquer_charte','restaurer_charte','modifier_theme','restaurer_theme','importer_theme','appliquer_gabarit','historique_plan','reinitialiser_projet'].includes(nom))for(const envoyer of options.abonnesTheme)envoyer()
         if(r.content)return r
         if(!r.messages)return {content:[texte(r)]}
         const {messages,...bilan}=r
@@ -63,7 +64,8 @@ export function serveurMcp(options,local=false){
   options.chartes?.enregistrer(outil)
   telecommande(outil,options,chaine)
   variantes(outil,options,chaine)
-  propositions(outil,options,chaine)
+  const simuler=propositions(outil,options,chaine)
+  lots(outil,options,chaine,simuler)
   voix(outil,options,chaine)
   partage(outil,options,chaine)
   options.retouches?.enregistrer(outil,local)

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import {essai} from './local.mjs'
+import {avecChrome} from '../../packages/charte/mesure.mjs'
+import {nouvellePage} from '../../catalogues/dsfr/page.mjs'
+
+const suite=nouvellePage({nom:'Suite',description:'Deux actions',boutons:['Poursuivre','Aide']})
+suite[0].enfants.splice(suite[0].enfants.indexOf('action_0'),2,'groupe')
+suite[0].enfants.splice(-1,0,'carte')
+suite.push({id:'carte',component:'Carte',titre:'Détails',description:'En savoir plus',lien:'#details'})
+suite.push({id:'groupe',component:'GroupeBoutons',enfants:['action_0','action_1']})
+const pages=[
+  {id:'accueil',nom:'Accueil',description:'Début du parcours',boutons:['Poursuivre']},
+  {id:'suite',nom:'Suite',composants:suite},
+  {id:'confirmation',nom:'Confirmation',description:'Étape finale',boutons:['Terminer']}
+]
+const liens=[{source:'accueil',element:'action_0',destination:'suite'},{source:'suite',element:'action_0',destination:'confirmation'}]
+
+await essai(async({appel,url})=>{
+  await appel('valider_plan',{pages,liens,revision:0})
+  const chercher=async f=>(await appel('rechercher_elements',{filtre:{type:'Bouton',...f}})).cibles
+  const ids=a=>a.map(c=>c.surfaceId+'/'+c.id)
+  const officiel=await chercher({couleur:'#000091'})
+  assert.deepEqual(ids(officiel),['accueil/action_0','suite/action_0','suite/action_1','confirmation/action_0'])
+  assert.ok(officiel.every(c=>!c.variable))
+  await appel('modifier_theme',{surfaceId:'suite',id:'action_1',light:{primary:'#000092'}})
+  await appel('modifier_theme',{surfaceId:'suite',id:'carte',light:{radius:'21px'}})
+  const carte=await appel('rechercher_elements',{filtre:{surfaceId:'suite',id:'carte',rayon:21}})
+  assert.equal(carte.cibles[0].style.rayon,'21px')
+  const theme=await appel('lire_theme')
+  const bleus=await chercher({couleur:'rgb(0, 0, 145)'})
+  assert.deepEqual(ids(bleus),['accueil/action_0','suite/action_0','confirmation/action_0'])
+  assert.deepEqual(ids(await chercher({couleur:'#000092'})),['suite/action_1'])
+  assert.deepEqual(ids(await chercher({variable:'primary'})),['suite/action_1'])
+  console.log('Fonds mesurés dans Chromium · #000091, RGB, #000092 et règle locale distingués.')
+  await avecChrome(async chrome=>{
+    const pupitre=await chrome.newPage({viewport:{width:390,height:900}})
+    const maquette=await chrome.newPage({viewport:{width:1440,height:900}})
+    pupitre.setDefaultTimeout(20000)
+    const erreurs=[]
+    pupitre.on('pageerror',e=>erreurs.push(e.message))
+    await pupitre.goto(url+'/?voix&duo&surface=accueil')
+    await maquette.goto(url+'/?capture=accueil')
+    const cliquer=nom=>pupitre.getByRole('button',{name:nom,exact:true}).click()
+    await cliquer('Style')
+    await cliquer('Lots')
+    const lot=pupitre.locator('fieldset.lot')
+    await lot.getByLabel('Type de composant').selectOption('Bouton')
+    await lot.getByLabel(/Fond visible/).fill('#000091')
+    await cliquer('Rechercher les éléments')
+    await lot.getByText('3 résultat(s).',{exact:false}).waitFor()
+    await lot.getByRole('checkbox',{name:/Confirmation ·/}).uncheck()
+    await lot.getByLabel('Nouvelle valeur').fill('#157347')
+    await cliquer('Vérifier le lot')
+    await lot.getByText('Exclusions',{exact:true}).waitFor()
+    assert.equal(await lot.locator('del').count(),2)
+    assert.match(await lot.innerText(),/Clair #000091 · sombre #8585f6/)
+    assert.equal(await lot.evaluate(e=>e.scrollWidth<=e.clientWidth),true)
+    assert.deepEqual(await appel('lire_theme'),theme)
+    await cliquer('Appliquer tout le lot')
+    const attendre=async couleur=>maquette.waitForFunction(c=>getComputedStyle(document.querySelector('[data-noeud="action_0"] button')).backgroundColor===c,couleur)
+    await attendre('rgb(21, 115, 71)')
+    assert.deepEqual(ids(await chercher({couleur:'#157347'})),['accueil/action_0','suite/action_0'])
+    assert.deepEqual(ids(await chercher({couleur:'#000091'})),['confirmation/action_0'])
+    assert.deepEqual((await appel('lire_projet')).liens,liens)
+    console.log('Style > Lots · deux écrans modifiés dont un bouton de groupe, exclusion et deux liens conservés.')
+    await cliquer('Annuler le dernier lot')
+    await attendre('rgb(0, 0, 145)')
+    assert.deepEqual((await appel('lire_theme')).styles,theme.styles)
+    assert.deepEqual(erreurs,[])
+    console.log('Annulation unique · fond initial revenu dans la maquette et règles locales restaurées.')
+  },{local:true})
+  await appel('modifier_theme',{surfaceId:undefined,mode:'libre',light:{primary:'#116633',radius:'4px'},dark:{primary:'#234567',radius:'4px'}})
+  const libre=await appel('lire_theme')
+  const cible={surfaceId:'suite',id:'action_0'}
+  assert.deepEqual(ids(await chercher({...cible,aspect:'dark',couleur:'#234567'})),['suite/action_0'])
+  const groupe=await appel('rechercher_elements',{filtre:cible})
+  const couleur=await appel('proposer_lot',{recherche:groupe.recherche,modification:{couleur:'#008811'}})
+  assert.equal(couleur.ecarts[0].clair,'#116633')
+  assert.equal(couleur.ecarts[0].sombre,'#234567')
+  await appel('appliquer_lot',{proposition:couleur.proposition})
+  assert.deepEqual(ids(await chercher({...cible,aspect:'dark',couleur:'#008811'})),['suite/action_0'])
+  await appel('annuler_lot',{proposition:couleur.proposition})
+  console.log('Thème global libre · exception de groupe confirmée en clair et en sombre.')
+  const {recherche}=await appel('rechercher_elements',{filtre:{surfaceId:'suite',id:'groupe',type:'Bouton'}})
+  const {proposition,ecarts}=await appel('proposer_lot',{recherche,modification:{rayon:18}})
+  assert.equal(ecarts.length,2)
+  await appel('appliquer_lot',{proposition})
+  assert.deepEqual(ids(await chercher({rayon:18})),['suite/action_0','suite/action_1'])
+  await appel('annuler_lot',{proposition})
+  assert.deepEqual(await appel('lire_theme').then(t=>t.styles),libre.styles)
+  console.log('Sous-arbre · arrondi de 18 px constaté sur les deux enfants puis annulé.')
+},{A2UI_SIMULATION:'1',CHROME_PATH:process.env.CHROME_PATH,HOME:process.env.HOME},true)

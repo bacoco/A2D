@@ -135,4 +135,5 @@ export function propositions(outil,options,chaine){
       return publiciser(p)
     })
   }
+  return simuler
 }

@@ -1,0 +1,8 @@
+.style-projet .rubriques{flex-wrap:wrap}
+.pupitre fieldset.lot{min-width:0}
+.lot label,.lot small,.lot section>span{display:block}
+.lot label,.lot button,.lot section>span{margin-block:8px}
+.lot :is(input:not([type=checkbox]),select,button){width:100%}
+.lot label.cible-lot{display:flex;align-items:center;gap:8px;min-height:44px;padding-block:8px;border-bottom:1px solid var(--ligne)}
+.cible-lot input{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)}
+.lot :is(p,small){overflow-wrap:anywhere}

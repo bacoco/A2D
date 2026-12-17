@@ -21,7 +21,7 @@ const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html'
 export function http(options,client,llm){
   const conversation=llm?.conversation
   const {coeur,base='/',originePublique}=options
-  return createServer(async(req,res)=>{
+  const serveur=createServer(async(req,res)=>{
     const origine='http://127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==origine.slice(7)||(req.headers.origin&&req.headers.origin!==origine&&req.headers.origin!==originePublique))
       return res.writeHead(403).end()
@@ -120,4 +120,6 @@ export function http(options,client,llm){
       res.end('Requête impossible')
     }
   })
+  serveur.once('listening',()=>{options.urlLocale='http://127.0.0.1:'+serveur.address().port+base})
+  return serveur
 }

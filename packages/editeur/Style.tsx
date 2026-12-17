@@ -1,3 +1,4 @@
+import {Lot} from './Lot'
 import {Icone} from './Icone'
 import {useEffect,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
@@ -100,7 +101,7 @@ export function Style({surfaceId,cible,modele,importer}:{importer?:()=>void,surf
   const policeChoisie=reconnue??police,connue=!!reconnue
   const contraste=Math.min(wcagContrast(valeurs.foreground,valeurs.background),wcagContrast(valeurs.primary,valeurs['primary-foreground']))
   // Sous-onglets : un sujet à la fois. Couleurs et formes n'existent qu'hors charte officielle.
-  const rubriques=([['design','Design'],['palettes','Palettes'],['couleurs','Couleurs'],['formes','Formes'],['css','CSS']] as const)
+  const rubriques=([['design','Design'],['palettes','Palettes'],['couleurs','Couleurs'],['formes','Formes'],['css','CSS'],['lot','Lots']] as const)
     .filter(([k])=>k==='couleurs'?t.mode!=='officiel':k==='formes'?t.mode==='libre':true)
   const vue=rubriques.some(([k])=>k===rubrique)?rubrique:'design'
   return <section className="style-projet">
@@ -114,6 +115,7 @@ export function Style({surfaceId,cible,modele,importer}:{importer?:()=>void,surf
           onClick={()=>agir({aspect:prochain})}><Icone nom={icone}/></button>
       })()}</nav>
     <fieldset disabled={occupe}>
+      {vue==='lot'&&<Lot key={[surfaceId,cible,ton].join('/')} surfaceId={surfaceId} cible={cible} aspect={ton}/>}
       {vue==='design'&&<>
       {importer&&<button className="primaire" onClick={importer}>Importer un design</button>}
       <button className="origine"  aria-label={'Rétablir le design '+modele.nom+' sur toutes les pages'}
@@ -178,7 +180,7 @@ export function Style({surfaceId,cible,modele,importer}:{importer?:()=>void,surf
         <button className="primaire" disabled={!css.trim()} onClick={()=>agir({...ref,css},'importer_theme')}>Importer</button>
         <button onClick={()=>agir({},'exporter_theme')}>Exporter theme.css</button>
       </>}
-      {portee!=='projet'&&<button onClick={()=>agir(ref,'restaurer_theme')}>Retirer cette exception</button>}
+      {vue!=='lot'&&portee!=='projet'&&<button onClick={()=>agir(ref,'restaurer_theme')}>Retirer cette exception</button>}
     </fieldset>
     {erreur&&<p role="alert">{erreur}</p>}
   </section>

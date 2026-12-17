@@ -12,18 +12,22 @@ import {lireImage,tailleMax} from '../chatbot/piece.mjs'
 
 const executer=promisify(execFile)
 const environnement=()=>({PATH:process.env.PATH,HOME:homedir(),LANG:'C.UTF-8'})
-export async function navigateur(f){
+export async function avecChrome(f,{local=false}={}){
   const cache=join(homedir(),'.agent-browser/browsers')
   const noms=await readdir(cache).catch(()=>[])
   const executablePath=[process.env.CHROME_PATH,'/usr/bin/google-chrome','/usr/bin/chromium',...noms.map(n=>join(cache,n,'chrome'))].find(p=>p&&existsSync(p))
   if(!executablePath)throw Error('Navigateur de mesure absent. Configurez CHROME_PATH.')
-  const chrome=await chromium.launch({executablePath,chromiumSandbox:true,env:environnement(),args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']})
+  const chrome=await chromium.launch({executablePath,chromiumSandbox:true,env:environnement(),args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'+(local?', EXCLUDE 127.0.0.1':'')]})
   const fin=setTimeout(()=>void chrome.close().catch(()=>{}),45000)
-  try{
+  try{return await f(chrome)}finally{clearTimeout(fin);await chrome.close()}
+}
+
+export function navigateur(f){
+  return avecChrome(async chrome=>{
     const page=await chrome.newPage({viewport:{width:1440,height:960},javaScriptEnabled:false,serviceWorkers:'block'})
     page.setDefaultTimeout(15000)
-    return await f(page)
-  }finally{clearTimeout(fin);await chrome.close()}
+    return f(page)
+  })
 }
 
 export async function adressePublique(url,resoudre=lookup){
