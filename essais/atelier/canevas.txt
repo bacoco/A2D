@@ -15,3 +15,5 @@ canevas 20 ouverture_ms 2607 appels_ouverture 14 total_ms 3543 appels_total 23 r
 carte 20 ouverture_ms 366 appels_ouverture 3 total_ms 418 appels_total 3 rendus 0 max_simultanes 0
 canevas 20 ouverture_ms 1603 appels_ouverture 13 total_ms 2139 appels_total 22 rendus 20 max_simultanes 12
 OK · état vide, clavier, souris, 360 et 1280 px, reconnexions, aucune erreur JS
+
+MCP · plan groupé, annulation, rétablissement, intervention périmée, page vide, accueil, archive et modèle OK

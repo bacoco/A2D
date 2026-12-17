@@ -45,3 +45,7 @@ Médianes de trois passages par vue, avec une fenêtre neuve de 1 280 × 850 px.
 La carte montre les relations et reste plus rapide à ouvrir. Le canevas monte les vignettes visibles dans des documents isolés, partage le flux du thème et interroge l’activité toutes les secondes. À cette taille, douze maquettes sur vingt au maximum étaient montées ensemble. Le coût varie fortement sur la machine de test. La visite des vingt écrans a pris entre 2 139 et 10 458 ms. Mesurer sur le poste cible avant de généraliser cette vue.
 
 Shape est un projet non officiel. Le DSFR est destiné aux services de l’État. Réserver le bloc-marque aux services qui y ont droit.
+
+## Réinitialisation de la maquette
+
+Lancer aussi `node essais/atelier/parcours-mcp.mjs`. Une intervention ouverte avant de vider une page doit disparaître et sa publication doit être refusée. Le contrôle compare la structure complète de l’écran vidé à celle fournie par le catalogue, puis celle du nouveau projet à la page d’accueil. Il vérifie encore les liens et l’absence d’annonce après réouverture de l’archive.
