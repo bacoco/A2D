@@ -3,6 +3,7 @@ import {designGuidance,designSources} from './design.mjs'
 import {inspection} from './inspection.mjs'
 import {themes} from '../themes/theme.mjs'
 import {pages} from './pages.mjs'
+import {canevas} from './canevas.mjs'
 import {telecommande} from './telecommande.mjs'
 import {variantes} from './variantes.mjs'
 import {propositions} from './propositions.mjs'
@@ -65,6 +66,7 @@ export function serveurMcp(options,local=false){
   options.chartes?.enregistrer(outil)
   if(options.rendus?.avecVue)inspection(outil,options,chaine)
   telecommande(outil,options,chaine)
+  if(options.nouvellePage)canevas(outil,options,chaine)
   variantes(outil,options,chaine)
   const simuler=propositions(outil,options,chaine)
   lots(outil,options,chaine,simuler)

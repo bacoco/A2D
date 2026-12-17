@@ -1,0 +1,27 @@
+.pupitre.canevas{max-width:none;color-scheme:light;overflow-wrap:anywhere}
+.canevas .barre-canevas,.canevas .apercu-canevas button{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.canevas .barre-canevas{padding:8px 24px;background:white;border-bottom:1px solid var(--ligne)}
+.canevas h1{margin:0;color:var(--encre);font:650 20px/1.3 var(--font-display)}
+.canevas .barre-canevas span{flex:auto;color:var(--doux);margin-inline:8px;white-space:pre-wrap}
+.canevas button,.canevas summary{min-height:44px;background:white;color:var(--accent);border:0;padding:12px 16px;font:550 14px/20px var(--font-text)}
+.canevas .barre-canevas button{border:1px solid var(--ligne);border-radius:var(--r-btn)}
+.canevas .barre-canevas button[aria-pressed=true]{background:var(--accent);color:var(--p-action-ink)}
+.canevas button:hover:not(:disabled),.canevas summary:hover{background:#edf0ff}
+.canevas>p{margin:16px 24px;color:var(--encre)}
+.canevas .grille-canevas{display:grid;align-items:start;gap:24px;padding:24px;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(min(288px,100%),1fr))}
+.canevas .grille-canevas[data-grand=true]{grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr))}
+.canevas article{background:white;border-radius:var(--r-lg);box-shadow:0 4px 16px #172f6014;outline:1px solid var(--ligne)}
+.canevas article[aria-current]{outline:2px solid var(--accent)}
+.canevas .apercu-canevas{position:relative}
+.canevas .apercu-canevas button{width:100%;text-align:left;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.canevas .apercu-canevas button::after{content:"";position:absolute;inset:0;z-index:1}
+.canevas .apercu-canevas strong{color:var(--encre);flex:1;font-size:16px}
+.canevas .cadre-canevas{position:relative;overflow:hidden;aspect-ratio:1120/752;border-block:1px solid var(--ligne);display:grid;place-items:center}
+.canevas iframe{width:1120px;height:752px;max-width:none;position:absolute;inset:0;transform-origin:top left;transform:scale(var(--echelle,0));border:0;pointer-events:none}
+.canevas .cadre-canevas span{position:relative;color:var(--doux)}
+.canevas :is(.auteur-canevas,.en-cours,details div){padding:8px 16px}
+.canevas .auteur-canevas,.canevas details div{color:var(--doux)}
+.canevas .en-cours{background:#edf0ff;color:var(--accent)}
+.canevas small{font:12px var(--font-mono)}
+.canevas summary{border-radius:0 0 var(--r-lg) var(--r-lg)}
+@media(max-width:480px){.canevas .grille-canevas,.canevas .barre-canevas{padding:16px}}

@@ -187,6 +187,11 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
     </fieldset>:<fieldset disabled={occupe||envoi}>
       <legend>Pages <small>{pages.length}</small></legend>
       <button className="voir-carte" onClick={()=>{const w=window.open(adresse('/?carte&duo&')+(english?'lang=en&':'')+'surface='+active,canalLocal('a2d-carte'),'popup,width=1280,height=850');if(w)w.focus();else dire('Autorisez les fenêtres pour ouvrir la carte.')}}>{tr('Voir la carte ↗','View map ↗')}</button>
+      <button onClick={()=>{
+        const w=window.open(adresse('/?canevas')+(english?'&lang=en':''),canalLocal('a2d-canevas'),'popup,width=1280,height=850')
+        if(w)w.focus()
+        else dire(tr('Autorisez les fenêtres pour ouvrir le canevas.','Allow pop-ups to open the canvas.'))
+      }}>{tr('Voir les écrans et les agents ↗','View screens and agents ↗')}</button>
       {pages.map((p,i)=><div key={p.id} className="ligne-page">
         <button className="page" aria-label={p.nom} aria-current={p.id===active?'page':undefined} onClick={()=>{nommer('');ouvrirMenu('');void piloter({active:p.id,mode:'Utiliser'})}}>
           {p.nom}{i===0&&<small>{tr('Départ','Start')}</small>}</button>
