@@ -2,6 +2,10 @@
 
 État du 16 décembre 2026. Travail sur main, une seule branche. Développement sur le serveur. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Exporter une maquette interactive
+
+La télécommande peut publier une version figée depuis **Pages**. Un serveur de fichiers sert le lecteur et ses ressources après l’arrêt de Shape. [Configurer la destination et rejouer la recette](export-interactif.md).
+
 ## Retouche de bouton · 16 décembre 2026
 
 [Essai, captures et commandes](retouche.md). Sélectionner un bouton simple puis demander un aperçu du libellé et de l’arrondi. La télécommande propose le rejet, l’application et l’annulation ciblée. La façade Paper reste réservée au banc de comparaison.

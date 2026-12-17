@@ -10,7 +10,7 @@ import {usePartage} from './partage'
 import {Calque,formes,esquissePng,type Note} from './Calque'
 import {Fiche,Ajout,intitule,champ,type ElementUI} from './Fiche'
 import {diffuser,useCanal} from './canal'
-import {localiser,type Cible} from './cibles'
+import {destinationAncre,destinationLiee,lienExterne,localiser,type Cible} from './cibles'
 import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
@@ -427,17 +427,14 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
     <div className={actif?(duo?'edition duo':'edition'):''}>
       {commandes?<div ref={zone} hidden/>:<div key={surfaceId} ref={zone} className="scene" data-glisse={glisse||undefined} onClickCapture={e=>{
         if(rendu&&!actif){
-          const el=e.target as Element
-          const ids=[localiser(el)?.id]
-          for(let n=el.closest<HTMLElement>('[data-noeud]');n;n=n.parentElement?.closest('[data-noeud]')??null)ids.push(n.dataset.noeud)
-          const lien=ids.map(id=>pilotage?.liens.find(l=>l.source===surfaceId&&l.element===id)).find(Boolean)
-          if(lien&&!el.closest(':disabled,[aria-disabled=true]')){
+          const destination=destinationLiee(e.target as Element,surfaceId,pilotage?.liens??[])
+          if(destination){
             e.preventDefault();e.stopPropagation()
-            if(/^https?:\/\//.test(lien.destination))window.open(lien.destination,'_blank','noopener,noreferrer')
-            else if(lien.destination==='@retour'){
+            if(lienExterne(destination))window.open(destination,'_blank','noopener,noreferrer')
+            else if(destination==='@retour'){
               const dernier=pilotage?.pile?.at(-1)??pilotage?.pages[0]?.id
               if(dernier)void projet.piloter({active:dernier,retour:true})
-            }else void projet.piloter({active:lien.destination})
+            }else void projet.piloter({active:destination})
             return
           }
         }
@@ -445,12 +442,10 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
         const ancre=(e.target as Element).closest('a[href]') as HTMLAnchorElement|null
         if(ancre){
           e.preventDefault()
-          const adresse=ancre.getAttribute('href')??''
           if(rendu&&!actif){
-            const page=adresse.replace(/^[/#]+|\/+$/g,'')
-            if(/^https?:\/\//.test(adresse))window.open(adresse,'_blank','noopener,noreferrer')
-            else if(pilotage?.pages.some(p=>p.id===page))void projet.piloter({active:page})
-            else if(!page&&pilotage?.pages[0])void projet.piloter({active:pilotage.pages[0].id})
+            const destination=destinationAncre(ancre.getAttribute('href')??'',pilotage?.pages??[])
+            if(destination&&lienExterne(destination))window.open(destination,'_blank','noopener,noreferrer')
+            else if(destination)void projet.piloter({active:destination})
           }
         }
         if(rendu&&!actif)return

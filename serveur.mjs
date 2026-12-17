@@ -12,6 +12,8 @@ import {gabarits} from './catalogues/dsfr/gabarits/index.mjs'
 import {commande,environnement} from './navigateur.mjs'
 import {profil} from './profil.mjs'
 import {persister} from './packages/mcp/persistance.mjs'
+import {publication} from './packages/export/publier.mjs'
+import {ressourcesPage} from './catalogues/dsfr/ressources.mjs'
 import {readFileSync} from 'node:fs'
 import {readFile,mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -68,6 +70,9 @@ const dossier=process.env.A2UI_DOSSIER??(process.argv.includes('--conserver')?'.
 options.profil=profil(dossier)
 // Sans dossier de projet, les images ajoutées vivent le temps de la session.
 options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/shape-images-')
+options.exportation=publication(options,{
+  dossier:process.env.A2UI_EXPORT_DIR,adresse:process.env.A2UI_EXPORT_URL,lecteur:resolve('dist/lecteur'),ressourcesPage
+})
 if(dossier)persister(options,dossier)
 const {styleCatalogue,fontesCatalogue}=await import('./catalogues/dsfr/charte.mjs')
 Object.assign(options,{styleCatalogue,fontesCatalogue})

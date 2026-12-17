@@ -37,6 +37,8 @@ export function http(options,client,llm){
       }
       if(req.method==='GET'&&pathname==='/atelier')
         return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!llm?.etat.albert,modele:llm?.etat.modele,fichiers:true,multiImages:true,vision:llm?.etat.vision}))
+      if(req.method==='GET'&&pathname==='/exporter'&&options.exportation)
+        return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(options.exportation.etat()))
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,url)
       if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
@@ -98,6 +100,14 @@ export function http(options,client,llm){
         borner(reste)
         if(references!==undefined?fichier!==undefined||!referencesValides(references):!lireImage(fichier))return res.writeHead(400).end()
       }else borner(corps)
+      if(pathname==='/exporter'&&options.exportation){
+        try{
+          const publication=await options.exportation.publier(corps)
+          return res.writeHead(201,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(publication))
+        }catch(e){
+          return res.writeHead(400,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({erreur:e.message}))
+        }
+      }
       if(pathname==='/mcp'){
         const m=serveurMcp(options)
         const t=new StreamableHTTPServerTransport({sessionIdGenerator:undefined})
