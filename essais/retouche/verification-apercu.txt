@@ -1,0 +1,69 @@
+17 décembre 2026 · Shape #8 · base be4bb69 · Node 24.24.0
+
+Conversation sur Ink Club. Réponses du modèle et captures simulées.
+Témoin avec « ce bouton », variante « Renomme-le », demande « sans rien changer », puis modification directe.
+Sorties des quatre mêmes scénarios exécutés sur les deux versions.
+
+Avant
+{"demande":"Renomme ce bouton « Choisir un atelier ». Montre-moi un aperçu avant de l’appliquer.","appels":["proposer_retouche"],"avant":"Choose a session","apres":"Choose a session","proposition":true,"modifie":false,"liens":6}
+{"demande":"Renomme-le « Choisir un atelier ». Montre-moi un aperçu avant de l’appliquer.","appels":["retoucher"],"avant":"Choose a session","apres":"Choisir un atelier","proposition":false,"modifie":true,"liens":6}
+{"demande":"Renomme ce bouton « Choisir un atelier » sans rien changer pour le moment.","appels":["retoucher"],"avant":"Choose a session","apres":"Choisir un atelier","proposition":false,"modifie":true,"liens":6}
+{"demande":"Renomme ce bouton « Choisir un atelier ».","appels":["retoucher"],"avant":"Choose a session","apres":"Choisir un atelier","proposition":false,"modifie":true,"liens":6}
+
+Après
+{"demande":"Renomme ce bouton « Choisir un atelier ». Montre-moi un aperçu avant de l’appliquer.","appels":["proposer_retouche"],"avant":"Choose a session","apres":"Choose a session","proposition":true,"modifie":false,"liens":6}
+{"demande":"Renomme-le « Choisir un atelier ». Montre-moi un aperçu avant de l’appliquer.","appels":["proposer_retouche"],"avant":"Choose a session","apres":"Choose a session","proposition":true,"modifie":false,"liens":6}
+{"demande":"Renomme ce bouton « Choisir un atelier » sans rien changer pour le moment.","appels":["proposer_retouche"],"avant":"Choose a session","apres":"Choose a session","proposition":true,"modifie":false,"liens":6}
+{"demande":"Renomme ce bouton « Choisir un atelier ».","appels":["retoucher"],"avant":"Choose a session","apres":"Choisir un atelier","proposition":false,"modifie":true,"liens":6}
+
+npm test
+ℹ tests 103
+ℹ suites 0
+ℹ pass 103
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6294.86277
+
+npm run build
+✓ built in 1.31s
+
+Chromium 158 · Playwright Core 1.66.0
+apercu-chat.mjs · réponses HTTP de conversation simulées
+Chat · clic à 390 px, refus, rechargement et relance protégée, Entrée à 960 px, trois demandes d’aperçu ciblées, aucun autre appel /llm.
+
+La capture native de retouche-navigateur.mjs n'a pas démarré dans cet environnement.
+Le démon agent-browser ne peut pas ouvrir son socket local.
+Les deux sorties suivantes proviennent d'une copie isolée où les commandes de
+capture serveur sont exécutées avec Playwright à la place du démon.
+Ces essais ne valident pas le transport agent-browser. Aucun appel à Albert.
+
+apercu-decision.mjs · fournisseur simulé, conversation et maquette réelles
+Rejeter Choose a session
+Appliquer Choisir un atelier
+Annulation, deux passages par l’outil de proposition seul, graphe restauré.
+
+retouche-navigateur.mjs · outils appelés directement
+{"etape":"sélection","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"proposition","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"rejet","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"proposition","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"application","version":2,"revision":1,"libelle":"Choisir un atelier","revisionTheme":1,"rayonDemande":"18px"}
+{"etape":"réouverture","version":2,"revision":1,"libelle":"Choisir un atelier","revisionTheme":1,"rayonDemande":"18px"}
+390 home action_0 sessions
+390 sessions action_0 signup
+390 sessions retour home
+390 signup action_0 confirmation
+390 signup retour sessions
+390 confirmation action_0 home
+390 px · six liens, trois homonymes, focus et Entrée vérifiés
+1440 home action_0 sessions
+1440 sessions action_0 signup
+1440 sessions retour home
+1440 signup action_0 confirmation
+1440 signup retour sessions
+1440 confirmation action_0 home
+1440 px · six liens, trois homonymes, focus et Entrée vérifiés
+{"etape":"annulation","version":3,"revision":1,"libelle":"Choose a session","revisionTheme":2}
+Rejet, application, redémarrage, annulation ciblée et conservation de l’autre retouche vérifiés

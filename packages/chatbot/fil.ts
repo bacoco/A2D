@@ -3,7 +3,7 @@ import {useSyncExternalStore} from 'react'
 
 // affiche : ce que le fil montre à la place de content, par exemple une esquisse résumée au lieu de la consigne envoyée au modèle.
 type Message={role:'user'|'assistant',content:string,piece?:Piece,pieces?:Piece[],statut?:string,affiche?:string[]}
-type Fil={messages:Message[],debut:number,brouillon?:string}
+type Fil={messages:Message[],debut:number,brouillon?:string,brouillonApercu?:boolean}
 const fils=new Map<string,Fil>()
 const abonnements=new Set<()=>void>()
 const prefixe='a2d:discussion:'
@@ -79,10 +79,11 @@ export function useFil(surfaceId:string,espace='',projet=false){
   }
   // Nouvelle conversation : fil affiché, contexte du modèle et saisie repartent de zéro.
   function vider(){sauver(vide)}
-  function saisirBrouillon(suite:string|((ancien:string)=>string)){
+  function saisirBrouillon(suite:string|((ancien:string)=>string),apercu=false){
     const avant=lireFil()
     const brouillon=typeof suite==='string'?suite:suite(avant.brouillon??'')
-    if(brouillon!==(avant.brouillon??''))sauver({...avant,brouillon})
+    if(brouillon!==(avant.brouillon??'')||apercu&&!avant.brouillonApercu)
+      sauver({...avant,brouillon,brouillonApercu:apercu})
   }
-  return {dialogue:fil.messages,brouillon:fil.brouillon??'',saisirBrouillon,ajouter,confirmer,contexte,separer,vider}
+  return {dialogue:fil.messages,brouillon:fil.brouillon??'',brouillonApercu:fil.brouillonApercu,saisirBrouillon,ajouter,confirmer,contexte,separer,vider}
 }

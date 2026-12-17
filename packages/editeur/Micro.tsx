@@ -248,6 +248,13 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const precisions=useRef('')
   async function interpreter(reponse='',parole=''){
     conseiller(false)
+    if(demandeApercu(reponse||parole)){
+      const message=tr('Pour prévisualiser, utilisez le chat de la télécommande en mode duo.','Use the remote chat in dual mode to preview this change.')
+      ajouter('assistant',message)
+      resumer(message)
+      indiquer('Prêt')
+      return
+    }
     if(reponse)afficher(reponse)
     const discussion=contexte()
     ajouter('user',reponse||parole)

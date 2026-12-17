@@ -623,7 +623,7 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 /* Tester ou modifier, depuis n'importe quel onglet : le mode actif reste visible dans l'en-tête. */
 .remote-dock .actions-projet button.mode-test{display:flex;width:auto;gap:6px;padding:0 12px;font:600 13px var(--font-text);box-shadow:inset 0 0 0 1px var(--ligne);margin-right:4px}
 .remote-dock .actions-projet button.mode-test[aria-pressed=true]{background:var(--accent);color:white;box-shadow:none}
-.remote-dock .micro .pli .conversation form .selection-chat{display:inline-flex;align-self:flex-start;align-items:center;gap:2px;max-width:100%;padding-left:10px;border-radius:999px;background:#e8eaff;color:var(--accent)}
+.remote-dock .micro .pli .conversation form .selection-chat{display:inline-flex;align-self:center;align-items:center;gap:2px;max-width:100%;padding-left:10px;border-radius:999px;background:#e8eaff;color:var(--accent)}
 .remote-dock .micro .pli .conversation form .selection-chat small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
 .remote-dock .micro .pli .conversation form .selection-chat button{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:18px;line-height:1}
 .remote-dock .micro .pli .conversation form .selection-chat button:hover{background:#d6daff}
