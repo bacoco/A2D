@@ -1,0 +1,15 @@
+Contre-expertise de la PR #13 — lot de style pendant la validation du chat
+Base cf4bdd59. Node 24.24.0, Chrome 136, maquette Ink Club. Serveur Shape et navigateur locaux, réponse du modèle simulée.
+
+npm run build
+PORT_ESSAI=15914 node essais/atelier/lot-conversation.mjs
+
+Résultat sur cf4bdd59 puis avec le test ajouté :
+Lot de style appliqué sur deux pages pendant l’avis du chat, retouche concurrente refusée, six liens conservés et lot annulé. Envoi ordinaire publié.
+
+Contrôle sur une copie avec le seul appel à reference.verifier() retiré de publier() dans packages/llm/essai-chat.mjs :
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+true !== false
+
+Ce contrôle échoue sur concurrent.modifie. La copie de la branche avec le contrôle en place refuse correctement la publication. Le code de publication reste inchangé dans la PR.
+Le test présenté ci-dessus a aussi été exécuté dans sa forme finale avec et sans cette ligne. Toutes les autres lignes de essai-chat.mjs restent identiques à cf4bdd59.

@@ -106,6 +106,30 @@ export class Coeur {
     for(const k of propres)if(k in cible)c[k]=cible[k]
     return {...c,id:cible.id}
   }
+  // Dans une transaction, publier les pages déjà simulées une fois chacune. Un commun
+  // doit avoir la même valeur dans toutes ses copies avant de désactiver la diffusion.
+  publierLot(pages){
+    const finales=new Map(pages.map(s=>[s.surfaceId,s]))
+    exige(finales.size===pages.length,'Écran répété')
+    for(const s of pages){
+      const avant=indexer(this.lire(s.surfaceId))
+      for(const c of s.components){
+        if(!this.communs?.types.includes(c.component)||egal(c,avant.get(c.id)))continue
+        for(const id of this.surfaces()){
+          const page=finales.get(id)??this.lire(id)
+          for(const autre of page.components.filter(x=>x.component===c.component))
+            exige(egal(autre,this.#copie(c,autre)),'Une copie partagée serait différente.',autre.id)
+        }
+      }
+    }
+    this.#diffusion=true
+    try{
+      for(const s of pages){
+        this.appliquer('modifier_composants',{surfaceId:s.surfaceId,composants:s.components})
+        exige(egal(this.lire(s.surfaceId),s),'Écart avec la proposition.')
+      }
+    }finally{this.#diffusion=false}
+  }
   // Une nouvelle surface reprend les composants communs en place sur les autres.
   #reprendre(composants){
     const etats=[...this.#journal.values()].map(j=>j.at(-1)?.etat).filter(Boolean).reverse()

@@ -1,0 +1,14 @@
+✔ Recherche par page, sous-arbre, propriété et variable héritée, indépendamment du rendu (203.785153ms)
+✔ Un seul accord et une seule annulation pour deux écrans, avec exclusions et liens conservés (360.117404ms)
+✔ Les champs communs exigent toutes les copies. Le champ propre de chaque écran reste intact. (177.483023ms)
+✔ Une modification concurrente empêche même la première écriture et l’annulation ne traverse pas un autre travail (211.519684ms)
+✔ Même sans persistance, une erreur au deuxième écran restaure le premier sans diffuser de mise à jour (159.223593ms)
+✔ Verrou de sauvegarde, nouvelle tentative, redémarrage puis annulation (265.641618ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4264.831702

@@ -1,0 +1,5 @@
+Fonds mesurés dans Chromium · #000091, RGB, #000092 et règle locale distingués.
+Style > Lots · deux écrans modifiés dont un bouton de groupe, exclusion et deux liens conservés.
+Annulation unique · fond initial revenu dans la maquette et règles locales restaurées.
+Thème global libre · exception de groupe confirmée en clair et en sombre.
+Sous-arbre · arrondi de 18 px constaté sur les deux enfants puis annulé.
