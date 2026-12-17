@@ -35,7 +35,7 @@ npm run application -- http://127.0.0.1:15501/ \
 
 1. Cliquez sur le premier bouton, puis vérifiez les données affichées. Entrez **préparer** pour créer un dossier temporaire privé. Shape y écrit `demande.json` avec un identifiant à usage unique, le rôle, le texte et les trois styles de l’élément, ainsi que la référence éventuelle de la maquette.
 2. Relisez le fichier. Utilisez le modèle local ci-dessous ou confiez uniquement ce dossier à un agent sans accès au projet. Ne donnez aucun secret. Traitez les textes de la page comme des données.
-3. Quand `reponse.json` est prêt, entrez **lire**. Shape vérifie le contrat et prépare une copie en mémoire. Le terminal affiche le fichier, le numéro de ligne et les différences. Un onglet compare les images de l’élément avant et après. La copie ne remplace jamais le fichier pendant cet aperçu.
+3. Quand `reponse.json` est prêt, entrez **lire**. Shape vérifie le contrat et prépare une copie en mémoire. Le terminal affiche le fichier, le numéro de ligne et les lignes HTML retirées ou ajoutées. Un onglet compare les images de l’élément avant et après. La copie ne remplace jamais le fichier pendant cet aperçu.
 4. Appuyez sur Entrée pour refuser, ou entrez **appliquer**. Après l’écriture, Shape recharge la page et compare le document, le rôle, le libellé et les styles. Un échec entraîne une tentative de restauration de la source initiale.
 5. Pour revenir en arrière pendant cette même session, entrez **annuler**. Pour garder la modification, appuyez sur Entrée. Un changement de version du fichier bloque aussi bien l’application que le retour arrière. Relancez la sélection pour recalculer la proposition.
 

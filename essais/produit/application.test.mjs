@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto'
 import {mkdtempSync,writeFileSync,symlinkSync,linkSync,rmSync,readFileSync,mkdirSync,unlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {applyPatch} from 'diff'
 import {adresseLocale} from '../../packages/application/navigateur.mjs'
 import {lireProjet,proposer,remplacer,reference,retrouver,validerReponse} from '../../packages/application/proposition.mjs'
 
@@ -21,7 +22,10 @@ function dossier(t){
 test('Sélection · deux libellés identiques, modification d’une seule instance et texte échappé',()=>{
   const {copie,diff}=proposer(html,element,reponse,id)
   assert.equal(copie,html.replace('id="choix">Choisir','id="choix" style="color: #101010; background-color: #FEFFFF; border-radius: 0px;">Arts &amp; Gravure'))
-  assert.ok(!diff.includes('suite'))
+  assert.equal(applyPatch(html,diff),copie)
+  const lignesModifiees=diff.split('\n').filter(ligne=>/^[+-](?![+-])/.test(ligne))
+  assert.equal(lignesModifiees.length,2)
+  assert.ok(lignesModifiees.every(ligne=>ligne.includes('data-shape-id="choix"')&&!ligne.includes('data-shape-id="suite"')))
   const styles=html.replace('id="choix"','id="choix" style="margin: 0"')
   assert.match(proposer(styles,element,reponse,id).copie,/style="margin: 0; color:/)
 })

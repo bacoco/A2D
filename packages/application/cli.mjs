@@ -8,7 +8,9 @@ import {adresseLocale,apercu,navigateur,ouvrir,selection,verifierRendu} from './
 import {lire,lireProjet,reference,retrouver,proposer,remplacer,verifierVersion,validerReponse} from './proposition.mjs'
 
 const aide="npm run application -- URL [--selecteur CSS] [--maquette FICHIER --cible page/élément] [--projet DOSSIER --fichier index.html [--agent]]"
-const afficher=objet=>JSON.stringify(objet,null,2).replace(/[\p{Cf}\p{Zl}\p{Zp}]/gu,'�')
+// Les chaînes issues de la page ou de sa source peuvent contenir des commandes de terminal.
+const visible=texte=>texte.replace(/\r\n/g,'\n').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\p{Cf}\p{Zl}\p{Zp}]/gu,'�')
+const afficher=objet=>visible(JSON.stringify(objet,null,2))
 
 async function consulter(demande,dialogue){
   dialogue.dire('Données proposées à l’agent local\n'+afficher(demande))
@@ -64,8 +66,8 @@ export async function inspecter(browser,options,dialogue){
     const reponse=await consulter({id,element:{role,texte,styles},maquette:modele},dialogue)
     if(!reponse)return
     verifierVersion(version)
-    const {copie,diff,ligne}=proposer(version.texte,element,reponse,id)
-    dialogue.dire(afficher(fichier)+' · ligne '+ligne+'\n'+diff)
+    const {copie,diff,ligne}=proposer(version.texte,element,reponse,id,fichier)
+    dialogue.dire(afficher(fichier)+' · ligne '+ligne+'\n'+visible(diff))
     const comparaison=await apercu(browser,url,vue,copie,element,reponse)
     let accord
     try{

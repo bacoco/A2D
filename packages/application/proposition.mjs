@@ -1,6 +1,7 @@
 import {constants, openSync, fstatSync, readFileSync, closeSync, lstatSync, realpathSync, writeFileSync, chmodSync, renameSync, unlinkSync} from 'node:fs'
 import {dirname, isAbsolute, resolve, sep} from 'node:path'
 import {createHash, randomUUID} from 'node:crypto'
+import {createTwoFilesPatch} from 'diff'
 import {JSDOM,VirtualConsole} from 'jsdom'
 import {z} from 'zod'
 
@@ -113,16 +114,14 @@ export function retrouver(html,element){
   }finally{dom.window.close()}
 }
 
-export function proposer(html,element,reponse,id){
+export function proposer(html,element,reponse,id,fichier='index.html'){
   const {texte,couleur,fond,rayon}=validerReponse(reponse,id)
   const {source,contenu}=retrouver(html,element)
   let copie=html
-  const diff=[]
   if(texte!==undefined&&texte!==element.texte){
     const brut=html.slice(contenu.startOffset,contenu.endOffset)
     const remplacement=brut.replace(/\S[\s\S]*\S|\S/,()=>texte.replaceAll('&','&amp;'))
     copie=html.slice(0,contenu.startOffset)+remplacement+html.slice(contenu.endOffset)
-    diff.push('- '+element.texte,'+ '+texte)
   }
   const styles=[]
   if(couleur)styles.push('color: '+couleur)
@@ -136,9 +135,10 @@ export function proposer(html,element,reponse,id){
       throw Error('Attribut style non délimité par des guillemets.')
     const ajout=attr?'; '+css:' style="'+css+'"'
     copie=copie.slice(0,position)+ajout+copie.slice(position)
-    diff.push('+ '+ajout)
   }
   if(copie===html)throw Error('Aucun changement proposé.')
   retrouver(copie,{...element,texte:texte??element.texte})
-  return {copie,diff:diff.join('\n'),ligne:source.startLine}
+  const nom=fichier.replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'�')
+  const diff=createTwoFilesPatch('a/'+nom,'b/'+nom,html,copie)
+  return {copie,diff,ligne:source.startLine}
 }

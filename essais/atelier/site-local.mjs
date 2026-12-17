@@ -7,6 +7,7 @@ import {promisify} from 'node:util'
 import {mkdtempSync,readFileSync,writeFileSync,existsSync,rmSync,readdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {applyPatch} from 'diff'
 import {inspecter} from '../../packages/application/cli.mjs'
 import {navigateur,ouvrir,selection} from '../../packages/application/navigateur.mjs'
 
@@ -75,6 +76,9 @@ function simulation({appliquer=false,annuler=false,conflit=false}={}){
       assert.match(question,/annuler/)
       assert.match(lire(),/border-radius: 17px;">Choose a session/)
       assert.ok(lire().includes('id="suite">Choisir'))
+      const diff=messages.find(m=>m.includes('--- a/index.html\n+++ b/index.html\n'))
+      assert.ok(diff)
+      assert.equal(applyPatch(html,diff.slice(diff.indexOf('--- a/index.html'))),lire())
       return annuler?'annuler':''
     },
     verifier(){
@@ -82,6 +86,10 @@ function simulation({appliquer=false,annuler=false,conflit=false}={}){
       assert.ok(!existsSync(dossier))
       assert.deepEqual(readdirSync(projet),['index.html'])
       assert.ok(messages.some(m=>m.includes('libellé diffère')))
+      const diff=messages.find(m=>m.includes('--- a/index.html\n+++ b/index.html\n'))
+      assert.ok(diff,'Le terminal doit montrer les lignes réellement retirées et ajoutées au fichier.')
+      assert.match(diff,/^-.*data-shape-id="choix"[^\n]*>Choisir<\/button>/m)
+      assert.match(diff,/^\+.*data-shape-id="choix"[^\n]*border-radius: 17px;">Choose a session<\/button>/m)
     }
   }
 }
