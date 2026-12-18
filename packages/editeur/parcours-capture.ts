@@ -4,7 +4,7 @@ type Piste=MediaStreamTrack&{getCaptureHandle?:()=>{handle:string,origin?:string
 type Appareils=MediaDevices&{setCaptureHandleConfig?:(a:{handle:string,exposeOrigin:boolean,permittedOrigins:string[]})=>void}
 type OptionsCapture=DisplayMediaStreamOptions&{preferCurrentTab:boolean,surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude'}
 export type CaptureParcours={prendre:(cible:Element)=>Promise<string|undefined>,fermer:()=>void}
-const prive='.scene input:not([type=button]):not([type=submit]),.scene textarea,.scene select,.scene [contenteditable],.scene iframe,.scene object,.scene embed'
+const prive='.scene input:not([type=button]):not([type=submit]),.scene textarea,.scene select,.scene [contenteditable],.scene iframe,.scene object,.scene embed,.guidage-commandes'
 
 export async function ouvrirCapture(fin:()=>void):Promise<CaptureParcours>{
   const appareils=navigator.mediaDevices as Appareils|undefined

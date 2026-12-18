@@ -9,6 +9,7 @@ import {Bienvenue} from './Bienvenue'
 import {signalerApercu,useCanal} from './canal'
 import {SuiviMiseEnForme} from './MiseEnForme'
 import {useParcours} from './EnregistrementParcours'
+import {Guidage} from './Guidage'
 import './atelier.css'
 
 export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
@@ -30,6 +31,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
   if(couple)return <div className="apercu prototype">
     <Bienvenue projet={projet}/>
     {parcours.commandes}
+    {projet.etat.mode==='Utiliser'&&projet.etat.pages.length>0&&<Guidage key={projet.etat.active+':'+projet.etat.session} projet={projet}/>}
     <SuiviMiseEnForme etat={projet.etat.miseEnForme} flottant/>
     <Comparateur page={projet.etat.active}/>
     {projet.etat.esquisse?.page===projet.etat.active&&<PastilleEsquisse debut={projet.etat.esquisse.debut} finir={fin=>void projet.piloter({finEsquisse:fin})}/>}

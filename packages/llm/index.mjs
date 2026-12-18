@@ -1,6 +1,7 @@
 import {demanderImage} from './images.mjs'
 import {verifierAdresseModele} from './modele.mjs'
 import {randomUUID} from 'node:crypto'
+import {guiderPage} from './guidage.mjs'
 import {demandeApercu} from '../chatbot/apercu.mjs'
 import {apercuBouton,refusRetouche} from './retouche.mjs'
 import {essaiChat} from './essai-chat.mjs'
@@ -30,6 +31,8 @@ const schemas={
   preparer_plan:z.object({surfaceId:chaine,prd:z.boolean().optional(),demande:z.string().trim().min(1).max(60000)}),
   mettre_en_forme:z.object({surfaceId:chaine,rang:z.number().int().min(1).optional(),total:z.number().int().min(1).optional()}),
   lire_modeles:z.object({}),
+  guider_page:z.object({surfaceId:chaine,version:z.number().int().positive(),revision:z.number().int().nonnegative(),question:z.string().trim().min(1).max(1000)}),
+  transcrire_guidage:z.object({data:z.string().max(180000),type:z.enum(['audio/webm','audio/mp4','audio/ogg'])}),
   generer_image:z.object({description:z.string().trim().min(1).max(2000),format:z.enum(['paysage','portrait','carre']).optional()}),
   lire_destination_image:z.object({}),
   choisir_destination_image:z.object({adresse:z.string().max(2048),modele:z.string().trim().min(1).max(200)}),
@@ -210,6 +213,8 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
       const r=await fichierImage(p.octets,chemin=>lire('appliquer_image_proposee',{chemin,espace:p.espace,surfaceId:p.surfaceId,id:p.id,version:p.version,alternative:p.alternative}))
       imagesEnAttente.delete(proposition);return {...r,applique:true}
     },
+    guider_page:a=>guiderPage(lire,modele,a),
+    async transcrire_guidage(a){const {texte}=await transcrire(Buffer.from(a.data,'base64'),a.type,ecoute);return {texte}},
     async lire_modeles(){
       return Object.fromEntries(await Promise.all(Object.entries(roles).filter(([,c])=>c).map(async([role,c])=>{
         const modeles=await proposes(role,c).catch(e=>({erreur:e.message}))
