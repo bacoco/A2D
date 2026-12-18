@@ -1,0 +1,30 @@
+GUIDE
+Ink Club — retour sans confirmation
+STEPS
+05
+CREATED
+Dec 18, 2026
+SOURCE
+127.0.0.1
+01
+
+Accueil : cliquez sur « Choose a session » pour ouvrir Sessions.  ·  127.0.0.1
+
+02
+
+Sessions : cliquez sur « Continue to sign-up » pour ouvrir Sign up.  ·  127.0.0.1
+
+03
+
+Sign up : renseignez le champ « Full name » avec un nom fictif pour la recette. La valeur a été masquée. Cette saisie ne change pas de page et le retour ne demande pas de soumettre le formulaire.  ·  127.0.0.1
+
+04
+
+Sign up : revenez à Sessions par « Change session ».  ·  127.0.0.1
+
+05
+
+Sessions : revenez à l’accueil par « Back ».  ·  127.0.0.1
+
+© 2026
+Made with Mimik

@@ -1,0 +1,36 @@
+Relecture indépendante Claude Opus 5.5 du texte des deux premiers exports, avant la correction finale.
+
+Tu me demandes de relire les deux guides et d'en tirer les transitions, la branche du retour dans le guide B et les ambiguïtés. Je m'appuie seulement sur les textes affichés que tu as collés.
+
+## Guide A : 4 étapes, 4 transitions
+
+**Ce que le guide dit :**
+1. Accueil → Sessions, par « Choose a session »
+2. Sessions → Sign up, par « Continue to sign-up »
+3. Sign up → Confirmation, par « Confirm booking »
+4. Confirmation → Accueil, par « Back to Ink Club »
+
+**Ambiguïté :** aucune. Chaque étape nomme la page de départ, le libellé exact et la page d'arrivée.
+
+**Ce que je déduis :** « Ink Club » est le nom du site d'accueil. Le guide ne le dit pas, il dit seulement « revenir à l'accueil ».
+
+## Guide B : 5 étapes, dont 4 transitions
+
+**Ce que le guide dit :**
+1. Accueil → Sessions (« choisissez une séance »)
+2. Sessions → Sign up (« poursuivez vers le formulaire »)
+3. Ce n'est pas une transition : c'est une saisie sur Sign up.
+4. Sign up → Sessions, par « Change session »
+5. Sessions → Accueil, par « Back »
+
+**Branche du retour :** on remonte de Sign up à Sessions, puis de Sessions à l'accueil. Le guide ne passe jamais par Confirmation.
+
+**Ambiguïtés qui empêchent de retrouver une étape :**
+- **Étape 1 :** aucun libellé n'est donné. On ne sait pas s'il faut cliquer un bouton ou choisir une séance précise, ni laquelle.
+- **Étape 2 :** aucun libellé n'est donné. Je suppose que c'est « Continue to sign-up », mais je le tire du guide A, pas du guide B.
+- **Étape 3 :** le champ n'est pas nommé. La valeur à saisir est masquée. Le guide ne dit pas si cette saisie est nécessaire pour la suite.
+- **Les deux guides ont le même titre** (« Guide on 127.0.0.1 ») et la même date. Rien dans le texte ne permet de les distinguer.
+
+Je n'ai lu que le texte collé. Je n'ai rien vérifié contre les pages réelles, donc je ne sais pas si les libellés « Change session » et « Back » apparaissent une seule fois sur leur page.
+
+Corrections réalisées dans Mimik : titres distincts, libellés des trois contrôles et précision sur la saisie et le retour. Les deux exports corrigés sont relus par mimik-hors-ligne.mjs.

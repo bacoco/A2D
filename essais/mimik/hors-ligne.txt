@@ -1,0 +1,58 @@
+parcours-1 4 étapes · captures intégrées [{"largeur":546,"hauteur":395,"local":true},{"largeur":560,"hauteur":405,"local":true},{"largeur":546,"hauteur":395,"local":true},{"largeur":542,"hauteur":392,"local":true}] · requêtes HTTP(S) 0 · SHA-256 48fe16e32e1a75f02526b6adc300b7ef31904874273100de07c8ae0c120d1613
+GUIDE
+Ink Club — inscription et confirmation
+STEPS
+04
+CREATED
+Dec 18, 2026
+SOURCE
+127.0.0.1
+01
+
+Accueil : cliquez sur « Choose a session » pour ouvrir Sessions.  ·  127.0.0.1
+
+02
+
+Sessions : cliquez sur « Continue to sign-up » pour ouvrir Sign up.  ·  127.0.0.1
+
+03
+
+Sign up : cliquez sur « Confirm booking » pour ouvrir Confirmation.  ·  127.0.0.1
+
+04
+
+Confirmation : cliquez sur « Back to Ink Club » pour revenir à l’accueil.  ·  127.0.0.1
+
+© 2026
+Made with Mimik
+parcours-2 5 étapes · captures intégrées [{"largeur":546,"hauteur":395,"local":true},{"largeur":560,"hauteur":405,"local":true},{"largeur":819,"hauteur":593,"local":true},{"largeur":533,"hauteur":386,"local":true},{"largeur":443,"hauteur":321,"local":true}] · requêtes HTTP(S) 0 · SHA-256 b615b8c7b49fbd65171ccb758c8747b36001dbbad2ff394e0e9f4f01d7027d83
+GUIDE
+Ink Club — retour sans confirmation
+STEPS
+05
+CREATED
+Dec 18, 2026
+SOURCE
+127.0.0.1
+01
+
+Accueil : cliquez sur « Choose a session » pour ouvrir Sessions.  ·  127.0.0.1
+
+02
+
+Sessions : cliquez sur « Continue to sign-up » pour ouvrir Sign up.  ·  127.0.0.1
+
+03
+
+Sign up : renseignez le champ « Full name » avec un nom fictif pour la recette. La valeur a été masquée. Cette saisie ne change pas de page et le retour ne demande pas de soumettre le formulaire.  ·  127.0.0.1
+
+04
+
+Sign up : revenez à Sessions par « Change session ».  ·  127.0.0.1
+
+05
+
+Sessions : revenez à l’accueil par « Back ».  ·  127.0.0.1
+
+© 2026
+Made with Mimik
