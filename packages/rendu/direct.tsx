@@ -5,9 +5,12 @@ import {Surfaces} from './Surfaces'
 import type {Catalog} from '@a2ui/web_core'
 
 // Les outils passent par /outil (MCP, sans modèle) ; transcription, interprétation et plans par /llm, le module qui appelle le modèle.
+export class ErreurOutil extends Error{
+  constructor(readonly statut:number){super('Outil indisponible')}
+}
 export async function appeler(name:string,args:object,route:'/outil'|'/llm'='/outil'){
   const rep=await fetch(adresse(route),{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
-  if(!rep.ok)throw Error('Outil indisponible')
+  if(!rep.ok)throw new ErreurOutil(rep.status)
   const r=await rep.json()
   if(r.isError){
     let message
@@ -29,16 +32,19 @@ export function Direct({catalogue,capture,reperes=false,action,maj}:{catalogue:C
     return ()=>suivi.disconnect()
   },[])
   const [moteur,setMoteur]=useState<ReturnType<typeof creerMoteur>>()
+  const [erreurEssai,signalerEssai]=useState('')
   useEffect(()=>{
     const essai=new URLSearchParams(location.search).get('essai')
     if(essai&&capture){
       let ouvert=true
+      signalerEssai('')
       appeler('apercu_variante',{id:essai},'/llm').then(surface=>{
-        if(!ouvert||surface.surfaceId!==capture)return
+        if(!ouvert)return
+        if(surface.surfaceId!==capture)throw Error('Aperçu indisponible.')
         const local=creerMoteur([catalogue],()=>{})
         local.processMessages({version:'1.0',createSurface:surface})
         setMoteur(local)
-      }).catch(()=>{})
+      }).catch(e=>{if(ouvert)signalerEssai(e instanceof ErreurOutil&&e.statut===401?'Votre connexion a expiré.':'Aperçu indisponible. Relancez la comparaison.' )})
       return ()=>{ouvert=false}
     }
     const flux=new EventSource(adresse('/flux'))
@@ -58,5 +64,5 @@ export function Direct({catalogue,capture,reperes=false,action,maj}:{catalogue:C
     }
     return ()=>flux.close()
   },[catalogue,capture,action,maj])
-  return <div ref={zone} className={reperes?'reperes':''}>{moteur&&<Surfaces processor={moteur}/>}</div>
+  return <div ref={zone} className={reperes?'reperes':''}>{erreurEssai?<p role="alert">{erreurEssai}</p>:moteur&&<Surfaces processor={moteur}/>}</div>
 }

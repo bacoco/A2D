@@ -66,3 +66,18 @@ test('L’adresse publique ouvre ensemble la maquette et la télécommande du m�
   const sources=[...html.matchAll(/<iframe [^>]*src="([^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),url).href)
   assert.deepEqual(sources,[url+'?editeur&duo&surface=maquette',url+'?voix&duo&surface=maquette'])
 })
+
+test('Un aperçu de variante sans ses paramètres ne charge jamais l’atelier Duo',async t=>{
+  for(const base of ['/','/outils/forme/']){
+    const serveur=http({base,originePublique:'https://exemple.fr'},{},{conversation:async()=>({})})
+    await new Promise(resolve=>serveur.listen(0,'127.0.0.1',resolve))
+    t.after(()=>serveur.close())
+    const adresse='http://127.0.0.1:'+serveur.address().port+base+'apercu-variante'
+    for(const suffixe of ['','?capture=ecran','?essai=version','/','/?capture=ecran','/?essai=version']){
+      const rep=await fetch(adresse+suffixe)
+      assert.equal(rep.status,400)
+      assert.equal(rep.headers.get('cache-control'),'no-store')
+      assert.match(await rep.text(),/Aperçu indisponible/)
+    }
+  }
+})

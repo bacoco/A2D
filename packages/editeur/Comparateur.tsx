@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {adresse} from '../adresse'
-import {appeler} from '../rendu/direct'
+import {appeler,ErreurOutil} from '../rendu/direct'
 import {montrer,useComparaison,type Lot,type Proposition} from './comparaison'
 import './comparateur.css'
 
@@ -13,6 +13,21 @@ function Miniature({id}:{id:string}){
   },[id])
   return url&&url!=='erreur'?<img src={url} alt=""/>:<span>{url?'Aperçu indisponible':'Chargement…'}</span>
 }
+function VueAgrandie({surfaceId,id}:{surfaceId:string,id:string}){
+  const [etat,changer]=useState<'chargement'|'pret'|'erreur'>('chargement')
+  const src=adresse('/apercu-variante?capture='+encodeURIComponent(surfaceId)+'&essai='+encodeURIComponent(id))
+  if(etat==='erreur')return <p role="alert">Aperçu indisponible. Revenez à la comparaison ou <a href={adresse('/')} target="_top">rouvrez Shape</a> si votre connexion a expiré.</p>
+  return <>
+    {etat==='chargement'&&<p role="status">Chargement de l’aperçu…</p>}
+    <iframe title="Tester la proposition" src={src} style={{visibility:etat==='pret'?'visible':'hidden'}} onLoad={e=>{
+      try{
+        const vue=e.currentTarget.contentDocument
+        if(vue?.URL==='about:blank')return
+        changer(vue?.documentElement.hasAttribute('data-apercu-variante')?'pret':'erreur')
+      }catch{changer('erreur')}
+    }}/>
+  </>
+}
 export function Comparateur({page}:{page:string}){
   const lot=useComparaison(page)
   return lot?<Comparaison key={lot} lot={lot} surfaceId={page}/>:null
@@ -22,6 +37,7 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
   const [data,recevoir]=useState<Lot>()
   const [erreur,dire]=useState('')
   const [horsLigne,signaler]=useState(false)
+  const [connexionRequise,reconnecter]=useState(false)
   const [attente,patienter]=useState(false)
   const [grand,agrandir]=useState('')
   const [base,choisirBase]=useState('')
@@ -35,8 +51,8 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
     async function lire(){
       try{
         const r:Lot=await appeler('lire_variantes',{lot,surfaceId},'/llm')
-        if(actif){recevoir(r);signaler(false)}
-      }catch{if(actif)signaler(true)}
+        if(actif){recevoir(r);signaler(false);reconnecter(false)}
+      }catch(e){if(actif){const expire=e instanceof ErreurOutil&&e.statut===401;reconnecter(expire);signaler(!expire)}}
       if(actif)timer=window.setTimeout(lire,1100)
     }
     void lire()
@@ -50,7 +66,7 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
       if(nom==='choisir_variante'){fermer();return}
       if(nom==='proposer_variantes'){montrer(surfaceId,r.lot);return}
       recevoir(r);agrandir('');choisirBase('')
-    }catch(e){dire((e as Error).message)}
+    }catch(e){if(e instanceof ErreurOutil&&e.statut===401)reconnecter(true);else dire((e as Error).message)}
     finally{patienter(false)}
   }
   const cartes=data?.propositions??[]
@@ -80,9 +96,10 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
       {grand?<button onClick={()=>agrandir('')}>← Comparer</button>:<button disabled={!data} onClick={()=>agrandir('O')}>Voir l’original</button>}
       <button onClick={fermer} aria-label="Fermer la comparaison" title="Conserver la page actuelle">✕</button>
     </div>
+    {connexionRequise&&<p role="alert">Votre connexion a expiré. <a href={adresse('/')} target="_top">Reconnectez-vous à Shape</a>, puis reprenez la comparaison et votre choix.</p>}
     {horsLigne&&<p role="alert">Comparaison inaccessible. Si la connexion est active, fermez et relancez les variantes.</p>}
     {erreur&&<p role="alert">{erreur}</p>}
-    {id?<><iframe key={id} title="Tester la proposition" src={adresse('/?capture='+encodeURIComponent(surfaceId)+'&essai='+id)}/>
+    {id?<><VueAgrandie key={id} surfaceId={surfaceId} id={id}/>
       <footer>{selectionnee?options(selectionnee):<button onClick={fermer}>Garder l’original</button>}</footer></>:
     <div className="comparaison-contenu">
       {base&&<form onSubmit={e=>{e.preventDefault();void action('combiner_variantes',{base,source,ligne})}}>

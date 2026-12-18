@@ -69,11 +69,15 @@ export function http(options,client,llm){
         const duo=await readFile(new URL('../editeur/duo.html',import.meta.url))
         return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(duo)
       }
-      if(req.method==='GET'&&(pathname==='/'||pathname==='/illustration.svg'||/^\/assets\/[\w.-]+$/.test(pathname))){
-        const f=pathname==='/'?'index.html':pathname.slice(1)
+      // Une variante agrandie a sa propre adresse, distincte de l’atelier.
+      const apercuVariante=pathname==='/apercu-variante'||pathname==='/apercu-variante/'
+      if(req.method==='GET'&&apercuVariante&&(!url.searchParams.get('capture')||!url.searchParams.get('essai')))
+        return res.writeHead(400,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end('Aperçu indisponible. Revenez à la comparaison puis agrandissez la proposition.')
+      if(req.method==='GET'&&(pathname==='/'||apercuVariante||pathname==='/illustration.svg'||/^\/assets\/[\w.-]+$/.test(pathname))){
+        const f=pathname==='/'||apercuVariante?'index.html':pathname.slice(1)
         let donnees=await readFile('dist/'+f)
         if(f==='index.html'&&!conversation)donnees=donnees.toString().replace('<html','<html data-autonome')
-        return res.writeHead(200,{'Content-Type':types[f.split('.').pop()]??'application/octet-stream'}).end(donnees)
+        return res.writeHead(200,{'Content-Type':types[f.split('.').pop()]??'application/octet-stream',...f==='index.html'&&{'Cache-Control':'no-store'}}).end(donnees)
       }
       if(req.method!=='POST')return res.writeHead(404).end()
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return res.writeHead(415).end()

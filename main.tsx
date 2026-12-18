@@ -12,6 +12,7 @@ import {creerMoteur} from './packages/rendu/moteur'
 import {Surfaces} from './packages/rendu/Surfaces'
 import {creation, exemples} from './catalogues/dsfr/exemples.mjs'
 import {Direct} from './packages/rendu/direct'
+import {adresse} from './packages/adresse'
 import './packages/rendu/reperes.css'
 const params=new URLSearchParams(location.search)
 const racine=createRoot(document.getElementById('root')!)
@@ -21,7 +22,13 @@ import './packages/editeur/bureau.css'
 import './packages/editeur/telecommande.css';import './packages/editeur/pupitre.css'
 if(!params.has('carte')&&!params.has('voix')&&!params.has('catalogue'))startReactDsfr({defaultColorScheme:'light'})
 if(params.has('duo'))document.title=(params.has('voix')?'Télécommande':'Maquette')+' · Shape — Agent to Design'
-if(params.has('canevas')){
+if(location.pathname===adresse('/apercu-variante')||location.pathname===adresse('/apercu-variante/')){
+  document.title='Aperçu de la variante · Shape'
+  if(params.get('capture')&&params.get('essai')){
+    document.documentElement.dataset.apercuVariante='true'
+    racine.render(<><Display/><ThemePrototype/><Direct catalogue={catalogueDsfr} capture={params.get('capture')}/></>)
+  }else racine.render(<p role="alert">Aperçu indisponible. Revenez à la comparaison puis agrandissez la proposition.</p>)
+}else if(params.has('canevas')){
   document.title='Canevas · Shape'
   racine.render(<><div id="theme-canevas"><ThemePrototype/></div><Canevas catalogue={catalogueDsfr}/></>)
 }else if(params.has('carte')){document.title='Parcours · Shape';racine.render(<CarteParcours/>)}else if(params.has('catalogue')){
