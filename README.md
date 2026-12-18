@@ -4,9 +4,15 @@
 
 Connect your agent to Shape over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
 
-<a href="https://bacoco.github.io/Shape/"><img src="docs/videos/images/decouvrir-0.webp" width="460" alt="Découvrir Shape — Du croquis à la maquette"></a>
+<a href="https://bacoco.github.io/Shape/"><img src="docs/videos/images/decouvrir-0.webp" alt="Découvrir Shape — Du croquis à la maquette"></a>
 
 [**Voir le film de présentation · 2 min 22**](https://bacoco.github.io/Shape/) · [22 démonstrations vidéo](https://bacoco.github.io/Shape/videos/) · [Galerie des interfaces](https://bacoco.github.io/Shape/#galerie)
+
+## Installation — à copier dans Claude Code
+
+```text
+Installe Shape depuis https://github.com/bacoco/Shape et connecte-le à Claude Code.
+```
 
 ## Ink Club
 
@@ -21,14 +27,6 @@ Use Shape MCP to build Ink Club, a printmaking workshop app. Read the design gui
 ```
 
 [Set up an empty project](docs/lancement.md#start-with-an-empty-project) to follow the recording. If you have an existing project, ask your agent to preserve its pages and links before adding a new flow.
-
-## Paste this once to install
-
-In a local Claude Code or Codex session with terminal access, paste this sentence.
-
-> Set up Shape from https://github.com/bacoco/Shape using docs/lancement.md, reuse an existing checkout or clone it, install dependencies and the browser, run `npm run atelier`, register http://127.0.0.1:5310/mcp as `shape` in your own MCP client if absent, and verify the connection by calling `lire_projet`.
-
-You need a desktop, Git, Node.js 24 and npm. Approve local installation or MCP prompts if asked. If your client needs a restart to see the server, reopen the chat and ask it to call `lire_projet` before continuing.
 
 ## What happens in the recording
 
@@ -55,38 +53,6 @@ The [exported plan](examples/ink-club.json) contains the page components and lin
 
 </details>
 
-## Start a session
-
-Use Node.js 24, npm and a desktop session. In the project directory, run
-
-```sh
-npm ci --ignore-scripts
-npm run preparer
-npm run atelier
-```
-
-Copy [`.env.example`](.env.example) to `.env` for installation-specific model connections, server settings and the interactive mockup export destination.
-
-The launcher opens the [local preview](http://127.0.0.1:5310/?editeur&duo&surface=maquette) and [remote](http://127.0.0.1:5310/?voix&duo&surface=maquette). The preview contains the prototype. The remote holds the tools. Keep this unauthenticated server on loopback.
-
-## Connect an agent
-
-Register the running Shape server in your preferred client. Choose one of the following commands.
-
-**[Codex CLI](https://developers.openai.com/codex/mcp/)**
-
-```sh
-codex mcp add shape --url http://127.0.0.1:5310/mcp
-```
-
-**[Claude Code](https://code.claude.com/docs/en/mcp)**
-
-```sh
-claude mcp add --transport http shape http://127.0.0.1:5310/mcp
-```
-
-For another local client, use Streamable HTTP at `http://127.0.0.1:5310/mcp`. The client must be able to reach that address. The live result appears in the Shape preview. Clients that display MCP image results can also request a PNG with `capturer`.
-
 ## Another example — an art guide
 
 **Automatic creation.** Paste or dictate this in your connected agent's chat.
@@ -95,13 +61,7 @@ For another local client, use Streamable HTTP at `http://127.0.0.1:5310/mcp`. Th
 
 An agent can use `lister_composants` and `decrire_composant` to design each screen itself. It reads `lire_projet`, submits the four component trees and complete link list together with `valider_plan`, then calls `piloter_page` with the home ID and `mode: "Utiliser"`. Inspect `lire_parcours` and try the buttons in the preview. This route needs no model key on the Shape server. [Runnable example with custom component trees](examples/review.mjs).
 
-**Ask Shape's own model.** With a [configured model](docs/technique.md#model-configuration), run this from a second terminal in the checkout while the workspace is open.
-
-```sh
-node examples/from-prompt.mjs "Create a four-page art guide in English. Home is called Art in Motion and shows the Great Wave. Link to The Great Wave by Hokusai and Wheat Field with Cypresses by Van Gogh. Show each artwork on its page with two short observations. Link both to Compare with both images, then back home."
-```
-
-This [client](examples/from-prompt.mjs) asks the atelier's LLM module (`POST /llm`, `preparer_plan`) for titles, text, buttons and destinations, applies the new flow through MCP automatically, opens its first page and prints the project’s pages and links. It adds pages alongside the starter or existing project. It stops on conflicting IDs. Model output can vary.
+**Avec le modèle de Shape.** Si un [modèle est configuré](docs/technique.md#model-configuration), demandez à Claude Code d’utiliser [l’exemple de génération](examples/from-prompt.mjs) avec la même description. Les pages s’ajoutent au projet existant.
 
 **Review first.** Send the brief in the remote's Chat tab or ask your agent to show the draft with `commander_telecommande`, action `afficher_plan`. Review the text and destinations in Pages, then choose **Apply plan**. The default UI is French. To use English for Chat and Pages, open the [English remote](http://127.0.0.1:5310/?voix&duo&surface=maquette&lang=en). Some controls and model replies may still appear in French.
 
@@ -138,7 +98,7 @@ Ink Club uses the catalog's editorial composition and a [custom palette](example
 
 Use `etat_telecommande` and `commander_telecommande` with the remote’s original `surfaceId` (normally `maquette`). Use the active page ID for page edits. Read the current revision before writing. **A plan replaces the link list**, so include every existing link you want to keep. The remote requires a local user gesture for microphone access.
 
-[Setup and troubleshooting](docs/lancement.md) · [MCP tools and model settings](docs/technique.md) · [Theme sources](packages/themes/README.md)
+[Guide d’installation pour Claude Code](docs/lancement.md) · [MCP tools and model settings](docs/technique.md) · [Theme sources](packages/themes/README.md)
 
 ## Default example template
 

@@ -25,7 +25,7 @@ npm run build
 A2UI_PORT=5943 npm start
 ```
 
-Leave this server running. Follow [Connect an agent](../README.md#connect-an-agent) with `http://127.0.0.1:5943/mcp` as the endpoint. Use a distinct registration name if you already have Shape connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
+Leave this server running. Follow [Connect an agent](#connect-an-agent) with `http://127.0.0.1:5943/mcp` as the endpoint. Use a distinct registration name if you already have Shape connected elsewhere. Check that `lire_projet` returns no pages before sending the [recorded prompt](../README.md#exact-prompt-from-the-video). If it has pages, choose a fresh port to keep that project intact.
 
 When the agent has created the project, check `lire_projet` for the start page ID. Open the [preview](http://127.0.0.1:5943/?editeur&duo&surface=home&lang=en) and [remote](http://127.0.0.1:5943/?voix&duo&surface=home&lang=en) side by side. These example URLs use the recorded ID `home`. Change the port and ID if yours differ. The recording used a browser driver to open the two views. The MCP tool `piloter_page` sets the active page and mode in the project.
 
@@ -42,7 +42,7 @@ A2UI_PORT=5882 npm run -s codex -- "Build Forma, a poster maker. Link four steps
 
 Normal agent usage and charges apply. The selected port identifies the local project directory under `.atelier/`. The launcher refuses to overwrite a populated project. [See how the launcher validates navigation](technique.md#agent-generation).
 
-For ongoing control from a chat, start the workspace below, then follow [Connect an agent](../README.md#connect-an-agent). Check your client's existing registrations first. If you already have an Shape endpoint on a different port, use the same port for both the launcher and the client. Verify with `lire_projet` and compare the page names with the remote.
+For ongoing control from a chat, start the workspace below, then follow [Connect an agent](#connect-an-agent). Check your client's existing registrations first. If you already have a Shape endpoint on a different port, use the same port for both the launcher and the client. Verify with `lire_projet` and compare the page names with the remote.
 
 ## Open the preview and remote
 
@@ -51,6 +51,24 @@ Run `npm run atelier`. The launcher builds the client and starts the server when
 Check both window URLs in the launch output and run `npm run piloter -- etat_telecommande`. Look for `connectee: true`, the active page and the current tab. The default port is 5310. If another application uses it, choose a free port and set `A2UI_PORT` to that value for both the launcher and the controller.
 
 The server reads credentials at startup. Keep keys out of prompts, source files and logs. See [model configuration](technique.md#model-configuration) for chat and transcription.
+
+## Connect an agent
+
+Pour une installation avec Claude Code, préparer l’atelier, ouvrir [la maquette et la télécommande](#open-the-preview-and-remote), puis vérifier les connexions MCP existantes. Réutiliser la connexion de Shape si elle pointe déjà vers cet atelier. Sinon, utiliser la commande du client choisi en adaptant le port à celui de l’atelier. Garder le serveur local sur l’adresse de boucle locale.
+
+**[Claude Code](https://code.claude.com/docs/en/mcp)**
+
+```sh
+claude mcp add --transport http shape http://127.0.0.1:5310/mcp
+```
+
+**[Codex CLI](https://developers.openai.com/codex/mcp/)**
+
+```sh
+codex mcp add shape --url http://127.0.0.1:5310/mcp
+```
+
+Pour un autre client, utiliser le transport Streamable HTTP à la même adresse. Vérifier la connexion depuis le client avec `lire_projet` et comparer les pages avec celles de la télécommande. Si nécessaire, rouvrir la session pour que le client détecte le serveur.
 
 ## Use MCP from the same conversation
 
