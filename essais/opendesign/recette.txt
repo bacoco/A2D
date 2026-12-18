@@ -1,0 +1,7 @@
+Renoncement : thème, guide et pages inchangés.
+Page appliquée {
+  fond: 'rgb(143, 93, 36)',
+  rayon: '18px',
+  police: 'Geist, sans-serif'
+}
+Réouverture, guide de style, exception, six liens et annulation vérifiés.

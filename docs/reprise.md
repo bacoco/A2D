@@ -20,6 +20,10 @@ Le même clone utilise les modèles disponibles dans chaque installation grâce 
 
 [Essai, captures et commandes](retouche.md). Sélectionner un bouton simple puis demander un aperçu du libellé et de l’arrondi. La télécommande propose le rejet, l’application et l’annulation ciblée. La façade Paper reste réservée au banc de comparaison.
 
+## Import de chartes OpenDesign · 18 décembre 2026
+
+Dans Style, Importer un design puis OpenDesign. Sélectionnez les fichiers et les variables à appliquer. Comparez la page active en clair et sombre, validez ou annulez. [Guide et recette Paper](opendesign.md).
+
 ## Importer et vérifier une charte visuelle · 16 décembre 2026
 
 Dans **Style → Importer un design**, ou dans le chat avec « Importe le design de cette maquette », choisir une adresse HTTPS publique, une à quatre images, un PDF ou la page ouverte. Vérifier les mesures locales et les estimations du modèle. Régler la palette, la typographie, les invariants et l’exemple de page. La personnalisation du catalogue conserve sa typographie et ses formes. Le mode libre permet de les régler. Le thème officiel reste accessible dans Style.

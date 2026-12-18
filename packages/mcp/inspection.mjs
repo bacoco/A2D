@@ -9,7 +9,7 @@ export function declarations(theme,aspect,selection){
   const variables=new Map()
   for(const portee of selection){
     const regles=theme.styles[portee]
-    for(const origine of aspect==='dark'?['light','dark']:['light']){
+    for(const origine of aspect==='dark'?(regles?.darkIndependant?['dark']:['light','dark']):['light']){
       for(const [nom,valeur] of Object.entries(regles?.[origine]??{}))
         variables.set(nom,{nom,portee,origine,valeur})
     }

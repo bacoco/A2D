@@ -15,7 +15,7 @@ export function referenceDesign(design,theme,surfaceId){
   return 'Référence DESIGN.md du projet pour chaque modification:\n'+(design||designParDefaut)+'\n'+designActuel(theme,surfaceId)
 }
 
-const reperes=['background','foreground','primary','primary-foreground','secondary','accent','muted','border','radius','font-sans','font-serif','spacing']
+const reperes=['background','foreground','primary','primary-foreground','secondary','accent','muted','muted-foreground','card','card-foreground','secondary-foreground','border','radius','font-sans','font-serif','spacing']
 const extraire=v=>v&&Object.fromEntries(reperes.filter(k=>v[k]).map(k=>[k,v[k]]))
 
 /** Le design en place, à rappeler au modèle avec chaque demande : thème du projet, exceptions de la page et éléments stylés. */
@@ -26,6 +26,7 @@ export function designActuel(theme,surfaceId){
   return 'Design à conserver sauf demande contraire: '+JSON.stringify({
     mode:theme?.mode??'officiel',
     projet:extraire(styles['*']?.light)??'thème par défaut du catalogue',
+    ...(styles['*']?.darkIndependant?{sombre:extraire(styles['*'].dark)??{}}:{}),
     ...(page?{page}:{}),
     ...(elements.length?{elementsStyles:elements}:{})
   })
