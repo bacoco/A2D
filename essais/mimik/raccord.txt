@@ -1,0 +1,12 @@
+{"nom":"Choose a session","source":"home","element":"action_0","balise":"BUTTON","destination":"sessions","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Continue to sign-up","source":"sessions","element":"action_0","balise":"BUTTON","destination":"signup","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Confirm booking","source":"signup","element":"action_0","balise":"BUTTON","destination":"confirmation","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Back to Ink Club","source":"confirmation","element":"action_0","balise":"BUTTON","destination":"home","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Choose a session","source":"home","element":"action_0","balise":"BUTTON","destination":"sessions","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Continue to sign-up","source":"sessions","element":"action_0","balise":"BUTTON","destination":"signup","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Change session","source":"signup","element":"retour","balise":"BUTTON","destination":"sessions","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+{"nom":"Back","source":"sessions","element":"retour","balise":"BUTTON","destination":"home","revision":1,"version":1,"url":"http://127.0.0.1:16202/?editeur&duo&surface=home"}
+Bouton retouché dans Shape ; empreintes des deux exports du premier guide inchangées [
+  '48fe16e32e1a75f02526b6adc300b7ef31904874273100de07c8ae0c120d1613',
+  '39d780a2a15245df556cbbb6c48b84a47cef21feebc79b447779aa4f82143522'
+]

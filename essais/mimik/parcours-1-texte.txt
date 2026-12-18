@@ -1,0 +1,26 @@
+GUIDE
+Ink Club — inscription et confirmation
+STEPS
+04
+CREATED
+Dec 18, 2026
+SOURCE
+127.0.0.1
+01
+
+Accueil : cliquez sur « Choose a session » pour ouvrir Sessions.  ·  127.0.0.1
+
+02
+
+Sessions : cliquez sur « Continue to sign-up » pour ouvrir Sign up.  ·  127.0.0.1
+
+03
+
+Sign up : cliquez sur « Confirm booking » pour ouvrir Confirmation.  ·  127.0.0.1
+
+04
+
+Confirmation : cliquez sur « Back to Ink Club » pour revenir à l’accueil.  ·  127.0.0.1
+
+© 2026
+Made with Mimik

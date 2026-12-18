@@ -1,0 +1,3 @@
+Deux copies temporaires, sans modifier les guides livrés ni le logiciel.
+Image d’étape supprimée du HTML : mimik-hors-ligne.mjs échoue sur le nombre d’images (3 !== 4).
+Clic omis dans le rejeu : mimik-raccord.mjs échoue avec « Aucun clic enregistré dans la maquette ».

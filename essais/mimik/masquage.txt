@@ -1,0 +1,4 @@
+parcours-1 · archive redacted={'screenshots': False, 'inputValues': True, 'urls': 'path'}
+OCR Tesseract (psm 11) : 4 images de l’archive et 4 images HTML, aucune occurrence lisible du témoin. Manifeste et HTML sans la chaîne témoin.
+parcours-2 · archive redacted={'screenshots': True, 'inputValues': True, 'urls': 'path'}
+OCR Tesseract (psm 11) : 5 images de l’archive et 5 images HTML, aucune occurrence lisible du témoin. Manifeste et HTML sans la chaîne témoin.

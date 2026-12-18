@@ -1,0 +1,180 @@
+Clic prévu Choose a session · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée sessions
+Clic prévu Continue to sign-up · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée signup
+Clic prévu Confirm booking · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée confirmation
+Clic prévu Back to Ink Club · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée home
+Destinations sans extension [ 'sessions', 'signup', 'confirmation', 'home' ]
+Extension Mimik emepbcelaijadnpcjaalkadlfmnjnllf · Chromium Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36
+Panel Mimik
+Connected
+What would you like to capture?
+
+Record any workflow automatically
+
+Start capture
+
+RECENT
+
+Loading…
+Clic prévu Choose a session · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée sessions
+Clic prévu Continue to sign-up · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée signup
+Clic prévu Confirm booking · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée confirmation
+Clic prévu Back to Ink Club · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée home
+Guide Mimik
+Start capture
+All guides
+1
+Starred
+Trash
+Settings
+Contents
+Ctrl K
+Edit
+Version history
+Duplicate
+Export
+Guide on 127.0.0.1
+Dec 18, 2026
+4 steps
+1
+127.0.0.1
+Guide Me
+1
+
+Click "Choose a session"
+
+BASIC
+2
+
+Click "Continue to sign-up"
+
+BASIC
+3
+
+Click "Confirm booking"
+
+BASIC
+4
+
+Click "Back to Ink Club"
+
+BASIC
+Légendes corrigées 4 · temps de script 404 ms
+Clic prévu Choose a session · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée sessions
+Clic prévu Continue to sign-up · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée signup
+Champ témoin { x: 627.65625, y: 286.078125, width: 470.9375, height: 40 }
+Clic prévu Change session · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée sessions
+Clic prévu Back · onglet http://127.0.0.1:16200/?editeur&duo&surface=home
+Destination observée home
+Deuxième trajet [ 'sessions', 'signup', 'sessions', 'home' ]
+Guide Mimik
+Start capture
+All guides
+2
+Starred
+Trash
+Settings
+Contents
+Ctrl K
+Edit
+Version history
+Duplicate
+Export
+Guide on 127.0.0.1
+Dec 18, 2026
+5 steps
+1
+127.0.0.1
+Guide Me
+1
+
+Click "Choose a session"
+
+BASIC
+2
+
+Click "Continue to sign-up"
+
+BASIC
+3
+
+Click "Full name"
+
+BASIC
+4
+
+Click "Change session"
+
+BASIC
+5
+
+Click "Back"
+
+BASIC
+Étapes du deuxième parcours [
+  {
+    description: 'Click "Choose a session"',
+    meta: 'Choose a session',
+    action: 'click'
+  },
+  {
+    description: 'Click "Continue to sign-up"',
+    meta: 'Continue to sign-up',
+    action: 'click'
+  },
+  { description: 'Click "Full name"', meta: null, action: 'click' },
+  {
+    description: 'Click "Change session"',
+    meta: 'Change session',
+    action: 'click'
+  },
+  { description: 'Click "Back"', meta: 'Back', action: 'click' }
+]
+Légendes corrigées 4 · temps de script 644 ms
+Menu d’édition Mimik
+Start capture
+All guides
+2
+Starred
+Trash
+Settings
+Contents
+Ctrl K
+Done
+Version history
+Dec 18, 2026
+5 steps
+1
+ALT
+1
+EDITED
+ALT
+2
+EDITED
+ALT
+3
+BASIC
+ALT
+4
+EDITED
+ALT
+5
+BASIC
+Copy screenshot
+Copy screenshot
+Requêtes externes bloquées [
+  'accounts.google.com:443',
+  'content-autofill.googleapis.com:443',
+  't1.gstatic.com:443',
+  'redirector.gvt1.com:443'
+]
