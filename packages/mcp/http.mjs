@@ -100,6 +100,12 @@ export function http(options,client,llm){
         borner(reste)
         if(references!==undefined?fichier!==undefined||!referencesValides(references):!lireImage(fichier))return res.writeHead(400).end()
       }else borner(corps)
+      if(pathname==='/exporter-autonome'&&options.exporterAutonome){
+        try{
+          const html=await options.exporterAutonome(corps)
+          return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Disposition':'attachment; filename="maquette-shape.html"','Cache-Control':'no-store'}).end(html)
+        }catch(e){return res.writeHead(400,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({erreur:e.message}))}
+      }
       if(pathname==='/exporter'&&options.exportation){
         try{
           const publication=await options.exportation.publier(corps)

@@ -15,7 +15,7 @@ function destination(dossier,adresse){
   return {dossier:resolve(dossier),url}
 }
 
-async function copierImage(nom,dossierImages,publication){
+export async function lireImageLocale(nom,dossierImages){
   const fichier=await open(join(dossierImages,nom),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
   try{
     const info=await fichier.stat()
@@ -24,9 +24,14 @@ async function copierImage(nom,dossierImages,publication){
     const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[nom.split('.').at(-1)]
     const empreinte=createHash('sha256').update(octets).digest('hex').slice(0,16)
     if(!nom.startsWith(empreinte+'.')||!lireImage('data:'+mime+';base64,'+octets.toString('base64')))throw Error('Fichier image invalide.')
-    await mkdir(join(publication,'images'),{recursive:true})
-    await writeFile(join(publication,'images',nom),octets,{flag:'wx'})
+    return {octets,mime}
   }finally{await fichier.close()}
+}
+
+async function copierImage(nom,dossierImages,publication){
+  const {octets}=await lireImageLocale(nom,dossierImages)
+  await mkdir(join(publication,'images'),{recursive:true})
+  await writeFile(join(publication,'images',nom),octets,{flag:'wx'})
 }
 
 async function copierRessources(projet,ressourcesPage,dossierImages,publication){

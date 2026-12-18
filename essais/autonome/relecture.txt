@@ -1,0 +1,6 @@
+Opus 5.5, 18 décembre 2026, revue indépendante du diff.
+1. Actions de destination et d'accord accessibles au modèle si exposées : contrôlé dans packages/llm/agent.mjs. listTools est filtré par permis, les appels vérifient liste.some. Les quatre actions LLM sont traitées uniquement par appeler, et appliquer_image_proposee est absent de la liste de chat. Aucune nouvelle exposition.
+2. Projet ancien sans espace : corrigé par normalisation de la chaîne vide et schéma compatible. Le cas est exercé par essais/produit/images.test.mjs avec une vraie application et une seconde acceptation périmée.
+La revue juge corrects le confinement des clés, les limites de lecture, la validation de format, le lien à la version et l'échappement HTML. Les tests navigateur ont également vérifié le lecteur, le build et les deux routes d'export. Moteurs réels et RIE non vérifiés.
+
+Contre-essai : en omettant l’application MCP, le test échoue, texte alternatif « Point » au lieu de « Point validé ». Suite finale : 155/155. Avant : c0d1f1c, sélection du visuel. Après : branche intégrée à 50faf27, mêmes données Ink Club, Chrome sous Linux et services de test.

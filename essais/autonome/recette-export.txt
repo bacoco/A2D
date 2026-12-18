@@ -1,0 +1,1 @@
+HTML déplacé et ouvert en file://, Shape arrêté, GPU désactivé : 6431044 octets ; image et police locales, thème sombre, rayon local, commentaire du lecteur, saisie conservée, navigation et retour, 0 requête HTTP(S)/WebSocket.

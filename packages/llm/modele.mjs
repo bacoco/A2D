@@ -8,16 +8,16 @@ export function configuration(env){
   const modele=env.A2UI_MODEL??env.ALBERT_MODEL??(albert?gemma:undefined)
   const choix=env.A2UI_VISION??'auto'
   if(!modele||!['auto','0','1'].includes(choix))throw Error('Vérifiez A2UI_MODEL et A2UI_VISION.')
-  verifier(adresse)
+  verifierAdresseModele(adresse)
   return {adresse,modele,cle:albert?env.ALBERT_API_KEY:env.A2UI_API_KEY,
     vision:choix==='1'||choix==='auto'&&albert&&modele===gemma,albert}
 }
 
-function verifier(adresse){
+export function verifierAdresseModele(adresse,{sansCleHttp=false}={}){
   let url
   try{url=new URL(adresse)}catch{throw Error('Adresse de modèle invalide.')}
   const local=['127.0.0.1','localhost','[::1]'].includes(url.hostname)
-  if(url.username||url.password||url.search||url.hash||!(url.protocol==='https:'||local&&url.protocol==='http:'))
+  if(url.username||url.password||url.search||url.hash||!(url.protocol==='https:'||(local||sansCleHttp)&&url.protocol==='http:'))
     throw Error('Adresse de modèle non sécurisée.')
 }
 
@@ -27,8 +27,9 @@ export function dessin(env){
   const chat=(env.A2UI_BASE_URL??env.ALBERT_BASE_URL??officiel).replace(/\/+$/,'')
   const adresse=(env.A2UI_IMAGES_BASE_URL??chat).replace(/\/+$/,'')
   if(adresse===officiel)return undefined
-  verifier(adresse)
-  return {adresse,modele:env.A2UI_IMAGES_MODEL,cle:env.A2UI_IMAGES_API_KEY??(adresse===chat?env.A2UI_API_KEY:undefined)}
+  const cle=env.A2UI_IMAGES_API_KEY??(adresse===chat?env.A2UI_API_KEY:undefined)
+  verifierAdresseModele(adresse,{sansCleHttp:!cle})
+  return {adresse,modele:env.A2UI_IMAGES_MODEL,cle}
 }
 
 // La transcription reste chez Albert par défaut, même quand le chat passe ailleurs.
@@ -41,7 +42,7 @@ export function ecoute(env){
   const format=env.A2UI_TRANSCRIPTION_FORMAT||'diarized_json'
   if(!modele)throw Error('Vérifiez A2UI_TRANSCRIPTION_MODEL.')
   if(!['diarized_json','verbose_json'].includes(format))throw Error('Vérifiez A2UI_TRANSCRIPTION_FORMAT.')
-  verifier(adresse)
+  verifierAdresseModele(adresse)
   return {adresse,modele,format,sansCle:!albert,cle:albert?env.ALBERT_API_KEY:env.A2UI_TRANSCRIPTION_API_KEY||(adresse===chat?env.A2UI_API_KEY:undefined)}
 }
 

@@ -1,0 +1,6 @@
+Génération A, aperçu puis annulation : image précédente conservée.
+Acceptation A depuis la télécommande : image appliquée.
+Téléchargement de V1 depuis Pages.
+V1 : 6431026 octets · image 0d2928ed2d6cc8e829c259b08bb6a67109c7e8c61e74784da445669502c27edd · file://, zéro HTTP(S)/WebSocket, retour fonctionnel.
+V2 : 6431026 octets · image f22975af0322c762a65dcda34b2b519b3c7ca327cdf950eb1ca6100033c6e54e · file://, zéro HTTP(S)/WebSocket, retour fonctionnel.
+Deux destinations testées, base64 et URL, clé A non transmise à B, refus de panne et format, proposition périmée refusée, versions A/B indépendantes.

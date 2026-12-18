@@ -39,6 +39,14 @@ test('Une image ajoutée par le MCP est servie aussitôt, sans reconstruction, e
     {id:'visuel',component:'ContenuMedias',source:ajout.source,alternative:'Point',legende:'Essai'}]})
   assert.equal(refus,undefined,JSON.stringify(detail))
 
+  // Les projets anciens peuvent ne pas posséder d'espace. Une validation doit fonctionner et rester liée à sa version.
+  delete options.projet.espace
+  const version=coeur.versions('ecran').at(-1).numero
+  const cible={chemin:dossier+'/vue.png',espace:'',surfaceId:'ecran',id:'visuel',version,alternative:'Point validé'}
+  assert.equal((await appel('appliquer_image_proposee',cible))[0],undefined)
+  assert.equal(coeur.lire('ecran').components.find(c=>c.id==='visuel').alternative,'Point validé')
+  assert.equal((await appel('appliquer_image_proposee',cible))[0],true)
+
   const serveur=http(options,client).listen(0,'127.0.0.1')
   t.after(()=>serveur.close())
   await new Promise(r=>serveur.once('listening',r))

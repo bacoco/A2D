@@ -7,9 +7,13 @@ import {ThemeRendu} from './Theme'
 
 const racine=createRoot(document.getElementById('root')!)
 racine.render(<p role="status">Ouverture de la maquette…</p>)
-fetch('./maquette.json').then(async rep=>{
-  if(!rep.ok)throw Error()
-  const projet:ProjetExporte=await rep.json()
+const embarquee=document.getElementById('shape-instantane')?.textContent
+const lire=async():Promise<ProjetExporte>=>{
+  if(embarquee)return JSON.parse(embarquee)
+  const rep=await fetch('./maquette.json');if(!rep.ok)throw Error()
+  return rep.json()
+}
+lire().then(projet=>{
   if(projet.format!==1||!projet.pages.length)throw Error()
   startReactDsfr({defaultColorScheme:'light'})
   racine.render(<><Display/><ThemeRendu theme={projet.theme}/><Lecteur projet={projet} catalogue={catalogueDsfr}/></>)
