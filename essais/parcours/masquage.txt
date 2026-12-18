@@ -1,0 +1,9 @@
+capture-1.jpg · home/action_0 · destination sessions · OCR sans la valeur témoin
+capture-2.jpg · sessions/action_0 · destination signup · OCR sans la valeur témoin
+capture-3.jpg · signup/action_0 · destination confirmation · OCR sans la valeur témoin
+capture-4.jpg · confirmation/action_0 · destination home · OCR sans la valeur témoin
+capture-5.jpg · home/action_0 · destination sessions · OCR sans la valeur témoin
+capture-6.jpg · sessions/action_0 · destination signup · OCR sans la valeur témoin
+capture-7.jpg · signup/nom · destination non navigante · OCR sans la valeur témoin
+capture-8.jpg · signup/retour · destination sessions · OCR sans la valeur témoin
+capture-9.jpg · sessions/retour · destination home · OCR sans la valeur témoin

@@ -2,7 +2,7 @@ import {rmdirSync,mkdirSync,writeFileSync,readFileSync,renameSync} from 'node:fs
 import {join} from 'node:path'
 import {randomUUID} from 'node:crypto'
 
-export function persister(options,dossier){
+export function persister(options,dossier,{identifierProjet=false}={}){
   const {coeur}=options
   mkdirSync(dossier,{recursive:true,mode:0o700})
   const chemin=join(dossier,'atelier.json')
@@ -12,6 +12,7 @@ export function persister(options,dossier){
     catch(e){if(e.code!=='ENOENT')throw e}
   }
   const sauvegarde=lire()
+  let identiteAjoutee=false
   if(sauvegarde){
     if(sauvegarde.format!==1)throw Error('Sauvegarde incompatible.')
     coeur.restaurer(sauvegarde.historique)
@@ -22,7 +23,18 @@ export function persister(options,dossier){
     options.derniere=sauvegarde.derniere
     options.theme=sauvegarde.theme
     generation=sauvegarde.generation
+    if(identifierProjet){
+      // Les premiers ateliers n'attribuaient pas d'identifiant au projet créé par valider_plan.
+      // La sauvegarde et ses instantanés reçoivent une identité une seule fois.
+      const ancien=options.derniere?.avant?.projet
+      const archive=ancien&&!ancien.espace&&options.archives?.find(a=>JSON.stringify(a.avant.projet)===JSON.stringify(ancien))
+      const identifier=(p,cle)=>{if(p&&!p.espace){p.espace=cle;identiteAjoutee=true}}
+      identifier(options.projet,randomUUID())
+      for(const a of options.archives??[])identifier(a.avant.projet,a.id)
+      identifier(ancien,archive?.avant?.projet?.espace??options.projet?.espace??randomUUID())
+    }
   }
+  if(identiteAjoutee)enregistrer()
   const mutations=new Set(['publier_intervention','annuler_intervention',
     'decider_retouche','annuler_retouche','publier_essai','appliquer_charte','restaurer_charte','modifier_design','modifier_theme','appliquer_gabarit','restaurer_theme','importer_theme','placer_page','valider_plan','historique_plan','reinitialiser_projet','supprimer_page','retablir','creer_surface','remplacer_arbre','composer','modifier_composants','retoucher','deplacer_composant',
     'retirer_composant','modifier_donnees','annuler','enregistrer_contexte','proposer_modifications',

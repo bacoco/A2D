@@ -74,7 +74,7 @@ options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/shape-i
 options.exportation=publication(options,{
   dossier:process.env.A2UI_EXPORT_DIR,adresse:process.env.A2UI_EXPORT_URL,lecteur:resolve('dist/lecteur'),ressourcesPage
 })
-if(dossier)persister(options,dossier)
+if(dossier)persister(options,dossier,{identifierProjet:true})
 const {styleCatalogue,fontesCatalogue}=await import('./catalogues/dsfr/charte.mjs')
 Object.assign(options,{styleCatalogue,fontesCatalogue})
 options.referencesCatalogue=exemple=>['planche',exemple==='preferences'?'preferences':'dossier'].map(n=>readFileSync('essais/produit/'+n+'.png','base64'))

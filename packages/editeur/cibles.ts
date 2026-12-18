@@ -1,12 +1,14 @@
 export type Cible={id:string,chemin?:string}
 export type Interaction={source:string,element:string,destination:string}
 
-export function destinationLiee(el:Element,source:string,liens:Interaction[]){
+export function interactionLiee(el:Element,source:string,liens:Interaction[]){
   if(el.closest(':disabled,[aria-disabled=true]'))return
   const ids=[localiser(el)?.id]
   for(let n=el.closest<HTMLElement>('[data-noeud]');n;n=n.parentElement?.closest('[data-noeud]')??null)ids.push(n.dataset.noeud)
-  return ids.map(id=>liens.find(l=>l.source===source&&l.element===id)?.destination).find(Boolean)
+  return ids.map(id=>liens.find(l=>l.source===source&&l.element===id)).find(Boolean)
 }
+
+export const destinationLiee=(el:Element,source:string,liens:Interaction[])=>interactionLiee(el,source,liens)?.destination
 
 export const lienExterne=(adresse:string)=>/^https?:\/\//i.test(adresse)
 export function destinationAncre(adresse:string,pages:{id:string}[]){
