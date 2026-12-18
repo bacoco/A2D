@@ -16,6 +16,10 @@ Le lecteur permet de désigner un élément et de télécharger ses remarques. D
 
 La télécommande peut publier une version figée depuis **Pages**. Un serveur de fichiers sert le lecteur et ses ressources après l’arrêt de Shape. [Configurer la destination et rejouer la recette](export-interactif.md).
 
+## Illustrations et HTML autonome · 18 décembre 2026
+
+Sélectionner un emplacement d’image dans Édition, générer un aperçu puis accepter ou rejeter. Choisir la destination et le modèle en Réglages ou par `.env`. Dans Pages, télécharger le HTML autonome, qui réunit toutes les ressources pour un lecteur hors ligne. [Guide et recette](images-autonome.md).
+
 ## Configuration et dictée · 18 décembre 2026
 
 Le même clone utilise les modèles disponibles dans chaque installation grâce à [`.env.example`](../.env.example). La voix vérifie le format de transcription de la connexion. [Recette avec Albert via IAGEN et essai de déploiement](dictee-modeles.md).

@@ -36,8 +36,8 @@ export function images(outil,options){
     return {source:'/images/'+nom,type:mime,octets:octets.length}
   }
   outil('ajouter_image',{chemin:z.string().max(4096)},'Enregistrer une image PNG, JPEG ou WebP du projet (5 Mo au plus), donnée par son chemin absolu sur cette machine.',enregistrer)
-  outil('appliquer_image_proposee',{chemin:z.string().max(4096),espace:z.string().max(120),surfaceId:z.string().max(81),id:z.string().max(81),version:z.number().int().positive(),alternative:z.string().trim().min(1).max(500)},'Après accord de l’auteur, remplacer uniquement l’image et son texte alternatif sur la version validée.',a=>{
-    if(a.espace!==options.projet.espace||a.version!==options.coeur.versions(a.surfaceId).at(-1)?.numero)throw Error('La cible a changé. Relancez la proposition.')
+  outil('appliquer_image_proposee',{chemin:z.string().max(4096),espace:z.string().max(120).optional(),surfaceId:z.string().max(81),id:z.string().max(81),version:z.number().int().positive(),alternative:z.string().trim().min(1).max(500)},'Après accord de l’auteur, remplacer uniquement l’image et son texte alternatif sur la version validée.',a=>{
+    if((a.espace??'')!==(options.projet.espace??'')||a.version!==options.coeur.versions(a.surfaceId).at(-1)?.numero)throw Error('La cible a changé. Relancez la proposition.')
     const c=options.coeur.lire(a.surfaceId).components.find(e=>e.id===a.id)
     if(!c||!Object.hasOwn(c,'source')||!Object.hasOwn(c,'alternative'))throw Error('Emplacement d’illustration introuvable.')
     const image=enregistrer(a)

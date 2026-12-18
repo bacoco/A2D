@@ -182,12 +182,14 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
     },
     generer_image:a=>generer(a),
     lire_destination_image:destinationImage,
-    choisir_destination_image({adresse,modele}){
+    async choisir_destination_image({adresse,modele:nom}){
       adresse=adresse.replace(/\/+$/,'')
       const cle=adresse===imageInitiale?.adresse?imageInitiale.cle:undefined
       verifierAdresseModele(adresse,{sansCleHttp:!cle})
       // Une clé de configuration est liée à l'adresse d'origine, jamais au nouveau fournisseur choisi.
-      roles.image={adresse,modele,cle}
+      const nouvelleConnexion=!roles.image
+      roles.image={adresse,modele:nom,cle}
+      if(nouvelleConnexion)direct=await agent(client,modele,commandeCatalogue,generer)
       return destinationImage()
     },
     async proposer_image(a){
@@ -198,7 +200,7 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
       for(const [k,v] of imagesEnAttente)if(v.expire<Date.now())imagesEnAttente.delete(k)
       if(imagesEnAttente.size>=6)imagesEnAttente.delete(imagesEnAttente.keys().next().value)
       const proposition=randomUUID()
-      imagesEnAttente.set(proposition,{octets:image.octets,expire:Date.now()+1800000,espace:projet.espace,surfaceId:a.surfaceId,id:a.id,version:contexte.version,alternative:a.alternative})
+      imagesEnAttente.set(proposition,{octets:image.octets,expire:Date.now()+1800000,espace:projet.espace??'',surfaceId:a.surfaceId,id:a.id,version:contexte.version,alternative:a.alternative})
       return {proposition,image:image.data,modele:image.modele}
     },
     async decider_image({proposition,decision}){
@@ -226,9 +228,9 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
     },
     interpreter_prise:a=>interpreter(lire,client,doc,modele,commandeCatalogue,a),
     preparer_plan:a=>preparerPlan(lire,modele,a),
-    mettre_en_forme:a=>mettreEnForme(lire,modele,doc,image?generer:undefined,a,{consigneRefonte,preparerRefonte,communs,verifier:rendus.verifier})
+    mettre_en_forme:a=>mettreEnForme(lire,modele,doc,roles.image?generer:undefined,a,{consigneRefonte,preparerRefonte,communs,verifier:rendus.verifier})
   }
-  const direct=await agent(client,modele,commandeCatalogue,image?generer:undefined)
+  let direct=await agent(client,modele,commandeCatalogue,image?generer:undefined)
   return {
     themeEssai:rendus.theme,
     async conversation(a){
@@ -251,7 +253,7 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
         }catch(e){return refus(refusRetouche(e))}
       }
       if(!atelier||!modele?.charte||!modele.vision)return direct(a)
-      try{return await essaiChat(atelier,modele,rendus,commandeCatalogue,image?generer:undefined,a)}
+      try{return await essaiChat(atelier,modele,rendus,commandeCatalogue,roles.image?generer:undefined,a)}
       catch{return {modifie:false,bilan:[],texte:'Impossible de valider la retouche. Le projet est conservé. Vérifiez la page, la sélection et la charte puis réessayez.'}}
     },
     get etat(){return {albert:transcriptionConfiguree(ecoute),modele:modele?.modele,vision:modele?.vision}},

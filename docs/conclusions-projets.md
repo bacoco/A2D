@@ -77,7 +77,7 @@ Sources : [présentation du projet](https://github.com/walidboulanouar/freefall/
 
 [Diffusers.js](https://github.com/huggingface/diffusers.js) exécute des pipelines de diffusion dans un navigateur équipé de WebGPU. [Bonsai Image MLX](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit) propose une variante à poids compressés destinée aux machines Apple Silicon. Ce sont deux pistes de moteur. La fiche du modèle et la bibliothèque n'établissent ni le contrat du service existant sur IAGEN ou Mac Studio ni sa disponibilité. Aucun modèle n'a été exécuté pour cette étude.
 
-**Décision #16.** Utiliser les services d'images accessibles depuis la machine de conception, avec adresse, modèle et authentification configurables. Les moteurs restent interchangeables. Shape dispose déjà d'une commande de génération et d'un stockage par empreinte. Ajouter l'aperçu à accepter, réessayer ou annuler, et garder l'image précédente si le service échoue. Pour le RIE, rendre l'export interactif ouvrable depuis le disque, avec toutes ses ressources. Seule la machine de conception doit joindre le moteur. Cette solution permet de changer de modèle et d'hébergeur sans réécrire la maquette. Voir [code de génération](../packages/llm/index.mjs) et [#16](https://github.com/bacoco/Shape/issues/16).
+**Décision #16.** Utiliser les services d'images accessibles depuis la machine de conception, avec adresse, modèle et authentification configurables. Les moteurs restent interchangeables. Shape dispose déjà d'une commande de génération et d'un stockage par empreinte. Ajouter l'aperçu à accepter, réessayer ou annuler, et garder l'image précédente si le service échoue. Pour le RIE, rendre l'export interactif ouvrable depuis le disque, avec toutes ses ressources. Seule la machine de conception doit joindre le moteur. Cette solution permet de changer de modèle et d'hébergeur sans réécrire la maquette. Le développement et les essais isolés sont réalisés. Voir [fonction et preuves](images-autonome.md) et [#16](https://github.com/bacoco/Shape/issues/16).
 
 ## 6. Socle déjà livré et ordre des développements
 
@@ -90,7 +90,7 @@ Priorité proposée selon la valeur pour la conception et le travail avec Intent
 1. **Mimik #3 — livré dans Shape** : enregistrer le parcours réellement suivi et produire des guides HTML et JSON structurés.
 2. **OpenDesign #5 — livré** : import structuré des chartes et contrôle des effets.
 3. **Commentaires #6 — livré** : échanger des observations entre auteur et lecteur, avec les mêmes identifiants de projet, d’écran et de composant.
-4. **Images et lecteur autonome #16** : déployabilité et remise du résultat aux postes isolés.
+4. **Images et lecteur autonome #16 — code livré** : choix de la destination, aperçu explicite, export HTML autonome et versionné. Recette sur deux services simulés et Chrome hors ligne, [preuve](images-autonome.md). Les essais des moteurs réels et du RIE restent ouverts.
 5. **Application réelle** : prolonger la première version de #11 vers les sources d'un projet à composants, avec un diff et des tests de rechargement.
 6. **Freefall #7** : assistance de l'utilisateur, après preuve de son bénéfice en séance. Les essais de déploiement #2 et de dictée #4 peuvent être menés dès que l'environnement choisi est disponible.
 
