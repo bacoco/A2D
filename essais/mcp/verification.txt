@@ -1,0 +1,46 @@
+Base 54712c79e67ee532000e1501a5eab816d229216a. Contrôle du 18 décembre 2026 avec Node v24.24.0.
+Avant ajout des commandes au serveur local, mêmes requêtes du client MCP HTTP.
+$ node --test essais/produit/mcp-atelier.test.mjs
+AssertionError [ERR_ASSERTION]: exporter_autonome
+Tool preparer_plan not found
+Version de ce commit. Serveurs de modèles simulés, aucun envoi à un fournisseur externe.
+$ npm test
+ℹ tests 162
+ℹ suites 0
+ℹ pass 162
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23539.823986
+$ npm run build
+✓ built in 1.36s
+✓ built in 1.20s
+✓ built in 1.27s
+$ node essais/atelier/documenter-mcp.mjs --verifier
+119 outils dans l’atelier, 96 en mode sans module IA.
+$ node essais/atelier/mcp-visuel.mjs
+HTML relu via resources/read et publication vérifiée dans un dossier jetable de quatre pages.
+Parcours piloté depuis MCP, clic réel enregistré, légende modifiée et prise manuelle protégée.
+Trois variantes rendues, page inchangée avant choix, aperçu B appliqué, second choix périmé refusé.
+$ node essais/atelier/parcours-natif.mjs
+9/9 étapes, dont 8 transitions, identités et révisions exactes, pause, légende modifiée ; projet intact.
+Changement de projet : la prise précédente est arrêtée et reste consultable.
+Guide lu avec Shape arrêté, 9 étapes et 0 captures décodées, zéro requête HTTP(S).
+$ node essais/atelier/14.mjs
+Panne simulée, second envoi bloqué et saisie conservée.
+Aucun sélecteur vide. Entrée crée une copie et la sélectionne.
+Nom déjà pris signalé. Commandes dans la fenêtre à 400 px et hautes de 44 px au moins.
+Copie [ 'groupe_1', 'b_valider_1', 'b_brouillon_1', 'b_annuler_1' ]
+Mode deux fenêtres, seconde copie indépendante créée à la souris.
+$ node essais/atelier/commandes.mjs
+Avant suppression de la bordure basse, mesure sur le micro de la commande
+Variation du diamètre en pixels, variation d’opacité, écart maximal au centre en pixels [ 8.24591064453125, 0.183457, 1.5000152587890625 ]
+Après correction
+[ 214, 327, 'Justificatif de domicile', 'Justificatif de domicile', 1 ]
+Déplacement au clavier bloqué puis accepté après activation.
+Discussion ouverte et repliée, invitation sans démarrage du micro.
+Enregistrement
+Variation du diamètre en pixels, variation d’opacité, écart maximal au centre en pixels [ 7.778076171875, 0.164937, 0.0000152587890625 ]
+Espace maintenu, envoi MCP refusé, Entrée sans effet, aucun audio transmis.
+Micro simulé. Maintien seul, abandon et arrêt de la pulsation vérifiés.

@@ -41,7 +41,7 @@ try{
     const bouton=p.getByRole('button',{name:nom});await bouton.scrollIntoViewIfNeeded();if(!rapide)await p.waitForTimeout(250);await bouton.click()
     await p.locator(`[data-surface="${dest}"]:not([hidden])`).waitFor()
     assert.equal((await appel('lire_projet')).active,dest)
-    if(n!==undefined)await barre.getByText(new RegExp(`Enregistrement · ${n} étapes`)).waitFor()
+    if(n!==undefined)await barre.getByText(new RegExp(`Enregistrement · ${n} étape${n===1?'':'s'}$`)).waitFor()
     await p.waitForTimeout(500)
   }
   await cliquer('Choose a session','sessions',1)
@@ -81,7 +81,7 @@ try{
   await cliquer('Choose a session','sessions',1)
   const actuel=await appel('lire_projet')
   await appel('reinitialiser_projet',{revision:actuel.revision,action:'nouveau',confirmer:true})
-  await barre.getByText('Guide du parcours · 1 étapes').waitFor()
+  await barre.getByText('Guide du parcours · 1 étape',{exact:true}).waitFor()
   await barre.getByText(/Le projet a changé/).waitFor()
   assert.notEqual((await appel('lire_projet')).espace,projet)
   console.log('Changement de projet : la prise précédente est arrêtée et reste consultable.')

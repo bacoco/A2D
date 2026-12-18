@@ -1,3 +1,4 @@
+import {connecterEnregistrement} from './enregistrement.mjs'
 import {lireImage,tailleMax,maxReferences,referencesValides} from '../chatbot/piece.mjs'
 import {connecter} from './telecommande.mjs'
 import {createServer} from 'node:http'
@@ -39,6 +40,7 @@ export function http(options,client,llm){
         return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({atelier:'a2dsfr.duo',profil:options.profil,conversation:!!conversation,albert:!!llm?.etat.albert,modele:llm?.etat.modele,fichiers:true,multiImages:true,vision:llm?.etat.vision}))
       if(req.method==='GET'&&pathname==='/exporter'&&options.exportation)
         return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(options.exportation.etat()))
+      if(req.method==='GET'&&pathname==='/enregistrement')return connecterEnregistrement(options,res)
       if(req.method==='GET'&&pathname==='/telecommande')return connecter(options,res,url)
       if(req.method==='GET'&&pathname==='/theme'&&options.abonnesTheme){
         res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
@@ -82,7 +84,7 @@ export function http(options,client,llm){
       if(req.method!=='POST')return res.writeHead(404).end()
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return res.writeHead(415).end()
       const chat=pathname==='/conversation'&&conversation
-      const avecImages=chat||pathname==='/llm'&&llm
+      const avecImages=chat||llm&&(pathname==='/llm'||pathname==='/mcp')
       const limite=262144+(avecImages?maxReferences*(4*Math.ceil(tailleMax/3)+128):0)
       const blocs=[]
       let taille=0
@@ -91,7 +93,15 @@ export function http(options,client,llm){
         blocs.push(b)
       }
       const corps=JSON.parse(Buffer.concat(blocs).toString())
-      if(pathname==='/llm'&&llm&&corps.name==='extraire_charte'){
+      // Seules les pièces jointes valides peuvent dépasser les 256 Kio des arguments.
+      const appel=llm&&pathname==='/mcp'&&corps.method==='tools/call'&&corps.params
+      if(appel&&['conversation','proposer_variantes','extraire_charte_ia'].includes(appel.name)){
+        const charte=appel.name==='extraire_charte_ia'
+        const {[charte?'fichiers':'references']:pieces,...reste}=appel.arguments??{}
+        borner({...corps,params:{...appel,arguments:reste}})
+        if(pieces!==undefined&&!(charte?Array.isArray(pieces)&&pieces.length<=maxReferences&&pieces.every(lireImage):referencesValides(pieces)))
+          return res.writeHead(400).end()
+      }else if(pathname==='/llm'&&llm&&corps.name==='extraire_charte'){
         const {fichiers,...reste}=corps.arguments??{}
         borner({...corps,arguments:reste})
         if(fichiers&&(!Array.isArray(fichiers)||fichiers.length>4||fichiers.some(v=>typeof v!=='string'||v.length>4*Math.ceil(tailleMax/3)+40)))return res.writeHead(400).end()
@@ -120,6 +130,7 @@ export function http(options,client,llm){
       }
       if(pathname==='/mcp'){
         const m=serveurMcp(options)
+        llm?.enregistrer?.(m)
         const t=new StreamableHTTPServerTransport({sessionIdGenerator:undefined})
         res.on('close',()=>m.close())
         await m.connect(t)

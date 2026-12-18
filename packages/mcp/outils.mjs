@@ -1,3 +1,5 @@
+import {enregistrement} from './enregistrement.mjs'
+import {exportsMcp} from './exports.mjs'
 import {commentaires} from './commentaires.mjs'
 import {createHash} from 'node:crypto'
 import {designGuidance,designSources} from './design.mjs'
@@ -66,6 +68,8 @@ export function serveurMcp(options,local=false){
   if(options.nouvellePage){pages(outil,options,chaine);commentaires(outil,options)}
   options.chartes?.enregistrer(outil)
   if(options.rendus?.avecVue)inspection(outil,options,chaine)
+  if(!local)exportsMcp(m,outil,options)
+  enregistrement(outil,options,local)
   telecommande(outil,options,chaine)
   if(options.nouvellePage)canevas(outil,options,chaine)
   variantes(outil,options,chaine)

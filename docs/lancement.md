@@ -54,6 +54,8 @@ The server reads credentials at startup. Keep keys out of prompts, source files 
 
 ## Connect an agent
 
+Utiliser le [guide MCP](mcp.md) pour découvrir les commandes disponibles sur cette instance. Après connexion, vérifier `tools/list` sur le serveur de l’atelier.
+
 Pour une installation avec Claude Code, préparer l’atelier, ouvrir [la maquette et la télécommande](#open-the-preview-and-remote), puis vérifier les connexions MCP existantes. Réutiliser la connexion de Shape si elle pointe déjà vers cet atelier. Sinon, utiliser la commande du client choisi en adaptant le port à celui de l’atelier. Garder le serveur local sur l’adresse de boucle locale.
 
 **[Claude Code](https://code.claude.com/docs/en/mcp)**

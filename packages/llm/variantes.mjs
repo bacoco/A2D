@@ -1,9 +1,10 @@
+import {references} from './outils.mjs'
 import {evaluer,mieux,revoir} from './controle-visuel.mjs'
 import {randomUUID,createHash} from 'node:crypto'
 import {z} from 'zod'
 import {annotations,demander,joindre} from './modele.mjs'
 import {designGuidance,referenceDesign} from '../mcp/design.mjs'
-import {joindreReferences,referencesValides} from '../chatbot/piece.mjs'
+import {joindreReferences} from '../chatbot/piece.mjs'
 import {axes,direction,combiner,empreinte,ressemblent,verifierPlan} from './composition.mjs'
 
 const surfaceId=z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,80}$/)
@@ -12,7 +13,7 @@ const lettre=z.enum(['A','B','C','M'])
 const demande=z.string().trim().max(6000).default('')
 const origine={surfaceId,lot:id}
 export const demandesVariantes={
-  proposer_variantes:z.object({surfaceId,demande,references:z.custom(referencesValides).default([]),historique:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).default([]),base:lettre.optional(),lot:id.optional()}),
+  proposer_variantes:z.object({surfaceId,demande,references:references.default([]),historique:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(6000)})).max(12).default([]),base:lettre.optional(),lot:id.optional()}),
   lire_variantes:z.object(origine),
   apercu_variante:z.object({id}),
   image_variante:z.object({id}),

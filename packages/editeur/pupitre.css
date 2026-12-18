@@ -403,6 +403,7 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
   background:white;
 }
 .remote-dock .permanente .prise {
+  border:0;
   width:100%;
   max-width:64px;
   aspect-ratio:1;

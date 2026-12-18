@@ -1,3 +1,4 @@
+import {conversation,enregistrerActions} from './outils.mjs'
 import {demanderImage} from './images.mjs'
 import {verifierAdresseModele} from './modele.mjs'
 import {randomUUID} from 'node:crypto'
@@ -44,7 +45,7 @@ const texte=o=>({type:'text',text:JSON.stringify(o)})
 
 /**
  * Le module LLM : un client du MCP comme un autre. Il appelle le modèle (et la transcription), puis lit et agit
- * uniquement par les outils MCP. Le MCP, lui, n'appelle jamais de modèle.
+ * uniquement par les outils MCP. Le point d’entrée public peut déléguer au module, le client interne ne le peut pas.
  */
 // La liste vient de GET /models de la connexion du rôle. Ne sont proposés que les modèles qui servent ce rôle :
 // d'après leur mode ou leur type quand le serveur les donne. Pour la voix, vérifier aussi le contrat de transcription utilisé par Shape.
@@ -237,6 +238,9 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
   }
   let direct=await agent(client,modele,commandeCatalogue,image?generer:undefined)
   return {
+    enregistrer(m){
+      enregistrerActions(m,{...schemas,conversation},{...actions,conversation:a=>this.conversation(a)})
+    },
     themeEssai:rendus.theme,
     async conversation(a){
       // Ne jamais réessayer un aperçu par la voie ordinaire, qui peut publier.

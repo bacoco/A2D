@@ -2,7 +2,9 @@
 
 **Describe an app in Claude Code or Codex. Try it in the browser. Edit it by voice.**
 
-Connect your agent to Shape over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
+Shape est un **serveur MCP**. Claude Code, Codex ou un autre client MCP peut créer et relier des pages, comparer trois variantes, modifier les composants et exporter la maquette. La télécommande et l’agent travaillent sur le même projet.
+
+[**Piloter Shape par MCP**](docs/mcp.md) · [Tous les outils et leurs arguments](docs/outils-mcp.md)
 
 <a href="https://bacoco.github.io/Shape/"><img src="docs/videos/images/decouvrir-0.webp" alt="Découvrir Shape — Du croquis à la maquette"></a>
 
