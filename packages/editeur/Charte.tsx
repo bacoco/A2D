@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom'
 import {appeler} from '../rendu/direct'
 import polices from '../themes/polices.json'
 import './charte.css'
+import {OpenDesign,type AnalyseOpenDesign} from './OpenDesign'
 
 type Profil={accroche:string,bouton:string,disposition:string,nom:string,police:string,corps:number,titre:number,espace:number,rayon:number,ombre:boolean,
   action:string,texte:string,secondaire:string,fond:string,bordure:string,direction:string,invariants:string,composition:string}
@@ -37,6 +38,7 @@ export function Charte({source,surfaceId,fermer,nomCatalogue}:{source:Import,sur
   const [url,saisir]=useState(source.adresse??'')
   const [fichiers,charger]=useState<string[]>(source.fichiers??[])
   const [resultat,recevoir]=useState<Analyse>()
+  const [openDesign,chargerOpenDesign]=useState<AnalyseOpenDesign>()
   const [profil,editer]=useState<Profil>()
   const [mode,cadre]=useState('libre')
   const [apercu,montrer]=useState<{validation:string,images:string[]}>()
@@ -56,6 +58,7 @@ export function Charte({source,surfaceId,fermer,nomCatalogue}:{source:Import,sur
   async function extraire(version?:string){
     const args=version?{version}:origine==='site'?{adresse:url.trim()}:origine==='page'?{surfaceId}:{fichiers}
     const r=await appeler('extraire_charte',args,'/llm')
+    if(r.opendesign){chargerOpenDesign(r);choisir('opendesign');return}
     recevoir(r);editer(r.profil);cadre('libre');montrer(undefined)
   }
   async function restaurer(version?:string){
@@ -76,13 +79,14 @@ export function Charte({source,surfaceId,fermer,nomCatalogue}:{source:Import,sur
         {actif&&<aside><span><strong>{actif.nom}</strong> · charte active</span>
           <button onClick={()=>void agir('Lecture de la charte…',async()=>{
             const a=await appeler('editer_charte',{version:actif.id})
+            if(a.opendesign){chargerOpenDesign(a);choisir('opendesign');return}
             recevoir(a);editer(a.profil);cadre(a.mode)
           })}>Modifier cette charte</button>
           <button onClick={()=>void agir('Restauration…',()=>restaurer())}>Annuler l’import</button></aside>}
         <p>Choisissez une source pour créer la charte du projet. Aucune page ne change pendant l’analyse.</p>
-        <div className="charte-sources">{[['fichiers','Images ou PDF'],['site','Site web'],['page','Maquette']].map(([v,n])=>
+        <div className="charte-sources">{[['fichiers','Images ou PDF'],['site','Site web'],['page','Maquette'],['opendesign','OpenDesign']].map(([v,n])=>
           <button key={v} aria-pressed={origine===v} onClick={()=>{choisir(v);dire('')}}>{n}</button>)}</div>
-        {origine==='fichiers'?<>
+        {origine==='opendesign'?<OpenDesign key={openDesign?.jeton??'nouveau'} initial={openDesign} surfaceId={surfaceId} appliquer={e=>{lire(e);chargerOpenDesign(undefined);annoncer('Charte OpenDesign appliquée.')}}/>:origine==='fichiers'?<>
           <label className="charte-fichier">Sélectionner des fichiers<input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple
             onChange={e=>{
               const liste=Array.from(e.target.files??[])
@@ -98,8 +102,8 @@ export function Charte({source,surfaceId,fermer,nomCatalogue}:{source:Import,sur
           <label>Adresse HTTPS publique<input type="url" placeholder="https://…" value={url} onChange={e=>saisir(e.target.value)}/></label>
           <small>Lecture sans connexion ni scripts. Si le site est dynamique, importez une capture.</small>
         </>:<aside>La page ouverte sera capturée sans les commandes de Shape.</aside>}
-        <small>Les visuels sont envoyés au modèle de vision configuré. Seules les références validées sont enregistrées avec le projet.</small>
-        <button className="valider" disabled={!pret} onClick={()=>void agir('Mesure et analyse visuelle…',()=>extraire())}>Analyser le design</button>
+        {origine!=='opendesign'&&<><small>Les visuels sont envoyés au modèle de vision configuré. Seules les références validées sont enregistrées avec le projet.</small>
+        <button className="valider" disabled={!pret} onClick={()=>void agir('Mesure et analyse visuelle…',()=>extraire())}>Analyser le design</button></>}
         {!!etat?.versions.length&&<details><summary>Historique des chartes ({etat.versions.length})</summary>
           <label>Version<select value={version} onChange={e=>selectionner(e.target.value)}><option value="">Choisir une version</option>
             {etat.versions.map(v=><option key={v.id} value={v.id}>{v.nom} · {new Date(v.date).toLocaleString('fr-FR')}</option>)}</select></label>

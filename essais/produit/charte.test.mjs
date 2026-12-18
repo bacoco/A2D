@@ -58,7 +58,7 @@ async function projet(t,dossier=mkdtempSync(join(tmpdir(),'shape-style-'))){
   const coeur=new Coeur(doc,undefined,undefined,communs)
   const o={doc,coeur,nouvellePage,exemples:{},dossierImages:join(dossier,'images'),styleCatalogue,fontesCatalogue,referencesCatalogue:()=>png}
   persister(o,dossier)
-  o.chartes=gestionChartes(o,{mesurer:async()=>({sources,originaux:sources.map(s=>s.url)}),rendre:async()=>png.map(s=>Buffer.from(s,'base64'))})
+  o.chartes=gestionChartes(o,{mesurer:async()=>({sources,originaux:sources.map(s=>s.url)}),rendre:async()=>png.map(s=>Buffer.from(s,'base64')),apercusOpenDesign:async()=>[...png,...png].map(s=>Buffer.from(s,'base64'))})
   const client=await clientLocal(o)
   const lire=async(name,args={})=>{
     const r=await client.callTool({name,arguments:args})
@@ -215,4 +215,27 @@ test('Une retouche du chat vérifie une copie, rejette un rendu défectueux et n
   assert.ok(recus[0][0].content.includes(designGuidance))
   await lire('annuler',{surfaceId})
   assert.equal(titre(o.coeur.lire(surfaceId)),'Avant')
+})
+
+
+test('Une charte OpenDesign ne publie pas un aperçu périmé et la version classique retrouve son sombre',async t=>{
+  const {o,lire}=await projet(t)
+  await lire('valider_plan',{revision:0,pages:[{id:'p',nom:'Accueil'}],liens:[]})
+  await lire('modifier_theme',{light:{background:'#ffffff'},dark:{background:'#161616'}})
+  const a=await lire('extraire_charte',{adresse:'https://example.org'})
+  const b=await lire('previsualiser_charte',{jeton:a.jeton,profil:a.profil,mode:'personnalise'})
+  const v=await lire('appliquer_charte',{validation:b.validation})
+  const avant=structuredClone(o.theme.styles['*'])
+  const od=await lire('importer_opendesign',{design:'# Charte',css:':root {--bg:#faf3df;--fg:#211b12} [data-theme="dark"] {--bg:#222222;--fg:#eeeeee}'})
+  const args={jeton:od.jeton,choix:od.selection,surfaceId:'p'}
+  const apercu=await lire('previsualiser_opendesign',args)
+  await lire('modifier_theme',{surfaceId:'p',light:{radius:'12px'}})
+  await assert.rejects(lire('appliquer_charte',{validation:apercu.validation}))
+  const actuel=await lire('rafraichir_opendesign',{jeton:od.jeton,choix:od.selection})
+  const a2=await lire('previsualiser_opendesign',{...args,jeton:actuel.jeton})
+  await lire('appliquer_charte',{validation:a2.validation})
+  assert.equal(o.theme.styles['*'].dark.background,'#222222')
+  await lire('restaurer_charte',{revision:(await lire('lire_charte')).revision,version:v.active})
+  assert.deepEqual(o.theme.styles['*'],avant)
+  assert.equal(o.theme.styles.p.light.radius,'12px')
 })

@@ -1,0 +1,63 @@
+**Demande** : relire ce diff OpenDesign (réversibilité, injection CSS, révision, thème sombre, exceptions) et ne signaler que les défauts bloquants visibles dans le texte, avec la correction minimale et un verdict. Ma seule source est la lecture du diff : je n'ai rien exécuté, et je n'ai pas lu le code hors du diff.
+
+## Défauts bloquants
+
+### 1. Révision : la validation OpenDesign peut écraser un thème modifié après l'aperçu
+
+**Où** : `packages/charte/service.mjs`, fonction `appliquerOpenDesign`.
+
+**Constat dans le diff** :
+- `apercuOpenDesign` calcule `resultat.global` et `resultat.mode` à partir de `o.theme` au moment de l'aperçu, puis appelle `verifier(d.revision)`.
+- `appliquerOpenDesign` ne vérifie que `versionSurface`. Il ne refait pas `verifier(d.revision)`.
+- `poser(v)` écrit ensuite `v.global` tel quel dans `styles['*']`.
+
+**Conséquence** : si le thème change entre l'aperçu et la validation (par exemple une palette ou une couleur posée par l'outil des thèmes), la validation remplace silencieusement ce changement par l'état figé lors de l'aperçu.
+
+**Réserve** : le début de `valider()` n'apparaît pas dans le diff. S'il vérifie déjà la révision avant la ligne `const d=prendre(validation)`, ce point tombe.
+
+**Correction minimale** : ajouter cette ligne en tête de `appliquerOpenDesign`.
+```js
+verifier(d.revision)
+```
+
+### 2. Réversibilité : restaurer une charte classique après un import OpenDesign garde un thème sombre périmé
+
+**Où** : `packages/charte/service.mjs`, fonction `poser`, branche classique :
+```js
+dark:t.styles['*']?.dark??{}
+```
+
+**Constat dans le diff** :
+- Après un import OpenDesign, `styles['*'].dark` n'est plus une simple liste de surcharges du thème sombre. `composerOpenDesign` en a fait un instantané complet : l'ancien thème clair recopié, puis les valeurs sombres du paquet OpenDesign, avec `darkIndependant:true`.
+- Quand on restaure ensuite une version classique, `poser` reprend ce `dark` tel quel mais construit `{light,dark}` sans le drapeau `darkIndependant`.
+- `Theme.tsx` fusionne alors `{...light,...dark}` en mode sombre. L'instantané complet recouvre donc toutes les valeurs claires de la charte restaurée.
+
+**Conséquence** : en mode sombre, la page affiche les couleurs d'avant la restauration et non celles de la charte restaurée. L'annulation n'est que partielle.
+
+**Correction minimale** :
+```js
+const g=t.styles['*']
+const global=v.global??{light:themeProfil(v.profil,v.mode),dark:g?.darkIndependant?{}:g?.dark??{}}
+```
+Limite de cette correction : les surcharges sombres faites à la main après l'import OpenDesign sont perdues lors de cette restauration. Ce prix me paraît acceptable comparé à un thème sombre faux.
+
+## Points examinés sans défaut bloquant
+
+- **Injection CSS** : seules des valeurs calculées côté serveur sont appliquées (`l.valeur` tiré du jeton). Les couleurs sont normalisées par `formatHex`, les polices viennent de `polices.json` et les tailles passent la regex `px`. Les `choix` sont contrôlés contre `lignes`. Le guide et `policeGuide` ne sont jamais injectés dans le CSS.
+- **Conservation du thème sombre** :
+  - `composerOpenDesign` reproduit le rendu sombre existant (`...(!ancien.darkIndependant&&ancien.light)`).
+  - Dans `Theme.tsx`, le mode sombre ignore le thème clair seulement si `darkIndependant` est vrai.
+  - `poser` garde l'aspect courant (`t.aspect`) pour un import OpenDesign.
+  - `themes.mjs` conserve le drapeau grâce à `{...base,...}`.
+- **Exceptions de page** : les styles `page` et `page/id` restent triés après `'*'` et gardent la fusion clair puis sombre. Le comportement est inchangé.
+- **Ordre des captures** : `png[1]` et `png[3]` correspondent bien à « après, clair » et « après, sombre », d'après l'ordre des boucles (aspect, puis thème avant/après).
+
+## Verdict
+
+**À corriger avant fusion** : le point 2 est certain d'après le diff. Le point 1 l'est aussi, sauf si `valider()` vérifie déjà la révision dans une partie que le diff ne montre pas. Les deux corrections tiennent en une à deux lignes chacune.
+
+Non vérifié, car hors du diff : `borner`, le schéma `variables` et `traduire`. `valeur()` accepte n'importe quel rôle `font-*` (par exemple `--font-heading`). Si le schéma de `variables` est strict, un tel rôle ferait échouer `verifierTheme` au rechargement. Restreindre cette branche à `typographie.has(role)` lève le doute.
+
+Autre risque non vérifié : si un `background` déjà enregistré n'est pas une couleur lisible par culori, `lisible()` lève une erreur de type.
+
+Corrections : prendre(validation) vérifie déjà la révision du jeton, confirmé par le test de concurrence. La restauration d’une charte classique reprend son propre sombre enregistré. Les rôles de police sont restreints au schéma supporté. Le test ciblé et la recette Chromium ont été rejoués, 151 tests produit passent.

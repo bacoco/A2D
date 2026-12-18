@@ -100,7 +100,7 @@ export function ThemeRendu({theme:t}:{theme?:Theme}){
   const css=Object.entries(t.styles).sort(([a],[b])=>a.split('/').length-b.split('/').length||a.localeCompare(b)).map(([cle,v])=>{
     const [page,id]=cle.split('/')
     const sel=(page==='*'?'[data-surface]':'[data-surface="'+page+'"]')+' [data-noeud="'+(id??'root')+'"]'
-    const vars={...v.light,...(isDark?v.dark:{})}
+    const vars={...(!(isDark&&v.darkIndependant)&&v.light),...(isDark?v.dark:{})}
     // Le bouton groupé est rendu par son parent. Son exception doit primer sur le rayon du groupe et de la page.
     const enfant=id&&vars.radius?'[data-surface="'+page+'"] [data-noeud] button[data-enfant="'+id+'"]{border-radius:'+vars.radius+'}':''
     return enfant+(!id&&vars.background?sel.split(' ')[0]+'{background:'+vars.background+';min-height:100dvh}':'')+traduire(sel,vars,t.mode==='libre',!!id)

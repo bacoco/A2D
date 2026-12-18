@@ -36,7 +36,7 @@ const sauvegardees=variables.extend(Object.fromEntries(Object.entries(variables.
 export function verifierTheme(theme,gabarits){
   borner(theme)
   const cible=z.string().regex(/^(\*|[A-Za-z_][A-Za-z0-9_]{0,80}(\/[A-Za-z_][A-Za-z0-9_]{0,80})?)$/)
-  const style=z.object({light:sauvegardees,dark:sauvegardees}).strict()
+  const style=z.object({light:sauvegardees,dark:sauvegardees,darkIndependant:z.boolean().optional()}).strict()
   return z.object({mode,aspect:aspect.optional(),gabarit:z.enum(Object.keys(gabarits)).optional(),
     styles:z.record(cible,style)}).strict().parse(theme)
 }
@@ -134,7 +134,7 @@ export function themes(outil,options,chaine){
     }else if(a.light||a.dark||a.palette){
       const avant=styles[cle]
       const base=a.palette?palettes[a.palette]:avant
-      styles[cle]={light:{...base?.light,...a.light},dark:{...base?.dark,...a.dark}}
+      styles[cle]={...base,light:{...base?.light,...a.light},dark:{...base?.dark,...a.dark}}
     }
     // Changer de cadre quitte le gabarit ; une palette ou une couleur le garde.
     if(t.charte&&!a.surfaceId&&(a.light||a.dark||a.palette||a.mode))
