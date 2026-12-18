@@ -1,0 +1,3 @@
+Prise vocale démarrée
+Question transcrite et premier repère observé
+3 repères sur 3, dont une question orale via MediaRecorder et service de transcription simulé. Le guide attend le clic humain, aucun changement de page, de thème, de données ni de télécommande avant ce clic. Cible inconnue ou cachée : aucun repère. Une seule ouverture du micro et piste arrêtée.

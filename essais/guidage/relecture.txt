@@ -1,0 +1,9 @@
+Contre-expertise indépendante Opus 5.5, 18 décembre 2026.
+1. Double ouverture micro : verrou synchrone, bouton désactivé pendant l'ouverture, minuteur local, arrêt de toutes les pistes et garde par enregistreur. Vérifié par le navigateur (getUserMedia retardé et piste arrêtée).
+2. Clic attendu : écoute avant action et libération du repère, sans message d'erreur de suivi. Trois clics et destinations constatés.
+3. Réponse périmée : validation serveur avant/après, garde du client sur page et révision. Navigation concurrente testée en unitaire.
+4. Contrôle caché : recherche du vrai élément, visibilité, rectangle et état désactivé, aucun repère sur bouton caché au navigateur.
+5. Modèle lent : timeout de 10 s et liste de choix. Le modèle n'a aucun outil d'écriture. Une réponse hors liste est testée au navigateur et en unitaire.
+Avant : c0d1f1c, Ink Club Utiliser. Après : guide intégré à 92ffd02, même parcours Chromium sous Linux. Fichier audio synthétique et modèle/transcription simulés, essais réels utilisateurs et Mac Studio en attente.
+
+157 tests réussis après intégration. Le contre-essai supprimant la sélection déterministe échoue car la cible attendue est absente.
