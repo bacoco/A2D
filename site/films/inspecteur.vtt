@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.370
+Pour vérifier le rendu du titre, je le sélectionne et j’ouvre l’inspecteur.
+
+00:00:07.500 --> 00:00:10.250
+La télécommande donne les dimensions mesurées,
+
+00:00:10.250 --> 00:00:12.990
+la taille du texte et ses couleurs.
+
+00:00:15.400 --> 00:00:19.770
+Je change de largeur et d’apparence pour comparer les valeurs du même titre.

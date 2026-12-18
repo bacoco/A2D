@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e9f1ef" />
+    <title>Shape — Du croquis à la maquette</title>
+    <meta
+      name="description"
+      content="Décrivez votre site dans le chat, ajustez la maquette et partagez un prototype cliquable. Découvrez les 22 vidéos de Shape sur le site d’un atelier de gravure."
+    />
+    <link rel="icon" href="./assets/shape.svg" />
+    <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/instrument-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/baie.webp" as="image" />
+    <link rel="stylesheet" href="./shape.css?v=11" />
+    <link rel="stylesheet" href="./videos/cinema.css?v=11">
+    <script defer src="./shape.js?v=11"></script>
+    <script defer src="./videos/player.js?v=11"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          d="M7 4.7a1 1 0 0 1 1.5-.86l12 7.3a1 1 0 0 1 0 1.72l-12 7.3a1 1 0 0 1-1.5-.86Z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="undo" viewBox="0 0 24 24"><path d="M4.5 4.5V10H10M5 10a8 8 0 1 1 .5 6" /></symbol>
+      <symbol id="zoom" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.8" />
+        <path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5" />
+      </symbol>
+      <symbol id="cursor" viewBox="0 0 24 24">
+        <path d="M3 3l7 18 2-8 8-2Z" fill="currentColor" stroke="white" stroke-width="1.5" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="wave" viewBox="0 0 36 24">
+        <path stroke-width="2.4" d="M2 11v2m4-6v10m4-14v18m4-13v8m4-11v14m4-17v20m4-14v8m4-10v12m4-8v4" />
+      </symbol>
+    </svg>
+    <main>
+      <section class="coast" id="demo">
+        <header class="mast">
+          <a class="brand" href="./"><img src="./assets/shape.svg" alt="" width="34" height="34" />Shape</a>
+          <nav aria-label="Présentation"><a href="#films">22 vidéos</a><a href="#styles">Styles</a><a href="#galerie">Galerie</a></nav>
+          <a class="solid" href="./videos/">Toutes les vidéos ↗</a>
+        </header>
+        <div class="intro">
+          <h1>Du croquis à la <em>maquette.</em></h1>
+          <p>Décrivez votre site dans le chat, ajustez la maquette et partagez un prototype cliquable.</p>
+          <button type="button" class="solid watch"><svg aria-hidden="true"><use href="#play"/></svg>Voir le film · 2 min 22</button>
+        </div>
+      </section>
+    <section id="films" aria-labelledby="cinema-title">
+      <div class="cinema-heading">
+        <h2 id="cinema-title">Les 22 <em>démonstrations.</em></h2>
+      </div>
+        <nav class="themes" aria-label="Thèmes des vidéos">
+          <a href="#chat">Chat et télécommande</a>
+          <a href="#creation">Création et retouches</a>
+          <a href="#design">Design et styles</a>
+          <a href="#parcours">Parcours et partage</a>
+        </nav>
+      <section id="chat" class="theme" aria-label="Chat et télécommande">
+      <div class="films-grid">
+      <article id="dialogue" class="tutorial">
+        <h3><span>01</span>Discuter avec Shape<time datetime="PT25S">25 s</time></h3>
+        <p>Demandez un bouton jour/nuit, précisez sa place et essayez-le.</p>
+        <div class="screen" data-movie="dialogue" data-count="5" data-title="Discuter avec Shape">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/dialogue-2.webp" aria-label="Discuter avec Shape" src="./films/dialogue.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/dialogue.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Discuter avec Shape" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Discuter avec Shape"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="pages" class="tutorial">
+        <h3><span>02</span>Créer cinq pages en une demande<time datetime="PT33S">33 s</time></h3>
+        <p>Relisez le plan puis testez les liens jusqu’à la confirmation.</p>
+        <div class="screen" data-movie="pages" data-count="6" data-title="Créer cinq pages en une demande">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/pages-2.webp" aria-label="Créer cinq pages en une demande" src="./films/pages.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/pages.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Créer cinq pages en une demande" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Créer cinq pages en une demande"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="badge" class="tutorial">
+        <h3><span>03</span>Ajouter un composant par chat<time datetime="PT22S">22 s</time></h3>
+        <p>Indiquez le texte, la couleur et la position d’un badge.</p>
+        <div class="screen" data-movie="badge" data-count="4" data-title="Ajouter un composant par chat">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/badge-1.webp" aria-label="Ajouter un composant par chat" src="./films/badge.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/badge.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Ajouter un composant par chat" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Ajouter un composant par chat"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="cible" class="tutorial">
+        <h3><span>04</span>Modifier un élément par chat<time datetime="PT23S">23 s</time></h3>
+        <p>Pointez le titre et dites comment le reformuler.</p>
+        <div class="screen" data-movie="cible" data-count="4" data-title="Modifier un élément par chat">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/cible-0.webp" aria-label="Modifier un élément par chat" src="./films/cible.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/cible.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Modifier un élément par chat" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Modifier un élément par chat"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="palette" class="tutorial">
+        <h3><span>05</span>Changer les couleurs par chat<time datetime="PT21S">21 s</time></h3>
+        <p>Appliquez une palette, puis demandez le mode sombre.</p>
+        <div class="screen" data-movie="palette" data-count="3" data-title="Changer les couleurs par chat">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/palette-2.webp" aria-label="Changer les couleurs par chat" src="./films/palette.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/palette.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Changer les couleurs par chat" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Changer les couleurs par chat"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="historique" class="tutorial">
+        <h3><span>06</span>Annuler et rétablir<time datetime="PT21S">21 s</time></h3>
+        <p>Comparez la page avec et sans le badge.</p>
+        <div class="screen" data-movie="historique" data-count="3" data-title="Annuler et rétablir">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/historique-0.webp" aria-label="Annuler et rétablir" src="./films/historique.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/historique.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Annuler et rétablir" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Annuler et rétablir"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      </div>
+      </section>
+      <section id="creation" class="theme" aria-label="Création et retouches">
+        <h2>Création et retouches</h2>
+      <div class="films-grid">
+      <article id="esquisser" class="tutorial">
+        <h3><span>07</span>Esquisser une page<time datetime="PT22S">22 s</time></h3>
+        <p>Tracez les zones et dictez leur contenu.</p>
+        <div class="screen" data-movie="esquisser" data-count="4" data-title="Esquisser une page">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/esquisser-2.webp" aria-label="Esquisser une page" src="./films/esquisser.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/esquisser.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Esquisser une page" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Esquisser une page"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="comparer" class="tutorial">
+        <h3><span>08</span>Choisir entre trois maquettes<time datetime="PT30S">30 s</time></h3>
+        <p>Agrandissez une proposition avant de la retenir.</p>
+        <div class="screen" data-movie="comparer" data-count="4" data-title="Choisir entre trois maquettes">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/comparer-1.webp" aria-label="Choisir entre trois maquettes" src="./films/comparer.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/comparer.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Choisir entre trois maquettes" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Choisir entre trois maquettes"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="catalogue" class="tutorial">
+        <h3><span>09</span>Insérer un composant du catalogue<time datetime="PT23S">23 s</time></h3>
+        <p>Cherchez une alerte et placez-la sous le titre.</p>
+        <div class="screen" data-movie="catalogue" data-count="3" data-title="Insérer un composant du catalogue">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/catalogue-1.webp" aria-label="Insérer un composant du catalogue" src="./films/catalogue.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/catalogue.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Insérer un composant du catalogue" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Insérer un composant du catalogue"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="deplacer" class="tutorial">
+        <h3><span>10</span>Déplacer un bloc<time datetime="PT21S">21 s</time></h3>
+        <p>Glissez le texte sous la gravure.</p>
+        <div class="screen" data-movie="deplacer" data-count="4" data-title="Déplacer un bloc">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/deplacer-3.webp" aria-label="Déplacer un bloc" src="./films/deplacer.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/deplacer.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Déplacer un bloc" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Déplacer un bloc"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="dimensionner" class="tutorial">
+        <h3><span>11</span>Redimensionner une image<time datetime="PT20S">20 s</time></h3>
+        <p>Tirez la poignée pour élargir une colonne.</p>
+        <div class="screen" data-movie="dimensionner" data-count="4" data-title="Redimensionner une image">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/dimensionner-2.webp" aria-label="Redimensionner une image" src="./films/dimensionner.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/dimensionner.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Redimensionner une image" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Redimensionner une image"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="retoucher" class="tutorial">
+        <h3><span>12</span>Retoucher un bouton<time datetime="PT31S">31 s</time></h3>
+        <p>Comparez les deux versions avant de valider.</p>
+        <div class="screen" data-movie="retoucher" data-count="4" data-title="Retoucher un bouton">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/retoucher-2.webp" aria-label="Retoucher un bouton" src="./films/retoucher.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/retoucher.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Retoucher un bouton" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Retoucher un bouton"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      </div>
+      </section>
+      <section id="design" class="theme" aria-label="Design et styles">
+        <h2>Design et styles</h2>
+      <div class="films-grid">
+      <article id="styles" class="tutorial">
+        <h3><span>13</span>Changer de style<time datetime="PT16S">16 s</time></h3>
+        <p>Passez d’Épure à Argile sur la même page.</p>
+        <div class="screen" data-movie="styles" data-count="3" data-title="Changer de style">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/styles-1.webp" aria-label="Changer de style" src="./films/styles.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/styles.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Changer de style" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Changer de style"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="charte" class="tutorial">
+        <h3><span>14</span>Reprendre une charte graphique<time datetime="PT30S">30 s</time></h3>
+        <p>Partez de la maquette et vérifiez les deux planches.</p>
+        <div class="screen" data-movie="charte" data-count="6" data-title="Reprendre une charte graphique">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/charte-2.webp" aria-label="Reprendre une charte graphique" src="./films/charte.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/charte.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Reprendre une charte graphique" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Reprendre une charte graphique"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="inspecteur" class="tutorial">
+        <h3><span>15</span>Inspecter le rendu<time datetime="PT23S">23 s</time></h3>
+        <p>Comparez les dimensions et les couleurs d’un titre.</p>
+        <div class="screen" data-movie="inspecteur" data-count="3" data-title="Inspecter le rendu">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/inspecteur-1.webp" aria-label="Inspecter le rendu" src="./films/inspecteur.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/inspecteur.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Inspecter le rendu" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Inspecter le rendu"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="lot" class="tutorial">
+        <h3><span>16</span>Modifier plusieurs boutons à la fois<time datetime="PT29S">29 s</time></h3>
+        <p>Recherchez les boutons et vérifiez la couleur avant validation.</p>
+        <div class="screen" data-movie="lot" data-count="4" data-title="Modifier plusieurs boutons à la fois">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/lot-3.webp" aria-label="Modifier plusieurs boutons à la fois" src="./films/lot.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/lot.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Modifier plusieurs boutons à la fois" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Modifier plusieurs boutons à la fois"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      </div>
+      </section>
+      <section id="parcours" class="theme" aria-label="Parcours et partage">
+        <h2>Parcours et partage</h2>
+      <div class="films-grid">
+      <article id="dupliquer" class="tutorial">
+        <h3><span>17</span>Dupliquer une page<time datetime="PT21S">21 s</time></h3>
+        <p>Essayez une autre version du calendrier sur une copie.</p>
+        <div class="screen" data-movie="dupliquer" data-count="3" data-title="Dupliquer une page">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/dupliquer-1.webp" aria-label="Dupliquer une page" src="./films/dupliquer.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/dupliquer.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Dupliquer une page" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Dupliquer une page"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="relier" class="tutorial">
+        <h3><span>18</span>Relier deux écrans<time datetime="PT23S">23 s</time></h3>
+        <p>Choisissez la page qui s’ouvre au clic.</p>
+        <div class="screen" data-movie="relier" data-count="4" data-title="Relier deux écrans">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/relier-2.webp" aria-label="Relier deux écrans" src="./films/relier.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/relier.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Relier deux écrans" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Relier deux écrans"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="tester" class="tutorial">
+        <h3><span>19</span>Tester le parcours<time datetime="PT26S">26 s</time></h3>
+        <p>Essayez la réservation jusqu’à la confirmation.</p>
+        <div class="screen" data-movie="tester" data-count="4" data-title="Tester le parcours">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/tester-1.webp" aria-label="Tester le parcours" src="./films/tester.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/tester.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Tester le parcours" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Tester le parcours"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="guide" class="tutorial">
+        <h3><span>20</span>Enregistrer un guide<time datetime="PT32S">32 s</time></h3>
+        <p>Gardez la trace de chaque clic et exportez les étapes.</p>
+        <div class="screen" data-movie="guide" data-count="4" data-title="Enregistrer un guide">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/guide-2.webp" aria-label="Enregistrer un guide" src="./films/guide.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/guide.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Enregistrer un guide" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Enregistrer un guide"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="partager" class="tutorial">
+        <h3><span>21</span>Partager une maquette<time datetime="PT22S">22 s</time></h3>
+        <p>Emportez le prototype dans un fichier HTML.</p>
+        <div class="screen" data-movie="partager" data-count="3" data-title="Partager une maquette">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/partager-0.webp" aria-label="Partager une maquette" src="./films/partager.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/partager.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Partager une maquette" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Partager une maquette"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="commenter" class="tutorial">
+        <h3><span>22</span>Laisser un commentaire<time datetime="PT19S">19 s</time></h3>
+        <p>Attachez une remarque au titre à revoir.</p>
+        <div class="screen" data-movie="commenter" data-count="4" data-title="Laisser un commentaire">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/commenter-3.webp" aria-label="Laisser un commentaire" src="./films/commenter.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/commenter.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Laisser un commentaire" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Laisser un commentaire"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      </div>
+      </section>
+    </section>
+      <section class="styles" id="styles" aria-labelledby="styles-title">
+        <div class="copy">
+          <h2 id="styles-title">Une page. <br />Quatre <em>styles.</em></h2>
+          <p>
+            Gardez vos textes, vos images et vos liens. Changez la typographie, les couleurs et la forme des
+            boutons en un clic.
+          </p>
+          <div class="choices" role="group" aria-label="Style de la maquette">
+            <button data-style="argile" aria-pressed="true"><i></i>Argile</button>
+            <button data-style="nuit" aria-pressed="false"><i></i>Nuit</button>
+            <button data-style="epure" aria-pressed="false"><i></i>Épure</button>
+            <button data-style="dsfr" aria-pressed="false"><i></i>DSFR</button>
+          </div>
+        </div>
+        <figure>
+          <button
+            class="style-art"
+            data-style-view="argile"
+            data-open="style"
+            aria-label="Voir ce style avec la télécommande"
+          >
+            <img
+              loading="lazy"
+              src="assets/captures/style-argile.png"
+              alt="Atelier Estampe en style Argile"
+            />
+            <span class="max"
+              ><svg aria-hidden="true"><use href="#expand" /></svg
+            ></span>
+          </button>
+          <figcaption>
+            <span id="style-name" role="status">Atelier Estampe · Argile</span
+            ><button data-open="style">Voir dans Shape</button>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="gallery" id="galerie" aria-label="Galerie des fonctions de Shape">
+        <div class="gallery-wrap">
+          <div class="gallery-nav" role="group" aria-label="Écrans de Shape"></div>
+          <div class="caption">
+            <div aria-live="polite">
+              <h2 id="scene-title">Esquissez le premier écran.</h2>
+              <p id="scene-intro">Tracez les zones de votre page et dictez ce que vous voulez y placer.</p>
+            </div>
+            <button class="enlarge" data-open="gallery">
+              <svg aria-hidden="true"><use href="#expand" /></svg>Agrandir
+            </button>
+          </div>
+          <button class="fullshot" data-open="gallery" aria-label="Ouvrir cette capture en grand">
+            <img
+              loading="lazy"
+              src="assets/captures/duo-esquisse.png"
+              alt="Esquisse de la page dans Shape"
+            />
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#demo"><img src="assets/shape.svg" width="28" height="28" alt="" />Shape</a>
+      <details>
+        <summary>À propos de la démo</summary>
+        <p>Atelier Estampe est un atelier fictif. Les vidéos montrent Shape et son export HTML, avec des propositions d’IA simulées et des gestes reconstitués. La narration française utilise la voix Nina de Libra-TTS, générée sur Iagène.</p>
+        <p>
+          Les illustrations de Hokusai et de Van Gogh
+          appartiennent au domaine public. Le paysage de cette page a été créé avec ImageGen.
+        </p>
+      </details>
+      <a href="https://github.com/bacoco/Shape">Shape sur GitHub</a>
+    </footer>
+
+    <dialog id="viewer" aria-labelledby="view-title">
+      <div class="toolbar">
+        <h2 id="view-title"></h2>
+        <div class="framing" role="group" aria-label="Cadrage">
+          <button data-cut="both">Ensemble</button>
+          <button data-cut="paper">Maquette</button>
+          <button data-cut="remote">Télécommande</button>
+        </div>
+        <button id="native" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#zoom" /></svg>Taille réelle
+        </button>
+        <button class="icon" data-move="-1" aria-label="Vue précédente">
+          <svg aria-hidden="true"><use href="#prev" /></svg>
+        </button>
+        <button class="icon" data-move="1" aria-label="Vue suivante">
+          <svg aria-hidden="true"><use href="#next" /></svg>
+        </button>
+        <button class="icon" data-close aria-label="Fermer la vue">
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="viewport" tabindex="0" aria-label="Capture agrandie">
+        <div class="crop"><img alt="" draggable="false" /></div>
+      </div>
+      <p id="view-description" aria-live="polite"></p>
+    </dialog>
+    <dialog id="cinema" aria-label="Visionneuse">
+      <div class="toolbar">
+        <h2 id="now"></h2>
+        <a id="download-film" href="./films/decouvrir.webm?v=12" download>Télécharger la vidéo</a>
+        <button class="icon" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <div class="stage"></div>
+    </dialog>
+    <div id="long-film" hidden><div class="screen" data-movie="decouvrir" data-count="16" data-title="Du croquis à la maquette">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="./videos/images/decouvrir-0.webp" aria-label="Du croquis à la maquette" src="./films/decouvrir.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="./films/decouvrir.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Du croquis à la maquette" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Du croquis à la maquette"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div></div>
+    <p id="problem" role="alert" hidden>Impossible de charger la capture. <button>Réessayer</button></p>
+  </body>
+</html>

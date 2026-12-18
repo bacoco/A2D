@@ -4,11 +4,15 @@
 
 Connect your agent to Shape over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
 
-[![Ink Club in Shape. Voice switches the theme, Claude Code builds four linked screens, then two visual references restyle a button.](docs/media/a2d.webp)](https://github.com/bacoco/Shape/raw/main/docs/media/a2d.mp4)
+<a href="https://bacoco.github.io/Shape/"><img src="site/videos/images/decouvrir-0.webp" width="460" alt="Découvrir Shape — Du croquis à la maquette"></a>
+
+[**Voir le film de présentation · 2 min 22**](https://bacoco.github.io/Shape/) · [22 démonstrations vidéo](https://bacoco.github.io/Shape/videos/) · [Galerie des interfaces](https://bacoco.github.io/Shape/#galerie)
+
+## Ink Club
 
 [Watch with sound · 43 seconds](https://github.com/bacoco/Shape/raw/main/docs/media/a2d.mp4) · [See the actual screens](docs/media/ink-pages.webp) · [Inspect all four component trees and six links](examples/ink-club.json)
 
-## Exact prompt from the video
+### Exact prompt from the video
 
 Paste this into **Claude Code** with Shape already connected. The recording starts with an empty project. You can give the same brief to **Codex**.
 

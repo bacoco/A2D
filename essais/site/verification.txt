@@ -1,0 +1,49 @@
+Shape — validation locale du site du 18 décembre 2026
+Base de Shape b0360446ae6ea87ca5ca59c5949e4990db585186
+Source de la présentation ac1e71692b77568f48a4979d1b339b226a765db3, dossier dist
+Résultat testé dans le dossier site de cette révision.
+Node v24.24.0, Google Chrome 136.0.7103.92
+
+Commande exécutée sur les trois copies
+$ node essais/site/verifier.mjs
+Copie initiale sous /Shape/ avant adaptation des chemins
+AssertionError [ERR_ASSERTION]: index.html sort du site en chargeant /assets/shape.svg
+Copie modifiée en retirant le nombre d’images du premier film
+AssertionError [ERR_ASSERTION]: Images par étape sur index.html
+Site final
+23 films et leurs sous-titres sur les deux pages. Liens et images vérifiés.
+
+Contrôle navigateur sur serveur HTTP local, fenêtre de 1440 × 900
+Chemins initiaux sous /Shape/
+AssertionError [ERR_ASSERTION]: le lecteur vise la racine du domaine
+Après correction, en omettant le clic de lecture
+page.waitForFunction: Timeout 1000ms exceeded.
+Après correction, lecture par clic sur l’accueil puis sur la page des vidéos.
+Même sortie sous / et sous /Shape/. Identifiant, largeur, hauteur, durée en secondes et nombre de lecteurs en marche.
+Le test attend le décodage audio et le chargement des sous-titres. Il vérifie le démarrage de chaque film.
+Premier film ./films/dialogue.webm?v=12
+#dialogue 1920 1080 25.008 1
+#decouvrir 1920 1080 142.008 1
+#dialogue 1920 1080 25.008 1
+#pages 1920 1080 33.008 1
+#badge 1920 1080 22.008 1
+#cible 1920 1080 23.008 1
+#palette 1920 1080 21.008 1
+#historique 1920 1080 21.008 1
+#esquisser 1920 1080 22.008 1
+#comparer 1920 1080 30.008 1
+#catalogue 1920 1080 23.008 1
+#deplacer 1920 1080 21.008 1
+#dimensionner 1920 1080 20.008 1
+#retoucher 1920 1080 31.008 1
+#styles 1920 1080 16.008 1
+#charte 1920 1080 30.008 1
+#inspecteur 1920 1080 23.008 1
+#lot 1920 1080 29.008 1
+#dupliquer 1920 1080 21.008 1
+#relier 1920 1080 23.008 1
+#tester 1920 1080 26.008 1
+#guide 1920 1080 32.008 1
+#partager 1920 1080 22.008 1
+#commenter 1920 1080 19.008 1
+OK
