@@ -1,0 +1,34 @@
+✖ Un modèle de voix annoncé doit accepter le contrat réel et peut être proposé de nouveau après une panne (113.180762ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1067.836758
+
+✖ failing tests:
+
+test at essais/produit/llm.test.mjs:176:1
+✖ Un modèle de voix annoncé doit accepter le contrat réel et peut être proposé de nouveau après une panne (113.180762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   'cle-refusee',
+  +   'format-refuse',
+  +   'sans-segments',
+      'voix'
+    ]
+
+      at TestContext.<anonymous> (file://<worktree>/essais/produit/llm.test.mjs:193:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cle-refusee', 'format-refuse', 'sans-segments', 'voix' ],
+    expected: [ 'voix' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,3 +1,4 @@
+import './packages/env.mjs'
 import {cheminBase} from './packages/base.mjs'
 
 export default ({mode})=>({

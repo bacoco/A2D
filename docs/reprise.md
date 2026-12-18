@@ -6,6 +6,10 @@
 
 La télécommande peut publier une version figée depuis **Pages**. Un serveur de fichiers sert le lecteur et ses ressources après l’arrêt de Shape. [Configurer la destination et rejouer la recette](export-interactif.md).
 
+## Configuration et dictée · 18 décembre 2026
+
+Le même clone utilise les modèles disponibles dans chaque installation grâce à [`.env.example`](../.env.example). La voix vérifie le format de transcription de la connexion. [Recette avec Albert via IAGEN et essai de déploiement](dictee-modeles.md).
+
 ## Retouche de bouton · 16 décembre 2026
 
 [Essai, captures et commandes](retouche.md). Sélectionner un bouton simple puis demander un aperçu du libellé et de l’arrondi. La télécommande propose le rejet, l’application et l’annulation ciblée. La façade Paper reste réservée au banc de comparaison.

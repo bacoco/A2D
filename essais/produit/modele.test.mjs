@@ -4,6 +4,11 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
+import {execFileSync} from 'node:child_process'
+import {mkdtemp,mkdir,copyFile,rm,writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
 import {configuration,ecoute} from '../../packages/llm/modele.mjs'
 import {agent,sansReferences,typer} from '../../packages/llm/agent.mjs'
 import {llm} from '../../packages/llm/index.mjs'
@@ -29,13 +34,32 @@ test('Le modèle inconnu reste sans image et la clé Albert reste chez Albert',(
 test('La transcription garde Albert par défaut et chaque clé ne part que vers son adresse',()=>{
   const albert=randomUUID(),chat=randomUUID(),propre=randomUUID()
   const base={ALBERT_API_KEY:albert,A2UI_BASE_URL:'https://relais.invalid/v1',A2UI_MODEL:'m',A2UI_API_KEY:chat}
-  assert.deepEqual(ecoute(base),{adresse:'https://albert.api.etalab.gouv.fr/v1',modele:'whisper-large-v3',cle:albert})
+  assert.deepEqual(ecoute(base),{adresse:'https://albert.api.etalab.gouv.fr/v1',modele:'whisper-large-v3',format:'diarized_json',sansCle:false,cle:albert})
   const meme={...base,A2UI_TRANSCRIPTION_BASE_URL:'https://relais.invalid/v1/',A2UI_TRANSCRIPTION_MODEL:'audio'}
-  assert.deepEqual(ecoute(meme),{adresse:'https://relais.invalid/v1',modele:'audio',cle:chat})
+  assert.deepEqual(ecoute(meme),{adresse:'https://relais.invalid/v1',modele:'audio',format:'diarized_json',sansCle:true,cle:chat})
+  assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_FORMAT:'verbose_json'}).format,'verbose_json')
+  assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_FORMAT:''}).format,'diarized_json')
+  assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_API_KEY:''}).cle,chat)
+  assert.throws(()=>ecoute({...meme,A2UI_TRANSCRIPTION_FORMAT:'text'}),/A2UI_TRANSCRIPTION_FORMAT/)
   assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_BASE_URL:'https://autre.invalid/v1'}).cle,undefined)
   assert.equal(ecoute({...meme,A2UI_TRANSCRIPTION_API_KEY:propre}).cle,propre)
   assert.throws(()=>ecoute({...base,A2UI_TRANSCRIPTION_BASE_URL:'https://autre.invalid/v1'}),/A2UI_TRANSCRIPTION_MODEL/)
   assert.throws(()=>ecoute({...meme,A2UI_TRANSCRIPTION_BASE_URL:'http://autre.invalid/v1'}),/non sécurisée/)
+})
+
+test('Un déploiement lit les réglages de son .env et garde la priorité des variables du service',async t=>{
+  const dossier=await mkdtemp(join(tmpdir(),'shape-config-'))
+  t.after(()=>rm(dossier,{recursive:true,force:true}))
+  await writeFile(join(dossier,'.env'),'A2UI_TRANSCRIPTION_MODEL=modele-local\nA2UI_TRANSCRIPTION_FORMAT=verbose_json\nA2UI_PORT=5310\n')
+  await mkdir(join(dossier,'packages'))
+  const fichier=join(dossier,'packages','env.mjs')
+  await copyFile(new URL('../../packages/env.mjs',import.meta.url),fichier)
+  const ailleurs=join(dossier,'ailleurs')
+  await mkdir(ailleurs)
+  await writeFile(join(ailleurs,'.env'),'A2UI_TRANSCRIPTION_MODEL=autre-modele\n')
+  const code=`await import(${JSON.stringify(pathToFileURL(fichier).href)});console.log(JSON.stringify([process.env.A2UI_TRANSCRIPTION_MODEL,process.env.A2UI_TRANSCRIPTION_FORMAT,process.env.A2UI_PORT]))`
+  const sortie=execFileSync(process.execPath,['--input-type=module','-e',code],{cwd:ailleurs,env:{A2UI_PORT:'5311',PATH:process.env.PATH}})
+  assert.deepEqual(JSON.parse(sortie),['modele-local','verbose_json','5311'])
 })
 
 test('Les références internes des schémas d’outils sont recopiées, sans boucle',()=>{

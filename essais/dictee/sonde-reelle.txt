@@ -1,0 +1,1 @@
+Sonde réelle via le relais IAGEN · format diarized_json · modèle disponible albert/openweight-audio · liste validée [ 'albert/openweight-audio' ]

@@ -34,13 +34,15 @@ export function dessin(env){
 // La transcription reste chez Albert par défaut, même quand le chat passe ailleurs.
 // La clé du chat ne part que vers la même adresse que le chat ; la clé Albert, que vers Albert.
 export function ecoute(env){
-  const adresse=(env.A2UI_TRANSCRIPTION_BASE_URL??officiel).replace(/\/+$/,'')
+  const adresse=(env.A2UI_TRANSCRIPTION_BASE_URL||officiel).replace(/\/+$/,'')
   const chat=(env.A2UI_BASE_URL??env.ALBERT_BASE_URL??officiel).replace(/\/+$/,'')
   const albert=adresse===officiel
-  const modele=env.A2UI_TRANSCRIPTION_MODEL??(albert?'whisper-large-v3':undefined)
+  const modele=env.A2UI_TRANSCRIPTION_MODEL||(albert?'whisper-large-v3':undefined)
+  const format=env.A2UI_TRANSCRIPTION_FORMAT||'diarized_json'
   if(!modele)throw Error('Vérifiez A2UI_TRANSCRIPTION_MODEL.')
+  if(!['diarized_json','verbose_json'].includes(format))throw Error('Vérifiez A2UI_TRANSCRIPTION_FORMAT.')
   verifier(adresse)
-  return {adresse,modele,cle:albert?env.ALBERT_API_KEY:env.A2UI_TRANSCRIPTION_API_KEY??(adresse===chat?env.A2UI_API_KEY:undefined)}
+  return {adresse,modele,format,sansCle:!albert,cle:albert?env.ALBERT_API_KEY:env.A2UI_TRANSCRIPTION_API_KEY||(adresse===chat?env.A2UI_API_KEY:undefined)}
 }
 
 export function joindre(message,data,legende,mime='image/png'){

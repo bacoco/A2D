@@ -5,7 +5,8 @@ import {readdir,readFile} from 'node:fs/promises'
 import {clientLocal} from '../../packages/mcp/http.mjs'
 import {Coeur} from '../../packages/coeur/index.mjs'
 import {llm} from '../../packages/llm/index.mjs'
-import {configuration} from '../../packages/llm/modele.mjs'
+import {configuration,ecoute} from '../../packages/llm/modele.mjs'
+import {transcrire} from '../../packages/llm/transcrire.mjs'
 import {navigable,nouvellePage} from '../../catalogues/dsfr/page.mjs'
 import doc from '../../catalogues/dsfr/catalogue.json' with {type:'json'}
 import {controle} from '../../catalogues/dsfr/controle.mjs'
@@ -171,4 +172,54 @@ test('Le rôle Dessiner prend le modèle d’images de la connexion, range l’i
   assert.equal((await readdir(dossierImages)).length,1)
   const modeles=JSON.parse((await module.appeler({name:'lire_modeles',arguments:{}})).content[0].text)
   assert.deepEqual(modeles.image.modeles,['images'])
+})
+
+test('Un modèle de voix annoncé doit accepter le contrat réel et peut être proposé de nouveau après une panne',async t=>{
+  const {client}=await preparer(t)
+  const ids=['voix','format-refuse','sans-segments','cle-refusee']
+  let disponible=true
+  let maintenant=Date.now()
+  t.mock.method(Date,'now',()=>maintenant)
+  const appels=[]
+  t.mock.method(global,'fetch',async(url,init)=>{
+    if(String(url).endsWith('/models'))return Response.json({data:ids.map(id=>({id}))})
+    if(String(url).endsWith('/model_group/info'))return Response.json({data:ids.map(model_group=>({model_group,mode:'audio_transcription'}))})
+    const corps=init.body,id=corps.get('model')
+    appels.push([id,corps.get('language'),corps.get('response_format')])
+    if(id==='format-refuse'&&corps.get('response_format')==='diarized_json')return new Response(null,{status:400})
+    if(id==='cle-refusee')return new Response(null,{status:401})
+    if(id==='voix'&&!disponible)throw Error('Connexion interrompue')
+    return Response.json(id==='sans-segments'?{text:''}:{text:'',segments:[]})
+  })
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{ecoute:{adresse:'https://relais-voix.invalid/v1',modele:'voix',cle:'cle-essai'}})
+  const liste=async()=>JSON.parse((await module.appeler({name:'lire_modeles',arguments:{}})).content[0].text).transcription.modeles
+  assert.deepEqual(await liste(),['voix'])
+  assert.deepEqual(appels.map(a=>a.slice(1)),ids.map(()=>['fr','diarized_json']))
+  const refuse=await module.appeler({name:'choisir_modele',arguments:{role:'transcription',modele:'format-refuse'}})
+  assert.equal(refuse.isError,true)
+  disponible=false
+  maintenant+=10001
+  assert.match((await liste()).erreur,/Aucun modèle de transcription/)
+  disponible=true
+  assert.deepEqual(await liste(),['voix'])
+})
+
+test('Un serveur audio compatible sans clé accepte le format horodaté choisi dans la configuration',async t=>{
+  const {client}=await preparer(t)
+  const connexion=ecoute({A2UI_TRANSCRIPTION_BASE_URL:'http://127.0.0.1:8000/v1',A2UI_TRANSCRIPTION_MODEL:'voix-locale',A2UI_TRANSCRIPTION_FORMAT:'verbose_json'})
+  const formats=[]
+  t.mock.method(global,'fetch',async(url,init)=>{
+    if(String(url).endsWith('/models'))return Response.json({data:[{id:'voix-locale',type:'automatic-speech-recognition'}]})
+    if(String(url).endsWith('/model_group/info'))return new Response(null,{status:404})
+    assert.equal(init.headers.Authorization,undefined)
+    formats.push(init.body.get('response_format'))
+    assert.equal(init.body.get('language'),'fr')
+    return Response.json({text:'Envoyer',segments:[{text:'Envoyer',start:0.25,end:0.9}]})
+  })
+  const module=await llm(client,configuration({A2UI_SIMULATION:'1'}),{ecoute:connexion})
+  const modeles=await module.appeler({name:'lire_modeles',arguments:{}})
+  assert.deepEqual(JSON.parse(modeles.content[0].text).transcription.modeles,['voix-locale'])
+  assert.deepEqual(await transcrire(Buffer.from('prise'),'audio/wav',connexion),{texte:'Envoyer',segments:[{texte:'Envoyer',debut:250,fin:900}]})
+  assert.deepEqual(formats,['verbose_json','verbose_json'])
+  await assert.rejects(transcrire(Buffer.from('prise'),'audio/wav',ecoute({})),/Aucune clé/)
 })

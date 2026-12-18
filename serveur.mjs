@@ -1,3 +1,4 @@
+import './packages/env.mjs'
 import {gestionChartes} from './packages/charte/service.mjs'
 import {cheminBase,originePublique} from './packages/base.mjs'
 import {preparation} from './catalogues/dsfr/variantes.mjs'

@@ -45,6 +45,8 @@ The HTTP MCP endpoint is `/mcp`. Local clients share project state without per-u
 
 The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and voice interpretation default to `gemma-4-31b-it`. By default, audio transcription uses Albert's `whisper-large-v3`, even when chat uses another provider. `A2UI_TRANSCRIPTION_BASE_URL` changes that.
 
+Copy [`.env.example`](../.env.example) to `.env` in each checkout and set the endpoints and model names available on that installation. The existing operating system environment takes precedence over `.env`. Restart the server after changing the connection settings.
+
 | Environment variable | Purpose |
 | --- | --- |
 | `ALBERT_API_KEY` | Server-side key for Albert requests |
@@ -52,13 +54,14 @@ The default provider is [Albert](https://albert.api.etalab.gouv.fr). Chat and vo
 | `A2UI_MODEL` | Required for a custom endpoint. Chat needs tool calling and voice interpretation needs JSON output. |
 | `A2UI_API_KEY` | Separate credential for a custom endpoint. Optional for an unauthenticated local server. |
 | `A2UI_VISION` | `auto` enables images for the default Gemma model on Albert. Use `0` for text only or `1` for another vision model. |
-| `A2UI_TRANSCRIPTION_BASE_URL` | OpenAI-compatible base URL for transcription. The client appends `/audio/transcriptions` and asks for `diarized_json`. |
+| `A2UI_TRANSCRIPTION_BASE_URL` | OpenAI-compatible base URL for transcription. The client appends `/audio/transcriptions`. |
 | `A2UI_TRANSCRIPTION_MODEL` | Required with a custom transcription URL, such as `albert/openweight-audio` behind LiteLLM. |
-| `A2UI_TRANSCRIPTION_API_KEY` | Key for a custom transcription URL. When omitted, `A2UI_API_KEY` is used only if the URL equals `A2UI_BASE_URL`. |
+| `A2UI_TRANSCRIPTION_API_KEY` | Key for a custom transcription URL. When omitted, `A2UI_API_KEY` is used only if the URL equals `A2UI_BASE_URL`. A custom server can be used without a key if it allows unauthenticated requests. |
+| `A2UI_TRANSCRIPTION_FORMAT` | `diarized_json` (default, Albert) or `verbose_json` for a compatible server providing timed segments. Shape converts the segment times from seconds to milliseconds. |
 
 The older `ALBERT_BASE_URL` and `ALBERT_MODEL` settings remain fallbacks. A custom endpoint does not receive the Albert key.
 
-The remote's settings button (the gear) shows the chat, voice and image models in use and lets you pick another one from the connection. The list keeps only the models that serve each role: by `mode` from LiteLLM's `/model_group/info` or by `type` from `/v1/models` (Albert), otherwise by a one-token chat request or a quarter second of silence sent once to each model. Embedding and other models that fail are not offered. The choice applies to the next request and is saved in `.atelier/<port>/reglages.json`, which holds no key. Addresses and keys stay in the environment.
+The remote's settings button (the gear) shows the chat, voice and image models in use and lets you pick another one from the connection. The list uses `mode` from LiteLLM's `/model_group/info` or `type` from `/v1/models` (Albert). The voice candidates are checked with a quarter second of silence, using the configured transcription format and French language just as an actual recording does. Successful checks are reused for ten seconds. Reopen the menu to retry after an outage. Chat candidates are checked with a tool-calling request. The choice applies to the next request and is saved in `.atelier/<port>/reglages.json`, which holds no key. Addresses and keys stay in the environment.
 
 Images are generated through the OpenAI-compatible `/images/generations` route of the chat connection, or of `A2UI_IMAGES_BASE_URL` with `A2UI_IMAGES_API_KEY` and `A2UI_IMAGES_MODEL`. Albert offers no image model, so the role is off when chat uses Albert. The chat model gets a `generer_image` tool: the image is stored with `ajouter_image` and only its `/images/…` source returns to the model, which places it with a catalogue image component.
 
