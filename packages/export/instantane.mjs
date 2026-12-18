@@ -1,4 +1,6 @@
 import {DataModel} from '@a2ui/web_core'
+import {ancrage,origineHistorique} from './ancrage.mjs'
+import {randomUUID} from 'node:crypto'
 
 // Ne conserver que les branches du modèle lues par les liaisons de cette page.
 // Les listes d’enfants du catalogue sont statiques, donc leur contexte est la racine.
@@ -19,7 +21,7 @@ function donneesLiees({components,dataModel}){
   return exporte.get('/')
 }
 
-export function instantane({coeur,projet,theme}){
+export function instantane({coeur,projet,theme},identifiant=randomUUID()){
   const noms=new Map(projet.noms)
   // Comme l’onglet Pages, suivre l’ordre du cœur. Un écran créé par MCP peut ne pas avoir de nom.
   const pages=coeur.instantane().filter(m=>m.createSurface.surfaceId!==projet.accueil?.id).map(({createSurface:surface})=>({
@@ -31,5 +33,10 @@ export function instantane({coeur,projet,theme}){
   const liens=projet.liens.filter(l=>elements.get(l.source)?.has(l.element)&&
     (elements.has(l.destination)||l.destination==='@retour'||/^https?:\/\//i.test(l.destination)))
   const {mode,aspect,gabarit,styles}=theme
-  return {format:1,pages,liens:structuredClone(liens),theme:{mode,aspect,gabarit,revision:0,styles:structuredClone(styles)}}
+  const journal=new Map(coeur.exporter?.().journal??[])
+  for(const p of pages){
+    const versions=journal.get(p.surface.surfaceId),derniere=versions?.at(-1),origine=origineHistorique(versions)
+    if(origine)p.ancrages=p.surface.components.map(c=>ancrage(derniere.etat,derniere.numero,origine,projet.liens,c.id))
+  }
+  return {format:1,projetId:projet.espace,instantane:identifiant,revisionProjet:projet.revision,pages,liens:structuredClone(liens),theme:{mode,aspect,gabarit,revision:0,styles:structuredClone(styles)}}
 }

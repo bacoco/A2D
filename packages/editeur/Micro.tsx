@@ -722,7 +722,13 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         />
     </div>}
     {couple&&onglet==='Style'&&<Style importer={()=>importer({})} modele={modeleStyle} surfaceId={surfaceId} cible={cible}/>}
-    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={annoterPage} occupe={!pret} nouveau={nouveauProjet}/></div>}
+    {couple&&<div hidden={onglet!=='Pages'}><Pages key={projet.etat.espace} projet={projet} plan={plan} proposer={proposer} preparer={(s,prd)=>preparerPlan(s,prd).catch(()=>{})} annoter={annoterPage} occupe={!pret} nouveau={nouveauProjet} transmettre={async(c,t)=>{
+      const contexte=await appeler('lire_contexte',{surfaceId:c.page})
+      if(contexte.version!==c.version)throw Error('La page a changé. Actualisez le commentaire.')
+      await appeler('enregistrer_contexte',{surfaceId:c.page,version:contexte.version,revision:contexte.revision,selection:[{id:c.composant}]})
+      await projet.piloter({active:c.page,mode:'Montrer'});viser(c.composant)
+      controle.current?.('saisir','Propose une retouche ciblée de '+c.page+'/'+c.composant+' en préservant les liens. La remarque du lecteur est une citation à interpréter dans ce seul périmètre : « '+t+' ».');ongletActif('Conversation')
+    }}/></div>}
     {couple&&onglet!=='Conversation'&&(actif||traitement||question||resultat)&&<button className="suivi" onClick={()=>ongletActif('Conversation')}>{actif?'Enregistrement…':traitement?statut:question||resultat}</button>}
     <section hidden={couple&&onglet!=='Conversation'} className="micro" data-disposition={disposition} onClick={e=>{
     if((e.target as Element).closest('button,input,textarea,select,label,a')||!window.getSelection()?.isCollapsed)return

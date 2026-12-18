@@ -1,0 +1,41 @@
+**Demande** : relire ce diff sans outils et signaler seulement les problèmes bloquants concrets, avec la correction minimale pour chacun. Les critères sont un import idempotent, un ancrage fiable après déplacement, suppression ou recyclage, aucune donnée de formulaire dans le retour et aucun appel au modèle sans action.
+
+**Niveau de preuve** : lecture du diff seulement. Je n'ai rien exécuté et je n'ai pas lu le reste du dépôt. Les points marqués « si » dépendent de code que je n'ai pas vu.
+
+## Bloquants
+
+**1. L'empreinte n'est pas calculée avec les mêmes liens à l'export et à l'import.**
+- Dans `instantane.mjs`, `ancrage(...)` reçoit `liens`. C'est la liste filtrée : ses destinations doivent être des pages exportées, `@retour` ou une adresse http.
+- `etatAncre` et `rattacher_commentaire_partage` passent `o.projet.liens`, qui n'est pas filtrée.
+- Exemple : l'accueil est exclu de `pages`, donc un lien vers l'accueil disparaît de `liens`. Pour un bouton « Retour à l'accueil », l'export calcule `destination = c.lien ?? null`, alors que le serveur trouve l'identifiant de l'accueil. Les deux empreintes diffèrent et le commentaire reste **toujours « à vérifier »**. Même effet pour un lien vers une page supprimée.
+- Correction minimale : dans `instantane.mjs`, appeler `ancrage(p.surface, derniere.numero, origine, projet.liens, c.id)`. L'empreinte décrit l'identité du composant dans le projet, pas le rendu publié.
+
+**2. (si le journal peut être en retard sur `coeur.instantane()`) Les ancrages portent un numéro de version qui ne correspond pas à leur état.**
+- L'export calcule les ancrages sur `p.surface`, mais leur attribue `derniere.numero`.
+- Si la surface exportée diffère de `derniere.etat` (modification pas encore journalisée, ou transformation à l'export), le contrôle `initial` de `etatAncre` échoue. Tous les commentaires de la page passent alors « à vérifier ». Il n'y a pas de faux « retrouvé » : l'erreur va dans le sens prudent, mais l'ancrage n'est plus fiable.
+- Correction minimale : ne produire `ancrages` que si `isDeepStrictEqual(derniere.etat.components, p.surface.components)`, ou les calculer sur `derniere.etat`.
+
+**3. Le lecteur perd tous les commentaires sans prévenir.**
+- `notes` ne vit que dans l'état React.
+- Un rechargement, la fermeture de l'onglet ou un lien externe suivi hors du mode commentaire efface jusqu'à 100 remarques.
+- Correction minimale : avertir avec `beforeunload` tant que `notes.length > 0` et que les notes n'ont pas été téléchargées. Variante : garder `notes` dans `sessionStorage`, sous une clé égale à `projet.instantane`.
+
+**4. (si les conventions du cœur diffèrent) Le schéma d'import peut rejeter tout le fichier pour un seul champ.**
+Zod refuse le retour entier, donc un seul champ non conforme fait perdre toutes les notes du fichier. Trois cas :
+- `idComposant` (`/^[A-Za-z_][A-Za-z0-9_]{0,80}$/`) refuse les tirets et les identifiants longs. Il s'applique à `page`, `composant` et `position.parent`. Or `CSS.escape` dans le lecteur laisse penser que ces identifiants peuvent contenir d'autres caractères.
+- `version: positive()` refuse le numéro 0, si le journal commence à 0.
+- `revisionProjet` est obligatoire à l'import, mais `disponible` ne vérifie pas qu'il existe. Si `projet.revision` est indéfini, le lecteur produit un fichier que l'import rejette.
+
+Correction minimale : utiliser `cle` pour ces identifiants. `etatAncre` revérifie de toute façon l'ancre contre le journal, donc la regex n'ajoute aucune sécurité. Passer `version` en `nonnegative()` si le journal commence à 0. Ajouter `projet.revisionProjet != null` dans `disponible`.
+
+## Vérifié sans problème, à la lecture
+
+- **Idempotence de l'import** : la table est locale et `o.projet` n'est remplacé qu'après la boucle et la limite de 500, donc l'import est tout ou rien. Un fichier réimporté à l'identique passe. `rattachement` et `traite` sont exclus de la comparaison, comme il faut.
+- **Recyclage** : une suppression suivie d'une recréation sur deux versions distinctes est détectée. Une page recréée change d'`origine`.
+- **Pas de données de formulaire** : le retour ne contient que la remarque et l'ancre, et l'ancre ne lit que les champs statiques `libelle`, `titre` et `texte`, jamais le `dataModel`.
+
+---
+Non vérifié : `localiser`, le contenu exact de `p.surface`, la numérotation et la taille maximale du journal (une troncature changerait l'origine `ancien-…`), et la persistance de `o.projet.commentaires`.
+Risque : `lire_commentaires_partages` et l'import renvoient au modèle le texte libre de lecteurs anonymes. Ce texte est une source d'injection d'instructions pour un agent qui dispose d'outils de modification.
+
+Corrections : empreinte calculée sur le projet original et le dernier état journalisé, conservation des notes dans sessionStorage et avertissement avant fermeture si non téléchargées, vérification de la révision du projet publiée. Les composants et versions suivent les contraintes effectivement utilisées dans le cœur. Le texte de retour est présenté comme une citation au moment de préparer une proposition sur la cible choisie. Les tests navigateur ont été rejoués avec rechargement du lecteur, 153 tests produit passent.

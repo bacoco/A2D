@@ -1,0 +1,1 @@
+Deux navigateurs avec Shape arrêté ; deux notes, aucun doublon ni saisie ; déplacement, suppression, retour de l’identifiant, rattachement, classement, sélection pour le chat et réouverture ; six liens conservés.

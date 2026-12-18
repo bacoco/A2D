@@ -5,6 +5,8 @@ import {appeler} from '../rendu/direct'
 import {Variantes} from './Variantes'
 import {Decisions} from './Decisions'
 import {Exporter} from './Exporter'
+import {CommentairesPartages} from './CommentairesPartages'
+import type {Ancre} from '../export/CommentairesLecteur'
 import type {Projet,Plan,Fiche} from './projet'
 
 // Le cadre du site (en-tête, navigation, pied de page) : les enfants directs de la page que le catalogue réserve à ce niveau.
@@ -47,7 +49,7 @@ export async function nouvelleEsquisse(projet:Projet,nom:string,annoter:(page:st
   await projet.piloter({active:id,mode:'Annoter',forme:'Dessin'})
   annoter(id)
 }
-export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,annoter:(page:string)=>void,occupe:boolean,nouveau?:number}){
+export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0,transmettre}:{projet:Projet,plan?:Plan,proposer:(p?:Plan)=>void,preparer:(texte:string,prd?:boolean)=>Promise<void>,annoter:(page:string)=>void,occupe:boolean,nouveau?:number,transmettre:(cible:Ancre,texte:string)=>Promise<void>}){
   const {etat,piloter,dire}=projet
   const {active,pages,liens,revision}=etat
   const modal=useRef<HTMLDialogElement>(null)
@@ -193,6 +195,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0}:{
         if(w)w.focus()
         else dire(tr('Autorisez les fenêtres pour ouvrir le canevas.','Allow pop-ups to open the canvas.'))
       }}>{tr('Voir les écrans et les agents ↗','View screens and agents ↗')}</button>
+      <CommentairesPartages projet={projet} transmettre={transmettre}/>
       <Exporter key={etat.espace} espace={etat.espace??''} revision={revision} vide={!pages.some(p=>p.id!==etat.accueil)}/>
       {pages.map((p,i)=><div key={p.id} className="ligne-page">
         <button className="page" aria-label={p.nom} aria-current={p.id===active?'page':undefined} onClick={()=>{nommer('');ouvrirMenu('');void piloter({active:p.id,mode:'Utiliser'})}}>

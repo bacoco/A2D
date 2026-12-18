@@ -6,9 +6,10 @@ import {destinationAncre,destinationLiee,lienExterne,type Interaction} from '../
 import {creerMoteur} from '../rendu/moteur'
 import {Surfaces} from '../rendu/Surfaces'
 import type {Theme} from '../themes/suivre'
+import {useCommentaires,type Ancre} from './CommentairesLecteur'
 
 type Surface=CreateSurfaceMessage['createSurface']
-export type ProjetExporte={format:1,pages:{nom:string,surface:Surface}[],liens:Interaction[],theme:Theme}
+export type ProjetExporte={format:1,projetId?:string,instantane?:string,revisionProjet?:number,pages:{nom:string,surface:Surface,ancrages?:Ancre[]}[],liens:Interaction[],theme:Theme}
 type Vue={moteur:ReturnType<typeof creerMoteur>,conteneur:HTMLDivElement}
 
 export function Lecteur({projet,catalogue}:{projet:ProjetExporte,catalogue:Catalog<any,any>}){
@@ -20,6 +21,7 @@ export function Lecteur({projet,catalogue}:{projet:ProjetExporte,catalogue:Catal
   const vues=useRef(new Map<string,Vue>())
   const publication=location.pathname
   const page=projet.pages.find(p=>p.surface.surfaceId===active)!
+  const commentaires=useCommentaires(projet,page)
   let vue=vues.current.get(active)
   if(!vue){
     const moteur=creerMoteur([catalogue],()=>{})
@@ -63,6 +65,7 @@ export function Lecteur({projet,catalogue}:{projet:ProjetExporte,catalogue:Catal
   }
   function cliquer(e:MouseEvent){
     const el=e.target as Element
+    if(commentaires.mode){e.preventDefault();e.stopPropagation();commentaires.selectionner(el);return}
     const liee=destinationLiee(el,active,projet.liens)
     const ancre=el.closest('a[href]')
     if(!liee&&!ancre)return
@@ -77,7 +80,10 @@ export function Lecteur({projet,catalogue}:{projet:ProjetExporte,catalogue:Catal
       else ouvrir(depart)
     }else ouvrir(destination)
   }
-  return <div ref={zone} onClickCapture={cliquer} onSubmit={e=>e.preventDefault()}>
-    {[...vues.current].map(([id,{moteur,conteneur}])=>createPortal(<Surfaces processor={moteur}/>,conteneur,id))}
-  </div>
+  return <>
+    <div ref={zone} onClickCapture={cliquer} onSubmit={e=>e.preventDefault()} onKeyDownCapture={e=>{if(commentaires.mode&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();commentaires.selectionner(e.target as Element)}}}>
+      {[...vues.current].map(([id,{moteur,conteneur}])=>createPortal(<Surfaces processor={moteur}/>,conteneur,id))}
+    </div>
+    {commentaires.panneau}
+  </>
 }
