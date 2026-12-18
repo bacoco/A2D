@@ -1,4 +1,5 @@
 import {Inspecteur} from './Inspecteur'
+import {Illustration} from './Illustration'
 import type {Projet} from './projet'
 import {Dimensions,cadre} from './Dimensions'
 import {Icone} from './Icone'
@@ -22,6 +23,7 @@ type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,af
 const modes=['Utiliser','Montrer','Annoter'] as const
 export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer,lien,enregistrerParcours}:Parametres){
   const [panneau,deplier]=useState(commandes||!duo)
+  const [illustration,ouvrirIllustration]=useState<string>()
   const rendu=!!projet&&!commandes
   const pilotage=projet?.etat
   const [editionNote,noter]=useState<number>()
@@ -319,6 +321,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
     const outils=[['Modifier','Montrer','Montrer'],['Dessiner','Annoter','Annoter'],['Tester la page','Utiliser','Utiliser']] as const
     const outilsDessin=formes.filter(f=>f!=='Objet')
     return <>
+    {illustration&&<Illustration key={illustration} surfaceId={surfaceId} id={illustration} alternativeInitiale={String(liste.find(c=>c.id===illustration)?.alternative??'')} fermer={()=>ouvrirIllustration(undefined)} applique={()=>void actualiser()}/>}
       <div ref={zone} hidden/>
       <nav className="outils segments outils-edition" aria-label="Outil">{outils.map(([nom,valeur,icone])=>
         <button key={valeur} disabled={dictee&&valeur==='Utiliser'} aria-pressed={mode===valeur} onClick={()=>{
@@ -344,7 +347,7 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
         {selection.length>1&&<p className="vide">{selection.length} éléments sélectionnés. « Modifier par chat » les envoie ensemble.</p>}
         {choix?<Fiche surfaceId={surfaceId} choix={choix} schema={schema} lien={lien} liste={liste} parent={parent} viser={viser} faire={faire} composer={composer}
           demander={()=>demander('')} dupliquer={()=>void dupliquer(choix.id)} supprimer={()=>faire('retirer_composant',{id:choix.id})}
-          modifier={(k,v)=>modifier(k,v,choix.id)}/>
+          modifier={(k,v)=>modifier(k,v,choix.id)} illustrer={Object.hasOwn(choix,'source')&&Object.hasOwn(choix,'alternative')?()=>ouvrirIllustration(choix.id):undefined}/>
           :<p className="vide">Touchez un élément dans l’aperçu pour le modifier. Glissez-le pour le déplacer : un repère montre où il arrivera.</p>}
         <Ajout catalogue={catalogue} apres={choix} liste={liste} parent={parent} ajouter={(c,p,i,props)=>void ajouterComposant(c,p,i,props)}/>
         <div className="bascules">

@@ -39,8 +39,8 @@ export function blocMobile(id:string,parent:Outils['parent']){
   return b
 }
 
-export function Fiche({surfaceId,choix,schema,lien,demander,dupliquer,supprimer,modifier,...o}:Outils&{surfaceId:string,choix:ElementUI,schema:Record<string,any>,lien?:ReactNode,
-  demander:()=>void,dupliquer:()=>void,supprimer:()=>void,modifier:(cle:string,valeur:any)=>void}){
+export function Fiche({surfaceId,choix,schema,lien,demander,dupliquer,supprimer,modifier,illustrer,...o}:Outils&{surfaceId:string,choix:ElementUI,schema:Record<string,any>,lien?:ReactNode,
+  demander:()=>void,dupliquer:()=>void,supprimer:()=>void,modifier:(cle:string,valeur:any)=>void,illustrer?:()=>void}){
   const {liste,parent,viser}=o
   const parents:ElementUI[]=[]
   for(let n=parent(choix.id);n;n=parent(n.id))parents.push(n)
@@ -80,6 +80,7 @@ export function Fiche({surfaceId,choix,schema,lien,demander,dupliquer,supprimer,
     })()}</h2>
     <div className="actions-element">
       <button className="primaire chat" onClick={demander}><Icone nom="Discussion"/>Modifier par chat</button>
+      {illustrer&&<button onClick={illustrer}>Générer une illustration</button>}
       <Inspecteur key={surfaceId+'/'+choix.id} surfaceId={surfaceId} id={choix.id}/>
       {choix.id!=='root'&&<>
         <button onClick={dupliquer} {...viseur(choix.id)}><Icone nom="Dupliquer"/>Dupliquer</button>
@@ -107,7 +108,7 @@ export function Fiche({surfaceId,choix,schema,lien,demander,dupliquer,supprimer,
 }
 
 const parts=[[3,'¼'],[4,'⅓'],[6,'½'],[8,'⅔'],[9,'¾']] as const
-function Place({choix,schema,modifier,liste,parent,faire,composer}:Outils&{choix:ElementUI,schema:Record<string,any>,modifier:(cle:string,valeur:any)=>void}){
+function Place({choix,schema,modifier,liste,parent,faire,composer}:Outils&{choix:ElementUI,schema:Record<string,any>,modifier:(cle:string,valeur:any)=>void,illustrer?:()=>void}){
   const bloc=liste.find(c=>c.id===blocMobile(choix.id,parent))!
   const freres=parent(bloc.id)?.enfants??[],i=freres.indexOf(bloc.id)
   const horizontal=typeof bloc.largeur==='number'

@@ -1,3 +1,6 @@
+import {demanderImage} from './images.mjs'
+import {verifierAdresseModele} from './modele.mjs'
+import {randomUUID} from 'node:crypto'
 import {demandeApercu} from '../chatbot/apercu.mjs'
 import {apercuBouton,refusRetouche} from './retouche.mjs'
 import {essaiChat} from './essai-chat.mjs'
@@ -28,6 +31,10 @@ const schemas={
   mettre_en_forme:z.object({surfaceId:chaine,rang:z.number().int().min(1).optional(),total:z.number().int().min(1).optional()}),
   lire_modeles:z.object({}),
   generer_image:z.object({description:z.string().trim().min(1).max(2000),format:z.enum(['paysage','portrait','carre']).optional()}),
+  lire_destination_image:z.object({}),
+  choisir_destination_image:z.object({adresse:z.string().max(2048),modele:z.string().trim().min(1).max(200)}),
+  proposer_image:z.object({surfaceId:chaine,id:chaine,description:z.string().trim().min(1).max(2000),format:z.enum(['paysage','portrait','carre']).optional(),alternative:z.string().trim().min(1).max(500)}),
+  decider_image:z.object({proposition:z.string().uuid(),decision:z.enum(['appliquer','rejeter'])}),
   choisir_modele:z.object({role:z.enum(['chat','transcription','image']),modele:z.string().min(1).max(200)})
 }
 const texte=o=>({type:'text',text:JSON.stringify(o)})
@@ -115,9 +122,6 @@ async function candidats(role,c){
   return essais.get(cle)
 }
 
-// Sans format demandé, l'image est un carré de 512 px : plus rapide à générer et assez grand pour une maquette.
-const tailles={paysage:'1344x768',portrait:'768x1344',carre:'512x512'}
-
 export async function llm(client,modele,{atelier,chartes,preparation,capturer,consigneRefonte,preparerRefonte,communs,ecoute,image,dossierImages,commandeCatalogue,transcrire=transcrireAlbert,reglages}={}){
   // Le choix fait dans Réglages survit au redémarrage. Il ne contient aucune clé : adresses et clés restent dans l'environnement.
   if(chartes&&modele&&!modele.simulation)modele.charte=(...args)=>{
@@ -139,25 +143,26 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
   }
   const doc=JSON.parse((await client.readResource({uri:'a2ui://catalogue'})).contents[0].text)
   // Rôle Dessiner : l'image générée est rangée par ajouter_image, et seule son adresse revient au modèle.
-  async function generer({description,format='carre'}){
+  async function produire(description,format){
     const c=roles.image
-    if(!c?.cle)throw Error('Aucune connexion d’images configurée.')
+    if(!c)throw Error('Aucune connexion d’images configurée.')
     c.modele??=(await proposes('image',c))[0]
     if(!c.modele)throw Error('Aucun modèle d’images sur cette connexion.')
-    const r=await fetch(c.adresse+'/images/generations',{method:'POST',headers:{Authorization:'Bearer '+c.cle,'Content-Type':'application/json'},
-      redirect:'error',signal:AbortSignal.timeout(180000),body:JSON.stringify({model:c.modele,prompt:description,n:1,size:tailles[format]??tailles.carre})})
-    if(!r.ok)throw Error('Génération d’image refusée, HTTP '+r.status+'.')
-    const d=(await r.json()).data?.[0]
-    const octets=d?.b64_json?Buffer.from(d.b64_json,'base64'):/^https:\/\//.test(d?.url??'')?
-      Buffer.from(await (await fetch(d.url,{redirect:'error',signal:AbortSignal.timeout(60000)})).arrayBuffer()):undefined
-    if(!octets)throw Error('Aucune image reçue.')
+    return demanderImage(c,description,format)
+  }
+  async function fichierImage(octets,agir){
     if(dossierImages)await mkdir(dossierImages,{recursive:true,mode:0o700})
     const dossier=await mkdtemp(join(dossierImages??tmpdir(),'shape-dessin-'))
-    try{
-      await writeFile(join(dossier,'image'),octets)
-      return {...await lire('ajouter_image',{chemin:join(dossier,'image')}),modele:c.modele}
-    }finally{await rm(dossier,{recursive:true,force:true})}
+    try{const chemin=join(dossier,'image');await writeFile(chemin,octets);return await agir(chemin)}
+    finally{await rm(dossier,{recursive:true,force:true})}
   }
+  async function generer({description,format='carre'}){
+    const image=await produire(description,format)
+    return {...await fichierImage(image.octets,chemin=>lire('ajouter_image',{chemin})),modele:image.modele}
+  }
+  const imagesEnAttente=new Map()
+  const destinationImage=()=>roles.image?{adresse:roles.image.adresse,modele:roles.image.modele??''}:null
+  const imageInitiale=image&&{...image}
   const rendus=rendusTemporaires(capturer)
   const comparateur=variantes({lire,client,modele,preparation,capturer})
   const actions={
@@ -176,6 +181,33 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
       return lire('enregistrer_transcription',{surfaceId:a.surfaceId,prise:a.prise,texte,segments})
     },
     generer_image:a=>generer(a),
+    lire_destination_image:destinationImage,
+    choisir_destination_image({adresse,modele}){
+      adresse=adresse.replace(/\/+$/,'')
+      const cle=adresse===imageInitiale?.adresse?imageInitiale.cle:undefined
+      verifierAdresseModele(adresse,{sansCleHttp:!cle})
+      // Une clé de configuration est liée à l'adresse d'origine, jamais au nouveau fournisseur choisi.
+      roles.image={adresse,modele,cle}
+      return destinationImage()
+    },
+    async proposer_image(a){
+      const projet=await lire('lire_projet'),contexte=await lire('lire_contexte',{surfaceId:a.surfaceId})
+      const c=(await lire('lire_surface',{surfaceId:a.surfaceId,id:a.id})).components[0]
+      if(!c||!Object.hasOwn(c,'source')||!Object.hasOwn(c,'alternative'))throw Error('Sélectionnez un emplacement d’illustration.')
+      const image=await produire(a.description,a.format)
+      for(const [k,v] of imagesEnAttente)if(v.expire<Date.now())imagesEnAttente.delete(k)
+      if(imagesEnAttente.size>=6)imagesEnAttente.delete(imagesEnAttente.keys().next().value)
+      const proposition=randomUUID()
+      imagesEnAttente.set(proposition,{octets:image.octets,expire:Date.now()+1800000,espace:projet.espace,surfaceId:a.surfaceId,id:a.id,version:contexte.version,alternative:a.alternative})
+      return {proposition,image:image.data,modele:image.modele}
+    },
+    async decider_image({proposition,decision}){
+      const p=imagesEnAttente.get(proposition)
+      if(decision==='rejeter'){imagesEnAttente.delete(proposition);return {applique:false}}
+      if(!p||p.expire<Date.now())throw Error('Proposition expirée. Générez une nouvelle illustration.')
+      const r=await fichierImage(p.octets,chemin=>lire('appliquer_image_proposee',{chemin,espace:p.espace,surfaceId:p.surfaceId,id:p.id,version:p.version,alternative:p.alternative}))
+      imagesEnAttente.delete(proposition);return {...r,applique:true}
+    },
     async lire_modeles(){
       return Object.fromEntries(await Promise.all(Object.entries(roles).filter(([,c])=>c).map(async([role,c])=>{
         const modeles=await proposes(role,c).catch(e=>({erreur:e.message}))

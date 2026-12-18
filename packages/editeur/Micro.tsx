@@ -1,3 +1,4 @@
+import {ReglagesImage} from './Illustration'
 import {demandeApercu} from '../chatbot/apercu.mjs'
 import {Retouche} from './Retouche'
 import {Charte,type Import} from './Charte'
@@ -641,6 +642,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
       couper()
     }}
       title="Couper le micro et abandonner la prise en cours">Couper</button>}
+    <ReglagesImage choisi={d=>lireModeles(m=>({...m,image:{...d,modeles:[d.modele]}}))}/>
     {Object.entries({chat:tr('Modèle du chat','Chat model'),transcription:tr('Modèle de la voix','Voice model'),image:tr('Modèle des images','Image model')}).map(([role,nom])=>{
       const r=modeles?.[role]
       if(modeles&&!r)return null

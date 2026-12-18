@@ -30,6 +30,16 @@ export function Exporter({espace,revision,vide}:{espace:string,revision:number,v
     }catch(e){signaler(e instanceof Error?e.message:tr('Publication impossible.','Publishing failed.'))}
     finally{patienter(false)}
   }
+  async function autonome(){
+    patienter(true);signaler('')
+    try{
+      const rep=await fetch(adresse('/exporter-autonome'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({espace,revision})})
+      if(!rep.ok)throw Error((await rep.json()).erreur??'Export autonome impossible.')
+      const url=URL.createObjectURL(await rep.blob())
+      const a=document.createElement('a');a.href=url;a.download='maquette-shape.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    }catch(e){signaler(e instanceof Error?e.message:'Export autonome impossible.')}
+    finally{patienter(false)}
+  }
   async function copier(){
     if(!url)return
     try{
@@ -45,6 +55,7 @@ export function Exporter({espace,revision,vide}:{espace:string,revision:number,v
     <button type="button" disabled={enCours||vide} onClick={()=>void exporter()}>
       {enCours?tr('Publication en cours…','Publishing…'):tr('Exporter la maquette interactive','Export the interactive mockup')}
     </button>
+    <button type="button" disabled={enCours||vide} onClick={()=>void autonome()}>{tr('Télécharger la maquette autonome (HTML)','Download standalone mockup (HTML)')}</button>
     {destination&&<small>{tr('Destination de publication','Publishing destination')} · {destination}</small>}
     {erreur&&<p role="alert">{erreur}</p>}
     {url&&<>

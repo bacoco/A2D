@@ -1,3 +1,4 @@
+import {livraisonAutonome} from './packages/export/autonome.mjs'
 import './packages/env.mjs'
 import {gestionChartes} from './packages/charte/service.mjs'
 import {cheminBase,originePublique} from './packages/base.mjs'
@@ -74,6 +75,7 @@ options.dossierImages=dossier?dossier+'/images':await mkdtemp(tmpdir()+'/shape-i
 options.exportation=publication(options,{
   dossier:process.env.A2UI_EXPORT_DIR,adresse:process.env.A2UI_EXPORT_URL,lecteur:resolve('dist/lecteur'),ressourcesPage
 })
+options.exporterAutonome=livraisonAutonome(options,{lecteur:resolve('dist/lecteur-autonome'),publicDir:resolve('catalogues/dsfr/public'),ressourcesPage})
 if(dossier)persister(options,dossier,{identifierProjet:true})
 const {styleCatalogue,fontesCatalogue}=await import('./catalogues/dsfr/charte.mjs')
 Object.assign(options,{styleCatalogue,fontesCatalogue})
