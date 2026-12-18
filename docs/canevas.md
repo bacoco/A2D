@@ -1,5 +1,7 @@
 # Comparer les écrans et suivre les interventions
 
+[Voir en vidéo comment retrouver et retoucher une page · 38 secondes](https://bacoco.github.io/Shape/videos/#canevas)
+
 Dans l’atelier à deux volets, choisissez **Voir mes pages** sur l’[accueil](../essais/accueil/accueil.png). Le bouton indique le nombre de maquettes disponibles. À tout moment, **Pages → Voir les pages en miniature** ramène à la [galerie](../essais/accueil/galerie.png) dans le volet gauche.
 
 - **Grands aperçus** agrandit les vignettes. Chaque vignette présente le début de la maquette avec son vrai rendu A2UI.

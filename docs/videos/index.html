@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#e9f1ef" />
-    <title>Shape — Les 22 démonstrations</title>
+    <title>Shape — Les 23 démonstrations</title>
     <meta
       name="description"
-      content="Décrivez votre site dans le chat, ajustez la maquette et partagez un prototype cliquable. Découvrez les 22 vidéos de Shape sur le site d’un atelier de gravure."
+      content="Décrivez votre site dans le chat, ajustez la maquette et partagez un prototype cliquable. Découvrez les 23 vidéos de Shape sur le site d’un atelier de gravure."
     />
     <link rel="icon" href="../assets/shape.svg" />
     <link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin />
@@ -47,14 +47,14 @@
     <header class="mast"><a class="brand" href="../"><img src="../assets/shape.svg" alt="" width="34" height="34" />Shape</a><a href="../">← Retour à l’accueil</a></header>
     <main>    <section id="films" aria-labelledby="cinema-title">
       <div class="cinema-heading">
-        <h1 id="cinema-title">Les 22 <em>démonstrations.</em></h1>
+        <h1 id="cinema-title">Les 23 <em>démonstrations.</em></h1>
         <button class="solid watch" type="button"><svg aria-hidden="true"><use href="#play"/></svg>Film complet · 2 min 22</button>
       </div>
         <nav class="themes" aria-label="Thèmes des vidéos">
           <a href="#chat">Chat et télécommande</a>
           <a href="#creation">Création et retouches</a>
           <a href="#design">Design et styles</a>
-          <a href="#parcours">Parcours et partage</a>
+          <a href="#canevas">Canevas et parcours</a>
         </nav>
       <section id="chat" class="theme" aria-label="Chat et télécommande">
       <div class="films-grid">
@@ -441,8 +441,31 @@
       <section id="parcours" class="theme" aria-label="Parcours et partage">
         <h2>Parcours et partage</h2>
       <div class="films-grid">
+      <article id="canevas" class="tutorial">
+        <h3><span>17</span>Canevas · Comparer et modifier vos pages<time datetime="PT38S">38 s</time></h3>
+        <p>Ouvrez les quatre maquettes, changez un titre et retrouvez la page modifiée.</p>
+        <div class="screen" data-movie="canevas" data-count="8" data-title="Canevas · Comparer et modifier vos pages">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="../videos/images/canevas-0.webp" aria-label="Canevas · Comparer et modifier vos pages" src="../films/canevas.webm?v=12">
+              <track kind="captions" label="Français" srclang="fr" src="../films/canevas.vtt?v=12">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Canevas · Comparer et modifier vos pages" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Canevas · Comparer et modifier vos pages"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
       <article id="dupliquer" class="tutorial">
-        <h3><span>17</span>Dupliquer une page<time datetime="PT21S">21 s</time></h3>
+        <h3><span>18</span>Dupliquer une page<time datetime="PT21S">21 s</time></h3>
         <p>Essayez une autre version du calendrier sur une copie.</p>
         <div class="screen" data-movie="dupliquer" data-count="3" data-title="Dupliquer une page">
           <div class="ratio">
@@ -465,7 +488,7 @@
         </div>
       </article>
       <article id="relier" class="tutorial">
-        <h3><span>18</span>Relier deux écrans<time datetime="PT23S">23 s</time></h3>
+        <h3><span>19</span>Relier deux écrans<time datetime="PT23S">23 s</time></h3>
         <p>Choisissez la page qui s’ouvre au clic.</p>
         <div class="screen" data-movie="relier" data-count="4" data-title="Relier deux écrans">
           <div class="ratio">
@@ -488,7 +511,7 @@
         </div>
       </article>
       <article id="tester" class="tutorial">
-        <h3><span>19</span>Tester le parcours<time datetime="PT26S">26 s</time></h3>
+        <h3><span>20</span>Tester le parcours<time datetime="PT26S">26 s</time></h3>
         <p>Essayez la réservation jusqu’à la confirmation.</p>
         <div class="screen" data-movie="tester" data-count="4" data-title="Tester le parcours">
           <div class="ratio">
@@ -511,7 +534,7 @@
         </div>
       </article>
       <article id="guide" class="tutorial">
-        <h3><span>20</span>Enregistrer un guide<time datetime="PT32S">32 s</time></h3>
+        <h3><span>21</span>Enregistrer un guide<time datetime="PT32S">32 s</time></h3>
         <p>Gardez la trace de chaque clic et exportez les étapes.</p>
         <div class="screen" data-movie="guide" data-count="4" data-title="Enregistrer un guide">
           <div class="ratio">
@@ -534,7 +557,7 @@
         </div>
       </article>
       <article id="partager" class="tutorial">
-        <h3><span>21</span>Partager une maquette<time datetime="PT22S">22 s</time></h3>
+        <h3><span>22</span>Partager une maquette<time datetime="PT22S">22 s</time></h3>
         <p>Emportez le prototype dans un fichier HTML.</p>
         <div class="screen" data-movie="partager" data-count="3" data-title="Partager une maquette">
           <div class="ratio">
@@ -557,7 +580,7 @@
         </div>
       </article>
       <article id="commenter" class="tutorial">
-        <h3><span>22</span>Laisser un commentaire<time datetime="PT19S">19 s</time></h3>
+        <h3><span>23</span>Laisser un commentaire<time datetime="PT19S">19 s</time></h3>
         <p>Attachez une remarque au titre à revoir.</p>
         <div class="screen" data-movie="commenter" data-count="4" data-title="Laisser un commentaire">
           <div class="ratio">

@@ -1,8 +1,27 @@
 # Site de présentation de Shape
 
-[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [22 démonstrations](https://bacoco.github.io/Shape/videos/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
+[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [23 démonstrations](https://bacoco.github.io/Shape/videos/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
 
 La page [`docs/index.html`](index.html) est le point d’entrée de la présentation sur GitHub Pages. La visite fonctionne sans serveur Shape, sans clé et sans appel à un modèle. Les films incluent la narration française de Nina générée avec Libra-TTS. Les démonstrations utilisent des réponses simulées et des gestes reconstitués.
+
+## Retrouver les fonctions de Shape
+
+| Ce que vous voulez faire | Démonstrations et guides |
+| --- | --- |
+| Retrouver un écran et l’éditer | [Canevas en vidéo](https://bacoco.github.io/Shape/videos/#canevas) · [Grille et interventions](canevas.md) |
+| Décrire une application | [Chat](https://bacoco.github.io/Shape/videos/#dialogue) · [Créer cinq pages](https://bacoco.github.io/Shape/videos/#pages) · [Télécommande et pilotage par MCP](mcp.md) |
+| Retoucher par conversation | [Ajouter un composant](https://bacoco.github.io/Shape/videos/#badge) · [Cibler un élément](https://bacoco.github.io/Shape/videos/#cible) · [Changer les couleurs](https://bacoco.github.io/Shape/videos/#palette) · [Annuler](https://bacoco.github.io/Shape/videos/#historique) |
+| Dessiner et comparer | [Esquisse](https://bacoco.github.io/Shape/videos/#esquisser) · [Trois variantes](https://bacoco.github.io/Shape/videos/#comparer) · [Catalogue](https://bacoco.github.io/Shape/videos/#catalogue) |
+| Corriger une maquette | [Déplacer](https://bacoco.github.io/Shape/videos/#deplacer) · [Redimensionner](https://bacoco.github.io/Shape/videos/#dimensionner) · [Retoucher](https://bacoco.github.io/Shape/videos/#retoucher) · [Inspecter](https://bacoco.github.io/Shape/videos/#inspecteur) · [Remplacer en série](https://bacoco.github.io/Shape/videos/#lot) |
+| Appliquer une identité visuelle | [Styles](https://bacoco.github.io/Shape/videos/#styles) · [Charte](https://bacoco.github.io/Shape/videos/#charte) |
+| Construire un parcours | [Dupliquer](https://bacoco.github.io/Shape/videos/#dupliquer) · [Relier](https://bacoco.github.io/Shape/videos/#relier) · [Tester](https://bacoco.github.io/Shape/videos/#tester) · [Enregistrer un guide](https://bacoco.github.io/Shape/videos/#guide) |
+| Faire relire | [Partager](https://bacoco.github.io/Shape/videos/#partager) · [Commenter](https://bacoco.github.io/Shape/videos/#commenter) |
+
+### Fonctions documentées sans vidéo dédiée
+
+- [Versions Git du projet](versions.md) et [inspection du HTML local](application.md).
+- [Interventions de plusieurs clients MCP](canevas.md#pour-les-agents-mcp) et [commandes de la télécommande](mcp.md).
+- [Guidage pendant un essai](guidage.md), [revue de conception](opendesign.md) et [illustrations et export autonome](images-autonome.md).
 
 ## Vérifier une modification
 
