@@ -1,0 +1,25 @@
+{
+  "format": "shape-commentaires/v1",
+  "projetId": "6c76b487-11ca-4c06-9335-2ec462fffd45",
+  "instantane": "maquette-b5d85c2f-5d30-4d71-8a36-98242d1b700d",
+  "revisionProjet": 1,
+  "notes": [
+    {
+      "id": "163dc9d04c09d39f945c58131e89dd0e",
+      "texte": "Préciser que le choix est gratuit",
+      "ancre": {
+        "page": "home",
+        "composant": "action_0",
+        "version": 1,
+        "origine": "a1db0175-6236-459e-96f1-6df427e2540c",
+        "nom": "Choose a session",
+        "type": "Bouton",
+        "empreinte": "29d9efafe3f205061f932b0b6b3f9451a81b322f26934f58abd71351090417d9",
+        "position": {
+          "parent": "root",
+          "rang": 5
+        }
+      }
+    }
+  ]
+}

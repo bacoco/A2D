@@ -8,6 +8,10 @@
 
 La maquette en mode Utiliser enregistre les actions, leurs identifiants et les destinations constatées. Relire le guide puis télécharger le HTML et le JSON. Les captures d’onglet sont facultatives selon les capacités du navigateur. [Fonction native et preuves](parcours-natif.md).
 
+## Commentaires sur une maquette partagée · 18 décembre 2026
+
+Le lecteur permet de désigner un élément et de télécharger ses remarques. Dans Pages, importer les fichiers, retrouver les composants, rattacher les commentaires incertains et préparer une retouche. [Guide et preuves](commentaires-partages.md).
+
 ## Exporter une maquette interactive
 
 La télécommande peut publier une version figée depuis **Pages**. Un serveur de fichiers sert le lecteur et ses ressources après l’arrêt de Shape. [Configurer la destination et rejouer la recette](export-interactif.md).

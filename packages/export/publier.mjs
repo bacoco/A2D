@@ -51,8 +51,8 @@ export function publication(options,{dossier,adresse,lecteur,ressourcesPage}){
       if(enCours)throw Error('Un export est déjà en cours. Réessayez ensuite.')
       if(espace!==(options.projet.espace??'')||revision!==options.projet.revision)
         throw Error('Le projet a changé. Vérifiez la maquette puis réessayez.')
-      const projet=instantane(options)
       const id='maquette-'+randomUUID()
+      const projet=instantane(options,id)
       enCours=true
       let temporaire
       try{

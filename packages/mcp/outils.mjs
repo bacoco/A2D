@@ -1,3 +1,4 @@
+import {commentaires} from './commentaires.mjs'
 import {createHash} from 'node:crypto'
 import {designGuidance,designSources} from './design.mjs'
 import {inspection} from './inspection.mjs'
@@ -62,7 +63,7 @@ export function serveurMcp(options,local=false){
     })
   }
   if(options.nouvellePage)themes(outil,options,chaine)
-  if(options.nouvellePage)pages(outil,options,chaine)
+  if(options.nouvellePage){pages(outil,options,chaine);commentaires(outil,options)}
   options.chartes?.enregistrer(outil)
   if(options.rendus?.avecVue)inspection(outil,options,chaine)
   telecommande(outil,options,chaine)
