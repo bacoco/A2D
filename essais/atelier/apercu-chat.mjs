@@ -74,7 +74,8 @@ await essai(async({url,appel})=>{
     assert.equal(demandes[5].demande,ordinaire)
     assert.equal(demandes[5].apercu,false)
     assert.equal(demandes[5].contexteApercu,undefined)
-    assert.deepEqual(autres,[])
+    // Le menu d’images lit sa destination à l’ouverture de la télécommande.
+    assert.deepEqual(autres.filter(n=>n!=='lire_destination_image'),[])
     assert.deepEqual(await appel('lire_surface',{surfaceId}),avant)
     console.log('Chat · aperçu à 390 px, refus et rechargement. Correction après un autre refus et relance à 960 px, puis envoi direct après effacement du brouillon.')
   }finally{await nav.close()}
