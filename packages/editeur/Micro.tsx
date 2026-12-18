@@ -590,6 +590,10 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     actualiserDessin(n=>n+1)
   }
   // L'aperçu demande une esquisse (écran de bienvenue) ou un ajout (le + posé sur l'élément choisi).
+  useCanal(m=>{
+    if(m.type==='editer-page'){viser(undefined);choisirOnglet('Édition');void projet.piloter()}
+    if(m.type==='ouvrir-chat'){deplier(true);ongletActif('Conversation')}
+  })
   useCanal(m=>{if(m.type==='esquisse')annoterPage(m.page);if(m.type==='ajouter')ongletActif('Édition')})
   const [apercuFerme,voirApercu]=usePresenceApercu(couple)
   function rouvrirApercu(){

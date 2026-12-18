@@ -29,7 +29,7 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
     return ()=>window.removeEventListener('ouvrir-telecommande',lancer)
   },[surfaceId])
   if(couple)return <div className="apercu prototype">
-    <Bienvenue projet={projet}/>
+    <Bienvenue projet={projet} catalogue={catalogue}/>
     {parcours.commandes}
     {projet.etat.mode==='Utiliser'&&projet.etat.pages.length>0&&<Guidage key={projet.etat.active+':'+projet.etat.session} projet={projet}/>}
     <SuiviMiseEnForme etat={projet.etat.miseEnForme} flottant/>

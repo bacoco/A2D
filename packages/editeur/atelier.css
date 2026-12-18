@@ -52,42 +52,54 @@
 .pastille-esquisse button:hover {background:#ffffff33}
 .pastille-esquisse .terminer {background:#fff;color:#14213b;font-weight:600}
 .pastille-esquisse .terminer:hover {background:#e9e7fc}
-/* Écran de bienvenue de l'aperçu, à chaque lancement : dessiner, générer, retoucher. */
+/* Accueil dans le volet maquette. Les médias viennent du site du projet. */
+@font-face{font-family:ShapeGeist;src:url('../../docs/assets/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:ShapeSerif;src:url('../../docs/assets/instrument-italic.woff2') format('woff2');font-style:italic;font-display:swap}
 .apercu:has(>.bienvenue) .scene{isolation:isolate}
-.bienvenue{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;overflow:auto;
-  background:linear-gradient(165deg,#f5f8fdf2,#e3ebfaf5);backdrop-filter:blur(6px);color:#14213b;font:16px/1.5 var(--font-text,system-ui,sans-serif)}
-.bienvenue-carte{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;max-width:980px;width:100%;
-  padding:48px;border-radius:24px;background:white;box-shadow:0 1px 2px #14213b14,0 24px 64px #14213b1f}
-.bienvenue-marque{display:flex;align-items:center;gap:8px;margin:0 0 28px;--p-accent:#343ab6;--p-ink:#14213b}
-.bienvenue-marque svg{width:28px;height:28px}
-.bienvenue-marque b{font:650 20px/1 var(--font-display,system-ui);letter-spacing:-.03em}
-.bienvenue-marque span{padding-left:10px;margin-left:2px;border-left:1px solid #d5ddec;color:#4b5c77;font-size:14px}
-.bienvenue h1{margin:0 0 16px;font:600 clamp(32px,4vw,46px)/1.05 var(--font-display,system-ui);letter-spacing:-.035em;text-wrap:balance}
-.bienvenue-chapeau{margin:0 0 28px;max-width:46ch;color:#3d4b63;font-size:17px}
-.bienvenue-etapes{list-style:none;margin:0 0 32px;padding:0;display:grid;gap:14px;counter-reset:etape}
-.bienvenue-etapes li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;counter-increment:etape}
-.bienvenue-etapes li::before{content:counter(etape);grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
-  background:#e8eaff;color:#343ab6;font:600 14px/1 var(--font-text,system-ui)}
-.bienvenue-etapes b{font-weight:600}
-.bienvenue-etapes span{color:#4b5c77;font-size:15px}
-.bienvenue-actions{display:flex;flex-wrap:wrap;gap:12px}
-.bienvenue-actions button{min-height:48px;padding:0 22px;border-radius:14px;border:0;font:600 15px var(--font-text,system-ui);cursor:pointer;
-  background:white;color:#343ab6;box-shadow:inset 0 0 0 1.5px #c9d2e6;transition:background-color .15s,box-shadow .15s}
-.bienvenue-actions button:hover{background:#f2f4ff}
-.bienvenue-actions button.principal{background:#343ab6;color:white;box-shadow:none}
-.bienvenue-actions button.principal:hover{background:#2a2f9a}
-.bienvenue-actions button:focus-visible{outline:2px solid #343ab6;outline-offset:3px}
-.bienvenue-actions button:disabled{opacity:.6;cursor:default}
-.bienvenue-note{margin:16px 0 0;color:#5d6a80;font-size:14px}
-.bienvenue-schema{width:100%;height:auto;border-radius:18px;background:#f5f8fd;padding:12px}
-@media (max-width:760px){
-  .bienvenue-carte{grid-template-columns:1fr;padding:28px;gap:24px}
-  .bienvenue-schema{order:-1;max-height:200px}
+.bienvenue{position:fixed;inset:0;z-index:200;overflow:auto;overscroll-behavior:contain;background:#fcfaf4;color:#102b42;font:16px/1.5 ShapeGeist,system-ui,sans-serif;--p-accent:#383bba;--p-ink:#102b42;--marge:clamp(20px,5vw,84px)}
+.bienvenue :where(button,a){cursor:pointer}
+.bienvenue :is(.bienvenue-paysage,.bienvenue-corps) :is(button,a){font:inherit;color:inherit;text-decoration:none;background-image:none}
+.bienvenue a[href]::after{display:none}
+.bienvenue :focus-visible{outline:3px solid #3059af;outline-offset:3px}
+.bienvenue-paysage{padding:24px var(--marge) clamp(86px,14vh,165px);text-align:center;min-height:44vh;background:#e6eeed url('../../docs/assets/baie.webp') center 43%/cover}
+.bienvenue-entete,.bienvenue-outils{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bienvenue-marque{display:flex;align-items:center;gap:6px;font-size:23px;font-weight:720;letter-spacing:-.05em}
+.bienvenue-paysage .bienvenue-entete a,.bienvenue-corps .bienvenue-outils button{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:550;color:#102b42}
+.bienvenue-paysage h1{font:580 clamp(39px,6.6vw,102px)/1.07 ShapeGeist,system-ui;letter-spacing:-.065em;color:#0b2942;text-wrap:balance;margin:clamp(34px,6vh,90px) auto 14px}
+.bienvenue-paysage h1 em{font:italic 400 1.15em/1 ShapeSerif,Georgia,serif;letter-spacing:-.035em;color:#1b5082}
+.bienvenue-paysage p{max-width:min(65ch,72vw);margin:0 auto 26px;font:inherit;font-size:clamp(16px,1.58vw,21px);line-height:1.4;text-wrap:balance}
+.bienvenue-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.bienvenue .bienvenue-actions button{background:#fffcf4f2;border-radius:28px;min-height:48px;padding:12px 23px;font-size:15px;line-height:1.35;font-weight:580;max-width:100%;overflow-wrap:anywhere;box-shadow:0 1px 3px #102b4222}
+.bienvenue .bienvenue-actions .principal{background:#102b42;color:white}
+.bienvenue .bienvenue-actions button:hover{background:#d8e6e9}
+.bienvenue .bienvenue-actions .principal:hover{background:#1b5082}
+.bienvenue-corps{max-width:1450px;margin:auto;padding:clamp(28px,4.5vh,64px) var(--marge) 28px}
+.bienvenue-outils h2{color:#102b42;font:570 clamp(28px,3.4vw,47px)/1.14 ShapeGeist,system-ui;letter-spacing:-.05em;margin:0}
+.bienvenue .bienvenue-outils button{color:#1b5082;background:none}
+.bienvenue-choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.4vw,64px);margin:26px 0 32px}
+.bienvenue .bienvenue-choix :is(button,a){display:flex;align-items:flex-start;flex-direction:column;text-align:left;background:none;border:0;border-top:1px solid #aebdc3;border-radius:0;padding:17px 0 6px;gap:10px}
+.bienvenue-choix b{font-size:clamp(17px,1.8vw,22px);font-weight:600;line-height:1.28;letter-spacing:-.032em}
+.bienvenue-choix span{font-size:15px;line-height:1.5;color:#435868;flex:1}
+.bienvenue-choix strong,.bienvenue-corps .bienvenue-mcp a{display:inline-block;font-size:14px;color:#17538c;font-weight:570;margin-top:8px}
+.bienvenue-choix :is(button,a):hover strong,.bienvenue-entete a:hover,.bienvenue-outils button:hover,.bienvenue-mcp a:hover{text-decoration:underline;text-underline-offset:4px}
+.bienvenue-mcp{border-top:1px solid #d5dad9;padding-top:16px;font:14px/1.55 ShapeGeist,system-ui;color:#435868}
+.bienvenue-corps .bienvenue-mcp a{margin:0 0 0 6px}
+.bienvenue-galerie{background:#f4f5f8}
+.bienvenue-galerie .editer-page{border-radius:0 0 var(--r-lg) var(--r-lg)}
+.bienvenue-galerie .barre-canevas{position:sticky;top:0;z-index:3}
+.canevas .editer-page{width:100%;background:#eef1fc;font-weight:600;color:#283e91}
+@media(max-width:740px){
+  .bienvenue-paysage{padding-block:12px 78px}
+  .bienvenue-choix{grid-template-columns:1fr;gap:10px}
+  .bienvenue .bienvenue-choix :is(button,a){gap:4px}
+  .bienvenue-paysage h1{margin-top:24px}
 }
-@media (prefers-reduced-motion:no-preference){.bienvenue-carte{animation:bienvenue-entree .35s ease-out}}
-@keyframes bienvenue-entree{from{opacity:0;transform:translateY(8px)}}
-.bienvenue-actions button.discret{background:transparent;box-shadow:none;color:#4b5c77;padding:0 12px}
-.bienvenue-actions button.discret:hover{background:#f2f4fa;color:#14213b}
+@media(max-width:480px){
+  .bienvenue-paysage p{max-width:100%}
+  .bienvenue-paysage .bienvenue-entete a{font-size:12px}
+  .bienvenue-marque{font-size:19px}
+  .bienvenue-entete{gap:4px}
+}
 .bienvenue-confirmation{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:16px;border-radius:14px;background:#fff6f0;box-shadow:inset 0 0 0 1px #f3d6c4}
 .bienvenue-confirmation p{flex-basis:100%;margin:0 0 4px;font-size:15px;color:#3d2a1f}
 .bienvenue-confirmation button{min-height:44px;padding:0 18px;border-radius:12px;border:0;font:600 14px var(--font-text,system-ui);cursor:pointer;background:white;color:#14213b;box-shadow:inset 0 0 0 1.5px #d9c3b6}

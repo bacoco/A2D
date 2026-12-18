@@ -136,6 +136,10 @@ A2UI_PUBLIC_ORIGIN=https://exemple.fr A2UI_PORT=5310 A2UI_DOSSIER=/srv/shape/dat
 
 Le proxy transmet le chemin complet sans réécriture, y compris pour `/forme/mcp` et les flux. Rediriger `/forme` vers `/forme/`. Avec `A2UI_PUBLIC_ORIGIN` et le chat activés, ouvrir `/forme/` pour voir la maquette et la télécommande côte à côte. Dans une fenêtre étroite, les deux onglets permettent de passer de l’une à l’autre. L’ancien atelier reste accessible par `/forme/?atelier`. Pour deux fenêtres indépendantes, ouvrir `/forme/?editeur&duo&surface=maquette` et `/forme/?voix&duo&surface=maquette` dans le même navigateur. Pour le pilotage local, définir aussi `A2UI_BASE_PATH` avant `npm run piloter`. La sonde locale `POST /outil` reste accessible sans en-tête Origin ni X-Forwarded-For. Ne publier que le chemin configuré.
 
+La compilation prépare aussi les versions Brotli et gzip des scripts et styles. Déployer tout le dossier `dist` et conserver l’en-tête `Accept-Encoding` dans le proxy pour en bénéficier. Le navigateur peut réutiliser les fichiers dont le nom contient une empreinte, y compris entre les deux volets. La page HTML est relue à chaque ouverture.
+
+L’accueil ouvre la [galerie des maquettes](canevas.md), le chat, une nouvelle esquisse et les démonstrations. **Pages → Accueil de Shape** permet de le retrouver.
+
 Dans la vue côte à côte, **Détacher** fait flotter la télécommande au-dessus de la maquette. Déplacer son bandeau à la souris ou avec les flèches du clavier. **Réduire** libère la place pendant le dessin. **Ancrer** remet la télécommande dans son panneau sans interrompre la prise de son. Ces commandes restent disponibles en **Plein écran**.
 
 **Deux fenêtres** ouvre les vues séparément. Si le navigateur bloque la deuxième ouverture, cliquer sur **Ouvrir la maquette** dans l’onglet initial. **Réunir ici** referme les fenêtres et recharge les deux vues. Terminer la prise et envoyer les brouillons avant de changer de fenêtre.

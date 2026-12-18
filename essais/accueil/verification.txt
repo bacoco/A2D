@@ -1,0 +1,38 @@
+521dddb · essai initial du duo, avant les corrections du serveur et de la maquette
+$ xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[1275526,1275226,1275226],[973008,972708,972708],[1275526,1275226,1275226],[973008,972708,972708]]
+Enregistrement · 0 étapesPauseTerminer
+
+Failed to execute 'setCaptureHandleConfig' on 'MediaDevices': Can only be called from the top-level document. Les étapes restent enregistrées.
+
+Version de ce dossier · même projet, même taille et même préfixe
+$ node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[312535,312235,1276528],[116974,116674,974054],[0,312235,1276528],[0,116674,974054]]
+Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
+JS et CSS identiques en clair, en Brotli et en gzip après décompression.
+Quatre vignettes rendues, deuxième page ouverte en édition, première en lecture.
+Nouveau projet annulé, chat ouvert, cinquième page créée pour le dessin.
+$ xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[312535,312235,1276528],[116974,116674,974054],[0,312235,1276528],[0,116674,974054]]
+Enregistrement · 0 étapesPauseTerminer
+Image de la maquette [ 1025, 940 ]
+
+Avec le préfixe par défaut, avant la dernière correction du recadrage
+$ PORT_ESSAI=15894 node essais/atelier/canevas.mjs
+Chromium 136.0.7103.92 1280 850
+concurrence 1 ms 5377 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+concurrence 2 ms 4782 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+concurrence 3 ms 5335 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+carte 4 ouverture_ms 285 appels_ouverture 3 total_ms 288 appels_total 3 rendus 0 max_simultanes 0
+canevas 4 ouverture_ms 460 appels_ouverture 5 total_ms 464 appels_total 5 rendus 4 max_simultanes 4
+carte 4 ouverture_ms 296 appels_ouverture 3 total_ms 298 appels_total 3 rendus 0 max_simultanes 0
+canevas 4 ouverture_ms 478 appels_ouverture 5 total_ms 480 appels_total 5 rendus 4 max_simultanes 4
+carte 4 ouverture_ms 254 appels_ouverture 3 total_ms 256 appels_total 3 rendus 0 max_simultanes 0
+canevas 4 ouverture_ms 506 appels_ouverture 5 total_ms 508 appels_total 5 rendus 4 max_simultanes 4
+carte 20 ouverture_ms 244 appels_ouverture 3 total_ms 277 appels_total 3 rendus 0 max_simultanes 0
+canevas 20 ouverture_ms 681 appels_ouverture 9 total_ms 1538 appels_total 22 rendus 20 max_simultanes 12
+carte 20 ouverture_ms 486 appels_ouverture 3 total_ms 526 appels_total 3 rendus 0 max_simultanes 0
+canevas 20 ouverture_ms 1547 appels_ouverture 9 total_ms 2643 appels_total 22 rendus 20 max_simultanes 12
+carte 20 ouverture_ms 559 appels_ouverture 3 total_ms 608 appels_total 3 rendus 0 max_simultanes 0
+canevas 20 ouverture_ms 1423 appels_ouverture 9 total_ms 2584 appels_total 22 rendus 20 max_simultanes 12
+OK · état vide, clavier, souris, 360 et 1280 px, reconnexions, aucune erreur JS

@@ -1,3 +1,4 @@
+import {diffuser} from './canal'
 import {adresse,canalLocal} from '../adresse'
 import {tr,english} from './langue'
 import {useEffect,useRef,useState} from 'react'
@@ -189,6 +190,8 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0,tr
         <button className="primaire" onClick={()=>valider(plan,plan.pages[0]?.id)}>{tr('Valider le plan','Apply plan')}</button></div>
     </fieldset>:<fieldset disabled={occupe||envoi}>
       <legend>Pages <small>{pages.length}</small></legend>
+      <button className="primaire" onClick={()=>diffuser({type:'vignettes'})}>{tr('Voir les pages en miniature','View thumbnails')}</button>
+      <button onClick={()=>diffuser({type:'accueil'})}>{tr('Accueil de Shape','Shape home')}</button>
       <button className="voir-carte" onClick={()=>{const w=window.open(adresse('/?carte&duo&')+(english?'lang=en&':'')+'surface='+active,canalLocal('a2d-carte'),'popup,width=1280,height=850');if(w)w.focus();else dire('Autorisez les fenêtres pour ouvrir la carte.')}}>{tr('Voir la carte ↗','View map ↗')}</button>
       <button onClick={()=>{
         const w=window.open(adresse('/?canevas')+(english?'&lang=en':''),canalLocal('a2d-canevas'),'popup,width=1280,height=850')
@@ -198,7 +201,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0,tr
       <CommentairesPartages projet={projet} transmettre={transmettre}/>
       <Exporter key={etat.espace} espace={etat.espace??''} revision={revision} vide={!pages.some(p=>p.id!==etat.accueil)}/>
       {pages.map((p,i)=><div key={p.id} className="ligne-page">
-        <button className="page" aria-label={p.nom} aria-current={p.id===active?'page':undefined} onClick={()=>{nommer('');ouvrirMenu('');void piloter({active:p.id,mode:'Utiliser'})}}>
+        <button className="page" aria-label={p.nom} aria-current={p.id===active?'page':undefined} onClick={()=>{nommer('');ouvrirMenu('');diffuser({type:'voir-page'});void piloter({active:p.id,mode:'Utiliser'})}}>
           {p.nom}{i===0&&<small>{tr('Départ','Start')}</small>}</button>
         <button aria-expanded={menu===p.id} aria-label={'Options de '+p.nom} onClick={()=>{ouvrirMenu(menu===p.id?'':p.id);renommer(p.nom)}}>•••</button>
         {menu===p.id&&<div className="options-page">

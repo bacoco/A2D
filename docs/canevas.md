@@ -1,6 +1,11 @@
 # Comparer les écrans et suivre les interventions
 
-Dans la télécommande, ouvrir **Pages → Voir les écrans et les agents**. La fenêtre affiche le début de chaque maquette avec son vrai rendu A2UI. **Grands aperçus** permet de comparer les détails. Activer le nom d’un écran ou sa vignette, au clic ou au clavier, le montre dans la maquette. La carte reste disponible pour modifier les liens.
+Dans l’atelier à deux volets, choisissez **Voir mes pages** sur l’[accueil](../essais/accueil/accueil.png). Le bouton indique le nombre de maquettes disponibles. À tout moment, **Pages → Voir les pages en miniature** ramène à la [galerie](../essais/accueil/galerie.png) dans le volet gauche.
+
+- **Grands aperçus** agrandit les vignettes. Chaque vignette présente le début de la maquette avec son vrai rendu A2UI.
+- Cliquez sur une vignette pour tester la page. Pour la retoucher, choisissez **Modifier**. La maquette et l’[onglet Édition](../essais/accueil/edition.png) s’ouvrent ensemble.
+- Pour régler les liens de navigation entre pages, ouvrez **Pages → Voir la carte**.
+- Pour garder la grille ouverte dans une autre fenêtre, utilisez **Pages → Voir les écrans et les agents** ou ajoutez `?canevas` à l’adresse de l’atelier.
 
 Le canevas indique la version courante, les interventions en cours et les cinq dernières interventions suivies par écran. Une modification faite hors de ce parcours porte la mention « Auteur non renseigné ». Le nom est déclaré par le client. Le numéro court distingue les interventions, y compris celles de deux clients de même nom.
 

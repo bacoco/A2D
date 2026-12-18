@@ -26,7 +26,10 @@ async function rendu(p,n){
     const grille=document.querySelector('.grille-canevas').getBoundingClientRect()
     return vignettes.every(c=>{
       const r=c.getBoundingClientRect()
-      return r.bottom<=grille.top||r.top>=grille.bottom||c.querySelector('iframe')?.contentDocument?.querySelector('[data-surface] main')
+      // Ne pas demander le décodage à une fenêtre sur le point d’être démontée.
+      const iframe=c.querySelector('iframe')
+      if(r.bottom<grille.top||r.top>grille.bottom)return !iframe
+      return iframe?.contentDocument?.querySelector('[data-surface] main')
     })
   },n)
   return p.evaluate(async()=>{

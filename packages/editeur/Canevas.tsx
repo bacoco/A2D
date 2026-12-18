@@ -1,3 +1,4 @@
+import {diffuser} from './canal'
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import type {Catalog} from '@a2ui/web_core'
@@ -76,7 +77,7 @@ function Vignette({catalogue,page}:{catalogue:Catalogue,page:Ecran}){
 function Attribution({action}:{action:Intervention}){
   return <><b>{action.auteur}</b> · {action.annulation?tr('annulation','undo'):action.champ==='libelle'?tr('libellé','label'):action.champ==='titre'?tr('titre','title'):tr('texte','text')} · {action.id} <small>#{action.intervention.slice(0,8)}</small></>
 }
-export function Canevas({catalogue}:{catalogue:Catalogue}){
+export function Canevas({catalogue,retour,selection}:{catalogue:Catalogue,retour?:()=>void,selection?:(page:string,mode:'Utiliser'|'Montrer')=>Promise<void>}){
   const [vue,recevoir]=useState<Vue>()
   const [horsLigne,signaler]=useState(false)
   const [attente,patienter]=useState('')
@@ -94,9 +95,14 @@ export function Canevas({catalogue}:{catalogue:Catalogue}){
     void lire()
     return ()=>{actif=false;clearTimeout(timer)}
   },[])
-  async function ouvrir(active:string){
+  async function ouvrir(active:string,modifier=false){
     patienter(active);dire('')
-    try{await appeler('piloter_page',{active,mode:'Utiliser'})}
+    try{
+      const mode=modifier?'Montrer':'Utiliser'
+      if(selection)await selection(active,mode)
+      else await appeler('piloter_page',{active,mode})
+      diffuser({type:modifier?'editer-page':'voir-page'})
+    }
     catch{dire(tr('Écran indisponible. Vérifiez le projet et réessayez.','Screen unavailable. Check the project and try again.'))}
     finally{patienter('')}
   }
@@ -104,9 +110,10 @@ export function Canevas({catalogue}:{catalogue:Catalogue}){
   const enCours=pages.reduce((n,p)=>n+p.enCours.length,0)
   return <main className="pupitre canevas">
     <div className="barre-canevas">
-      <Signature/><h1>{tr('Canevas','Canvas')}</h1>
+      {retour?<button onClick={retour}>← Accueil</button>:<Signature/>}
+      <h1>{retour?'Mes pages':tr('Canevas','Canvas')}</h1>
       <span role="status">{horsLigne?tr('Hors ligne · reconnexion…','Offline · reconnecting…'):
-        !vue?tr('Chargement…','Loading…'):tr('Écrans','Screens')+' · '+pages.length+'   /   '+tr('En cours','In progress')+' · '+enCours}</span>
+        !vue?tr('Chargement…','Loading…'):retour?pages.length:tr('Écrans','Screens')+' · '+pages.length+'   /   '+tr('En cours','In progress')+' · '+enCours}</span>
       <button aria-pressed={grand} onClick={()=>agrandir(!grand)}>{tr('Grands aperçus','Large previews')}</button>
     </div>
     {erreur&&<p role="alert">{erreur}</p>}
@@ -123,10 +130,12 @@ export function Canevas({catalogue}:{catalogue:Catalogue}){
             </button>
             <Vignette page={p} catalogue={catalogue}/>
           </div>
+          <button className="editer-page" disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id,true)}
+            aria-label={tr('Modifier','Edit')+' · '+p.nom}>{tr('Modifier','Edit')} →</button>
           {p.enCours.map(a=><div className="en-cours" key={a.intervention}>
             {a.conflit?tr('Conflit','Conflict'):tr('En cours','In progress')} · <Attribution action={a}/>
           </div>)}
-          <div className="auteur-canevas">v{p.version} · {derniere?.version===p.version?<Attribution action={derniere}/>:tr('Auteur non renseigné','Author unknown')}</div>
+          {(!retour||derniere)&&<div className="auteur-canevas">v{p.version} · {derniere?.version===p.version?<Attribution action={derniere}/>:tr('Auteur non renseigné','Author unknown')}</div>}
           {!!p.activite.length&&<details>
             <summary>{tr('Dernières interventions','Recent edits')}</summary>
             {p.activite.map(a=><div key={a.version}>v{a.version} · <Attribution action={a}/></div>)}
