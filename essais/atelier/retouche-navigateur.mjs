@@ -106,11 +106,16 @@ try{
   async function verifier(page){
     const cible=rendu.locator(element)
     const texte=attendu.find(s=>s.surfaceId===page).components.find(c=>c.id==='action_0').libelle
-    try{await attendre(async()=>await cible.evaluateAll((elements,texte)=>elements.length===1&&elements[0].innerText===texte,texte))}
-    catch(e){await capture(rendu,'blocage');console.log(page,await rendu.locator('body').innerText().then(s=>s.slice(0,160)));throw e}
-    const style=await cible.evaluate(b=>({rayon:getComputedStyle(b).borderRadius,visible:b.scrollWidth<=b.clientWidth+1&&b.getBoundingClientRect().right<=innerWidth+1}))
-    assert.equal(style.rayon,page==='home'?'18px':'0px')
-    assert.ok(style.visible,page+' hors écran')
+    const rayon=page==='home'?'18px':'0px'
+    try{
+      await attendre(async()=>await cible.evaluateAll((elements,{texte,rayon,page})=>{
+        const bouton=elements[0]
+        return elements.length===1&&bouton.isConnected&&bouton.innerText===texte&&
+          bouton.closest('[data-surface]')?.getAttribute('data-surface')===page&&
+          getComputedStyle(bouton).borderRadius===rayon&&bouton.scrollWidth<=bouton.clientWidth+1&&
+          bouton.getBoundingClientRect().right<=innerWidth+1
+      },{texte,rayon,page}))
+    }catch(e){await capture(rendu,'blocage');console.log(page,await rendu.locator('body').innerText().then(s=>s.slice(0,160)));throw e}
   }
   for(const width of [390,1440]){
     await rendu.setViewportSize({width,height:940})
@@ -127,6 +132,7 @@ try{
     await capture(rendu,'focus-'+width)
     await rendu.keyboard.press('Enter')
     await attendre(async()=>(await appel('lire_projet')).active==='sessions')
+    await verifier('sessions')
     for(const {source,element:id,destination} of plan.liens){
       console.log(width,source,id,destination)
       await outil('Utiliser',source)

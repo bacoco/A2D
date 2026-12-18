@@ -105,3 +105,16 @@ Pour les six mesures avec le modèle réel, configurer la vision et la connexion
 ```sh
 node --env-file=/chemin/prive/shape.env essais/atelier/retouche-modele.mjs
 ```
+
+## Rejeu après intégration · 18 décembre 2026
+
+La révision `4d3ba4f65f88c5ae89303b39157f39601e3e5b3f` intègre les PR #9 à #14. Le P0 de l’issue #8 est livré. La prévisualisation et la décision native ont passé un nouveau parcours navigateur avec un fournisseur simulé. Le contrôle de réouverture attend le rendu de la bonne page, son texte et son style au même instant, y compris après navigation au clavier. Une première exécution lisait parfois un bouton détaché pendant un remontage de la page.
+
+```sh
+node essais/atelier/apercu-decision.mjs
+node essais/atelier/retouche-navigateur.mjs
+```
+
+[Décision, rejet, application et annulation](../essais/retouche/rejeu-decision.txt) · [Six liens, deux largeurs, réouverture et annulation ciblée](../essais/retouche/rejeu-portable.txt).
+
+Les cinq expériences issues de la comparaison avec OpenPaper sont intégrées sous les PR #10 à #14. Shape conserve ses composants et son graphe de navigation. L’inspection et la correction d’une application locale restent limitées au HTML statique dans la première version. Les résultats concernent les outils natifs de Shape et des clients scriptés. La compatibilité avec un client Paper complet ou Doop et les mesures sur un poste cible restent des sujets d’expérience séparés.
