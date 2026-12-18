@@ -5,7 +5,7 @@ Enregistrement · 0 étapesPauseTerminer
 
 Failed to execute 'setCaptureHandleConfig' on 'MediaDevices': Can only be called from the top-level document. Les étapes restent enregistrées.
 
-Version de ce dossier · même projet, même taille et même préfixe
+3c40fb4 · même projet, même taille et même préfixe
 $ node essais/atelier/accueil-duo.mjs
 JS et CSS principaux, octets transférés, encodés, décodés [[312535,312235,1276528],[116974,116674,974054],[0,312235,1276528],[0,116674,974054]]
 Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
@@ -36,3 +36,26 @@ canevas 20 ouverture_ms 1547 appels_ouverture 9 total_ms 2643 appels_total 22 re
 carte 20 ouverture_ms 559 appels_ouverture 3 total_ms 608 appels_total 3 rendus 0 max_simultanes 0
 canevas 20 ouverture_ms 1423 appels_ouverture 9 total_ms 2584 appels_total 22 rendus 20 max_simultanes 12
 OK · état vide, clavier, souris, 360 et 1280 px, reconnexions, aucune erreur JS
+
+Version de ce dossier · canevas libre, préfixe /shape/ et projet identiques
+$ node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[314806,314506,1285234],[117703,117403,977229],[0,314506,1285234],[0,117403,977229]]
+Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
+JS et CSS identiques en clair, en Brotli et en gzip après décompression.
+Déplacement, panoramique, zoom, liens, retour au même cadrage et Précédent vérifiés.
+Lien direct et position après rechargement vérifiés.
+Quatre vignettes rendues, deuxième page ouverte en édition, première en lecture.
+Nouveau projet annulé, chat ouvert, cinquième page créée pour le dessin.
+$ xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[314806,314506,1285234],[117703,117403,977229],[0,314506,1285234],[0,117403,977229]]
+Enregistrement · 0 étapesPauseTerminer
+Image de la maquette [ 1025, 940 ]
+$ npm test (bilan)
+ℹ tests 167
+ℹ suites 0
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30997.582066

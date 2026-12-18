@@ -1,3 +1,4 @@
+import {Planche,type Cadre} from './Planche'
 import {diffuser} from './canal'
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
@@ -11,8 +12,8 @@ import './canevas.css'
 
 type Catalogue=Catalog<any,any>
 type Intervention={intervention:string,auteur:string,id:string,champ:string,annulation?:boolean,version?:number,conflit?:boolean}
-type Ecran={origine?:string,id:string,nom:string,version:number,enCours:Intervention[],activite:Intervention[]}
-type Vue={demarrage:string,session:number,active?:string,pages:Ecran[]}
+export type Ecran={position?:{x:number,y:number},surface?:any,origine?:string,id:string,nom:string,version:number,enCours:Intervention[],activite:Intervention[]}
+export type Vue={revision:number,liens:{source:string,destination:string}[],demarrage:string,session:number,active?:string,pages:Ecran[]}
 
 // Une seule connexion de thème pour toutes les vignettes. Chaque document conserve
 // sa propre largeur de fenêtre, ses identifiants HTML et ses styles de catalogue.
@@ -32,19 +33,21 @@ function habiller(doc:Document){
   suivi.observe(theme,{childList:true,subtree:true,characterData:true})
   return ()=>suivi.disconnect()
 }
-function Miniature({catalogue,id}:{catalogue:Catalogue,id:string}){
+function Miniature({catalogue,id,surface}:{catalogue:Catalogue,id:string,surface?:Ecran['surface']}){
   const cadre=useRef<HTMLIFrameElement>(null)
   const [moteur,charger]=useState<ReturnType<typeof creerMoteur>>()
   const [erreur,signaler]=useState(false)
   useEffect(()=>{
-    let actif=true,timer:number
+    let actif=true,timer:number,premier=true
     const retirer=habiller(cadre.current!.contentDocument!)
     async function lire(){
       try{
-        const createSurface=await appeler('lire_surface',{surfaceId:id})
+        const createSurface=surface??await appeler('lire_surface',{surfaceId:id})
         if(!actif)return
+        const composants=createSurface.components.map((c:any)=>typeof c.source==='string'&&/^\/images\/[a-f0-9]{16}\.png$/.test(c.source)
+          ?{...c,source:c.source+'?miniature'}:c)
         const local=creerMoteur([catalogue],()=>{})
-        local.processMessages({version:'1.0',createSurface})
+        local.processMessages({version:'1.0',createSurface:{...createSurface,components:composants}})
         if(!local.getSurfaces().has(id))throw Error()
         charger(local);signaler(false)
       }catch{
@@ -71,24 +74,41 @@ function Vignette({catalogue,page}:{catalogue:Catalogue,page:Ecran}){
     return ()=>{taille.disconnect();vue.disconnect()}
   },[])
   return <div ref={cadre} className="cadre-canevas" aria-hidden="true">
-    {visible&&<Miniature catalogue={catalogue} id={page.id} key={page.version}/>}
+    {visible&&<Miniature catalogue={catalogue} id={page.id} surface={page.surface} key={page.version}/>}
   </div>
 }
 function Attribution({action}:{action:Intervention}){
   return <><b>{action.auteur}</b> · {action.annulation?tr('annulation','undo'):action.champ==='libelle'?tr('libellé','label'):action.champ==='titre'?tr('titre','title'):tr('texte','text')} · {action.id} <small>#{action.intervention.slice(0,8)}</small></>
 }
-export function Canevas({catalogue,retour,selection}:{catalogue:Catalogue,retour?:()=>void,selection?:(page:string,mode:'Utiliser'|'Montrer')=>Promise<void>}){
-  const [vue,recevoir]=useState<Vue>()
+export type Memoire={cadre?:Cadre,grille?:boolean,vue?:Vue}
+export function Canevas({catalogue,retour,selection,memoire}:{catalogue:Catalogue,memoire?:Memoire,retour?:()=>void,selection?:(page:string,mode:'Utiliser'|'Montrer')=>Promise<void>}){
+  const [vue,recevoir]=useState<Vue|undefined>(memoire?.vue)
+  const [grille,basculer]=useState(memoire?.grille??new URLSearchParams(location.search).has('suivi'))
+  const bascule=(active:boolean)=>{if(memoire)memoire.grille=active;basculer(active)}
+  useEffect(()=>{if(memoire)memoire.vue=vue},[vue])
   const [horsLigne,signaler]=useState(false)
   const [attente,patienter]=useState('')
   const [erreur,dire]=useState('')
   const [grand,agrandir]=useState(false)
   useEffect(()=>{
-    let actif=true,timer:number
+    let actif=true,timer:number,premier=true
     async function lire(){
       try{
-        const r=await appeler('lire_canevas',{})
-        if(actif){recevoir(r);signaler(false)}
+        const r:Vue=await appeler('lire_canevas',premier?{apercus:true}:{})
+        premier=false
+        if(actif){
+          recevoir(avant=>{
+            if(avant&&avant.demarrage===r.demarrage&&avant.session===r.session){
+              if(avant.revision>r.revision)return avant
+              for(const p of r.pages){
+                const ancienne=avant.pages.find(v=>v.id===p.id&&v.origine===p.origine&&v.version===p.version)
+                if(ancienne&&!p.surface)p.surface=ancienne.surface
+              }
+            }
+            return r
+          })
+          signaler(false)
+        }
       }catch{if(actif)signaler(true)}
       if(actif)timer=window.setTimeout(lire,1000)
     }
@@ -108,10 +128,26 @@ export function Canevas({catalogue,retour,selection}:{catalogue:Catalogue,retour
   }
   const pages=vue?.pages??[]
   const enCours=pages.reduce((n,p)=>n+p.enCours.length,0)
+  if(!grille&&vue&&pages.length)return <>
+    {erreur&&<p role="alert">{erreur}</p>}
+    <Planche key={vue.demarrage+'/'+vue.session} vue={vue} retour={retour} grille={()=>bascule(true)}
+      depart={memoire?.cadre} memoriser={c=>{if(memoire)memoire.cadre=c}} horsLigne={horsLigne}
+      publier={(id,position,revision)=>recevoir(v=>!v||v.revision>revision?v:{...v,revision,pages:v.pages.map(p=>p.id===id?{...p,position}:p)})}
+      dessiner={p=><>
+        <Vignette page={p} catalogue={catalogue}/>
+        <button className="ouvrir-plan" disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id)}
+          aria-label={'Afficher dans la maquette · '+p.nom}/>
+        <div className="actions-plan">
+          <span>{attente===p.id?'Ouverture…':p.enCours[0]?.auteur??(vue.active===p.id?'À l’écran':'')}</span>
+          <button disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id,true)} aria-label={'Modifier · '+p.nom}>Modifier →</button>
+        </div>
+      </>}/>
+  </>
   return <main className="pupitre canevas">
     <div className="barre-canevas">
       {retour?<button onClick={retour}>← Accueil</button>:<Signature/>}
-      <h1>{retour?'Mes pages':tr('Canevas','Canvas')}</h1>
+      <h1>{tr('Canevas','Canvas')}</h1>
+      {pages.length>0&&<button onClick={()=>bascule(false)}>Vue libre</button>}
       <span role="status">{horsLigne?tr('Hors ligne · reconnexion…','Offline · reconnecting…'):
         !vue?tr('Chargement…','Loading…'):retour?pages.length:tr('Écrans','Screens')+' · '+pages.length+'   /   '+tr('En cours','In progress')+' · '+enCours}</span>
       <button aria-pressed={grand} onClick={()=>agrandir(!grand)}>{tr('Grands aperçus','Large previews')}</button>

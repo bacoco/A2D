@@ -8,10 +8,43 @@ import type {Catalog} from '@a2ui/web_core'
 export class ErreurOutil extends Error{
   constructor(readonly statut:number){super('Outil indisponible')}
 }
-export async function appeler(name:string,args:object,route:'/outil'|'/llm'='/outil'){
-  const rep=await fetch(adresse(route),{keepalive:name==='abandonner_prise',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,arguments:args})})
+// Les deux volets consultent souvent les mêmes informations. Une courte file
+// commune regroupe ces lectures et garde une connexion libre pour les clics.
+const lectures=new Set(['lire_projet','lire_contexte','versions','lire_surface','lire_proposition','decrire_composant','lire_commentaires_partages','lire_destination_image'])
+type EnAttente={cle:string,ok:(r:any)=>void,refus:(e:unknown)=>void}
+type Hote=Window&{lecturesShape?:EnAttente[]}
+async function envoyer(route:string,body:string,keepalive=false,priority:RequestPriority='auto'){
+  const rep=await fetch(adresse(route),{keepalive,priority,method:'POST',headers:{'Content-Type':'application/json'},body})
   if(!rep.ok)throw new ErreurOutil(rep.status)
-  const r=await rep.json()
+  return rep.json()
+}
+async function vider(hote:Hote){
+  const lot=hote.lecturesShape?.splice(0)??[]
+  if(!lot.length)return
+  const cles=[...new Set(lot.map(a=>a.cle))]
+  try{
+    const liste=cles.length===1?[await envoyer('/outil',cles[0])]:await envoyer('/lectures','['+cles.join(',')+']')
+    for(const a of lot)a.ok(liste[cles.indexOf(a.cle)])
+  }catch(e){for(const a of lot)a.refus(e)}
+}
+function demander(name:string,args:object,route:string):Promise<any>{
+  const cle=JSON.stringify({name,arguments:args})
+  if(window.frameElement?.matches('iframe[title="Maquette"],iframe[title="Télécommande"]')){
+    const hote=window.parent as Hote
+    if(route==='/outil'&&lectures.has(name)&&cle.length<1500){
+      const file=hote.lecturesShape??=[]
+      return new Promise((ok,refus)=>{
+        if(!file.length)hote.setTimeout(()=>void vider(hote),35)
+        file.push({cle,ok,refus})
+        if(file.length===16)void vider(hote)
+      })
+    }
+    if(!['signaler_telecommande','lire_canevas'].includes(name))void vider(hote)
+  }
+  return envoyer(route,cle,name==='abandonner_prise',['piloter_page','lire_canevas','placer_page'].includes(name)?'high':'auto')
+}
+export async function appeler(name:string,args:object,route:'/outil'|'/llm'='/outil'){
+  const r=await demander(name,args,route)
   if(r.isError){
     let message
     try{message=JSON.parse(r.content[0].text).erreur?.message}catch{}

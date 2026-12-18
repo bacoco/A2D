@@ -145,3 +145,46 @@ test('Expiration, cible commune, texte identique, version périmée et historiqu
   await assert.rejects(appel('annuler_intervention',un),/changé/)
   assert.equal(await lire(appel),'Choisir')
 })
+
+test('Le canevas fournit les aperçus sur demande et retient les positions sans déplacer la carte',async t=>{
+  const appel=await projet(t)
+  const vue=await appel('lire_canevas',{apercus:true})
+  const {revision}=await appel('lire_projet')
+  assert.equal(vue.pages[1].surface.surfaceId,'sessions')
+  assert.equal(vue.revision,revision)
+  const position={surfaceId:'sessions',revision,x:-123,y:83,canevas:true}
+  await appel('placer_page',position)
+  const suite=await appel('lire_canevas')
+  assert.deepEqual(suite.pages[1].position,{x:-123,y:83})
+  assert.equal(suite.pages[1].surface,undefined)
+  assert.deepEqual((await appel('lire_projet')).positions,{})
+  await assert.rejects(appel('placer_page',position))
+  await assert.rejects(appel('placer_page',{...position,revision:suite.revision,canevas:false}))
+  assert.equal((await appel('lire_canevas')).revision,suite.revision)
+})
+
+test('Les déplacements de la carte et du canevas ne se bloquent pas entre eux',async t=>{
+  const appel=await projet(t)
+  const point={surfaceId:'sessions',x:10,y:15}
+  const {revision}=await appel('lire_projet')
+  const libre=await appel('lire_canevas')
+  const modifie=await appel('placer_page',{...point,canevas:true,revision:libre.revision})
+  const carte=await appel('placer_page',{...point,revision,x:70})
+  assert.equal(carte.positions.sessions.x,70)
+  await appel('placer_page',{...point,canevas:true,revision:modifie.revisionCanevas,x:-40})
+  assert.equal((await appel('lire_canevas')).pages[1].position.x,-40)
+  assert.equal((await appel('lire_projet')).revision,carte.revision)
+})
+
+test('Le canevas tient compte des liens des composants et de la priorité du plan',async t=>{
+  const appel=await ouvrir(t,serveur())
+  const copie=structuredClone(plan)
+  const composants=copie.pages[0].composants
+  composants[composants.findIndex(c=>c.id==='action_0')]={id:'action_0',component:'Lien',libelle:'Détails',lien:'https://exemple.fr/'}
+  copie.liens=[]
+  const vue=await appel('valider_plan',copie)
+  const lire=async()=> (await appel('lire_canevas')).liens.filter(l=>l.source==='home'&&l.element==='action_0').map(l=>l.destination)
+  assert.deepEqual(await lire(),['https://exemple.fr/'])
+  await appel('valider_plan',{pages:[],revision:vue.revision,liens:[{source:'home',element:'action_0',destination:'sessions'}]})
+  assert.deepEqual(await lire(),['sessions'])
+})

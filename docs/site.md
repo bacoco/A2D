@@ -1,6 +1,6 @@
 # Site de présentation de Shape
 
-[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [23 démonstrations](https://bacoco.github.io/Shape/videos/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
+[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [24 démonstrations](https://bacoco.github.io/Shape/videos/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
 
 La page [`docs/index.html`](index.html) est le point d’entrée de la présentation sur GitHub Pages. La visite fonctionne sans serveur Shape, sans clé et sans appel à un modèle. Les films incluent la narration française de Nina générée avec Libra-TTS. Les démonstrations utilisent des réponses simulées et des gestes reconstitués.
 
@@ -8,6 +8,7 @@ La page [`docs/index.html`](index.html) est le point d’entrée de la présenta
 
 | Ce que vous voulez faire | Démonstrations et guides |
 | --- | --- |
+| Déplacer des pages et afficher les liens | [Canevas libre en vidéo](https://bacoco.github.io/Shape/videos/#libre) · [Guide](canevas.md) |
 | Retrouver un écran et l’éditer | [Canevas en vidéo](https://bacoco.github.io/Shape/videos/#canevas) · [Grille et interventions](canevas.md) |
 | Décrire une application | [Chat](https://bacoco.github.io/Shape/videos/#dialogue) · [Créer cinq pages](https://bacoco.github.io/Shape/videos/#pages) · [Télécommande et pilotage par MCP](mcp.md) |
 | Retoucher par conversation | [Ajouter un composant](https://bacoco.github.io/Shape/videos/#badge) · [Cibler un élément](https://bacoco.github.io/Shape/videos/#cible) · [Changer les couleurs](https://bacoco.github.io/Shape/videos/#palette) · [Annuler](https://bacoco.github.io/Shape/videos/#historique) |

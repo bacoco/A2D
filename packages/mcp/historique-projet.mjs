@@ -11,7 +11,8 @@ function retirerPage(o,id){
   o.prises?.delete(id)
   const {[id]:ancien,...briefs}=o.projet.briefs??{}
   const {[id]:_,...positions}=o.projet.positions??{}
-  o.projet={...o.projet,briefs,noms:o.projet.noms.filter(([n])=>n!==id),positions}
+  const {[id]:ancienne,...canevas}=o.projet.canevas??{}
+  o.projet={...o.projet,briefs,noms:o.projet.noms.filter(([n])=>n!==id),positions,canevas}
   if(o.theme)o.theme={...o.theme,revision:o.theme.revision+1,styles:Object.fromEntries(Object.entries(o.theme.styles).filter(([k])=>k!==id&&!k.startsWith(id+'/')))}
 }
 
@@ -54,6 +55,8 @@ export function historiqueProjet(outil,o,lire,chaine){
   function mutation(fn,sens='annuler'){
     const avant=capture()
     fn(avant)
+    // Un changement de plan périme aussi un déplacement commencé avant une restauration.
+    o.projet={...o.projet,revisionCanevas:(avant.projet.revisionCanevas??0)+1}
     o.derniere={avant,sens,signature:signature()}
     return lire()
   }

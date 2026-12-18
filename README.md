@@ -8,15 +8,15 @@ Shape est un **serveur MCP**. Claude Code, Codex ou un autre client MCP peut cr�
 
 <a href="https://bacoco.github.io/Shape/"><img src="docs/videos/images/decouvrir-0.webp" alt="Découvrir Shape — Du croquis à la maquette"></a>
 
-[**Voir le film de présentation · 2 min 22**](https://bacoco.github.io/Shape/) · [23 démonstrations vidéo](https://bacoco.github.io/Shape/videos/) · [Galerie des interfaces](https://bacoco.github.io/Shape/#galerie)
+[**Voir le film de présentation · 2 min 22**](https://bacoco.github.io/Shape/) · [24 démonstrations vidéo](https://bacoco.github.io/Shape/videos/) · [Galerie des interfaces](https://bacoco.github.io/Shape/#galerie)
 
 ## Le canevas réunit toutes vos pages
 
-[**Voir le canevas en vidéo · 38 secondes**](https://bacoco.github.io/Shape/videos/#canevas) · [Lire le guide](docs/canevas.md) · [Parcourir les fonctions par usage](docs/site.md)
+[**Organiser le canevas libre · 32 s**](https://bacoco.github.io/Shape/videos/#libre) · [Comparer et retoucher en grille · 38 s](https://bacoco.github.io/Shape/videos/#canevas) · [Guide du canevas](docs/canevas.md) · [Toutes les fonctions par usage](docs/site.md)
 
-Sur l’accueil, cliquez sur **Voir mes pages**. Le bouton indique combien de maquettes vous avez créées. Agrandissez les aperçus pour les comparer. Cliquez sur une vignette pour tester la page ou sur **Modifier** pour la retoucher. Dans la télécommande, **Pages → Voir les pages en miniature** ramène au canevas.
+Sur l’accueil, cliquez sur **Canevas · Voir mes pages**. Glissez les titres pour disposer vos maquettes, zoomez à la molette et affichez les **Liens**. Cliquez sur **Modifier** sous la page de votre choix. **Retour au canevas** vous ramène au même cadrage. Depuis la télécommande, ouvrez **Pages → Canevas**.
 
-[![Le canevas de Shape avec les quatre pages de l’Atelier du Port](docs/videos/images/canevas-2.webp)](https://bacoco.github.io/Shape/videos/#canevas)
+[![Le canevas de Shape avec les quatre pages de l’Atelier du Port et leurs liens](docs/videos/images/libre-3.webp)](https://bacoco.github.io/Shape/videos/#libre)
 
 ## Installation — à copier dans Claude Code
 

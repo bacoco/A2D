@@ -3,6 +3,8 @@ import {historiqueProjet,retirerAccueil} from './historique-projet.mjs'
 import {z} from 'zod'
 import {randomUUID} from 'node:crypto'
 
+export const destinationLien=(liens,source,c)=>liens.find(l=>l.source===source&&l.element===c.id)?.destination??c.lien
+
 export function schemaPlan(chaine){
   const nom=z.string().trim().min(1).max(120)
   const lien=z.object({source:chaine,element:chaine,destination:z.union([chaine,z.literal("@retour"),z.string().url().regex(/^https?:\/\//i)])})
@@ -35,14 +37,17 @@ export function pages(outil,options,chaine){
   outil('lire_parcours',{},'Boutons et liens de chaque page, avec leur destination.',()=>{
     const {pages,liens}=lire()
     return pages.flatMap(({id:source})=>coeur.lire(source).components.filter(options.navigable).map(c=>({
-      source,element:c.id,nom:c.libelle||c.titre||c.id,destination:liens.find(l=>l.source===source&&l.element===c.id)?.destination??c.lien
+      source,element:c.id,nom:c.libelle||c.titre||c.id,destination:destinationLien(liens,source,c)
     })))
   })
-  outil('placer_page',{surfaceId:chaine,revision:z.number().int(),x:z.number().min(0),y:z.number().min(0)},'Déplacer une page sur la carte du parcours.',a=>{
+  outil('placer_page',{surfaceId:chaine,revision:z.number().int(),x:z.number().finite(),y:z.number().finite(),canevas:z.boolean().optional()},'Déplacer une page sur la carte (coordonnées positives ou nulles) avec la révision de lire_projet ou sur le canevas libre avec canevas=true et la révision de lire_canevas.',a=>{
+    if(!a.canevas&&(a.x<0||a.y<0))throw Error('Position en dehors de la carte.')
     coeur.lire(a.surfaceId)
-    if(a.revision!==options.projet.revision)throw Error('La carte a changé.')
-    options.projet={...options.projet,revision:a.revision+1,positions:{...options.projet.positions,[a.surfaceId]:{x:a.x,y:a.y}}}
-    return lire()
+    const compteur=a.canevas?'revisionCanevas':'revision'
+    if(a.revision!==(options.projet[compteur]??0))throw Error(a.canevas?'Le canevas a changé.':'La carte a changé.')
+    const cle=a.canevas?'canevas':'positions'
+    options.projet={...options.projet,[compteur]:a.revision+1,[cle]:{...options.projet[cle],[a.surfaceId]:{x:a.x,y:a.y}}}
+    return a.canevas?{revisionCanevas:a.revision+1}:lire()
   })
   outil('retablir',{surfaceId:chaine},'Rétablir le dernier changement annulé.',a=>coeur.appliquer('retablir',a))
   outil('lire_projet',{},'Pages et interactions du prototype.',lire)

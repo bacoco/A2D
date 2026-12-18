@@ -1,5 +1,5 @@
 import type {Catalog} from '@a2ui/web_core'
-import {Canevas} from './Canevas'
+import {Canevas,type Memoire} from './Canevas'
 import {canalLocal} from '../adresse'
 import {useEffect,useRef,useState} from 'react'
 import type {Projet} from './projet'
@@ -9,19 +9,43 @@ import {diffuser,useCanal} from './canal'
 import {appeler} from '../rendu/direct'
 
 const cle=canalLocal('shape-bienvenue')
+const hote=window.frameElement?.matches('iframe[title="Maquette"]')?window.parent:window
+const estCanevas=()=>hote.location.hash==='#canevas'||hote.location.search==='?canevas'
 const site='https://bacoco.github.io/Shape/'
 export function Bienvenue({projet,catalogue}:{projet:Projet,catalogue:Catalog<any,any>}){
   const {demarrage,pages,active,accueil}=projet.etat
-  const [vu,voir]=useState(()=>sessionStorage.getItem(cle))
-  const [galerie,montrer]=useState(false)
+  const [vu,voir]=useState(()=>estCanevas()?null:sessionStorage.getItem(cle))
+  const [galerie,montrer]=useState(estCanevas)
+  const memoire=useRef<Memoire>({})
+  const session=useRef(projet.etat.espace)
+  if(session.current!==projet.etat.espace){session.current=projet.etat.espace;memoire.current={}}
   const nombre=pages.length===1&&pages[0].id===accueil?0:pages.length
   const [envoi,patienter]=useState(false)
   const [confirmation,confirmer]=useState(false)
   const premier=useRef<HTMLButtonElement>(null)
   const ouvert=!!demarrage&&vu!==String(demarrage)
-  const fermer=()=>{sessionStorage.setItem(cle,String(demarrage));voir(String(demarrage));montrer(false);confirmer(false)}
+  function naviguer(vue:'accueil'|'canevas'|'page',historique=true){
+    if(historique){
+      const cible=new URL(hote.location.href)
+      if(cible.search==='?canevas')cible.search=''
+      cible.hash=vue==='canevas'?'canevas':''
+      if(vue==='canevas'||estCanevas())hote.history.pushState({shape:vue},'',cible)
+      else hote.history.replaceState({shape:vue},'',cible)
+    }
+    if(vue==='page')sessionStorage.setItem(cle,String(demarrage))
+    else sessionStorage.removeItem(cle)
+    voir(vue==='page'?String(demarrage):null);montrer(vue==='canevas');confirmer(false)
+  }
+  const fermer=()=>naviguer('page')
+  const ouvrir=()=>naviguer('canevas')
+  useEffect(()=>{
+    const suivre=()=>naviguer(estCanevas()?'canevas':hote.history.state?.shape==='page'?'page':'accueil',false)
+    hote.addEventListener('popstate',suivre)
+    return ()=>hote.removeEventListener('popstate',suivre)
+  },[demarrage])
   useCanal(m=>{
-    if(m.type==='vignettes'||m.type==='accueil'){voir(null);montrer(m.type==='vignettes');confirmer(false)}
+    if(m.type==='vignettes')ouvrir()
+    if(m.type==='accueil')naviguer('accueil')
     if(ouvert&&['dessiner','voir-page','editer-page'].includes(m.type))fermer()
   })
   useEffect(()=>{
@@ -31,14 +55,17 @@ export function Bienvenue({projet,catalogue}:{projet:Projet,catalogue:Catalog<an
     window.addEventListener('keydown',touche)
     return ()=>window.removeEventListener('keydown',touche)
   },[ouvert,galerie])
-  if(!ouvert)return null
-  if(galerie)return <div className="bienvenue bienvenue-galerie" role="dialog" aria-modal="true" aria-label="Mes pages">
-    <Canevas catalogue={catalogue} retour={()=>montrer(false)} selection={async(active,mode)=>{
+  const nom=pages.find(p=>p.id===active)?.nom
+  if(!ouvert)return demarrage&&nombre>0?<nav className="retour-canevas" aria-label="Navigation du projet">
+    <button onClick={ouvrir}>← Retour au canevas · {nombre} {nombre===1?'page':'pages'}</button>
+    <span>{nom}</span>
+  </nav>:null
+  if(galerie)return <div className="bienvenue bienvenue-galerie" role="dialog" aria-modal="true" aria-label="Canevas des pages">
+    <Canevas memoire={memoire.current} catalogue={catalogue} retour={()=>naviguer('accueil')} selection={async(active,mode)=>{
       if(!await projet.piloter({active,mode}))throw Error('Écran indisponible.')
       fermer()
     }}/>
   </div>
-  const nom=pages.find(p=>p.id===active)?.nom
   async function esquisser(){
     patienter(true)
     try{
@@ -59,12 +86,12 @@ export function Bienvenue({projet,catalogue}:{projet:Projet,catalogue:Catalog<an
     <div className="bienvenue-paysage">
       <div className="bienvenue-entete">
         <span className="bienvenue-marque"><Signature/>Shape</span>
-        <a href={site+'videos/'} target="_blank" rel="noreferrer">22 démonstrations ↗</a>
+        <a href={site+'videos/'} target="_blank" rel="noreferrer">Voir les démonstrations ↗</a>
       </div>
       <h1 id="bienvenue-titre">Du croquis à la <em>maquette.</em></h1>
       <p>Décrivez votre idée dans le chat, ajustez chaque écran et partagez un prototype cliquable.</p>
       <div className="bienvenue-actions">
-        {nombre>0?<button ref={premier} className="principal" onClick={()=>montrer(true)}>
+        {nombre>0?<button ref={premier} className="principal" onClick={ouvrir}>Canevas ·
           {nombre===1?'Voir ma page':'Voir mes '+nombre+' pages'}
         </button>:<button ref={premier} className="principal" onClick={()=>{diffuser({type:'ouvrir-chat'});fermer()}}>Commencer dans le chat</button>}
         <button onClick={fermer}>{nombre&&nom?'Continuer « '+nom+' »':'Continuer'}</button>

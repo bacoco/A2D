@@ -1,17 +1,24 @@
-# Comparer les écrans et suivre les interventions
+# Organiser les pages sur un canevas libre
 
-[Voir en vidéo comment retrouver et retoucher une page · 38 secondes](https://bacoco.github.io/Shape/videos/#canevas)
+[Déplacer les pages, zoomer et revenir à la vue d’ensemble · 32 s](https://bacoco.github.io/Shape/videos/#libre) · [Comparer en grille et retoucher une page · 38 s](https://bacoco.github.io/Shape/videos/#canevas)
 
-Dans l’atelier à deux volets, choisissez **Voir mes pages** sur l’[accueil](../essais/accueil/accueil.png). Le bouton indique le nombre de maquettes disponibles. À tout moment, **Pages → Voir les pages en miniature** ramène à la [galerie](../essais/accueil/galerie.png) dans le volet gauche.
+Sur l’[accueil](../essais/accueil/accueil.png), cliquez sur **Canevas · Voir mes pages**. Le nombre varie avec le projet. Depuis la télécommande, ouvrez **Pages → Canevas · Voir les pages en miniature**. Vous pouvez aussi ajouter `?canevas` à l’adresse de l’atelier à deux volets.
 
-- **Grands aperçus** agrandit les vignettes. Chaque vignette présente le début de la maquette avec son vrai rendu A2UI.
-- Cliquez sur une vignette pour tester la page. Pour la retoucher, choisissez **Modifier**. La maquette et l’[onglet Édition](../essais/accueil/edition.png) s’ouvrent ensemble.
-- Pour régler les liens de navigation entre pages, ouvrez **Pages → Voir la carte**.
-- Pour garder la grille ouverte dans une autre fenêtre, utilisez **Pages → Voir les écrans et les agents** ou ajoutez `?canevas` à l’adresse de l’atelier.
+![Quatre pages du projet Ink Club sur le canevas avec les liens](../essais/accueil/canevas.png)
+
+- **Organiser**. Faites glisser le titre d’une page pour la déplacer. Sa position est enregistrée dans le projet. La disposition de la carte du parcours reste indépendante.
+- **Explorer**. Faites glisser le fond pour vous déplacer. Zoomez à la molette ou avec les boutons − et +. Le bouton de cadrage à droite d’un titre centre cette page. **Tout voir** cadre l’ensemble.
+- **Suivre le parcours**. **Liens** trace les flèches entre les pages. Pour changer les destinations, ouvrez la carte dans **Pages**.
+- **Tester et modifier**. Cliquez sur un aperçu pour ouvrir la page ou sur **Modifier** pour passer à l’[édition](../essais/accueil/edition.png). **Retour au canevas** ou le bouton **Précédent** du navigateur retrouvent le cadrage précédent.
+- **Comparer**. Choisissez **En grille** puis **Grands aperçus**. Une vignette rend le début de la page avec ses composants A2UI. Pour suivre les interventions dans une fenêtre séparée, utilisez **Pages → Voir les écrans et les agents** ou `?canevas&suivi`.
 
 Le canevas indique la version courante, les interventions en cours et les cinq dernières interventions suivies par écran. Une modification faite hors de ce parcours porte la mention « Auteur non renseigné ». Le nom est déclaré par le client. Le numéro court distingue les interventions, y compris celles de deux clients de même nom.
 
 ## Pour les agents MCP
+
+Pour déplacer une page, appeler `lire_canevas` et reprendre sa `revision` dans `placer_page` avec `canevas: true`, `surfaceId`, `x` et `y`. Les coordonnées peuvent être négatives. La réponse donne la nouvelle `revisionCanevas`. La carte utilise la révision de `lire_projet`. Pour demander aussi les rendus, utiliser `lire_canevas` avec `{"apercus":true}`. Les 24 premières pages sont candidates dans la limite de 1 Mo au total. Lire les surfaces manquantes avec `lire_surface`.
+
+### Retoucher un texte et suivre les interventions
 
 1. Appeler `lire_canevas` pour relever la page et sa version, puis `lire_surface` pour identifier le champ.
 2. Appeler `commencer_intervention` avec par exemple `{"surfaceId":"home","id":"action_0","champ":"libelle","version":1,"auteur":"Atelier A"}`. Vérifier le texte `avant` et la destination éventuelle. Conserver en privé les trois valeurs `surfaceId`, `intervention` et `jeton` retournées.
@@ -24,7 +31,7 @@ Les annonces sont limitées à 32, expirent après dix minutes et disparaissent 
 
 ## Ce que l’essai vérifie
 
-Le [descriptif d’OpenPaper](https://github.com/arshit09/OpenPaper/blob/e67942199c314871a0f75d7e979b5bbcc73c5013/README.md#L20-L47) présente un canevas libre, la présence des agents et un journal des appels. Ses [tests d’annulation](https://github.com/arshit09/OpenPaper/blob/e67942199c314871a0f75d7e979b5bbcc73c5013/packages/server/test/hub.test.ts#L70-L94) couvrent notamment une intervention recouverte par celle d’une personne. Ces sources ont été lues. OpenPaper et Albert n’ont pas été lancés pour cet essai. Shape propose ici une grille de consultation et l’annulation explicite d’une intervention par son client MCP. Il n’y a ni déplacement libre sur le canevas ni attribution rétroactive des appels ordinaires.
+Le [descriptif d’OpenPaper](https://github.com/arshit09/OpenPaper/blob/e67942199c314871a0f75d7e979b5bbcc73c5013/README.md#L20-L47) présente un canevas libre, la présence des agents et un journal des appels. Ses [tests d’annulation](https://github.com/arshit09/OpenPaper/blob/e67942199c314871a0f75d7e979b5bbcc73c5013/packages/server/test/hub.test.ts#L70-L94) couvrent notamment une intervention recouverte par celle d’une personne. Ces sources ont été lues. OpenPaper et Albert n’ont pas été lancés pour cet essai. Shape gère le placement libre des pages, leur aperçu et les interventions déclarées sur ses propres composants. Les modifications de composants se font dans la page ouverte. Shape ne reconstitue pas les auteurs des appels ordinaires.
 
 Exécuter les commandes depuis la racine du dépôt avec `CHROME_PATH` défini sur un exécutable Chromium local.
 
@@ -34,11 +41,13 @@ npm test
 PORT_ESSAI=15543 node essais/atelier/canevas.mjs
 ```
 
-[Six essais Node](../essais/produit/canevas.test.mjs) couvrent notamment les homonymes, une retouche manuelle sur la même cible, le changement de destination, la réutilisation d’un identifiant de page, le verrouillage du fichier de sauvegarde et le redémarrage. Les 103 tests de la branche ont réussi.
+[Neuf essais Node](../essais/produit/canevas.test.mjs) couvrent notamment les homonymes, une retouche manuelle sur la même cible, le changement de destination, la réutilisation d’un identifiant de page, le verrouillage du fichier de sauvegarde et le redémarrage. Les essais couvrent aussi les aperçus, les destinations et l’indépendance des deux dispositions. Le [parcours en navigateur](../essais/accueil/README.md) vérifie le canevas libre.
 
 [Essai Chromium et MCP](../essais/atelier/canevas.mjs) sur [Ink Club](../examples/ink-club.json), avec [sortie brute](../essais/atelier/canevas.txt). Deux clients MCP scriptés interviennent sur deux écrans puis sur le même bouton. Une saisie au clavier est automatisée dans l’éditeur par double-clic pendant la coupure réseau du canevas. Un nouveau client reprend l’intervention avec sa clé. Trois passages en 7 115, 5 082 et 5 803 ms, avec chacun 14 appels MCP explicites hors interface, deux refus attendus, une saisie intercalée, aucune correction, aucune erreur de cible et six liens sur six conservés. Le parcours vérifie aussi l’état vide, les commandes clavier et souris et les largeurs de 360 et 1 280 px.
 
-## Coût de la comparaison
+## Mesures initiales sur la grille de la PR 14
+
+Ces chiffres précèdent le canevas libre et le regroupement des requêtes. Ils décrivent la version testée dans le journal historique.
 
 Médianes de trois passages par vue, avec une fenêtre neuve de 1 280 × 850 px. Les quatre écrans ont été complétés par seize copies pour la deuxième série. L’ouverture inclut le chargement du document, les ressources visibles et deux cycles de rendu. La visite complète fait défiler la vue par hauteurs de fenêtre. Les appels comptent les requêtes à `/outil` de la vue, y compris les actualisations.
 

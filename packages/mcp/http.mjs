@@ -1,3 +1,4 @@
+import {miniatures} from './miniatures.mjs'
 import {statique} from './statique.mjs'
 import {connecterEnregistrement} from './enregistrement.mjs'
 import {lireImage,tailleMax,maxReferences,referencesValides} from '../chatbot/piece.mjs'
@@ -19,8 +20,10 @@ export async function clientLocal(options){
   await client.connect(b)
   return client
 }
+const lectures=new Set(['lire_projet','lire_contexte','versions','lire_surface','lire_proposition','decrire_composant','lire_commentaires_partages','lire_destination_image'])
 const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff'}
 export function http(options,client,llm){
+  const miniature=miniatures()
   const conversation=llm?.conversation
   const {coeur,base='/',originePublique}=options
   const serveur=createServer(async(req,res)=>{
@@ -63,12 +66,14 @@ export function http(options,client,llm){
       }
       const image=req.method==='GET'&&options.dossierImages&&cheminImage.exec(pathname)?.[1]
       if(image){
-        const donnees=await readFile(join(options.dossierImages,image)).catch(()=>undefined)
+        const lire=()=>readFile(join(options.dossierImages,image)).catch(()=>undefined)
+        const reduite=image.endsWith('.png')&&url.searchParams.has('miniature')?await miniature(image,lire):undefined
+        const donnees=reduite??await lire()
         if(!donnees)return res.writeHead(404).end()
         return res.writeHead(200,{'Content-Type':types[image.split('.').pop()],'Cache-Control':'public, max-age=31536000, immutable'}).end(donnees)
       }
       // Garder les vues explicites, la capture et le lancement local indépendants.
-      if(req.method==='GET'&&pathname==='/'&&originePublique&&conversation&&!url.search){
+      if(req.method==='GET'&&pathname==='/'&&originePublique&&conversation&&(!url.search||url.search==='?canevas')){
         const duo=await readFile(new URL('../editeur/duo.html',import.meta.url))
         return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(duo)
       }
@@ -128,6 +133,14 @@ export function http(options,client,llm){
         }catch(e){
           return res.writeHead(400,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({erreur:e.message}))
         }
+      }
+      if(pathname==='/lectures'){
+        if(!Array.isArray(corps)||!corps.length||corps.length>16||corps.some(a=>!lectures.has(a?.name)))return res.writeHead(400).end()
+        const resultats=await Promise.all(corps.map(async a=>{
+          try{return await client.callTool({name:a.name,arguments:a.arguments})}
+          catch{return {isError:true,content:[{type:'text',text:JSON.stringify({erreur:{message:'Lecture indisponible.'}})}]}}
+        }))
+        return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(resultats))
       }
       if(pathname==='/mcp'){
         const m=serveurMcp(options)

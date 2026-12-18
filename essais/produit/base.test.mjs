@@ -81,3 +81,20 @@ test('Un aperçu de variante sans ses paramètres ne charge jamais l’atelier D
     }
   }
 })
+
+test('Une lecture rejetée ne prive pas les autres fenêtres de leur réponse',async t=>{
+  const serveur=http({},{callTool:async ({name})=>{
+    if(name==='lire_surface')throw Error('Page retirée')
+    return {name}
+  }})
+  await new Promise(resolve=>serveur.listen(0,'127.0.0.1',resolve))
+  t.after(()=>serveur.close())
+  const r=await fetch('http://127.0.0.1:'+serveur.address().port+'/lectures',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify([{name:'lire_projet'},{name:'lire_surface'},{name:'versions'}]),signal:AbortSignal.timeout(3000)})
+  assert.equal(r.status,200)
+  const [projet,erreur,versions]=await r.json()
+  assert.deepEqual(projet,{name:'lire_projet'})
+  assert.equal(erreur.isError,true)
+  assert.deepEqual(versions,{name:'versions'})
+})

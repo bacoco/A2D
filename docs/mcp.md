@@ -4,6 +4,10 @@
 
 Connecter le client MCP en HTTP Streamable à `/mcp` sur l’instance qui affiche le projet. Avec le lanceur de bureau, l’adresse par défaut est `http://127.0.0.1:5310/mcp`. Sous un préfixe comme `/shape/`, le point d’entrée est `/shape/mcp`. Les clients accèdent au même projet. Garder l’instance locale sur la boucle locale ou protéger l’accès au serveur partagé.
 
+## Disposer les pages sur le [canevas](canevas.md)
+
+Lire `lire_canevas` avec `{"apercus":true}` pour obtenir les positions, les liens, les versions et les aperçus disponibles. Envoyer à `placer_page` la `revision` du canevas, `canevas: true`, le `surfaceId` et les coordonnées `x` et `y`. Relire le canevas pour vérifier la position. Pour la carte du parcours, omettre `canevas` et reprendre la révision de `lire_projet`. Pour ouvrir une page, appeler `piloter_page` avec son identifiant dans `active`.
+
 ## Choisir comment agir
 
 - **Modifier directement le projet.** Claude Code, Codex ou un autre client MCP peut concevoir les pages lui-même, lire les composants, les déplacer et vérifier le résultat. Cette voie fonctionne sans modèle configuré côté Shape.

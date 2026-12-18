@@ -1,5 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto'
 import {z} from 'zod'
+import {destinationLien} from './pages.mjs'
 
 // Le nom est déclaratif. Chaque intervention reçoit sa propre clé. Le journal ne garde que son empreinte.
 const empreinte=jeton=>createHash('sha256').update(jeton).digest('hex')
@@ -37,17 +38,30 @@ export function canevas(outil,o,chaine){
   const change=(versions,{id,version,lien})=>destination(versions.at(-1),id)!==lien||!versions.some(v=>v.numero===version)||
     versions.some(v=>v.numero>version&&v.touches.includes(id))
   const resume=({intervention,id,champ,auteur})=>({intervention,id,champ,auteur})
-  outil('lire_canevas',{},'Écrans du projet, versions, auteurs déclarés, retouches en cours et dernières interventions.',()=>{
+  outil('lire_canevas',{apercus:z.boolean().optional()},'Écrans, positions, liens, versions et interventions. Avec apercus, inclure les surfaces des 24 premiers écrans dans la limite de 1 Mo.',({apercus})=>{
+    const liens=[]
+    let budget=1000000
     const noms=new Map(o.projet.noms)
-    const pages=[...actualiser()].map(([id,versions])=>{
+    const pages=[...actualiser()].map(([id,versions],index)=>{
       const derniere=versions.at(-1)
       const enCours=[...annonces.values()].filter(a=>a.surfaceId===id)
         .map(a=>({...resume(a),expire:a.expire,conflit:change(versions,a)}))
       const activite=versions.filter(v=>v.intervention).slice(-5).reverse()
         .map(({numero,intervention:i})=>({...resume(i),version:numero,annulation:i.annulation}))
-      return {id,origine:derniere.origine,nom:noms.get(id)||id,version:derniere.numero,operation:derniere.operation,enCours,activite}
+      const position=o.projet.canevas?.[id]
+      for(const c of derniere.etat.components){
+        const destination=destinationLien(o.projet.liens,id,c)
+        if(destination)liens.push({source:id,element:c.id,destination})
+      }
+      let surface
+      if(apercus&&index<24&&budget>0){
+        const contenu=coeur.lire(id)
+        const taille=Buffer.byteLength(JSON.stringify(contenu))
+        if(taille<=budget){surface=contenu;budget-=taille}
+      }
+      return {id,position,surface,origine:derniere.origine,nom:noms.get(id)||id,version:derniere.numero,operation:derniere.operation,enCours,activite}
     })
-    return {demarrage,session:session(),active:o.navigation?.active??pages[0]?.id,pages}
+    return {demarrage,revision:o.projet.revisionCanevas??0,liens,session:session(),active:o.navigation?.active??pages[0]?.id,pages}
   })
   outil('commencer_intervention',{surfaceId:chaine,id:chaine,champ:z.enum(['texte','libelle','titre']),
     auteur:z.string().trim().min(1).max(48).regex(/^[\p{L}\p{M}\p{N} ._’-]+$/u),version:z.number().int().positive()},

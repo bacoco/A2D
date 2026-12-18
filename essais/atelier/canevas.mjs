@@ -44,7 +44,7 @@ async function mesurer(url,n,vue){
   let appels=0
   p.on('request',r=>{if(r.url()===url+'/outil')appels++})
   const canevas=vue==='canevas'
-  await p.goto(url+'/?'+(canevas?'canevas':'carte&duo&surface=home'))
+  await p.goto(url+'/?'+(canevas?'canevas&suivi':'carte&duo&surface=home'))
   await p.waitForFunction(n=>document.querySelectorAll('article').length===n,n)
   const vus=new Set(await rendu(p,canevas?n:0))
   const debut=await p.evaluate(()=>Math.round(performance.now()))
