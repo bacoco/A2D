@@ -255,7 +255,7 @@ test('Prévisualiser protège la demande même sans mot-clé. Le chat direct res
   const {version,revision,cibleApercu}=await lire('lire_contexte',page)
   assert.equal(cibleApercu,cible.id)
   const avant=etat()
-  const r=await envoyer({demande:renommer,apercu:true,contexteApercu:{espace:'',version,revision}})
+  const r=await envoyer({demande:renommer,apercu:true,contexteApercu:{espace:(await lire('lire_projet')).espace,version,revision}})
   assert.ok(r.proposition)
   assert.deepEqual(etat(),avant)
   await lire('decider_retouche',{proposition:r.proposition,decision:'rejeter'})
@@ -270,7 +270,7 @@ test('Prévisualiser protège la demande même sans mot-clé. Le chat direct res
 test('Un aperçu refusé ne bascule jamais sur le chat direct',async t=>{
   const {envoyer,appels,lire,choisir,modele,etat}=await conversation(t)
   const {version,revision}=await lire('lire_contexte',page)
-  const initial={version,revision,espace:''}
+  const initial={version,revision,espace:(await lire('lire_projet')).espace}
   const verifier=async(args={})=>{
     const avant=etat()
     const r=await envoyer({demande:renommer,apercu:true,...args})

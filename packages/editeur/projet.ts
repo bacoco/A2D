@@ -22,6 +22,7 @@ export function useProjet(){
       if(n===ordre.current)recevoir(avant=>JSON.stringify({...avant,...r})===JSON.stringify(avant)?avant:{...avant,...r})
       // Effacer l’erreur de connexion dès que le serveur répond, sans toucher aux autres messages.
       if(echec.current){const passee=echec.current;echec.current='';dire(m=>m===passee?'':m)}
+      return r as Plan&Navigation
     }catch(e){if(n===ordre.current){echec.current=String(e);dire(String(e))}}
   },[])
   useEffect(()=>{

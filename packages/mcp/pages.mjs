@@ -1,6 +1,7 @@
 import {designParDefaut} from './design.mjs'
 import {historiqueProjet,retirerAccueil} from './historique-projet.mjs'
 import {z} from 'zod'
+import {randomUUID} from 'node:crypto'
 
 export function schemaPlan(chaine){
   const nom=z.string().trim().min(1).max(120)
@@ -21,6 +22,7 @@ export function pages(outil,options,chaine){
   const {coeur}=options
   const plan=schemaPlan(chaine)
   options.projet??={revision:0,noms:[],liens:[]}
+  options.projet.espace||=randomUUID()
   const lire=()=>{
     const p=options.projet
     const noms=new Map(p.noms)

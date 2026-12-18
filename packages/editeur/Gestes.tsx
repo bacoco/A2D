@@ -10,16 +10,17 @@ import {usePartage} from './partage'
 import {Calque,formes,esquissePng,type Note} from './Calque'
 import {Fiche,Ajout,intitule,champ,type ElementUI} from './Fiche'
 import {diffuser,useCanal} from './canal'
-import {destinationAncre,destinationLiee,lienExterne,localiser,type Cible} from './cibles'
+import {destinationAncre,interactionLiee,lienExterne,localiser,type Cible} from './cibles'
 import {useCallback,useState,useEffect,useRef} from 'react'
 import {Direct,appeler} from '../rendu/direct'
 import type {Catalog} from '@a2ui/web_core'
+import type {Enregistreur} from './EnregistrementParcours'
 
 type Parametres={projet?:Projet,commandes?:boolean,catalogue:Catalog<any,any>,afficher:(s:string)=>void,action:(a:any)=>void,
   surfaceId:string,surface:(s:string)=>void,cible?:string,viser:(s?:string)=>void,demander:(s:string)=>void,
-  generer?:()=>void,lien?:React.ReactNode}
+  generer?:()=>void,lien?:React.ReactNode,enregistrerParcours?:Enregistreur}
 const modes=['Utiliser','Montrer','Annoter'] as const
-export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer,lien}:Parametres){
+export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,viser:principal,surfaceId,surface,demander,generer,lien,enregistrerParcours}:Parametres){
   const [panneau,deplier]=useState(commandes||!duo)
   const rendu=!!projet&&!commandes
   const pilotage=projet?.etat
@@ -426,29 +427,40 @@ export function Gestes({projet,commandes=false,catalogue,afficher,action,cible,v
     })}
     <div className={actif?(duo?'edition duo':'edition'):''}>
       {commandes?<div ref={zone} hidden/>:<div key={surfaceId} ref={zone} className="scene" data-glisse={glisse||undefined} onClickCapture={e=>{
+        // La navigation reste celle de Shape. Le guide relève la cible avant l'action
+        // puis la page renvoyée par le serveur, et conserve les interactions ordinaires.
+        const elClic=e.target as Element
+        const ancre=elClic.closest('a[href]') as HTMLAnchorElement|null
         if(rendu&&!actif){
-          const destination=destinationLiee(e.target as Element,surfaceId,pilotage?.liens??[])
+          const interaction=interactionLiee(elClic,surfaceId,pilotage?.liens??[])
+          const destination=interaction?.destination??(ancre&&destinationAncre(ancre.getAttribute('href')??'',pilotage?.pages??[]))
+          const controle=elClic.closest('button,input,textarea,select,a,summary,[role=button],[role=tab],[role=checkbox],[role=radio],[contenteditable=true]')
+          const id=interaction?.element??localiser(elClic)?.id
+          const composant=liste.find(c=>c.id===id)
+          const repere=id&&pilotage&&{
+            page:surfaceId,nomPage:pilotage.pages.find(p=>p.id===surfaceId)?.nom??surfaceId,composant:id,
+            nom:composant?.libelle??composant?.titre??composant?.component??id,revision:pilotage.revision,version:bilan?.numero??null
+          }
+          const enregistre=repere&&controle&&!controle.closest(':disabled,[aria-disabled=true]')&&enregistrerParcours
+          const type=destination?lienExterne(destination)?'externe':'navigation':'controle'
+          const etape=enregistre?enregistre(repere,type,controle):undefined
           if(destination){
-            e.preventDefault();e.stopPropagation()
+            e.preventDefault();if(interaction)e.stopPropagation()
             if(lienExterne(destination))window.open(destination,'_blank','noopener,noreferrer')
-            else if(destination==='@retour'){
-              const dernier=pilotage?.pile?.at(-1)??pilotage?.pages[0]?.id
-              if(dernier)void projet.piloter({active:dernier,retour:true})
-            }else void projet.piloter({active:destination})
+            else{
+              const dernier=destination==='@retour'?pilotage?.pile?.at(-1)??pilotage?.pages[0]?.id:destination
+              if(dernier){
+                const naviguer=()=>void projet.piloter({active:dernier,...destination==='@retour'&&{retour:true}}).then(r=>etape?.confirmer(r?.active?{id:r.active,nom:r.pages.find(p=>p.id===r.active)?.nom??r.active}:undefined))
+                if(etape)void etape.image.then(naviguer);else naviguer()
+              }else etape?.confirmer()
+            }
             return
           }
+          if(ancre)e.preventDefault()
+          return
         }
-        // Un vrai lien de la maquette ne fait jamais quitter l'atelier : /x ouvre la page x, une adresse https s'ouvre à part.
-        const ancre=(e.target as Element).closest('a[href]') as HTMLAnchorElement|null
-        if(ancre){
-          e.preventDefault()
-          if(rendu&&!actif){
-            const destination=destinationAncre(ancre.getAttribute('href')??'',pilotage?.pages??[])
-            if(destination&&lienExterne(destination))window.open(destination,'_blank','noopener,noreferrer')
-            else if(destination)void projet.piloter({active:destination})
-          }
-        }
-        if(rendu&&!actif)return
+        // Un vrai lien de la maquette ne fait jamais quitter l'atelier.
+        if(ancre)e.preventDefault()
         if(!actif&&!e.altKey&&!option.current)return
         const direct=e.altKey||option.current||mode==='Annoter'&&forme==='Objet'&&!multiple&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey
         const el=direct?document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.closest('[data-noeud]')):e.target as Element

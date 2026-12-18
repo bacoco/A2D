@@ -4,6 +4,10 @@
 
 État du 16 décembre 2026. Travail sur main, une seule branche. Développement sur le serveur. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
+## Enregistrement de parcours · 18 décembre 2026
+
+La maquette en mode Utiliser enregistre les actions, leurs identifiants et les destinations constatées. Relire le guide puis télécharger le HTML et le JSON. Les captures d’onglet sont facultatives selon les capacités du navigateur. [Fonction native et preuves](parcours-natif.md).
+
 ## Exporter une maquette interactive
 
 La télécommande peut publier une version figée depuis **Pages**. Un serveur de fichiers sert le lecteur et ses ressources après l’arrêt de Shape. [Configurer la destination et rejouer la recette](export-interactif.md).

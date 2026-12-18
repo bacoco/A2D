@@ -1,0 +1,9 @@
+.parcours-commandes{position:fixed;z-index:35;bottom:16px;right:16px;max-width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-x:hidden;overflow-y:auto;background:var(--p-surface,#fff);color:var(--p-ink,#242525);border:1px solid var(--trait,#d4d4d4);border-radius:12px;padding:8px;box-shadow:0 4px 16px #2222;font:14px/1.4 system-ui,sans-serif}
+.parcours-commandes *{box-sizing:border-box}
+.parcours-commandes :is(button,summary){min-height:44px;padding:8px 12px;color:inherit;background:var(--p-bg,#f5f5f5);border:1px solid var(--trait,#ddd);border-radius:8px;cursor:pointer;margin:4px}
+.parcours-commandes summary{font-weight:600;display:flex;align-items:center}
+.parcours-commandes :is(label,input,textarea,small){display:block;width:100%;color:inherit}
+.parcours-commandes :is(input,textarea){background:var(--p-bg,#fff);padding:8px;border:1px solid var(--trait,#ddd);border-radius:6px;resize:vertical}
+.parcours-commandes ol{padding-left:24px}.parcours-commandes li{margin:8px 0;border-bottom:1px solid var(--trait,#ddd);padding-bottom:8px}.parcours-commandes img{width:100%;height:auto;margin:8px 0}.parcours-commandes p{margin:8px}.parcours-commandes button:disabled{opacity:.5;cursor:default}
+/* Masquer aussi à la source pendant la production de la trame vérifiée. */
+.parcours-masque [data-parcours-prive],.parcours-masque .scene :is(input:not([type=button]):not([type=submit]),textarea,select,[contenteditable],iframe,object,embed){opacity:0!important}
