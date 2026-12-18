@@ -48,7 +48,7 @@ La télécommande a besoin de trois services. Chacun est un **rôle**, que l'on 
 | Rôle | Usage | Aujourd'hui |
 |---|---|---|
 | Comprendre | Chat, voix, plans et vision des captures | `packages/llm/modele.mjs`, réglé par `A2UI_BASE_URL`, `A2UI_MODEL` et `A2UI_API_KEY`, sinon Albert |
-| Écouter | Transcription de la voix | `packages/llm/transcrire.mjs`, réglé par `A2UI_TRANSCRIPTION_BASE_URL`, `A2UI_TRANSCRIPTION_MODEL` et `A2UI_TRANSCRIPTION_API_KEY`, sinon Albert et `whisper-large-v3` |
+| Écouter | Transcription de la voix | `packages/llm/transcrire.mjs`, réglé par `A2UI_TRANSCRIPTION_BASE_URL`, `A2UI_TRANSCRIPTION_MODEL`, `A2UI_TRANSCRIPTION_FORMAT` et `A2UI_TRANSCRIPTION_API_KEY`, sinon Albert et `whisper-large-v3` |
 | Dessiner | Génération et retouche d'images | Absent. On passe aujourd'hui par un agent externe. |
 
 Une **connexion** est une adresse compatible OpenAI et son authentification : Albert, OpenAI, Mistral, OpenRouter, un LiteLLM, ou Ollama en local. Plusieurs connexions peuvent coexister, chaque rôle choisissant la sienne. La liste des modèles vient de `GET /v1/models`. Cette liste ne dit pas à quoi sert chaque modèle : c'est l'utilisateur qui associe un modèle à un rôle.

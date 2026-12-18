@@ -9,9 +9,12 @@ Use a graphical desktop session, Git, Node.js 24 and npm. Keep development depen
 ```sh
 npm ci --ignore-scripts
 npm run preparer
+cp .env.example .env
 ```
 
 The second command downloads the browser used by the bundled agent-browser CLI. On Linux, installing missing system libraries with `npm run preparer -- --with-deps` may require elevated privileges.
+
+Edit the local `.env` with the endpoints, model names and keys of your installation. Shape loads it when building, starting the server or using the desktop launcher. Variables already set by the shell or service take precedence. The same checkout can use a model server on IAGEN, Sparky or another host. Keep `.env` private.
 
 ## Start with an empty project
 
@@ -87,7 +90,7 @@ npm run build
 A2UI_PORT=5310 A2UI_DOSSIER=/srv/shape/data npm start
 ```
 
-Set the model variables in the service environment, never in the repository: `A2UI_BASE_URL`, `A2UI_MODEL`, `A2UI_API_KEY`, `A2UI_VISION=1`, and for dictation `A2UI_TRANSCRIPTION_BASE_URL`, `A2UI_TRANSCRIPTION_MODEL`, `A2UI_TRANSCRIPTION_API_KEY` (not needed when the transcription address equals `A2UI_BASE_URL`: the chat key is reused). See [model configuration](technique.md#model-configuration).
+Set the model variables in `.env` or the service environment. Use [the configuration template](../.env.example) for the chat, voice and image connections, the deployment URL and the optional export destination. For a transcription server returning timed segments as `verbose_json`, set `A2UI_TRANSCRIPTION_FORMAT=verbose_json`. The default is `diarized_json` for Albert. See [model configuration](technique.md#model-configuration).
 
 Know these constraints before exposing it.
 

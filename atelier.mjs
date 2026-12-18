@@ -1,3 +1,4 @@
+import './packages/env.mjs'
 import {cheminBase} from './packages/base.mjs'
 import {commande as navigateur,environnement} from './navigateur.mjs'
 import {spawn,execFileSync} from 'node:child_process'
@@ -14,9 +15,9 @@ const brief=process.argv.slice(3).join(' ').trim()
 if(agent&&!brief)throw Error('Describe the app in quotes.')
 let surfaceId='maquette'
 const piloter=process.argv[2]==='--piloter'
-const {ALBERT_API_KEY}=process.env
 const env={...environnement(),A2UI_BASE_PATH:base}
-const {A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION,A2UI_TRANSCRIPTION_BASE_URL,A2UI_TRANSCRIPTION_MODEL,A2UI_TRANSCRIPTION_API_KEY,A2UI_IMAGES_BASE_URL,A2UI_IMAGES_MODEL,A2UI_IMAGES_API_KEY}=process.env
+const configurationServeur=Object.fromEntries(Object.entries(process.env).filter(([nom])=>/^(A2UI_|ALBERT_)/.test(nom)))
+const {A2UI_DOSSIER,A2UI_SIMULATION}=process.env
 const dossier=A2UI_DOSSIER??'.atelier/'+port
 if(!piloter){
   mkdirSync('.atelier',{recursive:true})
@@ -45,7 +46,7 @@ if(!info){
   if(prerequis.some(nom=>!existsSync('node_modules/'+nom)))npm('install','--ignore-scripts','--save-exact')
   npm('run','build')
   const serveur=spawn(process.execPath,['serveur.mjs','--conserver'],{
-    detached:true,stdio:'ignore',env:{...env,A2UI_PORT:String(port),ALBERT_API_KEY,A2UI_DOSSIER,A2UI_SIMULATION,ALBERT_MODEL,ALBERT_BASE_URL,A2UI_MODEL,A2UI_BASE_URL,A2UI_API_KEY,A2UI_VISION,A2UI_TRANSCRIPTION_BASE_URL,A2UI_TRANSCRIPTION_MODEL,A2UI_TRANSCRIPTION_API_KEY,A2UI_IMAGES_BASE_URL,A2UI_IMAGES_MODEL,A2UI_IMAGES_API_KEY}
+    detached:true,stdio:'ignore',env:{...env,...configurationServeur,A2UI_PORT:String(port),A2UI_BASE_PATH:base}
   })
   serveur.unref()
   for(let i=0;i<100&&!info&&serveur.exitCode===null;i++){

@@ -1,0 +1,5 @@
+Après · Options de voix [["voix-refusee","voix-refusee · indisponible",true],["voix-recette","voix-recette",false]]
+Le .env configure le préfixe, les modèles, le format audio, le dossier et l’URL d’export. Le port fourni par le processus garde la priorité.
+La télécommande refuse le modèle incompatible, accepte la voix compatible sans clé et le lanceur piloter retrouve le projet.
+La clé fictive d’Albert reste côté serveur, absente des fichiers du navigateur et des requêtes vers le relais simulé.
+Requêtes de transcription simulées [["voix-recette","fr","verbose_json",false],["voix-refusee","fr","verbose_json",false],["voix-refusee","fr","verbose_json",false]]

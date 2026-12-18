@@ -9,7 +9,7 @@ import {agent} from './agent.mjs'
 import {interpreter} from './interpreter.mjs'
 import {preparerPlan} from './plan.mjs'
 import {mettreEnForme} from './forme.mjs'
-import {transcrire as transcrireAlbert} from './transcrire.mjs'
+import {formulaireTranscription,transcriptionConfiguree,transcrire as transcrireAlbert} from './transcrire.mjs'
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -37,18 +37,38 @@ const texte=o=>({type:'text',text:JSON.stringify(o)})
  * uniquement par les outils MCP. Le MCP, lui, n'appelle jamais de modèle.
  */
 // La liste vient de GET /models de la connexion du rôle. Ne sont proposés que les modèles qui servent ce rôle :
-// d'après leur mode (LiteLLM, /model_group/info) ou leur type (Albert) quand le serveur les donne, sinon d'après un essai minuscule fait une fois.
+// d'après leur mode ou leur type quand le serveur les donne. Pour la voix, vérifier aussi le contrat de transcription utilisé par Shape.
 const types={chat:['text-generation','image-text-to-text'],transcription:['automatic-speech-recognition'],image:['text-to-image']}
 const silence=(()=>{const b=Buffer.alloc(44+8000);b.write('RIFF',0);b.writeUInt32LE(36+8000,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16)
   b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(16000,24);b.writeUInt32LE(32000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(8000,40);return b})()
-function essayer(role,{adresse,cle},id){
+function essayer(role,c,id){
+  const {adresse,cle,format}=c
   const headers=cle?{Authorization:'Bearer '+cle}:{}
   const signal=AbortSignal.timeout(30000)
   if(role==='chat')return fetch(adresse+'/chat/completions',{method:'POST',headers:{...headers,'Content-Type':'application/json'},redirect:'error',signal,
     body:JSON.stringify({model:id,messages:[{role:'user',content:'ok'}],max_tokens:1})}).then(r=>r.ok,()=>false)
-  const f=new FormData()
-  f.set('model',id);f.set('file',new Blob([silence],{type:'audio/wav'}),'essai.wav')
-  return fetch(adresse+'/audio/transcriptions',{method:'POST',headers,body:f,redirect:'error',signal}).then(r=>r.ok,()=>false)
+  if(!transcriptionConfiguree(c))return Promise.resolve(false)
+  return fetch(adresse+'/audio/transcriptions',{method:'POST',headers,body:formulaireTranscription(silence,'audio/wav',id,format),redirect:'error',signal})
+    .then(async r=>{
+      if(!r.ok)return false
+      const {text,segments}=await r.json()
+      // Une prise silencieuse est valide avec zéro segment.
+      return typeof text==='string'&&Array.isArray(segments)
+    }).catch(()=>false)
+}
+const voixVerifiees=new WeakMap()
+async function essayerVoix(c,id){
+  let cache=voixVerifiees.get(c)
+  if(!cache){cache=new Map();voixVerifiees.set(c,cache)}
+  const cle=id+' '+(c.format??'diarized_json')
+  if((cache.get(cle)??0)>Date.now())return true
+  const valide=await essayer('transcription',c,id)
+  if(valide)cache.set(cle,Date.now()+10000)
+  return valide
+}
+async function filtrerEssais(role,c,ids){
+  const garde=await Promise.all(ids.map(id=>role==='transcription'?essayerVoix(c,id):essayer(role,c,id)))
+  return ids.filter((_,i)=>garde[i]).sort()
 }
 const essais=new Map(),outils=new Map()
 // Le chat pilote la page par des outils : un modèle qui n'en appelle aucun n'y sert pas. LiteLLM ne le dit pas (supports_function_calling vaut false partout), d'où un essai par modèle, gardé en mémoire.
@@ -62,7 +82,9 @@ function appelleOutils(c,id){
   return outils.get(cle)
 }
 async function proposes(role,c){
+  if(role==='transcription'&&!transcriptionConfiguree(c))throw Error('Aucune clé pour transcrire la voix.')
   const liste=await candidats(role,c)
+  if(role==='transcription'&&!liste.length)throw Error('Aucun modèle de transcription compatible et disponible.')
   if(role!=='chat')return liste
   const garde=await Promise.all(liste.map(id=>appelleOutils(c,id)))
   return liste.filter((_,i)=>garde[i])
@@ -77,13 +99,19 @@ async function candidats(role,c){
     .then(r=>r.ok?r.json():undefined,()=>undefined)
   if(Array.isArray(info?.data)&&info.data.some(m=>typeof m?.mode==='string')){
     const mode={chat:'chat',transcription:'audio_transcription',image:'image_generation'}[role]
-    return info.data.filter(m=>m.mode===mode&&modeles.some(x=>x.id===m.model_group)).map(m=>m.model_group).sort()
+    const ids=info.data.filter(m=>m.mode===mode&&modeles.some(x=>x.id===m.model_group)).map(m=>m.model_group).sort()
+    return role==='transcription'?filtrerEssais(role,c,ids):ids
   }
-  if(modeles.every(m=>typeof m.type==='string'))return modeles.filter(m=>types[role].includes(m.type)).map(m=>m.id).sort()
+  if(modeles.every(m=>typeof m.type==='string')){
+    const ids=modeles.filter(m=>types[role].includes(m.type)).map(m=>m.id).sort()
+    return role==='transcription'?filtrerEssais(role,c,ids):ids
+  }
   // Un essai de génération d'image coûterait trop : sans type connu, aucun modèle d'images n'est proposé.
   if(role==='image')return []
+  const ids=modeles.map(m=>m.id)
+  if(role==='transcription')return filtrerEssais(role,c,ids)
   const cle=role+' '+c.adresse
-  if(!essais.has(cle))essais.set(cle,Promise.all(modeles.map(async m=>await essayer(role,c,m.id)&&m.id)).then(l=>l.filter(Boolean).sort()))
+  if(!essais.has(cle))essais.set(cle,filtrerEssais(role,c,ids))
   return essais.get(cle)
 }
 
@@ -194,7 +222,7 @@ export async function llm(client,modele,{atelier,chartes,preparation,capturer,co
       try{return await essaiChat(atelier,modele,rendus,commandeCatalogue,image?generer:undefined,a)}
       catch{return {modifie:false,bilan:[],texte:'Impossible de valider la retouche. Le projet est conservé. Vérifiez la page, la sélection et la charte puis réessayez.'}}
     },
-    get etat(){return {albert:!!ecoute?.cle,modele:modele?.modele,vision:modele?.vision}},
+    get etat(){return {albert:transcriptionConfiguree(ecoute),modele:modele?.modele,vision:modele?.vision}},
     // Même forme de réponse qu'un outil MCP, pour que la télécommande lise les deux de la même façon.
     async appeler({name,arguments:args}){
       try{

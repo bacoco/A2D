@@ -61,6 +61,8 @@ npm run preparer
 npm run atelier
 ```
 
+Copy [`.env.example`](.env.example) to `.env` for installation-specific model connections, server settings and the interactive mockup export destination.
+
 The launcher opens the [local preview](http://127.0.0.1:5310/?editeur&duo&surface=maquette) and [remote](http://127.0.0.1:5310/?voix&duo&surface=maquette). The preview contains the prototype. The remote holds the tools. Keep this unauthenticated server on loopback.
 
 ## Connect an agent

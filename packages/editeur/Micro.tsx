@@ -456,7 +456,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
             await esquisseSansVoix()
             afficher(/Aucun segment/.test(String(e))?'Aucune parole reconnue. Maintenez le micro et répétez la phrase.':
               /gestes/.test(String(e))?'Envoi des gestes impossible. Vérifiez la connexion à la maquette.':
-              'La transcription est indisponible. Vérifiez l’accès à Albert et réessayez.')
+              'La transcription est indisponible. Vérifiez l’accès au modèle de voix configuré et réessayez.')
           }
           finally{occupe.current=false;indiquer('Prêt')}
         }
@@ -614,7 +614,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     quitter.current(annuler)
   }
   const reglagesAudio=
-    <details className="audio" onToggle={e=>{if(e.currentTarget.open&&!modeles)appeler('lire_modeles',{},'/llm').then(lireModeles,()=>lireModeles({}))}}><summary aria-label={couple?tr('Menu','Menu'):'Réglages'} title={couple?tr('Menu','Menu'):'Réglages'}><Icone nom={couple?'Menu':'Réglages'}/></summary>
+    <details className="audio" onToggle={e=>{if(e.currentTarget.open)appeler('lire_modeles',{},'/llm').then(lireModeles,()=>lireModeles({}))}}><summary aria-label={couple?tr('Menu','Menu'):'Réglages'} title={couple?tr('Menu','Menu'):'Réglages'}><Icone nom={couple?'Menu':'Réglages'}/></summary>
     <div className="entrees">
     {couple&&<button className="nouvelle-conversation" disabled={!pret||traitement||actif} onClick={e=>{
       vider();reinitialiserPrise();ongletActif('Conversation');e.currentTarget.closest('details')?.removeAttribute('open')
@@ -653,7 +653,10 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
           }catch(err){projet.dire(String(err).replace(/^Error: /,''))}
         }}>
           {!r?<option value="">{tr('Recherche des modèles…','Looking for models…')}</option>:!Array.isArray(r.modeles)?<option value={r.modele}>{r.modeles.erreur}</option>:
-            [...new Set([r.modele,...r.modeles])].filter(Boolean).map(m=><option key={m} value={m}>{m}</option>)}
+            [...new Set([r.modele,...r.modeles])].filter(Boolean).map(m=>{
+              const indisponible=role==='transcription'&&Array.isArray(r.modeles)&&!r.modeles.includes(m)
+              return <option key={m} value={m} disabled={indisponible}>{m}{indisponible?' · '+tr('indisponible','unavailable'):''}</option>
+            })}
         </select></label>
     })}
     </div></details>
