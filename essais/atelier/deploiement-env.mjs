@@ -61,7 +61,7 @@ try{
   navigateur=await chromium.launch({executablePath:process.env.CHROME_PATH??'/usr/bin/google-chrome',chromiumSandbox:true,env:{PATH:process.env.PATH,HOME:process.env.HOME},args:['--remote-debugging-port='+cdp]})
   const page=await navigateur.newPage({locale:'fr-FR',viewport:{width:720,height:840}})
   await page.goto(url+'/?voix&duo&surface=recette')
-  await page.locator('details.audio summary').click()
+  await page.locator('details.audio > summary').click()
   const voix=page.getByText('Modèle de la voix',{exact:false}).locator('select')
   await voix.locator('option[value="voix-recette"]').waitFor({state:'attached'})
   const options=await voix.locator('option').evaluateAll(elements=>elements.map(o=>[o.value,o.textContent,o.disabled]))
