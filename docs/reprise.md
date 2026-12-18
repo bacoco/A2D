@@ -1,5 +1,7 @@
 # Shape — Agent to Design
 
+> [Décisions par projet de référence (OpenPaper, Doop, Mimik, OpenDesign, Freefall, images)](conclusions-projets.md) — fonctionnalités réellement intégrées, limites et suite à réaliser au 18 décembre 2026.
+
 État du 16 décembre 2026. Travail sur main, une seule branche. Développement sur le serveur. Lire [AGENTS.md](../AGENTS.md), les [vérifications](verifications.md), le [plan](plan.md) et les limites ci-dessous avant de poursuivre.
 
 ## Exporter une maquette interactive
