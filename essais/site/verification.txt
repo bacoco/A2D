@@ -1,7 +1,7 @@
 Shape — validation locale du site du 18 décembre 2026
 Base de Shape b0360446ae6ea87ca5ca59c5949e4990db585186
 Source de la présentation ac1e71692b77568f48a4979d1b339b226a765db3, dossier dist
-Résultat testé dans le dossier site de cette révision.
+Résultat testé dans le dossier docs de cette révision.
 Node v24.24.0, Google Chrome 136.0.7103.92
 
 Commande exécutée sur les trois copies

@@ -4,7 +4,7 @@
 
 Connect your agent to Shape over MCP to create pages, link buttons, inspect the result and change the design. Keep the prototype on one screen and the remote on another. Both the agent and the remote edit the same project.
 
-<a href="https://bacoco.github.io/Shape/"><img src="site/videos/images/decouvrir-0.webp" width="460" alt="Découvrir Shape — Du croquis à la maquette"></a>
+<a href="https://bacoco.github.io/Shape/"><img src="docs/videos/images/decouvrir-0.webp" width="460" alt="Découvrir Shape — Du croquis à la maquette"></a>
 
 [**Voir le film de présentation · 2 min 22**](https://bacoco.github.io/Shape/) · [22 démonstrations vidéo](https://bacoco.github.io/Shape/videos/) · [Galerie des interfaces](https://bacoco.github.io/Shape/#galerie)
 

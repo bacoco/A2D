@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const dossier = new URL('../../site/', import.meta.url)
+const dossier = new URL('../../docs/', import.meta.url)
 const racine = new URL('https://exemple.invalid/Shape/')
 const lire = nom => readFileSync(new URL(nom, dossier), 'utf8')
 const films = readdirSync(new URL('films/', dossier)).filter(f => f.endsWith('.webm')).sort()

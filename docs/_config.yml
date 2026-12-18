@@ -1,0 +1,5 @@
+# Laisser la documentation technique et ses pièces jointes dans le dépôt.
+exclude:
+  - "*.md"
+  - media/
+  - captures/
