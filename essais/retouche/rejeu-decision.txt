@@ -1,0 +1,3 @@
+Rejeter Choose a session
+Appliquer Choisir un atelier
+Annulation, deux passages par l’outil de proposition seul, graphe restauré.
