@@ -1,0 +1,74 @@
+$ A2UI_BASE_PATH=/shape/ npm run build
+✓ built in 1.36s
+✓ built in 1.16s
+✓ built in 1.16s
+$ npm test
+ℹ tests 167
+ℹ suites 0
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23193.014285
+
+$ node essais/atelier/objets-canevas.mjs
+Trois points sur trois boutons groupés. Trois dépôts distincts et cinq autres destinations conservées.
+Clic sur le trait, surbrillance, déplacement du point d’arrivée, suppression au clavier et reconnexion vérifiés.
+Dans la maquette, les trois boutons ouvrent respectivement Sessions, Sign up et Confirmation.
+Le titre de la maquette peut aussi ouvrir sa propre destination.
+
+$ node essais/atelier/fleche-canevas.mjs
+La flèche suit la souris. Un seul dépôt, une seule écriture, une seule flèche sélectionnée et cinq autres liens intacts.
+Même destination signalée sans réécriture.
+Retour au départ, Échap et dépôt hors cible sans écriture.
+Plusieurs boutons disponibles. Aucun lien modifié avant le choix explicite. Une seule destination remplacée.
+Changement concurrent pendant le geste conservé et signalé.
+Le même glisser-déposer fonctionne en grille.
+Quarante pages avec des points. Dépôt de la première sur la dernière, un seul bouton modifié.
+
+$ node essais/atelier/liens-canevas.mjs
+Au clavier, Entrée sélectionne un objet puis sa destination. Six liens affichés, un seul sélectionné.
+Pages ouvre le canevas. Accueil → Sessions enregistré avec cinq autres liens intacts. Le bouton ouvre Sessions.
+Modification concurrente pendant le glisser signalée. Destination concurrente conservée.
+La touche Entrée sur le point d’arrivée permet de déplacer le lien au clavier.
+Échap conserve le lien et le canevas ouvert. Supprimer le lien conserve les cinq autres destinations.
+Bouton sans destination repéré, glissé vers Sessions et vérifié. Ancien lien de la carte ouvert dans le canevas.
+Grille, autre bouton relié, annulation et refus d’écraser un changement concurrent vérifiés.
+
+$ node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[317965,317665,1295943],[118297,117997,980199],[0,317665,1295943],[0,117997,980199]]
+Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
+JS et CSS identiques en clair, en Brotli et en gzip après décompression.
+Déplacement, panoramique, zoom, liens, retour au même cadrage et Précédent vérifiés.
+Pages ouvre le canevas. Vue libre et grille accessibles dans les deux sens.
+Lien direct et position après rechargement vérifiés.
+Quatre vignettes rendues, deuxième page ouverte en édition, première en lecture.
+Nouveau projet annulé, chat ouvert, cinquième page créée pour le dessin.
+
+$ node essais/atelier/pilotage-liens.mjs
+Serveur MCP seul, 96 outils. Création, changement de destination et suppression vérifiés sans navigateur.
+Chat de la télécommande. Création, déplacement et suppression visibles sur le canevas et relus par MCP.
+MCP → télécommande → canevas puis MCP direct → canevas ouvert, sans rechargement.
+Homonymes et page introuvable refusés, révision et liens intacts.
+Libellé contenant « à » accepté. Désactiver le mode depuis une maquette laisse la maquette ouverte.
+
+$ node essais/site/verifier.mjs
+26 films sous-titrés dont quatre sur la page du canevas. Liens et images vérifiés.
+$ node essais/site/lecteur.mjs http://127.0.0.1:15857/
+accueil 25 Les 25 démonstrations.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 50s 9 étapes et agrandissement
+pilotage 47s 8 étapes et agrandissement
+videos/ 25 Les 25 démonstrations.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 50s 9 étapes et agrandissement
+pilotage 47s 8 étapes et agrandissement
+canevas/ 4 Le canevas en quatre vidéos.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 50s 9 étapes et agrandissement
+pilotage 47s 8 étapes et agrandissement
+Accès confirmé depuis la galerie

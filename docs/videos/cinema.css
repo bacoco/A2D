@@ -58,7 +58,6 @@
 .gallery-films svg{width:1.25rem;height:1.25rem}
 .gallery-films a:hover{text-decoration:underline;text-underline-offset:.3rem}
 @media(min-width:1200px){
-  .canvas-library .films-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .canvas-library .tutorial{padding-top:0;border-top:0}
   .canvas-library .tutorial h3{font-size:clamp(1.25rem,1.55vw,1.9rem)}
 }

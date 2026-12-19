@@ -1,3 +1,4 @@
+import {relier} from './lien'
 import {useEffect,useState} from 'react'
 import {appeler} from '../rendu/direct'
 import type {Projet,Plan} from './projet'
@@ -12,10 +13,6 @@ function usePoints(projet:Projet,cle=''){
     return ()=>{vivant=false}
   },[active,revision,cle,projet.dire])
   return points
-}
-export function relier({revision,liens}:Plan,source:string,element:string,destination:string){
-  const autres=liens.filter(l=>l.source!==source||l.element!==element)
-  return {revision,pages:[],liens:destination?[...autres,{source,element,destination}]:autres}
 }
 export function Destination({projet,cible,ouvrir,generer,occupe}:{projet:Projet,cible:string,ouvrir:(plan:Plan)=>void,generer:(s:string)=>void,occupe:boolean}){
   const {active,pages,liens}=projet.etat

@@ -19,7 +19,7 @@ function verifier(page, chemin) {
   return nom
 }
 
-const canevas = ['canevas.webm','libre.webm','relier.webm']
+const canevas = ['canevas.webm','libre.webm','pilotage.webm','relier.webm']
 for (const film of canevas) assert(films.includes(film), 'Vidéo du canevas absente · ' + film)
 for (const page of ['index.html', 'videos/index.html', 'canevas/index.html', 'presentation/index.html']) {
   const html = lire(page)
@@ -60,4 +60,4 @@ for (const [, id] of lire('shape.js').matchAll(/^  '([\w-]+)': \[/gm)) {
 for (const feuille of ['shape.css', 'videos/cinema.css']) {
   for (const [, url] of lire(feuille).matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) verifier(feuille, url)
 }
-console.log(`${films.length} films sous-titrés dont trois sur la page du canevas. Liens et images vérifiés.`)
+console.log(`${films.length} films sous-titrés dont quatre sur la page du canevas. Liens et images vérifiés.`)

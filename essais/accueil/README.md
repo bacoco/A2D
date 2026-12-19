@@ -22,6 +22,14 @@ node essais/atelier/accueil-duo.mjs
 xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
 ```
 
+## Un lien par objet dans le canevas
+
+Dans Chrome à 1 456 × 948, le projet public Ink Club modifié pour l’essai présente trois boutons groupés sur la première page. Sur `8ea8b34`, [la commande se trouve sous chaque page](objets-avant.png). Le test initial échoue avec quatre poignées de page au lieu de zéro. Dans cette révision, [chaque bouton a son propre rond](objets.png). Après trois dépôts, [le trait sélectionné relie « Mon billet » à Confirmation](troisieme.png). Le test ouvre les trois pages en cliquant sur les vrais boutons. Il contrôle aussi le déplacement et la suppression du seul lien choisi, puis le clic sur un titre.
+
+Le [chat](conversation.png) et le client MCP utilisent un projet éphémère. Le modèle général est simulé. Le traitement des commandes de liens, les appels au serveur et les gestes dans Chrome sont réels. En supprimant l’appel à `valider_plan` de la boucle de contrôle MCP, l’assertion sur les trois destinations échoue dès la première création.
+
+[Journal des vérifications](liens-objets.txt) avec compilation pour `/shape/`. Les captures des deux sections suivantes documentent les versions antérieures du geste.
+
 ## Pages et parcours sur le canevas, 19 décembre 2026
 
 Sur le projet Ink Club, le clic sur **Pages** [laissait la maquette affichée](pages-avant.png) en version `df9bdf5`. Le même clic [ouvre maintenant le canevas](pages.png). Le [test Chromium](../atelier/liens-canevas.mjs) utilise un projet jetable à quatre pages, avec le premier lien retiré, en 1 456 × 948 px.
@@ -33,11 +41,11 @@ Sur le projet Ink Club, le clic sur **Pages** [laissait la maquette affichée](p
 
 Après la compilation ci-dessus, lancer `node essais/atelier/liens-canevas.mjs`. Le [journal](verification.txt) contient aussi les échecs obtenus en omettant chaque clic séparément.
 
-## Glisser la flèche vers la page d’arrivée
+## Ancien geste de la version 8ea8b34
 
 En version `f92e4d1`, [tirer le bouton](fleche-avant.png) ne traçait aucune flèche. Après la création d’un seul lien au clic, [le canevas affichait tous les liens](liens-avant.png). Les tests distinguent la liste des liens réellement enregistrés par le MCP des flèches visibles à l’écran.
 
-Dans cette révision, [une flèche suit la souris](fleche.png). Le dépôt ne modifie que le bouton concerné. Si la page contient plusieurs actions, [le choix du bouton](fleche-choix.png) précède l’enregistrement. Après le dépôt, [une seule flèche](liens-arrivee.png) apparaît. **Liens** affiche les six flèches du projet de démonstration. Un dépôt au même endroit ne réécrit rien.
+Dans la version `8ea8b34`, [une flèche suit la souris](fleche.png). Le dépôt ne modifie que le bouton concerné. Si la page contient plusieurs actions, [le choix du bouton](fleche-choix.png) précède l’enregistrement. Après le dépôt, [une seule flèche](liens-arrivee.png) apparaît. **Liens** affiche les six flèches du projet de démonstration. Un dépôt au même endroit ne réécrit rien.
 
 Un second essai utilise 40 pages fictives dans une fenêtre de 1 280 × 800 px. Le premier essai du nouveau geste [masquait les commandes au zoom de 20 %](dense-avant.png). Les [40 poignées compactes](dense.png) permettent de tirer une flèche de la première page à la dernière. Le test vérifie les destinations des six boutons.
 

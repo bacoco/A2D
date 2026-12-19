@@ -20,7 +20,7 @@ async function fenetre(){
 // Attendre les images et les polices visibles, puis deux cycles du navigateur.
 async function rendu(p,n){
   await p.waitForFunction(n=>{
-    if(n===0)return document.querySelectorAll('article button[draggable]').length>=6
+    if(n===0)return document.querySelectorAll('article .port-lien[data-principal=true]').length>=6
     const vignettes=[...document.querySelectorAll('.cadre-canevas')]
     if(vignettes.length!==n)return false
     const grille=document.querySelector('.grille-canevas').getBoundingClientRect()

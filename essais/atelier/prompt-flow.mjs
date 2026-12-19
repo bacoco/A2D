@@ -79,7 +79,7 @@ await essai(async({appel,ab,url})=>{
   await appel('piloter_page',{active:plan.pages[3].id,mode:'Utiliser'})
   await ab('open',url+'/?carte&duo&surface='+project.active+'&lang=en')
   await ab('set','viewport','1160','570')
-  await ab('wait','.plan-libre article button[draggable]')
+  await ab('wait','.plan-libre article .port-lien[data-principal=true]')
   await ab('wait','600')
   await shot('photo-flow')
 },{ALBERT_API_KEY:process.env.ALBERT_API_KEY,A2UI_VISION:'0'},true)

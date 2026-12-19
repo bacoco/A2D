@@ -1,154 +1,134 @@
-import {useEffect,useRef,useState,type DragEvent} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {appeler} from '../rendu/direct'
 import type {Ecran,Vue} from './Canevas'
+import {useCanal} from './canal'
+import {relier} from './lien'
+import type {Interaction,Plan} from './projet'
 import {intitule,tr} from './langue'
-import {FlecheLien} from './FlecheLien'
-import {relier} from './Parcours'
-import type {Plan} from './projet'
 
-type Point={source:string,element:string,nom:string,destination?:string}
-type Depart={page:Ecran,vers?:Ecran,plan:Plan,points:Point[],element:string}
+export type Prise={source:string,element:string,nom:string,destination?:string}
+type Graphe={plan:Plan,points:Prise[]}
+export type Choix={point:Prise,plan:Plan}
+export const meme=(a:Pick<Prise,'source'|'element'>,b?:Prise)=>a.source===b?.source&&a.element===b.element
+const palette=['#4b46c7','#087c78','#b24471','#b45c0b','#2863b2','#7039af']
+export function teinte(l:Pick<Prise,'source'|'element'>){
+  let n=0
+  for(const c of l.source+'/'+l.element)n=(31*n+c.charCodeAt(0))>>>0
+  return palette[n%palette.length]
+}
 
-export function useLiensCanevas(vue:Vue|undefined,bloque:boolean){
-  const [depart,partir]=useState<Depart>()
+export function useLiensCanevas(vue:Vue|undefined,bloque:boolean,initial?:boolean){
+  const [mode,afficher]=useState(()=>initial??new URLSearchParams(location.search).has('carte'))
+  useCanal(m=>{if(m.type==='vignettes'&&m.liens!==undefined)afficher(m.liens)})
+  const [graphe,charger]=useState<Graphe>()
+  const [attenteCible,cibler]=useState(false)
+  const [choix,choisir]=useState<Choix>()
   const [occupe,attendre]=useState(false)
   const [avis,informer]=useState('')
   const [erreur,signaler]=useState('')
-  const [dernier,isoler]=useState<Vue['liens'][number]>()
-  const [ensemble,montrerTout]=useState(()=>new URLSearchParams(location.search).has('carte'))
-  const [graphe,charger]=useState<{plan:Plan,points:Point[]}>()
-  const glisse=useRef<Depart|undefined>(undefined)
+  const [essai,relire]=useState(0)
+  const generation=useRef(0)
   const pages=vue?.pages??[]
-  const actif=depart?.points.find(p=>p.element===depart.element)
-  const destination=pages.find(p=>p.id===actif?.destination)?.nom??actif?.destination
-  // Pendant le choix on ne trace rien. Après validation, isoler le seul bouton modifié.
-  const visibles=ensemble&&!depart&&!dernier
-  const traces=visibles?vue?.liens:dernier&&!depart?vue?.liens.filter(l=>
-    l.source===dernier.source&&l.element===dernier.element&&l.destination===dernier.destination):[]
-  useEffect(()=>{annuler()},[vue?.demarrage,vue?.session])
-  function annuler(){partir(undefined);isoler(undefined);informer('');signaler('')}
-  function afficher(tout:boolean){
-    if(dernier)annuler()
-    montrerTout(tout)
-  }
-  async function parcours(){
-    const [plan,points]=await Promise.all([appeler('lire_projet',{}),appeler('lire_parcours',{})])
-    return {plan,points:points as Point[]}
-  }
+  const empreinte=JSON.stringify(vue?.liens)
   const versions=pages.map(p=>p.id+':'+p.version).join(',')
+  const nom=(id:string)=>pages.find(p=>p.id===id)?.nom??id
+  function annuler(){choisir(undefined);informer('');signaler('')}
   useEffect(()=>{
-    let actif=true
-    if(glisse.current){
-      glisse.current=undefined
-      signaler('Le projet a changé pendant le glisser-déposer. Vérifiez la destination et réessayez.')
+    generation.current++
+    charger(undefined);annuler();attendre(false)
+  },[mode,vue?.session,vue?.demarrage])
+  useEffect(()=>{
+    if(!mode||!vue)return
+    let vivant=true
+    Promise.all([appeler('lire_projet',{}),appeler('lire_parcours',{})]).then(([plan,points])=>{
+      if(vivant)charger(g=>g&&g.plan.revision>plan.revision?g:{plan,points})
+    }).catch(()=>{if(vivant)signaler('Impossible de lire les liens. Réessayez.')})
+    return ()=>{vivant=false}
+  },[mode,vue?.session,vue?.demarrage,empreinte,versions,essai])
+
+  useEffect(()=>{
+    if(choix&&graphe&&choix.plan.revision!==graphe.plan.revision&&!occupe){
+      annuler()
+      signaler('Le projet a changé. Sélectionnez à nouveau le lien.')
     }
-    charger(undefined)
-    if(visibles&&vue)parcours().then(g=>{if(actif)charger(g)}).catch(()=>{
-      if(actif)signaler('Impossible de lire les liens du projet.')
-    })
-    return ()=>{actif=false}
-  },[visibles,vue?.demarrage,vue?.revision,vue?.session,versions])
-  // Garder le plan du début du geste pour détecter les modifications concurrentes au dépôt.
-  const lecture=useRef<Promise<Awaited<ReturnType<typeof parcours>>|null>|undefined>(undefined)
-  async function commencer(page:Ecran,arrivee?:string){
-    if(occupe||bloque)return
-    annuler();attendre(true)
-    try{
-      const debut=arrivee?lecture.current:undefined
-      lecture.current=undefined
-      const donnees=await (debut??parcours())
-      if(!donnees)throw Error()
-      const {plan,points:liste}=donnees
-      const points=liste.filter(p=>p.source===page.id)
-      if(!points.length){signaler('Ajoutez un bouton ou un lien à « '+page.nom+' » avant de la relier.');return}
-      const vers=pages.find(p=>p.id===arrivee)
-      if(arrivee&&!vers){signaler('La page d’arrivée a changé. Réessayez.');return}
-      const origine={page,plan,points,element:points[0].element}
-      if(vers&&points.length===1)await enregistrer(vers,origine)
-      else partir(vers?{...origine,vers,element:''}:origine)
-    }catch{signaler('Impossible de lire les boutons de cette page. Réessayez.')}
-    finally{attendre(false)}
+  },[graphe,choix,occupe])
+
+  // Le plan contient aussi les objets rendus cliquables sans action par défaut.
+  const traces=useMemo(()=>{
+    const liste:Interaction[]=[...graphe?.plan.liens??[]]
+    for(const point of graphe?.points??[]){
+      if(point.destination&&!liste.some(l=>meme(l,point)))liste.push({...point,destination:point.destination})
+    }
+    return liste
+  },[graphe])
+  const lie=(p:Prise)=>traces.find(l=>meme(l,p))?.destination
+  const destination=choix&&lie(choix.point)
+  const retirable=choix&&choix.plan.liens.some(l=>meme(l,choix.point))
+  const verrou=occupe||bloque||!graphe
+  const preparer=(point:Prise):Choix=>({point,plan:graphe!.plan})
+  function selectionner(c:Choix,attente=false){
+    if(verrou)return
+    cibler(attente);informer('');signaler('');choisir(c)
   }
-  async function enregistrer(cible?:Ecran,origine=depart){
-    const point=origine?.points.find(p=>p.element===origine.element)
-    if(!origine||!point||occupe||bloque||cible?.id===origine.page.id)return
-    attendre(true);informer('');signaler('')
+  async function enregistrer(c:Choix,vers?:string){
+    const {plan,point}=c
+    if(verrou||vers===point.source||!pages.some(p=>p.id===point.source))return
+    const token=generation.current
+    if(vers&&vers===lie(point)&&plan.revision===graphe.plan.revision){
+      selectionner(c);informer('Cet objet est déjà relié à « '+nom(vers)+' ».');return
+    }
+    cibler(false);attendre(true);informer('');signaler('')
     try{
-      if(cible&&point.destination===cible.id){
-        isoler({source:origine.page.id,element:point.element,destination:cible.id})
-        informer('Ce bouton est déjà relié à « '+cible.nom+' ».')
-        return
+      const suivant:Plan=await appeler('valider_plan',relier(plan,point.source,point.element,vers??''))
+      if(token!==generation.current)return
+      charger(g=>g&&g.plan.revision>suivant.revision?g:{plan:suivant,points:(g?.points??[]).map(p=>meme(p,point)?{...p,destination:vers}:p)})
+      choisir(vers?{point,plan:suivant}:undefined)
+      informer(vers?intitule('lien enregistré','link saved'):'Le lien a été supprimé.')
+      if(!vers)relire(n=>n+1)
+    }catch(e){
+      if(token===generation.current){
+        choisir(undefined)
+        signaler(e instanceof Error?e.message:'Impossible de modifier ce lien.')
+        relire(n=>n+1)
       }
-      // Partir des liens explicites du projet. Les liens par défaut des composants restent intacts.
-      const changement=relier(origine.plan,origine.page.id,point.element,cible?.id??'')
-      await appeler('valider_plan',changement)
-      isoler(cible?{source:origine.page.id,element:point.element,destination:cible.id}:undefined)
-      informer(cible?intitule('lien enregistré','link saved')+' · '+origine.page.nom+' → '+cible.nom+' via « '+point.nom+' »':intitule('lien retiré · action d’origine rétablie.','link removed · original action restored.'))
-    }catch(e){signaler(e instanceof Error?e.message:'Impossible de modifier ce lien.')}
-    finally{attendre(false);partir(undefined)}
+    }finally{if(token===generation.current)attendre(false)}
   }
-  const panneau=depart?<div className="liaison-canevas" onKeyDown={e=>{if(e.key==='Escape'&&!occupe){e.stopPropagation();annuler()}}}>
-    <strong>{depart.page.nom}</strong>
-    <label>Au clic sur <select aria-label={intitule('bouton ou lien','button or link')} value={depart.element} disabled={occupe}
-      onChange={e=>partir({...depart,element:e.target.value})}>
-      {depart.vers&&<option value="" disabled>Choisir un bouton</option>}
-      {depart.points.map(p=><option key={p.element} value={p.element}>{p.nom}</option>)}
-    </select></label>
-    {depart.vers?<button disabled={!actif||bloque||occupe} onClick={()=>void enregistrer(depart.vers)}>Relier à {depart.vers.nom}</button>:
-    <span>{destination?'Destination actuelle · '+destination+'. ':''}Cliquez sur la page d’arrivée.</span>}
-    {!depart.vers&&depart.plan.liens.some(l=>l.source===depart.page.id&&l.element===depart.element)&&
-      <button disabled={bloque||occupe} onClick={()=>void enregistrer()}>Retirer le lien</button>}
-    <button disabled={occupe} aria-label="Annuler le lien" onClick={annuler}>Annuler</button>
-  </div>:avis||erreur?<div className="liaison-canevas" role={erreur?'alert':'status'}>
-    <span>{erreur||avis}</span><button aria-label="Fermer le message" onClick={annuler}>✕</button>
+  useEffect(()=>{
+    if(!mode)return
+    function touche(e:KeyboardEvent){
+      if(e.defaultPrevented||e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable=true]'))return
+      if(e.key==='Escape'){
+        if(document.querySelector('.fleche-glissee'))return
+        e.stopPropagation()
+        if(occupe)return
+        if(choix||avis||erreur)annuler()
+        else afficher(false)
+      }
+      if(choix&&retirable&&['Delete','Backspace'].includes(e.key)&&!e.repeat){
+        e.preventDefault();void enregistrer(choix)
+      }
+    }
+    document.addEventListener('keydown',touche)
+    return ()=>document.removeEventListener('keydown',touche)
+  })
+  const commande=<button aria-pressed={mode} disabled={occupe} onClick={()=>afficher(!mode)}>{tr('Liens','Links')}</button>
+  const panneau=mode?<div className="liaison-canevas">
+    {erreur?<><span role="alert">{erreur}</span><button onClick={()=>{annuler();relire(n=>n+1)}}>Réessayer</button></>:
+      !graphe?<span role="status">Lecture des liens…</span>:choix?<>
+        <strong>{nom(choix.point.source)} · {choix.point.nom}</strong>
+        <span>{destination?'→ '+nom(destination):'Choisissez une page d’arrivée.'}</span>
+        <small role="status">{occupe?'Enregistrement…':avis}</small>
+        {retirable&&<button className="supprimer-lien" disabled={verrou} onClick={()=>void enregistrer(choix)}>Supprimer le lien</button>}
+      </>:<span role="status">{avis||'Tirez le rond d’un bouton vers une page. Survolez un texte ou une image pour afficher son rond.'}</span>}
+    {(choix||avis||erreur)&&<button aria-label="Annuler le lien" disabled={occupe} onClick={annuler}>✕</button>}
+    <button disabled={occupe} onClick={()=>afficher(false)}>Terminer</button>
   </div>:null
-  function commande(p:Ecran){
-    if(pages.length<2||depart)return null
-    return <FlecheLien nom={p.nom} disabled={occupe||bloque}
-      preparer={()=>{lecture.current=parcours().catch(()=>null)}} ouvrir={id=>void commencer(p,id)}/>
-  }
   function cible(p:Ecran){
-    if(!depart)return null
-    const source=depart.page.id===p.id
-    if(depart.vers&&!source&&p.id!==depart.vers.id)return <span className="ecran-hors-lien"/>
-    return <button className="cible-liaison" data-depart={source} data-depot={!!depart.vers&&!source} disabled={source||occupe||bloque||!!depart.vers} aria-label={source?'Départ · '+p.nom:'Relier à '+p.nom}
-      onClick={()=>void enregistrer(p)}><span>{source?'Départ':depart.vers?'Arrivée':'Relier à '+p.nom}</span></button>
+    if(!mode)return null
+    if(!choix||!attenteCible||p.id===choix.point.source)return <div className="fond-objets"/>
+    return <button className="cible-liaison" disabled={verrou} aria-label={'Relier à '+p.nom}
+      onClick={()=>void enregistrer(choix,p.id)}><span>Relier à {p.nom}</span></button>
   }
-  function boutons(page:Ecran){
-    if(!visibles||!graphe||depart)return null
-    const points=graphe.points.filter(p=>p.source===page.id)
-    if(!points.length)return null
-    return <div className="boutons-parcours">
-      {points.map(({element,nom,destination})=>{
-        const origine={page,element,points,plan:graphe.plan}
-        const cible=pages.find(p=>p.id===destination)?.nom??
-          (destination==='@retour'?tr('Retour','Back'):destination||tr('À relier','Unlinked'))
-        return <button key={element} title={nom+' → '+cible} draggable={!bloque&&!occupe} disabled={bloque||occupe}
-          onClick={()=>{annuler();partir(origine)}}
-          onDragStart={e=>{
-            glisse.current=origine
-            e.dataTransfer.effectAllowed='link'
-            e.dataTransfer.setData('text/plain',nom)
-          }} onDragEnd={()=>{glisse.current=undefined}}>
-          <span>{nom}</span><small data-libre={!destination}>→ {cible}</small>
-        </button>
-      })}
-    </div>
-  }
-  function depot(page:Ecran){
-    return {
-      onDragOver:(e:DragEvent)=>{
-        if(glisse.current&&glisse.current.page.id!==page.id){
-          e.preventDefault();e.dataTransfer.dropEffect='link'
-        }
-      },
-      onDrop:(e:DragEvent)=>{
-        const origine=glisse.current
-        if(!origine)return
-        e.preventDefault();glisse.current=undefined
-        void enregistrer(page,origine)
-      }
-    }
-  }
-  return {commande,cible,panneau,visibles,afficher,boutons,depot,enCours:!!depart,traces:traces??[]}
+  return {commande,panneau,mode,cible,graphe,choix,traces,verrou,selectionner,enregistrer,preparer,nom,lie}
 }
+export type Connexions=ReturnType<typeof useLiensCanevas>

@@ -12,7 +12,6 @@
 .plan-libre{overflow:hidden;position:relative;flex:1;cursor:grab;user-select:none;touch-action:none;background-color:#f0f3f8;background-image:radial-gradient(circle,#bac6d8 1.1px,transparent 1.3px)}
 .plan-libre:active,.canevas .poignee-plan:active{cursor:grabbing}
 .plan-libre .liaisons{position:absolute;inset:0;pointer-events:none}
-.plan-libre .liaisons[data-isole=true]{z-index:4;filter:drop-shadow(0 1px 2px white)}
 .canevas.libre article{position:absolute;top:0;left:0;cursor:default;border-radius:6px;box-shadow:0 4px 12px #112c4710,0 12px 30px #152b410a;container-type:inline-size}
 .canevas.libre article:hover{outline:2px solid #5966cf}
 .canevas.libre .cadre-canevas{border:0;pointer-events:none;border-radius:6px}
@@ -27,19 +26,10 @@
 .canevas.libre .actions-plan button:hover{background:#3539a5;color:white}
 .canevas.libre footer{text-align:center;background:white;border-top:1px solid var(--ligne);color:#445678;padding:10px;font-size:13px}
 @container (width < 168px){.actions-plan span{display:none}.canevas.libre .actions-plan{justify-content:center}}
-@container (width < 105px){
-  .poignee-plan span,.poignee-plan button,.canevas.libre .actions-plan button:not(.tirer-lien){display:none}
-  .canevas.libre .actions-plan{top:0;right:0;width:0;height:100%;z-index:3}
-  .canevas.libre .actions-plan button.tirer-lien{padding:2px;min-height:26px;flex:none}
-}
+@container (width < 105px){.poignee-plan span,.poignee-plan button,.canevas.libre .actions-plan{display:none}}
 .retour-canevas{display:flex;align-items:center;gap:14px;position:sticky;z-index:90;top:0;border-bottom:1px solid #d7ddeb;background:#fff;color:#152e43;padding:6px 16px;font:550 14px/20px ShapeGeist,system-ui}
 .retour-canevas button{padding:9px 14px;color:#3139a2;border-radius:9px;background:#eff1fc}
 .retour-canevas button:hover{background:#dfe3fb}
 .retour-canevas span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .parcours-masque .retour-canevas{visibility:hidden}
 .canevas .barre-canevas button[aria-pressed=true]:hover{background:#272c8e;color:white}
-.boutons-parcours{position:absolute;inset:auto 4px 4px;max-height:58%;overflow:auto;z-index:2;display:grid;gap:3px}
-.canevas .boutons-parcours button{display:flex;align-items:center;gap:8px;justify-content:space-between;cursor:grab;background:#fffffff5;border:1px solid #c9cdf5;border-radius:6px;min-height:32px;text-align:left;padding:6px 9px;font-size:13px}
-.boutons-parcours button :is(span,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
-.canevas .boutons-parcours small{font:500 12px var(--font-text);color:#4d526f}
-.canevas .boutons-parcours small[data-libre=true]{color:#a63617;font-weight:650}

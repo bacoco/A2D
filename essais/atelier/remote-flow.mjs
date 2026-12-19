@@ -33,7 +33,7 @@ await essai(async({appel,ab,url})=>{
   await shot('edit')
   await ab('open',url+'/?carte&lang=en&duo&surface=review_start')
   await ab('set','viewport','1040','340')
-  await ab('wait','.plan-libre article button[draggable]')
+  await ab('wait','.plan-libre article .port-lien[data-principal=true]')
   await ab('wait','350')
   assert.equal(await ab('get','count','.plan-libre article'),'3')
   await shot('flow')

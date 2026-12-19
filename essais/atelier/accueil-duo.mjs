@@ -132,6 +132,7 @@ try{
     await a.getByRole('button',{name:'Réduire le zoom'}).click()
     assert((await position()).width<initiale.width*.85)
     await a.getByRole('button',{name:'Liens',exact:true}).click()
+    await a.locator('.liaisons>path').first().waitFor({state:'attached'})
     assert(await a.locator('.liaisons>path').count()>0)
     await photo('canevas')
     const avant=await position()

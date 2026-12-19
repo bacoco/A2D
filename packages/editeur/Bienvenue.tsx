@@ -45,7 +45,10 @@ export function Bienvenue({projet,catalogue}:{projet:Projet,catalogue:Catalog<an
     return ()=>hote.removeEventListener('popstate',suivre)
   },[demarrage])
   useCanal(m=>{
-    if(m.type==='vignettes'&&!(ouvert&&galerie))ouvrir()
+    if(m.type==='vignettes'&&m.liens!==false&&!(ouvert&&galerie)){
+      memoire.current.liens=m.liens
+      ouvrir()
+    }
     if(m.type==='accueil')naviguer('accueil')
     if(ouvert&&['dessiner','voir-page','editer-page'].includes(m.type))fermer()
   })

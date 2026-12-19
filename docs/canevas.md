@@ -1,6 +1,6 @@
 # Organiser, modifier et relier les pages sur le canevas
 
-[Les trois vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Vue libre · 32 s](https://bacoco.github.io/Shape/canevas/#libre) · [Grille · 38 s](https://bacoco.github.io/Shape/canevas/#canevas) · [Relier deux pages · 31 s](https://bacoco.github.io/Shape/canevas/#relier)
+[Les quatre vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Vue libre · 32 s](https://bacoco.github.io/Shape/canevas/#libre) · [Grille · 38 s](https://bacoco.github.io/Shape/canevas/#canevas) · [Trois boutons, trois pages · 50 s](https://bacoco.github.io/Shape/canevas/#relier) · [Chat et MCP · 47 s](https://bacoco.github.io/Shape/canevas/#pilotage)
 
 Dans la télécommande, cliquez sur **Pages**. Le canevas s’ouvre dans le volet de la maquette. Depuis l’[accueil](../essais/accueil/accueil.png), cliquez sur **Canevas**. Vous pouvez aussi ajouter `?canevas` à l’adresse de l’atelier à deux volets.
 
@@ -8,20 +8,51 @@ Dans la télécommande, cliquez sur **Pages**. Le canevas s’ouvre dans le vole
 
 - **Organiser**. Faites glisser le titre d’une page pour la déplacer. Sa position est enregistrée dans le projet.
 - **Explorer**. Faites glisser le fond pour vous déplacer. Zoomez à la molette ou avec les boutons − et +. Le bouton de cadrage à droite d’un titre centre cette page. **Tout voir** cadre l’ensemble.
-- **Relier deux pages**. En vue libre ou en grille, maintenez **Relier** sous la page de départ. [Faites glisser la flèche](../essais/accueil/fleche.png) jusqu’à la maquette souhaitée. Son contour devient bleu. Relâchez pour enregistrer. Si plusieurs boutons peuvent ouvrir une page, [choisissez le bouton](../essais/accueil/fleche-choix.png) et confirmez la destination. Si la page ne contient aucune action, ajoutez d’abord un bouton ou un lien.
-- **Vérifier**. [Une seule flèche](../essais/accueil/liens-arrivee.png) apparaît en vue libre pour montrer le résultat. Un nouveau dépôt sur la même destination ne modifie rien. Échap ou un dépôt en dehors des autres pages annule le geste. À faible zoom, la poignée reste accessible sur le bord droit.
-- **Relier par clic ou retirer un lien**. Cliquez sur **Relier**, choisissez le [bouton à relier](../essais/accueil/liens-depart.png), puis cliquez sur la page d’arrivée. **Retirer le lien** rétablit l’action d’origine.
-- **Afficher les liens**. En vue libre, activez **Liens** pour tracer les flèches et repérer les boutons marqués **À relier**. Faites glisser l’un de ces boutons sur la page d’arrivée. Les anciens liens `?carte` ouvrent cette vue.
+- **Relier un objet**. Activez **Liens** en vue libre ou en grille. [Un rond apparaît sur chaque bouton](../essais/accueil/objets.png). Survolez un titre, un texte ou une image pour découvrir son rond. Les actions situées sous la partie visible de la miniature ont un point en bas. Le survol donne le nom de l’objet.
+- **Choisir la destination**. Tirez le rond vers la page d’arrivée. Relâchez sur la page entourée de bleu. Vous pouvez aussi cliquer sur l’objet puis sur la page, ou utiliser Tabulation et Entrée. Échap ou un dépôt hors cible annule le geste. Un dépôt sur la destination actuelle ne réécrit rien.
+- **Modifier un lien**. Cliquez sur un trait de couleur ou sur son point d’arrivée. [Le trait sélectionné ressort](../essais/accueil/troisieme.png) et le bandeau indique le départ et la destination. Déplacez le point d’arrivée sur une autre page. Les autres liens restent en place.
+- **Supprimer**. Sélectionnez le trait ou son point d’arrivée, puis utilisez **Supprimer le lien**, Suppr ou Retour arrière. Le composant retrouve son action d’origine. Un lien fourni par le composant lui-même se modifie dans ses propriétés. Les anciens raccourcis `?carte` ouvrent le mode **Liens**.
+- **Terminer**. Cliquez sur **Terminer** pour retrouver la navigation habituelle.
 - **Tester et modifier**. Cliquez sur un aperçu pour ouvrir la page ou sur **Modifier** pour passer à l’[édition](../essais/accueil/edition.png). **Retour au canevas** ou le bouton **Précédent** du navigateur retrouvent le cadrage précédent.
 - **Comparer**. Choisissez **Grille** puis **Grands aperçus**. Une vignette rend le début de la page avec ses composants A2UI. Pour suivre les interventions dans une fenêtre séparée, utilisez **Pages → Voir les écrans et les agents** ou `?canevas&suivi`.
 
 Le canevas indique la version courante, les interventions en cours et les cinq dernières interventions suivies par écran. Une modification faite hors de ce parcours porte la mention « Auteur non renseigné ». Le nom est déclaré par le client. Le numéro court distingue les interventions, y compris celles de deux clients de même nom.
 
+## Depuis le chat de la télécommande
+
+Dans **Chat**, envoyez une instruction à la fois. [Voir le résultat dans Shape](../essais/accueil/conversation.png).
+
+1. « Active le mode Liens »
+2. « Relie le bouton Mon billet de la page Accueil à la page Confirmation »
+3. « Déplace le lien du bouton Mon billet de la page Accueil vers la page Inscription »
+4. « Supprime le lien du bouton Mon billet de la page Accueil »
+5. « Désactive le mode Liens »
+
+Les commandes françaises ci-dessus sont traitées directement dans l’atelier à deux volets. Sans page de départ, Shape utilise la page active. En cas d’homonymie, indiquez l’identifiant proposé. Chaque opération porte sur un objet et une destination existants. Un titre, un texte ou une image peut remplacer le bouton. Pour demander par exemple une nouvelle page et son contenu, utilisez le dialogue de génération habituel.
+
 ## Pour les agents MCP
 
 Pour déplacer une page, appeler `lire_canevas` et reprendre sa `revision` dans `placer_page` avec `canevas: true`, `surfaceId`, `x` et `y`. Les coordonnées peuvent être négatives. La réponse donne la nouvelle `revisionCanevas`. Sans `canevas: true`, la commande conserve les coordonnées historiques de la carte pour les anciens clients MCP. Ces coordonnées ne déplacent pas les pages du canevas. Pour demander aussi les rendus, utiliser `lire_canevas` avec `{"apercus":true}`. Les 24 premières pages sont candidates dans la limite de 1 Mo au total. Lire les surfaces manquantes avec `lire_surface`.
 
-Pour relier un bouton, lire `lire_parcours` pour identifier la page et le bouton, puis `lire_projet` pour obtenir la révision et les liens explicites. Dans `valider_plan`, transmettre cette révision, `pages: []` et la liste complète des liens en remplaçant uniquement la destination du bouton choisi. Relire le projet et tester le bouton.
+Pour relier un objet, lisez `lire_parcours` pour les boutons et les liens, ou `lire_surface({surfaceId})` pour identifier un autre composant. L’exemple ci-dessous utilise la fonction `appel` du [client de test MCP](../essais/atelier/client-mcp.mjs). Le bouton `ouvrir_2` appartient à la page `home`.
+
+```js
+async function changer(destination) {
+  const {revision, liens} = await appel('lire_projet')
+  const autres = liens.filter(l => l.source !== 'home' || l.element !== 'ouvrir_2')
+  if (destination) autres.push({source: 'home', element: 'ouvrir_2', destination})
+  await appel('valider_plan', {revision, pages: [], liens: autres})
+  return (await appel('lire_canevas')).liens
+}
+
+await changer('confirmation')
+await changer('signup')
+await changer('')
+```
+
+Utilisez la révision du **projet** pour ces trois opérations. `valider_plan` remplace la liste entière des liens explicites. Gardez tous les autres couples source et élément. Si la révision a changé, relisez le projet et vérifiez la destination avant toute nouvelle tentative. La suppression rétablit l’action d’origine. Le serveur MCP seul suffit pour ces opérations.
+
+Avec une télécommande connectée, l’agent peut aussi appeler `commander_telecommande` avec son `surfaceId` initial, `action: "saisir"` et la phrase dans `valeur`, puis `action: "envoyer"`. Vérifiez ensuite le résultat avec `lire_projet`. [L’essai automatisé](../essais/atelier/pilotage-liens.mjs) couvre les deux voies.
 
 ### Retoucher un texte et suivre les interventions
 
@@ -33,6 +64,10 @@ Pour relier un bouton, lire `lire_parcours` pour identifier la page et le bouton
 Les champs pris en charge sont les chaînes simples `texte`, `titre` et `libelle` déjà présentes sur un composant local. Les composants partagés entre pages, les changements de structure et le style restent hors du parcours. Le cœur vérifie avant diffusion que la version modifie uniquement le champ demandé. Toute nouvelle modification du même composant bloque l’annulation, même si son texte est ensuite rétabli. Une autre cible peut évoluer en parallèle. Le serveur contrôle aussi la destination actuelle du lien, l’identité de la page et la session du projet.
 
 Les annonces sont limitées à 32, expirent après dix minutes et disparaissent au redémarrage. Le serveur conserve l’empreinte de la clé avec la version publiée. Avec la sauvegarde activée, l’annulation reste possible après redémarrage tant que la version et sa précédente figurent dans les 50 versions retenues, dans la même session du projet. Une clé perdue ne peut pas être récupérée par le nom d’auteur. Une clé partagée permet à son détenteur d’agir sur cette intervention. L’atelier reste un outil de confiance local. Les commandes historiques comme `retoucher` et `annuler` conservent leurs effets habituels.
+
+## Vérifier les liens du canevas
+
+Le [journal des essais et les captures](../essais/accueil/README.md#un-lien-par-objet-dans-le-canevas) montrent le résultat pour trois boutons groupés, un titre et un ensemble de quarante pages. Avec une compilation sous `/shape/`, exécuter `node essais/atelier/objets-canevas.mjs`, `node essais/atelier/fleche-canevas.mjs`, `node essais/atelier/liens-canevas.mjs` et `node essais/atelier/pilotage-liens.mjs`. Le serveur, les deux fenêtres et le client MCP sont lancés localement. Le modèle général est simulé.
 
 ## Ce que l’essai vérifie
 

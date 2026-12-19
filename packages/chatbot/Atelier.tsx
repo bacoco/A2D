@@ -1,3 +1,4 @@
+import {commandeLien} from './liens'
 import {demandeApercu} from './apercu.mjs'
 import type {Import} from '../editeur/Charte'
 import {comparer,demandeVariantes,lotActif} from '../editeur/comparaison'
@@ -159,6 +160,14 @@ export function Atelier({importer,versPlan=false,espace,nomModele,publier,page,p
     const apercu=commande==='apercu'||(!esquisse&&!variantes&&(demandeApercu(message)||!vocal&&filProjet&&brouillonApercu===true))
     if(apercu&&!filProjet){
       signaler(tr('Pour vérifier la retouche, ouvrez le chat de la télécommande en mode duo.','Use the remote chat in dual mode to preview this change.'))
+      return
+    }
+    const lien=filProjet&&!apercu&&!piece&&!esquisse&&!variantes&&!versPlan&&commandeLien(message)
+    if(lien){
+      ajouter('user',message);vider();patienter(true)
+      try{ajouter('assistant',await lien())}
+      catch(e){ajouter('assistant',(e as Error).message)}
+      finally{patienter(false)}
       return
     }
     if(!apercu&&importer&&!esquisse&&!variantes&&/(?:importe[rz]?|extrais|extraire|analyse[rz]?|reprends?|adopte[rz]?).{0,55}(?:design|charte|style|identité visuelle)/i.test(message)){

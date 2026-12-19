@@ -18,14 +18,14 @@ try{
    const n=await p.locator('article.tutorial').count()
    console.log(chemin||'accueil',n,await p.locator('#cinema-title').innerText())
    await photo(chemin?chemin.slice(0,-1):'accueil')
-   assert.equal(n,chemin==='canevas/'?3:24)
-   for(const [nom,compte] of [['libre',6],['canevas',8],['relier',6]]){
+   assert.equal(n,chemin==='canevas/'?4:25)
+   for(const [nom,compte] of [['libre',6],['canevas',8],['relier',9],['pilotage',8]]){
      const a=p.locator('article#'+nom)
      await a.locator('.start').click()
      await p.waitForFunction(n=>document.querySelector('#'+n+' video').currentTime>.4,nom)
      const [w,h,s,st]=await a.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration,v.textTracks.length])
      assert.equal(w,1920);assert.equal(h,1080);assert.equal(st,1)
-     assert.equal(Math.floor(s),nom==='libre'?32:nom==='relier'?31:38)
+     assert.equal(Math.floor(s),nom==='libre'?32:nom==='relier'?50:nom==='pilotage'?47:38)
      await a.locator('.toggle').click()
      for(let i=1;i<=compte;i++){
        await a.locator('.slide').evaluate(async img=>await img.decode())

@@ -1,6 +1,6 @@
 # Site de présentation de Shape
 
-[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [24 démonstrations](https://bacoco.github.io/Shape/videos/) · [Les trois vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
+[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [25 démonstrations](https://bacoco.github.io/Shape/videos/) · [Les quatre vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
 
 La page [`docs/index.html`](index.html) est le point d’entrée de la présentation sur GitHub Pages. La visite fonctionne sans serveur Shape, sans clé et sans appel à un modèle. Les films incluent la narration française de Nina générée avec Libra-TTS. Les démonstrations utilisent des réponses simulées et des gestes reconstitués.
 
@@ -15,7 +15,7 @@ La page [`docs/index.html`](index.html) est le point d’entrée de la présenta
 | Dessiner et comparer | [Esquisse](https://bacoco.github.io/Shape/videos/#esquisser) · [Trois variantes](https://bacoco.github.io/Shape/videos/#comparer) · [Catalogue](https://bacoco.github.io/Shape/videos/#catalogue) |
 | Corriger une maquette | [Déplacer](https://bacoco.github.io/Shape/videos/#deplacer) · [Redimensionner](https://bacoco.github.io/Shape/videos/#dimensionner) · [Retoucher](https://bacoco.github.io/Shape/videos/#retoucher) · [Inspecter](https://bacoco.github.io/Shape/videos/#inspecteur) · [Remplacer en série](https://bacoco.github.io/Shape/videos/#lot) |
 | Appliquer une identité visuelle | [Styles](https://bacoco.github.io/Shape/videos/#styles) · [Charte](https://bacoco.github.io/Shape/videos/#charte) |
-| Construire un parcours | [Dupliquer](https://bacoco.github.io/Shape/videos/#dupliquer) · [Relier deux pages par glisser-déposer](https://bacoco.github.io/Shape/canevas/#relier) · [Tester](https://bacoco.github.io/Shape/videos/#tester) · [Enregistrer un guide](https://bacoco.github.io/Shape/videos/#guide) |
+| Construire un parcours | [Dupliquer](https://bacoco.github.io/Shape/videos/#dupliquer) · [Relier trois boutons à trois pages](https://bacoco.github.io/Shape/canevas/#relier) · [Chat et MCP · 47 s](https://bacoco.github.io/Shape/canevas/#pilotage) · [Tester](https://bacoco.github.io/Shape/videos/#tester) · [Enregistrer un guide](https://bacoco.github.io/Shape/videos/#guide) |
 | Faire relire | [Partager](https://bacoco.github.io/Shape/videos/#partager) · [Commenter](https://bacoco.github.io/Shape/videos/#commenter) |
 
 ### Fonctions documentées sans vidéo dédiée
@@ -35,7 +35,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 Le contrôle des liens reproduit le chemin `/Shape/` utilisé sur GitHub Pages. Garder les chemins relatifs pour que le site fonctionne aussi à la racine d’un autre hébergeur.
 
-Chaque film de `docs/films/` associe une vidéo WebM et des sous-titres WebVTT de même nom. Les images de `docs/videos/images/` permettent d’avancer étape par étape et de suivre la démonstration lorsque le navigateur ne peut pas lire la vidéo. Lors du remplacement d’un film, mettre à jour ses références sur l’accueil et dans `docs/videos/index.html`.
+Chaque film de `docs/films/` associe une vidéo WebM et des sous-titres WebVTT de même nom. Les images de `docs/videos/images/` permettent d’avancer étape par étape et de suivre la démonstration lorsque le navigateur ne peut pas lire la vidéo. Lors du remplacement d’un film, mettre à jour ses références sur l’accueil et dans `docs/videos/index.html`. Pour les quatre films du canevas, mettre aussi à jour `docs/canevas/index.html`.
 
 ## Publier
 

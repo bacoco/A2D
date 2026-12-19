@@ -4,18 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#e9f1ef" />
-    <title>Shape — Le canevas en trois vidéos</title>
+    <title>Shape — Le canevas en quatre vidéos</title>
     <meta
       name="description"
-      content="Organisez les pages de votre projet sur le canevas libre, modifiez-les en grille et reliez les boutons à leur destination."
+      content="Organisez les pages, modifiez-les en grille et reliez chaque bouton à une destination à la souris, par le chat ou par MCP."
     />
     <link rel="icon" href="../assets/shape.svg" />
     <link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../assets/instrument-italic.woff2" as="font" type="font/woff2" crossorigin />
 
     <link rel="stylesheet" href="../shape.css?v=11" />
-    <link rel="stylesheet" href="../videos/cinema.css?v=20">
-    <script defer src="../videos/player.js?v=20"></script>
+    <link rel="stylesheet" href="../videos/cinema.css?v=21">
+    <script defer src="../videos/player.js?v=21"></script>
   </head>
   <body class="library canvas-library">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -48,18 +48,64 @@
     <main>
     <section id="films" aria-labelledby="cinema-title">
       <div class="cinema-heading">
-        <h1 id="cinema-title">Le canevas <em>en trois vidéos.</em></h1>
-        <a class="solid" href="../videos/">Les 24 démonstrations</a>
+        <h1 id="cinema-title">Le canevas <em>en quatre vidéos.</em></h1>
+        <a class="solid" href="../videos/">Les 25 démonstrations</a>
       </div>
-      <section class="theme" aria-label="Trois usages du canevas">
+      <section class="theme" aria-label="Quatre usages du canevas">
       <div class="films-grid">
+      <article id="relier" class="tutorial">
+        <h3>Relier trois boutons à trois pages<time datetime="PT50S">50 s</time></h3>
+        <p>Activez « Liens ». Tirez un rond par bouton, déplacez un point d’arrivée et supprimez un seul lien.</p>
+        <div class="screen" data-movie="relier" data-count="9" data-title="Relier trois boutons à trois pages">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="../videos/images/relier-5.webp?v=21" aria-label="Relier trois boutons à trois pages" src="../films/relier.webm?v=21">
+              <track kind="captions" label="Français" srclang="fr" src="../films/relier.vtt?v=21">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Relier trois boutons à trois pages" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Relier trois boutons à trois pages"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="pilotage" class="tutorial">
+        <h3>Piloter les liens par chat et MCP<time datetime="PT47S">47 s</time></h3>
+        <p>Demandez un lien dans le chat. Observez la destination changer sur le canevas quand un client MCP la modifie.</p>
+        <div class="screen" data-movie="pilotage" data-count="8" data-title="Piloter les liens par chat et MCP">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="../videos/images/pilotage-4.webp?v=21" aria-label="Piloter les liens par chat et MCP" src="../films/pilotage.webm?v=21">
+              <track kind="captions" label="Français" srclang="fr" src="../films/pilotage.vtt?v=21">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Piloter les liens par chat et MCP" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Piloter les liens par chat et MCP"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
       <article id="libre" class="tutorial">
         <h3>Organiser les pages sur le canevas<time datetime="PT32S">32 s</time></h3>
         <p>Ouvrez « Pages ». Déplacez vos maquettes, zoomez et affichez les liens en vue libre.</p>
         <div class="screen" data-movie="libre" data-count="6" data-title="Organiser les pages sur le canevas">
           <div class="ratio">
-            <video playsinline preload="none" controls poster="../videos/images/libre-3.webp?v=20" aria-label="Organiser les pages sur le canevas" src="../films/libre.webm?v=20">
-              <track kind="captions" label="Français" srclang="fr" src="../films/libre.vtt?v=20">
+            <video playsinline preload="none" controls poster="../videos/images/libre-3.webp?v=21" aria-label="Organiser les pages sur le canevas" src="../films/libre.webm?v=21">
+              <track kind="captions" label="Français" srclang="fr" src="../films/libre.vtt?v=21">
             </video>
             <button type="button" class="start" aria-label="Lire la vidéo · Organiser les pages sur le canevas" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
             <img class="slide" alt="" hidden>
@@ -81,8 +127,8 @@
         <p>Ouvrez « Pages » puis « Grille ». Modifiez un titre et retrouvez le résultat parmi les autres pages.</p>
         <div class="screen" data-movie="canevas" data-count="8" data-title="Modifier une page en grille">
           <div class="ratio">
-            <video playsinline preload="none" controls poster="../videos/images/canevas-2.webp?v=20" aria-label="Modifier une page en grille" src="../films/canevas.webm?v=20">
-              <track kind="captions" label="Français" srclang="fr" src="../films/canevas.vtt?v=20">
+            <video playsinline preload="none" controls poster="../videos/images/canevas-2.webp?v=21" aria-label="Modifier une page en grille" src="../films/canevas.webm?v=21">
+              <track kind="captions" label="Français" srclang="fr" src="../films/canevas.vtt?v=21">
             </video>
             <button type="button" class="start" aria-label="Lire la vidéo · Modifier une page en grille" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
             <img class="slide" alt="" hidden>
@@ -99,29 +145,6 @@
           <p role="status" hidden></p>
         </div>
       </article>
-      <article id="relier" class="tutorial">
-        <h3>Relier deux pages à la souris<time datetime="PT31S">31 s</time></h3>
-        <p>Ouvrez « Pages ». Faites glisser la flèche « Relier » vers la page d’arrivée et testez le bouton.</p>
-        <div class="screen" data-movie="relier" data-count="6" data-title="Relier deux pages à la souris">
-          <div class="ratio">
-            <video playsinline preload="none" controls poster="../videos/images/relier-2.webp?v=20" aria-label="Relier deux pages à la souris" src="../films/relier.webm?v=20">
-              <track kind="captions" label="Français" srclang="fr" src="../films/relier.vtt?v=20">
-            </video>
-            <button type="button" class="start" aria-label="Lire la vidéo · Relier deux pages à la souris" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
-            <img class="slide" alt="" hidden>
-          </div>
-          <div class="tools">
-            <button class="toggle" type="button">Voir étape par étape</button>
-            <div class="arrows" hidden>
-              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
-              <span class="count" aria-live="polite"></span>
-              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
-            </div>
-            <button class="enlarge-film" type="button" aria-label="Agrandir · Relier deux pages à la souris"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
-          </div>
-          <p role="status" hidden></p>
-        </div>
-      </article>
       </div>
       </section>
     </section>
@@ -130,7 +153,7 @@
     <dialog id="cinema" aria-label="Visionneuse">
       <div class="toolbar">
         <h2 id="now"></h2>
-        <a id="download-film" href="../films/libre.webm?v=20" download>Télécharger la vidéo</a>
+        <a id="download-film" href="../films/libre.webm?v=21" download>Télécharger la vidéo</a>
         <button class="icon" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close"/></svg></button>
       </div>
       <div class="stage"></div>

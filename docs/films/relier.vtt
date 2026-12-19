@@ -1,25 +1,37 @@
 WEBVTT
 
-00:00:00.200 --> 00:00:04.730
-Dans la télécommande, cliquez sur
-« Pages » pour afficher le canevas.
+00:00:00.150 --> 00:00:04.360
+Sur l’accueil, trois boutons vont
+ouvrir trois pages différentes.
 
-00:00:05.080 --> 00:00:08.890
-Sous la page d’accueil,
-maintenez le bouton « Relier ».
+00:00:04.800 --> 00:00:10.210
+Dans le canevas, activez les liens.
+Un rond apparaît sur chaque bouton.
 
-00:00:09.150 --> 00:00:12.400
-Faites glisser la flèche
-vers la page des séances.
+00:00:10.650 --> 00:00:13.980
+Tirez le premier rond
+jusqu’à la page des séances.
 
-00:00:13.430 --> 00:00:18.680
-Relâchez la souris.
-Seul le lien que vous venez de créer apparaît.
+00:00:14.550 --> 00:00:19.960
+Reliez le deuxième bouton à l’inscription,
+puis le dernier à la confirmation.
 
-00:00:19.100 --> 00:00:24.430
-Pour vérifier le lien, ouvrez la page
-d’accueil et cliquez sur « Voir les séances ».
+00:00:21.880 --> 00:00:27.450
+Cliquez sur un trait.
+Sa couleur ressort, et le bandeau indique sa destination.
 
-00:00:25.250 --> 00:00:29.380
-Vous arrivez sur la page des séances.
-Le parcours fonctionne.
+00:00:27.950 --> 00:00:33.280
+Pour la changer, attrapez le point
+d’arrivée et déposez-le sur une autre page.
+
+00:00:33.850 --> 00:00:39.420
+Pour retirer ce lien, sélectionnez son
+extrémité et cliquez sur Supprimer le lien.
+
+00:00:40.020 --> 00:00:44.630
+Les deux autres boutons fonctionnent toujours.
+Vérifions le premier.
+
+00:00:45.360 --> 00:00:49.250
+Un clic sur Voir les séances
+ouvre bien la liste.
