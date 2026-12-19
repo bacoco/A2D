@@ -1,9 +1,9 @@
 // Simuler un site publié dans un sous-dossier, comme un projet GitHub Pages.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const dossier = new URL('../../docs/', import.meta.url)
+const dossier = process.argv[2] ? pathToFileURL(process.argv[2] + '/') : new URL('../../docs/', import.meta.url)
 const racine = new URL('https://exemple.invalid/Shape/')
 const lire = nom => readFileSync(new URL(nom, dossier), 'utf8')
 const films = readdirSync(new URL('films/', dossier)).filter(f => f.endsWith('.webm')).sort()
@@ -19,7 +19,9 @@ function verifier(page, chemin) {
   return nom
 }
 
-for (const page of ['index.html', 'videos/index.html', 'presentation/index.html']) {
+const canevas = ['canevas.webm','libre.webm','relier.webm']
+for (const film of canevas) assert(films.includes(film), 'Vidéo du canevas absente · ' + film)
+for (const page of ['index.html', 'videos/index.html', 'canevas/index.html', 'presentation/index.html']) {
   const html = lire(page)
   for (const [, chemin] of html.matchAll(/(?:src|poster|href)="([^"]+)"/g)) {
     if (chemin.startsWith('https://')) continue
@@ -35,9 +37,15 @@ for (const page of ['index.html', 'videos/index.html', 'presentation/index.html'
     assert.equal(verifier(page, sousTitres), nom.replace(/\.webm$/, '.vtt'))
     return nom
   })
-  assert.deepEqual(sources.sort(), films.map(f => 'films/' + f), page)
+  const selection = page === 'canevas/index.html' ? canevas : films
+  if (selection === films) {
+    assert.equal(html.match(/<article [^>]*class="tutorial"/g)?.length, films.length - 1)
+    assert(html.includes('Les ' + (films.length - 1) + ' <em>démonstrations.'), page)
+    assert(html.includes('href="' + (page === 'index.html' ? './' : '../') + 'canevas/"'), page)
+  }
+  assert.deepEqual(sources.sort(), selection.map(f => 'films/' + f), page)
   const series = [...html.matchAll(/data-movie="([^"]+)" data-count="(\d+)"/g)]
-  assert.deepEqual(series.map(([, film]) => film + '.webm').sort(), films, 'Images par étape sur ' + page)
+  assert.deepEqual(series.map(([, film]) => film + '.webm').sort(), selection, 'Images par étape sur ' + page)
   for (const [, film, nombre] of series) {
     assert(Number(nombre) > 0, film)
     for (let i = 0; i < Number(nombre); i++) verifier('videos/player.js', `images/${film}-${i}.webp`)
@@ -52,4 +60,4 @@ for (const [, id] of lire('shape.js').matchAll(/^  '([\w-]+)': \[/gm)) {
 for (const feuille of ['shape.css', 'videos/cinema.css']) {
   for (const [, url] of lire(feuille).matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) verifier(feuille, url)
 }
-console.log(`${films.length} films et leurs sous-titres sur les deux pages. Liens et images vérifiés.`)
+console.log(`${films.length} films sous-titrés dont trois sur la page du canevas. Liens et images vérifiés.`)

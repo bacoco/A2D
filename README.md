@@ -12,9 +12,9 @@ Shape est un **serveur MCP**. Claude Code, Codex ou un autre client MCP peut cr�
 
 ## Le canevas réunit toutes vos pages
 
-[**Organiser le canevas libre · 32 s**](https://bacoco.github.io/Shape/videos/#libre) · [Comparer et retoucher en grille · 38 s](https://bacoco.github.io/Shape/videos/#canevas) · [Guide du canevas](docs/canevas.md) · [Toutes les fonctions par usage](docs/site.md)
+[**Organiser le canevas libre · 32 s**](https://bacoco.github.io/Shape/videos/#libre) · [Comparer et retoucher en grille · 38 s](https://bacoco.github.io/Shape/videos/#canevas) · [Relier deux pages · 31 s](https://bacoco.github.io/Shape/videos/#relier) · [Guide du canevas](docs/canevas.md) · [Toutes les fonctions par usage](docs/site.md)
 
-Sur l’accueil, cliquez sur **Canevas · Voir mes pages**. Glissez les titres pour disposer vos maquettes, zoomez à la molette et affichez les **Liens**. Cliquez sur **Modifier** sous la page de votre choix. **Retour au canevas** vous ramène au même cadrage. Depuis la télécommande, ouvrez **Pages → Canevas**.
+Cliquez sur **Pages** dans la télécommande ou sur **Canevas** à l’accueil. Glissez les titres pour disposer vos maquettes. Sous la page de départ, cliquez sur **Relier**, choisissez un bouton puis cliquez sur la page d’arrivée. Activez **Liens** pour voir les flèches et les boutons sans destination. **Modifier** ouvre la page choisie. **Retour au canevas** retrouve votre cadrage.
 
 [![Le canevas de Shape avec les quatre pages de l’Atelier du Port et leurs liens](docs/videos/images/libre-3.webp)](https://bacoco.github.io/Shape/videos/#libre)
 
@@ -75,7 +75,7 @@ An agent can use `lister_composants` and `decrire_composant` to design each scre
 
 **Review first.** Send the brief in the remote's Chat tab or ask your agent to show the draft with `commander_telecommande`, action `afficher_plan`. Review the text and destinations in Pages, then choose **Apply plan**. The default UI is French. To use English for Chat and Pages, open the [English remote](http://127.0.0.1:5310/?voix&duo&surface=maquette&lang=en). Some controls and model replies may still appear in French.
 
-[View the saved model plan](examples/gallery.json) · [See the route map](docs/media/map.png) · [Inspect the Pages tab](docs/media/pages.png)
+[View the saved model plan](examples/gallery.json) · [Connect pages on the canvas](https://bacoco.github.io/Shape/canevas/#relier) · [See the resulting link](essais/accueil/liens-arrivee.png)
 
 ## Use reference images
 
@@ -99,7 +99,7 @@ Ink Club uses the catalog's editorial composition and a [custom palette](example
 
 - **Chat** — Hold the microphone and release to send, or type and press Enter. Shift+Enter adds a line. Follow-up questions keep the topic across voice and text. Start a new topic with **Nouvelle demande**. Use **+** for image references and the component sheet. Built-in chat accepts Albert or an OpenAI-compatible endpoint. Set `A2UI_VISION=0` for text-only models. Voice transcription requires Albert and local microphone permission.
 - **Édition** — Select an element, Shift-click several, annotate, move or resize them. Use numbered markers to identify targets. Under **Au clic**, link a button to an existing page, create a destination, open a URL or go back.
-- **Pages** — Use **+** for a blank page. Import a PRD, review suggested destinations for unlinked buttons, or open **Voir la carte** to connect actions visually. Duplicate a variant to compare screens and copy selected elements. Reset a page, archive a project or restore the example from **Réinitialiser et restaurer**.
+- **Pages** — Open the canvas with **Pages**. Click **Relier** under the source, choose a button and click the destination page. Turn on **Liens** to see unlinked actions and drag one to its destination. Use **+** for a blank page or import a PRD. Duplicate a variant to compare screens and copy selected elements. Reset a page, archive a project or restore the example from **Réinitialiser et restaurer**.
 - **Header and footer** — Ask for any change to the header (service name, size, italics, color, position, subtitle, badge, sign-in buttons, search, menu) without selecting it. Header, footer and menu are shared by every page, and menu entries open the matching page in Run mode.
 - **Style** — Pick a template under **Cadre du projet**: **Épure** gives the whole project a sober, airy look inspired by Apple product pages (translucent header, large tight headings, pill buttons, rounded cards) with its own DESIGN.md; **DSFR d’origine** brings everything back. Ten more templates follow the ten most-installed public DESIGN.md files on getdesign.md (Argile, Encre, Carnet, Escale, Nuit, Indigo, Atelier, Azur, Piste, Papier), without their brands, logos or signature effects. Try 42 bundled tweakcn presets, switch light and dark appearances, or scope a change to a page or element. Restore the template colors without losing content or navigation.
 - **Bottom bar** — Undo, redo, switch to Run with the play icon, or use the microphone from any tab. A plan can be undone as a group while its history is intact.

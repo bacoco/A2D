@@ -59,3 +59,83 @@ $ npm test (bilan)
 ℹ skipped 0
 ℹ todo 0
 ℹ duration_ms 30997.582066
+
+19 décembre 2026 · base df9bdf57274b5a3bd6bb6f25beff10b77d4005c7 · Chrome 136 sous Linux
+Essais avant correction, extraits
+AssertionError [ERR_ASSERTION]: La référence périmée continue de bloquer la maquette
+  - waiting for locator('iframe[title="Maquette"]').contentFrame().locator('.plan-libre') to be visible
+Révision de ce dossier · clics omis séparément dans liens-canevas.mjs
+Omission page
+  - waiting for locator('iframe[title="Télécommande"]').contentFrame().locator('[aria-label="Pages"][aria-pressed=true]') to be visible
+Omission bouton
+  - waiting for locator('iframe[title="Maquette"]').contentFrame().getByRole('combobox', { name: 'Bouton ou lien' }) to be visible
+Omission destination
+  - waiting for locator('iframe[title="Maquette"]').contentFrame().getByRole('status').filter({ hasText: /Lien enregistré/ }).first() to be visible
+A2UI_BASE_PATH=/shape/ · projet jetable · modèle simulé
+$ node essais/atelier/liens-canevas.mjs
+Pages ouvre le canevas. Accueil → Sessions enregistré avec cinq autres liens intacts. Le bouton ouvre Sessions.
+Modification concurrente pendant le glisser signalée. Destination concurrente conservée.
+Échap conserve le lien et le canevas ouvert. Retirer le lien conserve les cinq autres destinations.
+Bouton sans destination repéré, glissé vers Sessions et vérifié. Ancien lien de la carte ouvert dans le canevas.
+Grille, autre bouton relié, annulation et refus d’écraser un changement concurrent vérifiés.
+$ node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[314986,314686,1287054],[117964,117664,978926],[0,314686,1287054],[0,117664,978926]]
+Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
+JS et CSS identiques en clair, en Brotli et en gzip après décompression.
+Déplacement, panoramique, zoom, liens, retour au même cadrage et Précédent vérifiés.
+Pages ouvre le canevas. Vue libre et grille accessibles dans les deux sens.
+Lien direct et position après rechargement vérifiés.
+Quatre vignettes rendues, deuxième page ouverte en édition, première en lecture.
+Nouveau projet annulé, chat ouvert, cinquième page créée pour le dessin.
+$ node essais/atelier/comparaison-reprise.mjs
+Comparaison expirée retirée, autre page et maquette préservées, aucune génération automatique.
+HTTP 503 puis 401, même comparaison restaurée, trois aperçus rendus.
+Pages accessible pendant la comparaison. Retour sur le même lot sans nouvelle génération.
+B agrandie sans télécommande dans l’aperçu, originale intacte jusqu’au choix, B appliquée.
+$ node essais/atelier/comparaison-apercu.mjs
+Variante agrandie seule ; redirection interceptée ; HTTP 401 sans modification ; même lot après reconnexion ; B appliquée.
+$ xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[314986,314686,1287054],[117964,117664,978926],[0,314686,1287054],[0,117664,978926]]
+Enregistrement · 0 étapesPauseTerminer
+Image de la maquette [ 1025, 940 ]
+Compilation à la racine · projet jetable
+$ PORT_ESSAI=15547 node essais/atelier/remote-flow.mjs
+review_start Run a design review
+review_check Follow the first click
+review_finish Choose one change
+Three clicks, live title edit, canvas and four remote tabs passed.
+$ PORT_ESSAI=15547 node essais/atelier/parcours-ui.mjs
+Édition, destination vierge, clic, canevas, réinitialisation confirmée et annulation vérifiés.
+$ PORT_ESSAI=15547 node essais/atelier/canevas.mjs
+Chromium 136.0.7103.92 1280 850
+concurrence 1 ms 4583 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+concurrence 2 ms 4881 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+concurrence 3 ms 5429 appels_MCP 14 refus_attendus 2 erreurs_cible 0 saisie_intercalee 1 corrections 0 liens_conserves 6
+vue-libre 4 ouverture_ms 678 appels_ouverture 3 total_ms 681 appels_total 3 rendus 4 max_simultanes 4
+canevas 4 ouverture_ms 508 appels_ouverture 1 total_ms 511 appels_total 1 rendus 4 max_simultanes 4
+vue-libre 4 ouverture_ms 491 appels_ouverture 3 total_ms 493 appels_total 3 rendus 4 max_simultanes 4
+canevas 4 ouverture_ms 447 appels_ouverture 1 total_ms 449 appels_total 1 rendus 4 max_simultanes 4
+vue-libre 4 ouverture_ms 491 appels_ouverture 3 total_ms 493 appels_total 3 rendus 4 max_simultanes 4
+canevas 4 ouverture_ms 453 appels_ouverture 1 total_ms 456 appels_total 1 rendus 4 max_simultanes 4
+vue-libre 20 ouverture_ms 795 appels_ouverture 3 total_ms 797 appels_total 3 rendus 20 max_simultanes 20
+canevas 20 ouverture_ms 634 appels_ouverture 1 total_ms 1001 appels_total 1 rendus 20 max_simultanes 8
+vue-libre 20 ouverture_ms 839 appels_ouverture 3 total_ms 841 appels_total 3 rendus 20 max_simultanes 20
+canevas 20 ouverture_ms 655 appels_ouverture 1 total_ms 1122 appels_total 1 rendus 20 max_simultanes 8
+vue-libre 20 ouverture_ms 919 appels_ouverture 3 total_ms 923 appels_total 3 rendus 20 max_simultanes 20
+canevas 20 ouverture_ms 580 appels_ouverture 1 total_ms 994 appels_total 1 rendus 20 max_simultanes 8
+OK · état vide, clavier, souris, 360 et 1280 px, reconnexions, aucune erreur JS
+$ PORT_ESSAI=15547 node essais/atelier/14.mjs
+Panne simulée, second envoi bloqué et saisie conservée.
+Aucun sélecteur vide. Entrée crée une copie et la sélectionne.
+Nom déjà pris signalé. Commandes dans la fenêtre à 400 px et hautes de 44 px au moins.
+Copie [ 'groupe_1', 'b_valider_1', 'b_brouillon_1', 'b_annuler_1' ]
+Mode deux fenêtres, seconde copie indépendante créée à la souris.
+$ npm test
+ℹ tests 167
+ℹ suites 0
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33598.714939

@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react'
 import {appeler} from '../rendu/direct'
+import type {useLiensCanevas} from './LiensCanevas'
 import type {Ecran,Vue} from './Canevas'
 import './planche.css'
 
@@ -7,17 +8,17 @@ type Point={x:number,y:number}
 export type Cadre=Point&{zoom:number}
 type Props={
   vue:Vue,depart?:Cadre,memoriser:(c:Cadre)=>void,
-  grille:()=>void,retour?:()=>void,dessiner:(e:Ecran)=>ReactNode,
+  connexions:ReturnType<typeof useLiensCanevas>,entete:ReactNode,dessiner:(e:Ecran)=>ReactNode,
   publier:(id:string,p:Point,revision:number)=>void,horsLigne:boolean
 }
 const largeur=460,hauteur=309
 const borner=(z:number)=>Math.max(.05,Math.min(3,z))
-export function Planche({vue,depart,memoriser,grille,retour,dessiner,publier,horsLigne}:Props){
+export function Planche({vue,depart,memoriser,entete,connexions,dessiner,publier,horsLigne}:Props){
   const zone=useRef<HTMLDivElement>(null)
   const [cadre,cadrer]=useState<Cadre|undefined>(depart)
   const [taille,mesurer]=useState({x:0,y:0})
   const [courante,choisir]=useState('')
-  const [liens,relier]=useState(false)
+  const {visibles:liens,afficher:relier}=connexions
   const [message,dire]=useState('')
   const [sauvegarde,sauver]=useState(false)
   const [mobile,placer]=useState<{id:string,position:Point}>()
@@ -94,9 +95,7 @@ export function Planche({vue,depart,memoriser,grille,retour,dessiner,publier,hor
   }
   return <main className="pupitre canevas libre">
     <div className="barre-canevas">
-      {retour&&<button onClick={retour}>← Accueil</button>}
-      <h1>Canevas <small>{pages.length}</small></h1>
-      <button onClick={grille}>En grille</button>
+      {entete}
       <button aria-pressed={liens} onClick={()=>relier(!liens)}>Liens</button>
       <div className="echelle">
         <button aria-label="Réduire le zoom" onClick={()=>changer(.8)}>−</button>
@@ -105,6 +104,7 @@ export function Planche({vue,depart,memoriser,grille,retour,dessiner,publier,hor
       </div>
       <button onClick={()=>cadrer(undefined)}>Tout voir</button>
     </div>
+    {connexions.panneau}
     <div className="plan-libre" ref={zone} tabIndex={0} aria-label="Canevas des maquettes"
       onPointerDown={prendre} onPointerMove={deplacer} onPointerUp={terminer}
       onPointerCancel={()=>{geste.current=undefined;placer(undefined)}}
@@ -129,16 +129,17 @@ export function Planche({vue,depart,memoriser,grille,retour,dessiner,publier,hor
       {taille.x>0&&pages.map((page,i)=>{
         const p=positions[i]
         const large=largeur*zoom,haut=hauteur*zoom
-        return <article key={page.id} aria-current={page.id===active?'page':undefined}
+        return <article key={page.id} {...connexions.depot(page)} aria-current={page.id===active?'page':undefined}
           style={{transform:`translate(${x+p.x*zoom}px,${y+p.y*zoom}px)`,width:large,height:haut,zIndex:page.id===courante?3:1}}>
           <div className="poignee-plan" data-poignee={page.id} title="Glisser pour déplacer cette page" onDoubleClick={()=>centrer(i)}>
             <span aria-hidden="true">⠿</span><strong>{page.nom}</strong>
             <button aria-label={'Centrer '+page.nom} onClick={()=>centrer(i)}>⛶</button>
           </div>
           {dessiner(page)}
+          {connexions.boutons(page)}
         </article>
       })}
     </div>
-    <footer role="status">{horsLigne?'Reconnexion…':message|| (sauvegarde?'Enregistrement…':'Glissez le titre pour déplacer une page · Glissez le fond pour vous déplacer · Molette pour zoomer')}</footer>
+    <footer role="status">{horsLigne?'Reconnexion…':message|| (sauvegarde?'Enregistrement…':liens?'Glissez un bouton sur sa destination ou cliquez sur les deux successivement.':'Glissez un titre pour déplacer la page · Molette pour zoomer')}</footer>
   </main>
 }

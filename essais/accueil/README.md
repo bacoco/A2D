@@ -21,3 +21,14 @@ npm run build
 node essais/atelier/accueil-duo.mjs
 xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
 ```
+
+## Pages et parcours sur le canevas, 19 décembre 2026
+
+Sur le projet Ink Club, le clic sur **Pages** [laissait la maquette affichée](pages-avant.png) en version `df9bdf5`. Le même clic [ouvre maintenant le canevas](pages.png). Le [test Chromium](../atelier/liens-canevas.mjs) utilise un projet jetable à quatre pages, avec le premier lien retiré, en 1 456 × 948 px.
+
+1. Cliquer sur **Relier** sous Ink Club et [repérer le bouton de départ](liens-depart.png). Le projet garde ses cinq liens.
+2. Choisir Sessions. Le test vérifie [la confirmation et la flèche](liens-arrivee.png), les six destinations côté MCP et la page réellement ouverte en cliquant sur le bouton dans la maquette.
+3. En grille, changer la destination d’un autre bouton et vérifier l’annulation. En vue libre, glisser un bouton sans destination sur sa cible. Une modification concurrente doit rester intacte et être signalée dans les deux modes.
+4. Appuyer sur Échap pendant le choix pour l’annuler. Retirer un lien et ouvrir l’ancienne adresse de la carte.
+
+Après la compilation ci-dessus, lancer `node essais/atelier/liens-canevas.mjs`. Le [journal](verification.txt) contient aussi les échecs obtenus en omettant chaque clic séparément.

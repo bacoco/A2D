@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from 'react'
+import {diffuser} from './canal'
 import {canalLocal} from '../adresse'
 import {appeler} from '../rendu/direct'
 import {esquissePng} from './Calque'
@@ -24,6 +25,7 @@ export function demandeVariantes(message:string){
   return /\b(trois|3)\s+(?:nouvelles?\s+|autres?\s+)?(?:versions?|variantes?|propositions?|maquettes?|directions?|alternatives?)\b/i.test(message)
 }
 export async function comparer(surfaceId:string,demande:string,historique:unknown[],references:{numero:number,url:string}[]){
+  diffuser({type:'voir-page'})
   const lot=lotActif(surfaceId)
   const lettres=[...demande.matchAll(/(?<![\p{L}\d])([ABCMabcm])(?![\p{L}\d’'])/gu)]
     .filter(m=>m[1]!=='a'||/(la|version|variante|proposition)\s+$/i.test(demande.slice(0,m.index))).map(m=>m[1].toUpperCase())

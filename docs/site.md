@@ -1,6 +1,6 @@
 # Site de présentation de Shape
 
-[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [24 démonstrations](https://bacoco.github.io/Shape/videos/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
+[Accueil et film de présentation](https://bacoco.github.io/Shape/) · [24 démonstrations](https://bacoco.github.io/Shape/videos/) · [Les trois vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Galerie](https://bacoco.github.io/Shape/#galerie)
 
 La page [`docs/index.html`](index.html) est le point d’entrée de la présentation sur GitHub Pages. La visite fonctionne sans serveur Shape, sans clé et sans appel à un modèle. Les films incluent la narration française de Nina générée avec Libra-TTS. Les démonstrations utilisent des réponses simulées et des gestes reconstitués.
 

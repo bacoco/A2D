@@ -7,7 +7,8 @@ import {appeler} from '../rendu/direct'
 import {creerMoteur} from '../rendu/moteur'
 import {Surfaces} from '../rendu/Surfaces'
 import {Signature} from './Icone'
-import {tr} from './langue'
+import {useLiensCanevas} from './LiensCanevas'
+import {intitule,tr} from './langue'
 import './canevas.css'
 
 type Catalogue=Catalog<any,any>
@@ -128,31 +129,40 @@ export function Canevas({catalogue,retour,selection,memoire}:{catalogue:Catalogu
   }
   const pages=vue?.pages??[]
   const enCours=pages.reduce((n,p)=>n+p.enCours.length,0)
+  const liens=useLiensCanevas(vue,horsLigne||!!attente)
+  const entete=<div className="navigation-canevas">
+    {retour?<button onClick={retour}>← Accueil</button>:<Signature/>}
+    <h1>{tr('Canevas','Canvas')}</h1>
+    {pages.length>0&&<div role="group" aria-label={tr('Affichage du canevas','Canvas view')}>
+      <button aria-pressed={!grille} onClick={()=>bascule(false)}>{intitule('vue libre','freeform')}</button>
+      <button aria-pressed={grille} onClick={()=>bascule(true)}>{intitule('grille','grid')}</button>
+    </div>}
+  </div>
   if(!grille&&vue&&pages.length)return <>
     {erreur&&<p role="alert">{erreur}</p>}
-    <Planche key={vue.demarrage+'/'+vue.session} vue={vue} retour={retour} grille={()=>bascule(true)}
+    <Planche key={vue.demarrage+'/'+vue.session} vue={vue} entete={entete} connexions={liens}
       depart={memoire?.cadre} memoriser={c=>{if(memoire)memoire.cadre=c}} horsLigne={horsLigne}
       publier={(id,position,revision)=>recevoir(v=>!v||v.revision>revision?v:{...v,revision,pages:v.pages.map(p=>p.id===id?{...p,position}:p)})}
       dessiner={p=><>
         <Vignette page={p} catalogue={catalogue}/>
-        <button className="ouvrir-plan" disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id)}
-          aria-label={'Afficher dans la maquette · '+p.nom}/>
+        {liens.cible(p)??<button className="ouvrir-plan" disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id)}
+          aria-label={'Afficher dans la maquette · '+p.nom}/>}
         <div className="actions-plan">
-          <span>{attente===p.id?'Ouverture…':p.enCours[0]?.auteur??(vue.active===p.id?'À l’écran':'')}</span>
-          <button disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id,true)} aria-label={'Modifier · '+p.nom}>Modifier →</button>
+          {!liens.enCours&&<span>{attente===p.id?'Ouverture…':p.enCours[0]?.auteur??(vue.active===p.id?'À l’écran':'')}</span>}
+          {liens.commande(p)}
+          {!liens.enCours&&<button disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id,true)} aria-label={'Modifier · '+p.nom}>Modifier →</button>}
         </div>
       </>}/>
   </>
   return <main className="pupitre canevas">
     <div className="barre-canevas">
-      {retour?<button onClick={retour}>← Accueil</button>:<Signature/>}
-      <h1>{tr('Canevas','Canvas')}</h1>
-      {pages.length>0&&<button onClick={()=>bascule(false)}>Vue libre</button>}
+      {entete}
       <span role="status">{horsLigne?tr('Hors ligne · reconnexion…','Offline · reconnecting…'):
-        !vue?tr('Chargement…','Loading…'):retour?pages.length:tr('Écrans','Screens')+' · '+pages.length+'   /   '+tr('En cours','In progress')+' · '+enCours}</span>
+        !vue?tr('Chargement…','Loading…'):retour?'':tr('Écrans','Screens')+' · '+pages.length+'   /   '+tr('En cours','In progress')+' · '+enCours}</span>
       <button aria-pressed={grand} onClick={()=>agrandir(!grand)}>{tr('Grands aperçus','Large previews')}</button>
     </div>
     {erreur&&<p role="alert">{erreur}</p>}
+    {liens.panneau}
     {vue&&!pages.length&&<p>{tr('Ajoutez un écran dans l’onglet Pages de la télécommande.','Add a screen in the remote’s Pages tab.')}</p>}
     <div className="grille-canevas" data-grand={grand}>
       {pages.map(p=>{
@@ -160,14 +170,15 @@ export function Canevas({catalogue,retour,selection,memoire}:{catalogue:Catalogu
         const actif=vue?.active===p.id
         return <article key={vue?.demarrage+'/'+vue?.session+'/'+p.id+'/'+p.origine} aria-current={actif?'page':undefined}>
           <div className="apercu-canevas">
-            <button disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id)} aria-label={tr('Afficher dans la maquette','Show in preview')+' · '+p.nom}>
+            {liens.cible(p)??<button disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id)} aria-label={tr('Afficher dans la maquette','Show in preview')+' · '+p.nom}>
               <strong>{p.nom}</strong>
               <span>{attente===p.id?tr('Ouverture…','Opening…'):actif?tr('À l’écran','On screen'):tr('Afficher','Show')}</span>
-            </button>
+            </button>}
             <Vignette page={p} catalogue={catalogue}/>
           </div>
-          <button className="editer-page" disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id,true)}
-            aria-label={tr('Modifier','Edit')+' · '+p.nom}>{tr('Modifier','Edit')} →</button>
+          <div className="actions-grille">{liens.commande(p)}
+          {!liens.enCours&&<button className="editer-page" disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id,true)}
+            aria-label={tr('Modifier','Edit')+' · '+p.nom}>{tr('Modifier','Edit')} →</button>}</div>
           {p.enCours.map(a=><div className="en-cours" key={a.intervention}>
             {a.conflit?tr('Conflit','Conflict'):tr('En cours','In progress')} · <Attribution action={a}/>
           </div>)}

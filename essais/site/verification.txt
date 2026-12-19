@@ -47,3 +47,25 @@ Premier film ./films/dialogue.webm?v=12
 #partager 1920 1080 22.008 1
 #commenter 1920 1080 19.008 1
 OK
+
+19 décembre 2026 · galerie publique et trois vidéos du canevas
+Source publique ac1e71692b77568f48a4979d1b339b226a765db3 · accueil-avant.png
+accueil 22 Les 22 démonstrations.
+22 !== 24
+Site public version 13 · ee7f3a673eb99f8c45c04f3be62b10c9ee34551f · accueil.png, galerie.png, canevas.png
+$ node essais/site/verifier.mjs
+25 films sous-titrés dont trois sur la page du canevas. Liens et images vérifiés.
+$ node essais/site/lecteur.mjs https://shape-recette-fonctionnelle.baconnier.chatgpt.site/
+accueil 24 Les 24 démonstrations.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 31s 6 étapes et agrandissement
+videos/ 24 Les 24 démonstrations.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 31s 6 étapes et agrandissement
+canevas/ 3 Le canevas en trois vidéos.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 31s 6 étapes et agrandissement
+Accès confirmé depuis la galerie

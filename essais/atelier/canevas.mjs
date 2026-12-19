@@ -51,7 +51,7 @@ async function mesurer(url,n,vue){
   const premier=appels
   let maximum=vus.size
   while(await p.evaluate(()=>{
-    const g=document.querySelector('.grille-canevas,.planche-parcours')
+    const g=document.querySelector('.grille-canevas,.plan-libre')
     const avant=g.scrollTop
     g.scrollTop+=g.clientHeight
     return avant!==g.scrollTop
@@ -163,7 +163,7 @@ try{
     for(const n of [4,20]){
       if(n===20)await appel('valider_plan',{revision:1,liens:plan.liens,pages:Array.from({length:16},(_,i)=>
         ({id:'copie_'+i,nom:'Écran '+(i+5),copie:plan.pages[i%4].id}))})
-      for(let i=1;i<=3;i++)for(const vue of ['carte','canevas'])await mesurer(url,n,vue)
+      for(let i=1;i<=3;i++)for(const vue of ['vue-libre','canevas'])await mesurer(url,n,vue)
     }
     assert.deepEqual(erreurs,[])
     console.log('OK · état vide, clavier, souris, 360 et 1280 px, reconnexions, aucune erreur JS')

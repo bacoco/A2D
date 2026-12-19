@@ -1,4 +1,3 @@
-import {Comparateur} from './Comparateur'
 import {couple,useProjet} from './projet'
 import {Signature} from './Icone'
 import {Fenetres,ouvrir} from './Fenetres'
@@ -33,7 +32,6 @@ export function Editeur({catalogue}:{catalogue:Catalog<any,any>}){
     {parcours.commandes}
     {projet.etat.mode==='Utiliser'&&projet.etat.pages.length>0&&<Guidage key={projet.etat.active+':'+projet.etat.session} projet={projet}/>}
     <SuiviMiseEnForme etat={projet.etat.miseEnForme} flottant/>
-    <Comparateur page={projet.etat.active}/>
     {projet.etat.esquisse?.page===projet.etat.active&&<PastilleEsquisse debut={projet.etat.esquisse.debut} finir={fin=>void projet.piloter({finEsquisse:fin})}/>}
     {/* Le paramètre de lancement peut désigner une page absente du projet restauré. */}
     {projet.etat.pages.some(p=>p.id===projet.etat.active)&&<Gestes key={projet.etat.active+':'+projet.etat.session+':'+effacement} projet={projet} enregistrerParcours={parcours.enregistrer} surfaceId={projet.etat.active} {...{catalogue,action,cible,viser,surface}} afficher={projet.dire} demander={afficher}/>}

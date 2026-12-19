@@ -12,6 +12,7 @@ await essai(async({appel,ab,url})=>{
   await ab('open',url+'/?editeur&duo&surface=review_start')
   await ab('set','viewport','1040','540')
   const shot=async id=>{if(process.env.SHAPE_MEDIA)await ab('screenshot',process.cwd()+'/docs/media/'+id+'.png')}
+  await ab('find','role','button','click','--name','Continuer')
   for(const p of pages){
     const heading=p.composants.find(c=>c.id==='title').texte
     await ab('wait','--text',heading)
@@ -32,14 +33,14 @@ await essai(async({appel,ab,url})=>{
   await shot('edit')
   await ab('open',url+'/?carte&lang=en&duo&surface=review_start')
   await ab('set','viewport','1040','340')
-  await ab('wait','.carte article button[draggable]')
+  await ab('wait','.plan-libre article button[draggable]')
   await ab('wait','350')
-  assert.equal(await ab('get','count','.carte article'),'3')
+  assert.equal(await ab('get','count','.plan-libre article'),'3')
   await shot('flow')
   await ab('open',url+'/?voix&duo&surface=review_start')
   await ab('wait','.permanente')
   await ab('wait','600')
   const remote=action=>appel('commander_telecommande',{surfaceId:'review_start',action})
   for(const action of ['Pages','Style','Édition','Conversation'])assert.equal((await remote(action)).onglet,action)
-  console.log('Three clicks, live title edit, flow map and four remote tabs passed.')
+  console.log('Three clicks, live title edit, canvas and four remote tabs passed.')
 },{},true)

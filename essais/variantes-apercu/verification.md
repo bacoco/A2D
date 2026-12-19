@@ -31,3 +31,9 @@ Résultats constatés :
 - La variante agrandie ne contient aucune iframe interne ; une redirection est interceptée. La tentative de choix refusée par 401 conserve exactement le contenu du projet. Après reconnexion, le même identifiant de lot est retrouvé et les composants de la page appliquée correspondent exactement à B. La comparaison se ferme.
 - La construction avec le préfixe `/shape/`, les types et les 158 tests produit passent (0 échec). Les adresses incomplètes sont refusées à la racine et sous un préfixe, avec et sans slash final.
 - Relecture indépendante du correctif par Gemini 4 Neon High : aucun risque bloquant identifié. La cause HTTP exacte dans le navigateur distant reste à confirmer ; les défaillances reproduites sont prises en charge.
+
+## Comparaison expirée et retour depuis le canevas, 19 décembre 2026
+
+Le [test de reprise](../atelier/comparaison-reprise.mjs) charge une référence de comparaison absente du serveur, puis recharge le navigateur sous `/shape/`. En version `df9bdf5`, [la fenêtre bloquait la page](expiration-avant.png). La version de ce dossier [affiche la page et un avis temporaire](expiration-apres.png). Les variantes expirées ne sont pas recréées automatiquement.
+
+Une panne 503 suivie d’une réponse 401 conserve le lot. Après reprise, [les trois variantes](reprise.png) restent accessibles en revenant du canevas et le choix B modifie la maquette. Les réponses du modèle sont simulées, le rendu et la sélection sont exécutés dans Chrome. Voir les [résultats](../accueil/verification.txt).

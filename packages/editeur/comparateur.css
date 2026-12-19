@@ -57,3 +57,13 @@ body:has(.comparateur[open]){overflow:hidden}
 .comparateur .avis-visuel{font-size:14px;line-height:1.45;color:#26336a;margin:0 12px 12px}
 .comparateur .avis-visuel small{font-size:13px}
 .comparateur .avis-visuel small+small{display:block;color:#434c66;margin-top:6px}
+
+.avis-comparaison{
+  position:fixed;z-index:210;bottom:96px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;width:max-content;max-width:min(580px,90%);box-sizing:border-box;
+  background:#102b42;color:white;padding:10px 12px 10px 20px;border-radius:14px;
+  font:500 15px/1.45 var(--font-text);box-shadow:0 6px 24px #102b4230;
+}
+.avis-comparaison a{color:inherit;text-decoration:underline}
+.avis-comparaison button{cursor:pointer;min-width:44px;min-height:44px;background:transparent;color:inherit;border:0;border-radius:10px}
+.avis-comparaison button:hover{background:#ffffff20}

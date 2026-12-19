@@ -1,22 +1,25 @@
-# Organiser les pages sur un canevas libre
+# Organiser, modifier et relier les pages sur le canevas
 
-[Déplacer les pages, zoomer et revenir à la vue d’ensemble · 32 s](https://bacoco.github.io/Shape/videos/#libre) · [Comparer en grille et retoucher une page · 38 s](https://bacoco.github.io/Shape/videos/#canevas)
+[Les trois vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Vue libre · 32 s](https://bacoco.github.io/Shape/canevas/#libre) · [Grille · 38 s](https://bacoco.github.io/Shape/canevas/#canevas) · [Relier deux pages · 31 s](https://bacoco.github.io/Shape/canevas/#relier)
 
-Sur l’[accueil](../essais/accueil/accueil.png), cliquez sur **Canevas · Voir mes pages**. Le nombre varie avec le projet. Depuis la télécommande, ouvrez **Pages → Canevas · Voir les pages en miniature**. Vous pouvez aussi ajouter `?canevas` à l’adresse de l’atelier à deux volets.
+Dans la télécommande, cliquez sur **Pages**. Le canevas s’ouvre dans le volet de la maquette. Depuis l’[accueil](../essais/accueil/accueil.png), cliquez sur **Canevas**. Vous pouvez aussi ajouter `?canevas` à l’adresse de l’atelier à deux volets.
 
 ![Quatre pages du projet Ink Club sur le canevas avec les liens](../essais/accueil/canevas.png)
 
-- **Organiser**. Faites glisser le titre d’une page pour la déplacer. Sa position est enregistrée dans le projet. La disposition de la carte du parcours reste indépendante.
+- **Organiser**. Faites glisser le titre d’une page pour la déplacer. Sa position est enregistrée dans le projet.
 - **Explorer**. Faites glisser le fond pour vous déplacer. Zoomez à la molette ou avec les boutons − et +. Le bouton de cadrage à droite d’un titre centre cette page. **Tout voir** cadre l’ensemble.
-- **Suivre le parcours**. **Liens** trace les flèches entre les pages. Pour changer les destinations, ouvrez la carte dans **Pages**.
+- **Relier**. En vue libre ou en grille, cliquez sur **Relier** sous la page de départ. Choisissez le [bouton à relier](../essais/accueil/liens-depart.png), puis cliquez sur la page d’arrivée. Le [message de confirmation](../essais/accueil/liens-arrivee.png) nomme les deux pages. Pour changer la destination, recommencez avec le même bouton. **Retirer le lien** rétablit son action d’origine.
+- **Afficher les liens**. En vue libre, activez **Liens** pour tracer les flèches et repérer les boutons marqués **À relier**. Faites glisser l’un de ces boutons sur la page d’arrivée. Les anciens liens `?carte` ouvrent cette vue.
 - **Tester et modifier**. Cliquez sur un aperçu pour ouvrir la page ou sur **Modifier** pour passer à l’[édition](../essais/accueil/edition.png). **Retour au canevas** ou le bouton **Précédent** du navigateur retrouvent le cadrage précédent.
-- **Comparer**. Choisissez **En grille** puis **Grands aperçus**. Une vignette rend le début de la page avec ses composants A2UI. Pour suivre les interventions dans une fenêtre séparée, utilisez **Pages → Voir les écrans et les agents** ou `?canevas&suivi`.
+- **Comparer**. Choisissez **Grille** puis **Grands aperçus**. Une vignette rend le début de la page avec ses composants A2UI. Pour suivre les interventions dans une fenêtre séparée, utilisez **Pages → Voir les écrans et les agents** ou `?canevas&suivi`.
 
 Le canevas indique la version courante, les interventions en cours et les cinq dernières interventions suivies par écran. Une modification faite hors de ce parcours porte la mention « Auteur non renseigné ». Le nom est déclaré par le client. Le numéro court distingue les interventions, y compris celles de deux clients de même nom.
 
 ## Pour les agents MCP
 
-Pour déplacer une page, appeler `lire_canevas` et reprendre sa `revision` dans `placer_page` avec `canevas: true`, `surfaceId`, `x` et `y`. Les coordonnées peuvent être négatives. La réponse donne la nouvelle `revisionCanevas`. La carte utilise la révision de `lire_projet`. Pour demander aussi les rendus, utiliser `lire_canevas` avec `{"apercus":true}`. Les 24 premières pages sont candidates dans la limite de 1 Mo au total. Lire les surfaces manquantes avec `lire_surface`.
+Pour déplacer une page, appeler `lire_canevas` et reprendre sa `revision` dans `placer_page` avec `canevas: true`, `surfaceId`, `x` et `y`. Les coordonnées peuvent être négatives. La réponse donne la nouvelle `revisionCanevas`. Sans `canevas: true`, la commande conserve les coordonnées historiques de la carte pour les anciens clients MCP. Ces coordonnées ne déplacent pas les pages du canevas. Pour demander aussi les rendus, utiliser `lire_canevas` avec `{"apercus":true}`. Les 24 premières pages sont candidates dans la limite de 1 Mo au total. Lire les surfaces manquantes avec `lire_surface`.
+
+Pour relier un bouton, lire `lire_parcours` pour identifier la page et le bouton, puis `lire_projet` pour obtenir la révision et les liens explicites. Dans `valider_plan`, transmettre cette révision, `pages: []` et la liste complète des liens en remplaçant uniquement la destination du bouton choisi. Relire le projet et tester le bouton.
 
 ### Retoucher un texte et suivre les interventions
 
@@ -58,7 +61,7 @@ Médianes de trois passages par vue, avec une fenêtre neuve de 1 280 × 850 px.
 | Carte | 20 | 672 ms | 3 | 752 ms | 3 |
 | Canevas | 20 | 2 607 ms | 14 | 3 543 ms | 23 |
 
-La carte montre les relations et reste plus rapide à ouvrir. Le canevas monte les vignettes visibles dans des documents isolés, partage le flux du thème et interroge l’activité toutes les secondes. À cette taille, douze maquettes sur vingt au maximum étaient montées ensemble. Le coût varie fortement sur la machine de test. La visite des vingt écrans a pris entre 2 139 et 10 458 ms. Mesurer sur le poste cible avant de généraliser cette vue.
+Dans cette ancienne version, la carte séparée affichait les relations et s’ouvrait plus vite. Le canevas monte les vignettes visibles dans des documents isolés, partage le flux du thème et interroge l’activité toutes les secondes. À cette taille, douze maquettes sur vingt au maximum étaient montées ensemble. Le coût varie fortement sur la machine de test. La visite des vingt écrans a pris entre 2 139 et 10 458 ms. Mesurer sur le poste cible avant de généraliser cette vue.
 
 Shape est un projet non officiel. Le DSFR est destiné aux services de l’État. Réserver le bloc-marque aux services qui y ont droit.
 

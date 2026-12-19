@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {adresse} from '../adresse'
 import {appeler,ErreurOutil} from '../rendu/direct'
-import {montrer,useComparaison,type Lot,type Proposition} from './comparaison'
+import {comparaisonExpiree} from '../llm/erreurs.mjs'
+import {lotActif,montrer,useComparaison,type Lot,type Proposition} from './comparaison'
 import './comparateur.css'
 
 function Miniature({id}:{id:string}){
@@ -30,9 +31,26 @@ function VueAgrandie({surfaceId,id}:{surfaceId:string,id:string}){
 }
 export function Comparateur({page}:{page:string}){
   const lot=useComparaison(page)
-  return lot?<Comparaison key={lot} lot={lot} surfaceId={page}/>:null
+  const [avis,notifier]=useState('')
+  useEffect(()=>{
+    if(!avis)return
+    if(lot||page!==avis){notifier('');return}
+    const timer=window.setTimeout(()=>notifier(''),12000)
+    return ()=>clearTimeout(timer)
+  },[page,lot,avis])
+  function retirer(){
+    // Une réponse tardive ne doit pas fermer une nouvelle comparaison ouverte dans un autre onglet.
+    if(lotActif(page)!==lot)return
+    montrer(page,'')
+    notifier(page)
+  }
+  if(lot)return <Comparaison key={lot} lot={lot} surfaceId={page} retirer={retirer}/>
+  return avis&&avis===page?<aside className="avis-comparaison" role="status">
+    <span><strong>La comparaison a expiré.</strong> Votre page est intacte. Utilisez « Proposer 3 variantes » pour recommencer.</span>
+    <button onClick={()=>notifier('')} aria-label="Fermer le message">✕</button>
+  </aside>:null
 }
-function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
+function Comparaison({lot,surfaceId,retirer}:{lot:string,surfaceId:string,retirer:()=>void}){
   const modal=useRef<HTMLDialogElement>(null)
   const [data,recevoir]=useState<Lot>()
   const [erreur,dire]=useState('')
@@ -43,16 +61,22 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
   const [base,choisirBase]=useState('')
   const [source,choisirSource]=useState('')
   const [ligne,selection]=useState(0)
-  const fermer=()=>montrer(surfaceId,'')
+  const fermer=()=>{if(lotActif(surfaceId)===lot)montrer(surfaceId,'')}
   const ref={lot,surfaceId}
+  const disponible=!!data
+  useEffect(()=>{if(disponible)modal.current?.showModal()},[disponible])
   useEffect(()=>{
-    modal.current?.showModal()
     let actif=true,timer:number
     async function lire(){
       try{
         const r:Lot=await appeler('lire_variantes',{lot,surfaceId},'/llm')
         if(actif){recevoir(r);signaler(false);reconnecter(false)}
-      }catch(e){if(actif){const expire=e instanceof ErreurOutil&&e.statut===401;reconnecter(expire);signaler(!expire)}}
+      }catch(e){
+        if(!actif)return
+        if(e instanceof Error&&e.message===comparaisonExpiree){retirer();return}
+        const expire=e instanceof ErreurOutil&&e.statut===401
+        reconnecter(expire);signaler(!expire)
+      }
       if(actif)timer=window.setTimeout(lire,1100)
     }
     void lire()
@@ -69,7 +93,13 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
     }catch(e){if(e instanceof ErreurOutil&&e.statut===401)reconnecter(true);else dire((e as Error).message)}
     finally{patienter(false)}
   }
-  const cartes=data?.propositions??[]
+  const incident=connexionRequise?<>Votre connexion a expiré. <a href={adresse('/')} target="_top">Reconnectez-vous à Shape</a> pour reprendre la comparaison.</>:
+    horsLigne?'Connexion à la comparaison interrompue. Nouvelle tentative automatique…':null
+  if(!data)return <aside className="avis-comparaison" role={incident?'alert':'status'}>
+    <span>{incident??'Ouverture des variantes…'}</span>
+    <button onClick={fermer} aria-label="Fermer la comparaison">✕</button>
+  </aside>
+  const cartes=data.propositions
   const pretes=cartes.filter(c=>c.id)
   const selectionnee=pretes.find(c=>c.lettre===grand)
   const id=grand==='O'?data?.original:selectionnee?.id
@@ -93,11 +123,10 @@ function Comparaison({lot,surfaceId}:{lot:string,surfaceId:string}){
   return <dialog ref={modal} className="comparateur" aria-label="Comparer les variantes" onCancel={e=>{e.preventDefault();if(grand)agrandir('');else fermer()}}>
     <div className="comparaison-barre">
       <div><small>{data?.nom}</small><strong>{grand==='O'?'Version originale':selectionnee?selectionnee.lettre+' · '+selectionnee.axe:'Comparer les variantes'}</strong></div>
-      {grand?<button onClick={()=>agrandir('')}>← Comparer</button>:<button disabled={!data} onClick={()=>agrandir('O')}>Voir l’original</button>}
+      {grand?<button onClick={()=>agrandir('')}>← Comparer</button>:<button onClick={()=>agrandir('O')}>Voir l’original</button>}
       <button onClick={fermer} aria-label="Fermer la comparaison" title="Conserver la page actuelle">✕</button>
     </div>
-    {connexionRequise&&<p role="alert">Votre connexion a expiré. <a href={adresse('/')} target="_top">Reconnectez-vous à Shape</a>, puis reprenez la comparaison et votre choix.</p>}
-    {horsLigne&&<p role="alert">Comparaison inaccessible. Si la connexion est active, fermez et relancez les variantes.</p>}
+    {incident&&<p role="alert">{incident}</p>}
     {erreur&&<p role="alert">{erreur}</p>}
     {id?<><VueAgrandie key={id} surfaceId={surfaceId} id={id}/>
       <footer>{selectionnee?options(selectionnee):<button onClick={fermer}>Garder l’original</button>}</footer></>:

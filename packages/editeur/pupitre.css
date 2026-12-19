@@ -168,25 +168,12 @@ body:has(.pupitre){
 :is(.micro,.actions-projet) .audio .entrees{position:absolute;inset:auto 0 auto auto;width:100%;padding:8px;z-index:5;background:white;box-shadow:0 6px 24px #172f6021;border-radius:16px;flex-wrap:wrap}
 .pupitre .destination{margin:0 0 16px;padding:12px;background:white;border:1px solid var(--ligne);border-radius:12px}
 .pupitre .destination legend{font-weight:600;overflow-wrap:anywhere;max-width:100%}
-.pupitre .pages button.voir-carte{float:right;margin-top:-44px}
 .pupitre .pages label.suggestion{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--encre)}
-.pupitre.carte{max-width:none}
-.carte .marque{padding:16px 24px}
-.carte .legende{padding:8px 24px 16px;background:white;color:var(--doux)}
-.carte .planche-parcours{flex:1;overflow:auto;background:radial-gradient(var(--ligne) 1px,transparent 1px) 0 0/20px 20px;color:var(--accent)}
-.carte article{position:absolute;width:248px;border-radius:14px;box-shadow:0 4px 16px #172f6014;outline:1px solid var(--ligne);background:white;overflow:hidden}
-.carte article[aria-current]{outline:2px solid var(--accent)}
-.carte button{color:inherit;background:white;border:0;font:inherit}
-.carte article button{display:flex;align-items:center;gap:8px;width:100%;padding:0 16px;height:48px;text-align:left;border-top:1px solid var(--ligne);overflow:hidden}
-.carte article small{margin-left:auto;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;flex-shrink:0}
-.carte article .noeud{background:#f8faff;color:var(--encre);font-weight:650;cursor:grab;touch-action:none}
-.carte article button:is(:hover,[aria-pressed=true]){background:#e8eaff}
 .pupitre dialog.confirmation{position:fixed;inset:0;margin:auto;max-width:min(360px,92vw);padding:24px;border:0;border-radius:20px;box-shadow:0 12px 48px #13254d30;color:var(--encre);background:white}
 .pupitre dialog.confirmation::backdrop{background:#152a5255}
 .pupitre dialog.confirmation p{margin:0 0 16px}
 .pupitre dialog.confirmation button.primaire{float:right}
 .pupitre .destination select{appearance:auto}
-@media(max-width:300px){.pupitre .pages button.voir-carte{float:none;margin-top:0}}
 .pupitre .ligne-page{display:grid;grid-template-columns:1fr 44px;gap:4px;margin-bottom:4px}
 .pupitre .ligne-page .page{margin:0}
 .pupitre .ligne-page button[aria-expanded]{padding:0}

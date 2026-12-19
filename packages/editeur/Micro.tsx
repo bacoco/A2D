@@ -56,6 +56,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   const page=pages.find(p=>p.id===surfaceId)
   function ongletActif(nom:string){
     choisirOnglet(nom)
+    if(nom==='Pages')diffuser({type:'vignettes'})
     if(nom==='Édition'&&outil==='Utiliser')void projet.piloter({mode:'Montrer'})
     if(nom==='Conversation')requestAnimationFrame(saisirDemande)
   }

@@ -1,7 +1,11 @@
-.canevas.libre .barre-canevas{gap:10px;padding:12px 18px;box-shadow:0 2px 6px #19314d0b;z-index:5}
-.canevas.libre h1{flex:auto;letter-spacing:-.04em}
-.canevas.libre h1 small{font-weight:450;font-size:15px;margin-left:4px;color:#58657e}
-.canevas.libre .barre-canevas button{padding:10px 14px;min-height:42px}
+.canevas .barre-canevas{gap:10px;padding:12px 18px;box-shadow:0 2px 6px #19314d0b;z-index:5}
+.navigation-canevas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-right:auto}
+.navigation-canevas h1{letter-spacing:-.04em}
+.navigation-canevas [role=group]{display:flex;gap:3px;padding:3px;border-radius:12px;background:#ededf8}
+.canevas .navigation-canevas [role=group] button{min-height:36px;border:none;padding:6px 12px;border-radius:9px}
+.canevas .navigation-canevas button[aria-pressed=false]{background:transparent}
+.canevas .navigation-canevas button[aria-pressed=true]:hover{background:var(--accent)}
+.canevas .barre-canevas button{padding:10px 14px;min-height:42px}
 .canevas.libre .echelle{display:flex;align-items:center;border:1px solid #d5ddec;border-radius:12px}
 .canevas.libre .echelle button{border:0;font:500 20px/1 system-ui}
 .canevas.libre output{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
@@ -29,3 +33,8 @@
 .retour-canevas span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .parcours-masque .retour-canevas{visibility:hidden}
 .canevas .barre-canevas button[aria-pressed=true]:hover{background:#272c8e;color:white}
+.boutons-parcours{position:absolute;inset:auto 4px 4px;max-height:58%;overflow:auto;z-index:2;display:grid;gap:3px}
+.canevas .boutons-parcours button{display:flex;align-items:center;gap:8px;justify-content:space-between;cursor:grab;background:#fffffff5;border:1px solid #c9cdf5;border-radius:6px;min-height:32px;text-align:left;padding:6px 9px;font-size:13px}
+.boutons-parcours button :is(span,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.canevas .boutons-parcours small{font:500 12px var(--font-text);color:#4d526f}
+.canevas .boutons-parcours small[data-libre=true]{color:#a63617;font-weight:650}

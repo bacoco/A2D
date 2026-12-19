@@ -25,3 +25,14 @@
 .canevas small{font:12px var(--font-mono)}
 .canevas summary{border-radius:0 0 var(--r-lg) var(--r-lg)}
 @media(max-width:480px){.canevas .grille-canevas,.canevas .barre-canevas{padding:16px}}
+.canevas .actions-grille{display:flex;align-items:center;justify-content:space-between;padding-inline:10px}
+.canevas .liaison-canevas{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 18px;font:500 14px/1.35 var(--font-text);color:#242766;background:#edeeff;border-bottom:1px solid #d5d9fa}
+.canevas .liaison-canevas[role=alert]{background:#fff1ef;color:#832f26}
+.liaison-canevas span{flex:1}
+.liaison-canevas select{padding:8px;max-width:min(40vw,260px);font:inherit;border:1px solid #bbbfe7;border-radius:8px;color:#262a83;background:white}
+.canevas .liaison-canevas button{border-radius:8px;padding:8px 12px;min-height:36px}
+.canevas article button.cible-liaison{position:absolute;inset:0;width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:#4148b009;border-radius:8px;z-index:2;box-shadow:inset 0 0 0 2px #7578c9;cursor:pointer}
+.canevas article button.cible-liaison span{padding:8px 14px;border-radius:8px;background:#30349a;color:white;box-shadow:0 2px 6px #10185533}
+.canevas article button.cible-liaison:disabled{opacity:1;cursor:default;box-shadow:inset 0 0 0 3px #122c43}
+.canevas article button.cible-liaison:disabled span{background:#122c43}
+.canevas article button.cible-liaison:hover:not(:disabled){background:#373abb22;box-shadow:inset 0 0 0 4px #343ab6}

@@ -1,3 +1,4 @@
+import {comparaisonExpiree} from './erreurs.mjs'
 import {references} from './outils.mjs'
 import {evaluer,mieux,revoir} from './controle-visuel.mjs'
 import {randomUUID,createHash} from 'node:crypto'
@@ -30,7 +31,7 @@ export function variantes({lire,client,modele,preparation,capturer}){
   const lots=new Map()
   function obtenir({lot,surfaceId}){
     const l=lots.get(lot)
-    if(!l||l.surfaceId!==surfaceId)throw Error('Comparaison expirée. Relancez les variantes.')
+    if(!l||l.surfaceId!==surfaceId)throw Error(comparaisonExpiree)
     return l
   }
   function vue(id){

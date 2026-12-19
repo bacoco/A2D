@@ -1,4 +1,5 @@
 import type {Catalog} from '@a2ui/web_core'
+import {Comparateur} from './Comparateur'
 import {Canevas,type Memoire} from './Canevas'
 import {canalLocal} from '../adresse'
 import {useEffect,useRef,useState} from 'react'
@@ -44,22 +45,31 @@ export function Bienvenue({projet,catalogue}:{projet:Projet,catalogue:Catalog<an
     return ()=>hote.removeEventListener('popstate',suivre)
   },[demarrage])
   useCanal(m=>{
-    if(m.type==='vignettes')ouvrir()
+    if(m.type==='vignettes'&&!(ouvert&&galerie))ouvrir()
     if(m.type==='accueil')naviguer('accueil')
     if(ouvert&&['dessiner','voir-page','editer-page'].includes(m.type))fermer()
   })
   useEffect(()=>{
     if(!ouvert)return
     premier.current?.focus()
-    const touche=(e:KeyboardEvent)=>{if(e.key==='Escape')fermer()}
+    const touche=(e:KeyboardEvent)=>{
+      if(e.key!=='Escape')return
+      const annuler=document.querySelector<HTMLButtonElement>('.liaison-canevas button[aria-label="Annuler le lien"]')
+      if(annuler)annuler.click()
+      else fermer()
+    }
     window.addEventListener('keydown',touche)
     return ()=>window.removeEventListener('keydown',touche)
   },[ouvert,galerie])
   const nom=pages.find(p=>p.id===active)?.nom
-  if(!ouvert)return demarrage&&nombre>0?<nav className="retour-canevas" aria-label="Navigation du projet">
-    <button onClick={ouvrir}>← Retour au canevas · {nombre} {nombre===1?'page':'pages'}</button>
-    <span>{nom}</span>
-  </nav>:null
+  // Le comparateur appartient à la maquette. Afficher le canevas suspend la comparaison sans perdre le lot.
+  if(!ouvert)return <>
+    <Comparateur page={active}/>
+    {demarrage&&nombre>0?<nav className="retour-canevas" aria-label="Navigation du projet">
+      <button onClick={ouvrir}>← Retour au canevas</button>
+      <span>{nom}</span>
+    </nav>:null}
+  </>
   if(galerie)return <div className="bienvenue bienvenue-galerie" role="dialog" aria-modal="true" aria-label="Canevas des pages">
     <Canevas memoire={memoire.current} catalogue={catalogue} retour={()=>naviguer('accueil')} selection={async(active,mode)=>{
       if(!await projet.piloter({active,mode}))throw Error('Écran indisponible.')
@@ -91,9 +101,7 @@ export function Bienvenue({projet,catalogue}:{projet:Projet,catalogue:Catalog<an
       <h1 id="bienvenue-titre">Du croquis à la <em>maquette.</em></h1>
       <p>Décrivez votre idée dans le chat, ajustez chaque écran et partagez un prototype cliquable.</p>
       <div className="bienvenue-actions">
-        {nombre>0?<button ref={premier} className="principal" onClick={ouvrir}>Canevas ·
-          {nombre===1?'Voir ma page':'Voir mes '+nombre+' pages'}
-        </button>:<button ref={premier} className="principal" onClick={()=>{diffuser({type:'ouvrir-chat'});fermer()}}>Commencer dans le chat</button>}
+        {nombre>0?<button ref={premier} className="principal" onClick={ouvrir}>Canevas</button>:<button ref={premier} className="principal" onClick={()=>{diffuser({type:'ouvrir-chat'});fermer()}}>Commencer dans le chat</button>}
         <button onClick={fermer}>{nombre&&nom?'Continuer « '+nom+' »':'Continuer'}</button>
       </div>
     </div>

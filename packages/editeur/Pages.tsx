@@ -190,9 +190,7 @@ export function Pages({projet,plan,proposer,preparer,annoter,occupe,nouveau=0,tr
         <button className="primaire" onClick={()=>valider(plan,plan.pages[0]?.id)}>{tr('Valider le plan','Apply plan')}</button></div>
     </fieldset>:<fieldset disabled={occupe||envoi}>
       <legend>Pages <small>{pages.length}</small></legend>
-      <button className="primaire" onClick={()=>diffuser({type:'vignettes'})}>{tr('Canevas · Voir les pages en miniature','View thumbnails')}</button>
       <button onClick={()=>diffuser({type:'accueil'})}>{tr('Accueil de Shape','Shape home')}</button>
-      <button className="voir-carte" onClick={()=>{const w=window.open(adresse('/?carte&duo&')+(english?'lang=en&':'')+'surface='+active,canalLocal('a2d-carte'),'popup,width=1280,height=850');if(w)w.focus();else dire('Autorisez les fenêtres pour ouvrir la carte.')}}>{tr('Voir la carte ↗','View map ↗')}</button>
       <button onClick={()=>{
         const w=window.open(adresse('/?canevas&suivi')+(english?'&lang=en':''),canalLocal('a2d-canevas'),'popup,width=1280,height=850')
         if(w)w.focus()

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e9f1ef" />
+    <title>Shape — Le canevas en trois vidéos</title>
+    <meta
+      name="description"
+      content="Organisez les pages de votre projet sur le canevas libre, modifiez-les en grille et reliez les boutons à leur destination."
+    />
+    <link rel="icon" href="../assets/shape.svg" />
+    <link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/instrument-italic.woff2" as="font" type="font/woff2" crossorigin />
+
+    <link rel="stylesheet" href="../shape.css?v=11" />
+    <link rel="stylesheet" href="../videos/cinema.css?v=19">
+    <script defer src="../videos/player.js?v=19"></script>
+  </head>
+  <body class="library canvas-library">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          d="M7 4.7a1 1 0 0 1 1.5-.86l12 7.3a1 1 0 0 1 0 1.72l-12 7.3a1 1 0 0 1-1.5-.86Z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="undo" viewBox="0 0 24 24"><path d="M4.5 4.5V10H10M5 10a8 8 0 1 1 .5 6" /></symbol>
+      <symbol id="zoom" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.8" />
+        <path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5" />
+      </symbol>
+      <symbol id="cursor" viewBox="0 0 24 24">
+        <path d="M3 3l7 18 2-8 8-2Z" fill="currentColor" stroke="white" stroke-width="1.5" />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="wave" viewBox="0 0 36 24">
+        <path stroke-width="2.4" d="M2 11v2m4-6v10m4-14v18m4-13v8m4-11v14m4-17v20m4-14v8m4-10v12m4-8v4" />
+      </symbol>
+    </svg>
+    <header class="mast"><a class="brand" href="../"><img src="../assets/shape.svg" alt="" width="34" height="34" />Shape</a><a href="../">Retour à l’accueil</a></header>
+    <main>
+    <section id="films" aria-labelledby="cinema-title">
+      <div class="cinema-heading">
+        <h1 id="cinema-title">Le canevas <em>en trois vidéos.</em></h1>
+        <a class="solid" href="../videos/">Les 24 démonstrations</a>
+      </div>
+      <section class="theme" aria-label="Trois usages du canevas">
+      <div class="films-grid">
+      <article id="libre" class="tutorial">
+        <h3>Organiser les pages sur le canevas<time datetime="PT32S">32 s</time></h3>
+        <p>Ouvrez « Pages ». Déplacez vos maquettes, zoomez et affichez les liens en vue libre.</p>
+        <div class="screen" data-movie="libre" data-count="6" data-title="Organiser les pages sur le canevas">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="../videos/images/libre-3.webp?v=19" aria-label="Organiser les pages sur le canevas" src="../films/libre.webm?v=19">
+              <track kind="captions" label="Français" srclang="fr" src="../films/libre.vtt?v=19">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Organiser les pages sur le canevas" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Organiser les pages sur le canevas"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="canevas" class="tutorial">
+        <h3>Modifier une page en grille<time datetime="PT38S">38 s</time></h3>
+        <p>Ouvrez « Pages » puis « Grille ». Modifiez un titre et retrouvez le résultat parmi les autres pages.</p>
+        <div class="screen" data-movie="canevas" data-count="8" data-title="Modifier une page en grille">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="../videos/images/canevas-2.webp?v=19" aria-label="Modifier une page en grille" src="../films/canevas.webm?v=19">
+              <track kind="captions" label="Français" srclang="fr" src="../films/canevas.vtt?v=19">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Modifier une page en grille" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Modifier une page en grille"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      <article id="relier" class="tutorial">
+        <h3>Relier deux pages sur le canevas<time datetime="PT31S">31 s</time></h3>
+        <p>Ouvrez « Pages » et cliquez sur « Relier ». Choisissez le bouton, sa destination et testez le parcours.</p>
+        <div class="screen" data-movie="relier" data-count="6" data-title="Relier deux pages sur le canevas">
+          <div class="ratio">
+            <video playsinline preload="none" controls poster="../videos/images/relier-2.webp?v=19" aria-label="Relier deux pages sur le canevas" src="../films/relier.webm?v=19">
+              <track kind="captions" label="Français" srclang="fr" src="../films/relier.vtt?v=19">
+            </video>
+            <button type="button" class="start" aria-label="Lire la vidéo · Relier deux pages sur le canevas" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <img class="slide" alt="" hidden>
+          </div>
+          <div class="tools">
+            <button class="toggle" type="button">Voir étape par étape</button>
+            <div class="arrows" hidden>
+              <button type="button" data-dir="-1" aria-label="Étape précédente">←</button>
+              <span class="count" aria-live="polite"></span>
+              <button type="button" data-dir="1" aria-label="Étape suivante">→</button>
+            </div>
+            <button class="enlarge-film" type="button" aria-label="Agrandir · Relier deux pages sur le canevas"><svg aria-hidden="true"><use href="#expand"/></svg>Agrandir</button>
+          </div>
+          <p role="status" hidden></p>
+        </div>
+      </article>
+      </div>
+      </section>
+    </section>
+</main>
+    <footer><a class="brand" href="../">Shape</a><p>Ces démonstrations ont été enregistrées dans Shape avec un projet fictif.</p></footer>
+    <dialog id="cinema" aria-label="Visionneuse">
+      <div class="toolbar">
+        <h2 id="now"></h2>
+        <a id="download-film" href="../films/libre.webm?v=19" download>Télécharger la vidéo</a>
+        <button class="icon" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <div class="stage"></div>
+    </dialog>
+  </body>
+</html>
