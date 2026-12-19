@@ -69,3 +69,20 @@ libre 32s 6 étapes et agrandissement
 canevas 38s 8 étapes et agrandissement
 relier 31s 6 étapes et agrandissement
 Accès confirmé depuis la galerie
+
+19 décembre 2026 · démonstrations de la poignée Relier, avant publication · /canevas/
+$ node essais/site/verifier.mjs
+25 films sous-titrés dont trois sur la page du canevas. Liens et images vérifiés.
+accueil 24 Les 24 démonstrations.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 31s 6 étapes et agrandissement
+videos/ 24 Les 24 démonstrations.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 31s 6 étapes et agrandissement
+canevas/ 3 Le canevas en trois vidéos.
+libre 32s 6 étapes et agrandissement
+canevas 38s 8 étapes et agrandissement
+relier 31s 6 étapes et agrandissement
+Accès confirmé depuis la galerie

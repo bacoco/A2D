@@ -138,7 +138,7 @@ Le proxy transmet le chemin complet sans réécriture, y compris pour `/forme/mc
 
 La compilation prépare aussi les versions Brotli et gzip des scripts et styles. Déployer tout le dossier `dist` et conserver l’en-tête `Accept-Encoding` dans le proxy pour en bénéficier. Le navigateur peut réutiliser les fichiers dont le nom contient une empreinte, y compris entre les deux volets. La page HTML est relue à chaque ouverture.
 
-L’accueil ouvre la [vue libre des maquettes](canevas.md) via **Canevas** ou `?canevas`, le chat, une nouvelle esquisse et les démonstrations. Dans la télécommande, **Pages** ouvre le canevas. **Relier** permet de choisir le bouton de départ et sa destination sur le canevas. **Pages → Accueil de Shape** ramène à l’accueil.
+L’accueil ouvre la [vue libre des maquettes](canevas.md) via **Canevas** ou `?canevas`, le chat, une nouvelle esquisse et les démonstrations. Dans la télécommande, **Pages** ouvre le canevas. Faites glisser la flèche **Relier** de la page de départ à la page d’arrivée. **Pages → Accueil de Shape** ramène à l’accueil.
 
 Dans la vue côte à côte, **Détacher** fait flotter la télécommande au-dessus de la maquette. Déplacer son bandeau à la souris ou avec les flèches du clavier. **Réduire** libère la place pendant le dessin. **Ancrer** remet la télécommande dans son panneau sans interrompre la prise de son. Ces commandes restent disponibles en **Plein écran**.
 

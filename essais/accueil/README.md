@@ -32,3 +32,13 @@ Sur le projet Ink Club, le clic sur **Pages** [laissait la maquette affichée](p
 4. Appuyer sur Échap pendant le choix pour l’annuler. Retirer un lien et ouvrir l’ancienne adresse de la carte.
 
 Après la compilation ci-dessus, lancer `node essais/atelier/liens-canevas.mjs`. Le [journal](verification.txt) contient aussi les échecs obtenus en omettant chaque clic séparément.
+
+## Glisser la flèche vers la page d’arrivée
+
+En version `f92e4d1`, [tirer le bouton](fleche-avant.png) ne traçait aucune flèche. Après la création d’un seul lien au clic, [le canevas affichait tous les liens](liens-avant.png). Les tests distinguent la liste des liens réellement enregistrés par le MCP des flèches visibles à l’écran.
+
+Dans cette révision, [une flèche suit la souris](fleche.png). Le dépôt ne modifie que le bouton concerné. Si la page contient plusieurs actions, [le choix du bouton](fleche-choix.png) précède l’enregistrement. Après le dépôt, [une seule flèche](liens-arrivee.png) apparaît. **Liens** affiche les six flèches du projet de démonstration. Un dépôt au même endroit ne réécrit rien.
+
+Un second essai utilise 40 pages fictives dans une fenêtre de 1 280 × 800 px. Le premier essai du nouveau geste [masquait les commandes au zoom de 20 %](dense-avant.png). Les [40 poignées compactes](dense.png) permettent de tirer une flèche de la première page à la dernière. Le test vérifie les destinations des six boutons.
+
+Après la compilation sous `/shape/`, lancer `node essais/atelier/fleche-canevas.mjs`, puis `node essais/atelier/liens-canevas.mjs`. Les captures utilisent le projet public Ink Club. La [sortie brute](verification.txt) contient les observations sur les deux versions.

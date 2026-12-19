@@ -8,7 +8,7 @@ Connecter le client MCP en HTTP Streamable à `/mcp` sur l’instance qui affich
 
 Lire `lire_canevas` avec `{"apercus":true}` pour obtenir les positions, les liens, les versions et les aperçus disponibles. Envoyer à `placer_page` la `revision` du canevas, `canevas: true`, le `surfaceId` et les coordonnées `x` et `y`. Relire le canevas pour vérifier la position. Les anciens clients qui omettent `canevas` modifient encore les coordonnées historiques de la carte. La vue actuelle ne les utilise pas. Pour ouvrir une page, appeler `piloter_page` avec son identifiant dans `active`.
 
-Pour [relier les pages](canevas.md#pour-les-agents-mcp), utiliser `lire_parcours`, `lire_projet` et `valider_plan`. La télécommande propose ce même parcours dans **Pages → Relier**.
+Pour [relier les pages](canevas.md#pour-les-agents-mcp), utiliser `lire_parcours`, `lire_projet` et `valider_plan`. Dans la télécommande, **Pages** ouvre le canevas. Y faire glisser la flèche **Relier** sur la destination ou utiliser la commande au clic.
 
 ## Choisir comment agir
 

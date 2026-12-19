@@ -15,7 +15,7 @@ La page [`docs/index.html`](index.html) est le point d’entrée de la présenta
 | Dessiner et comparer | [Esquisse](https://bacoco.github.io/Shape/videos/#esquisser) · [Trois variantes](https://bacoco.github.io/Shape/videos/#comparer) · [Catalogue](https://bacoco.github.io/Shape/videos/#catalogue) |
 | Corriger une maquette | [Déplacer](https://bacoco.github.io/Shape/videos/#deplacer) · [Redimensionner](https://bacoco.github.io/Shape/videos/#dimensionner) · [Retoucher](https://bacoco.github.io/Shape/videos/#retoucher) · [Inspecter](https://bacoco.github.io/Shape/videos/#inspecteur) · [Remplacer en série](https://bacoco.github.io/Shape/videos/#lot) |
 | Appliquer une identité visuelle | [Styles](https://bacoco.github.io/Shape/videos/#styles) · [Charte](https://bacoco.github.io/Shape/videos/#charte) |
-| Construire un parcours | [Dupliquer](https://bacoco.github.io/Shape/videos/#dupliquer) · [Relier](https://bacoco.github.io/Shape/videos/#relier) · [Tester](https://bacoco.github.io/Shape/videos/#tester) · [Enregistrer un guide](https://bacoco.github.io/Shape/videos/#guide) |
+| Construire un parcours | [Dupliquer](https://bacoco.github.io/Shape/videos/#dupliquer) · [Relier deux pages par glisser-déposer](https://bacoco.github.io/Shape/canevas/#relier) · [Tester](https://bacoco.github.io/Shape/videos/#tester) · [Enregistrer un guide](https://bacoco.github.io/Shape/videos/#guide) |
 | Faire relire | [Partager](https://bacoco.github.io/Shape/videos/#partager) · [Commenter](https://bacoco.github.io/Shape/videos/#commenter) |
 
 ### Fonctions documentées sans vidéo dédiée

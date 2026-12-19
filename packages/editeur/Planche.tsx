@@ -96,7 +96,7 @@ export function Planche({vue,depart,memoriser,entete,connexions,dessiner,publier
   return <main className="pupitre canevas libre">
     <div className="barre-canevas">
       {entete}
-      <button aria-pressed={liens} onClick={()=>relier(!liens)}>Liens</button>
+      <button disabled={connexions.enCours} aria-pressed={liens} onClick={()=>relier(!liens)}>Liens</button>
       <div className="echelle">
         <button aria-label="Réduire le zoom" onClick={()=>changer(.8)}>−</button>
         <output>{Math.round(zoom*100)} %</output>
@@ -114,22 +114,22 @@ export function Planche({vue,depart,memoriser,entete,connexions,dessiner,publier
         if(e.key==='-')changer(.8)
       }}}
       style={{backgroundPosition:x+'px '+y+'px',backgroundSize:Math.max(14,32*zoom)+'px '+Math.max(14,32*zoom)+'px'}}>
-      {liens&&<svg className="liaisons" width="100%" height="100%" aria-hidden="true">
+      {connexions.traces.length>0&&<svg className="liaisons" data-isole={!liens} width="100%" height="100%" aria-hidden="true">
         <defs><marker id="direction" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#5255bb"/></marker></defs>
-        {vue.liens.map((l,i)=>{
+        {connexions.traces.map((l,i)=>{
           const a=positions[pages.findIndex(p=>p.id===l.source)],b=positions[pages.findIndex(p=>p.id===l.destination)]
           if(!a||!b||a===b)return null
           const droite=b.x>=a.x
           const ax=x+(a.x+(droite?largeur:0))*zoom,ay=y+(a.y+hauteur/2)*zoom
           const bx=x+(b.x+(droite?0:largeur))*zoom,by=y+(b.y+hauteur/2)*zoom
           const dx=droite?48:-48
-          return <path key={i} d={`M${ax} ${ay} C${ax+dx} ${ay},${bx-dx} ${by},${bx} ${by}`} fill="none" stroke="#5255bb" strokeWidth="2" markerEnd="url(#direction)"/>
+          return <path key={i} d={`M${ax} ${ay} C${ax+dx} ${ay},${bx-dx} ${by},${bx} ${by}`} fill="none" stroke="#5255bb" strokeWidth={liens?2:3} markerEnd="url(#direction)"/>
         })}
       </svg>}
       {taille.x>0&&pages.map((page,i)=>{
         const p=positions[i]
         const large=largeur*zoom,haut=hauteur*zoom
-        return <article key={page.id} {...connexions.depot(page)} aria-current={page.id===active?'page':undefined}
+        return <article data-ecran={page.id} key={page.id} {...connexions.depot(page)} aria-current={page.id===active?'page':undefined}
           style={{transform:`translate(${x+p.x*zoom}px,${y+p.y*zoom}px)`,width:large,height:haut,zIndex:page.id===courante?3:1}}>
           <div className="poignee-plan" data-poignee={page.id} title="Glisser pour déplacer cette page" onDoubleClick={()=>centrer(i)}>
             <span aria-hidden="true">⠿</span><strong>{page.nom}</strong>
@@ -140,6 +140,6 @@ export function Planche({vue,depart,memoriser,entete,connexions,dessiner,publier
         </article>
       })}
     </div>
-    <footer role="status">{horsLigne?'Reconnexion…':message|| (sauvegarde?'Enregistrement…':liens?'Glissez un bouton sur sa destination ou cliquez sur les deux successivement.':'Glissez un titre pour déplacer la page · Molette pour zoomer')}</footer>
+    <footer role="status">{horsLigne?'Reconnexion…':message|| (sauvegarde?'Enregistrement…':liens?'Glissez un bouton sur sa destination ou cliquez sur les deux successivement.':'Glissez la flèche de Relier vers une page · Glissez un titre pour déplacer la page · Molette pour zoomer')}</footer>
   </main>
 }

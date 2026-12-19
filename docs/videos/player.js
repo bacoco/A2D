@@ -52,7 +52,7 @@
     let unavailable = false;
     function page(n) {
       index = Math.max(0, Math.min(n, count - 1));
-      slide.src = new URL(movie + '-' + index + '.webp?v=19', images).href;
+      slide.src = new URL(movie + '-' + index + '.webp?v=20', images).href;
       slide.alt = title + ', étape ' + (index + 1);
       find('.count').textContent = (index + 1) + ' / ' + count;
       find('[data-dir="-1"]').disabled = index === 0;

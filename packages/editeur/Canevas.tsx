@@ -14,7 +14,7 @@ import './canevas.css'
 type Catalogue=Catalog<any,any>
 type Intervention={intervention:string,auteur:string,id:string,champ:string,annulation?:boolean,version?:number,conflit?:boolean}
 export type Ecran={position?:{x:number,y:number},surface?:any,origine?:string,id:string,nom:string,version:number,enCours:Intervention[],activite:Intervention[]}
-export type Vue={revision:number,liens:{source:string,destination:string}[],demarrage:string,session:number,active?:string,pages:Ecran[]}
+export type Vue={revision:number,liens:{source:string,element:string,destination:string}[],demarrage:string,session:number,active?:string,pages:Ecran[]}
 
 // Une seule connexion de thème pour toutes les vignettes. Chaque document conserve
 // sa propre largeur de fenêtre, ses identifiants HTML et ses styles de catalogue.
@@ -168,7 +168,7 @@ export function Canevas({catalogue,retour,selection,memoire}:{catalogue:Catalogu
       {pages.map(p=>{
         const derniere=p.activite[0]
         const actif=vue?.active===p.id
-        return <article key={vue?.demarrage+'/'+vue?.session+'/'+p.id+'/'+p.origine} aria-current={actif?'page':undefined}>
+        return <article data-ecran={p.id} key={vue?.demarrage+'/'+vue?.session+'/'+p.id+'/'+p.origine} aria-current={actif?'page':undefined}>
           <div className="apercu-canevas">
             {liens.cible(p)??<button disabled={horsLigne||!!attente} onClick={()=>void ouvrir(p.id)} aria-label={tr('Afficher dans la maquette','Show in preview')+' · '+p.nom}>
               <strong>{p.nom}</strong>

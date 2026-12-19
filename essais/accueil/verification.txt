@@ -139,3 +139,51 @@ $ npm test
 ℹ skipped 0
 ℹ todo 0
 ℹ duration_ms 33598.714939
+
+19 décembre 2026 · glisser-déposer depuis la poignée Relier · base f92e4d156b925a38972c7f36618b08af511557b5
+Avant · affichage des liens et geste sur le bouton dans le projet de démonstration
+AssertionError [ERR_ASSERTION]: Seul le lien qui vient d’être enregistré doit être tracé.
+6 !== 1
+  - waiting for locator('iframe[title="Maquette"]').contentFrame().locator('.fleche-glissee path').first()
+Pendant le développement · poignées invisibles sur les petites maquettes et affichage du doublon absent
+0 !== 40
+  - waiting for locator('iframe[title="Maquette"]').contentFrame().getByRole('status').filter({ hasText: /déjà relié/i }).first() to be visible
+Sans relâcher la souris sur la page · échec attendu
+  - waiting for locator('iframe[title="Maquette"]').contentFrame().getByRole('status').filter({ hasText: /Lien enregistré/ }).first() to be visible
+Après · projet temporaire public, sans fournisseur distant, /shape/
+$ node essais/atelier/fleche-canevas.mjs
+La flèche suit la souris. Un seul dépôt, une seule écriture, une seule flèche et cinq autres liens intacts.
+Même destination signalée sans réécriture.
+Retour au départ, Échap et dépôt hors cible sans écriture.
+Plusieurs boutons disponibles. Aucun lien modifié avant le choix explicite. Une seule destination remplacée.
+Changement concurrent pendant le geste conservé et signalé.
+Le même glisser-déposer fonctionne en grille.
+Quarante pages, quarante poignées. Dépôt de la première sur la dernière, un seul bouton modifié.
+$ node essais/atelier/liens-canevas.mjs
+Une flèche après Relier. Les six apparaissent sur demande avec Liens. Le choix de destination masque les autres flèches.
+Pages ouvre le canevas. Accueil → Sessions enregistré avec cinq autres liens intacts. Le bouton ouvre Sessions.
+Modification concurrente pendant le glisser signalée. Destination concurrente conservée.
+Échap conserve le lien et le canevas ouvert. Retirer le lien conserve les cinq autres destinations.
+Bouton sans destination repéré, glissé vers Sessions et vérifié. Ancien lien de la carte ouvert dans le canevas.
+Grille, autre bouton relié, annulation et refus d’écraser un changement concurrent vérifiés.
+$ node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[316008,315708,1290523],[118280,117980,980364],[0,315708,1290523],[0,117980,980364]]
+Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
+JS et CSS identiques en clair, en Brotli et en gzip après décompression.
+Déplacement, panoramique, zoom, liens, retour au même cadrage et Précédent vérifiés.
+Pages ouvre le canevas. Vue libre et grille accessibles dans les deux sens.
+Lien direct et position après rechargement vérifiés.
+Quatre vignettes rendues, deuxième page ouverte en édition, première en lecture.
+Nouveau projet annulé, chat ouvert, cinquième page créée pour le dessin.
+À la racine
+$ PORT_ESSAI=15550 node essais/atelier/parcours-ui.mjs
+Édition, destination vierge, clic, canevas, réinitialisation confirmée et annulation vérifiés.
+$ npm test
+ℹ tests 167
+ℹ suites 0
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19761.176228
