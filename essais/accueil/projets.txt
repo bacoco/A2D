@@ -1,0 +1,91 @@
+$ A2UI_BASE_PATH=/shape/ npm run build
+✓ built in 2.46s
+✓ built in 1.76s
+✓ built in 1.30s
+$ npm test
+ℹ tests 168
+ℹ suites 0
+ℹ pass 168
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17341.873441
+$ node essais/atelier/documenter-mcp.mjs --verifier
+119 outils dans l’atelier, 96 en mode sans module IA.
+
+$ node essais/atelier/accueil-projets.mjs
+Mes projets → 1 esquisse et 3 autres pages → canevas → Esquisse 8. Nom du projet distinct et enregistré.
+Accueil, aide, reprise, accès depuis la télécommande, clavier et annulation sans modification.
+Après une panne simulée, nouvel essai réussi, ancien projet archivé une fois et chat prêt à saisir.
+Les projets et leurs noms ont survécu au rechargement. Les quatre pages et six liens d’origine sont revenus sur le canevas.
+Agent-browser, 1512×944 et 940×760. Projet Carnet de voyage, huit esquisses. Ouverture directe de #projets puis du canevas et de la deuxième esquisse confirmée par MCP.
+
+$ node essais/atelier/accueil-duo.mjs
+JS et CSS principaux, octets transférés, encodés, décodés [[319171,318871,1300319],[118639,118339,982189],[0,318871,1300319],[0,118339,982189]]
+Télécommande flottante, conseil de passer en deux fenêtres et étapes conservées.
+JS et CSS identiques en clair, en Brotli et en gzip après décompression.
+Déplacement, panoramique, zoom, liens, retour au même cadrage et Précédent vérifiés.
+Pages ouvre le canevas. Vue libre et grille accessibles dans les deux sens.
+Lien direct et position après rechargement vérifiés.
+Quatre vignettes rendues, deuxième page ouverte en édition, première en lecture.
+Nouveau projet annulé, chat ouvert, cinquième page créée pour le dessin.
+$ node essais/atelier/objets-canevas.mjs
+Trois points sur trois boutons groupés. Trois dépôts distincts et cinq autres destinations conservées.
+Clic sur le trait, surbrillance, déplacement du point d’arrivée, suppression au clavier et reconnexion vérifiés.
+Dans la maquette, les trois boutons ouvrent respectivement Sessions, Sign up et Confirmation.
+Le titre de la maquette peut aussi ouvrir sa propre destination.
+$ node essais/atelier/pilotage-liens.mjs
+Serveur MCP seul, 96 outils. Création, changement de destination et suppression vérifiés sans navigateur.
+Chat de la télécommande. Création, déplacement et suppression visibles sur le canevas et relus par MCP.
+MCP → télécommande → canevas puis MCP direct → canevas ouvert, sans rechargement.
+Homonymes et page introuvable refusés, révision et liens intacts.
+Libellé contenant « à » accepté. Désactiver le mode depuis une maquette laisse la maquette ouverte.
+$ node essais/atelier/comparaison-reprise.mjs
+Comparaison expirée retirée, autre page et maquette préservées, aucune génération automatique.
+HTTP 503 puis 401, même comparaison restaurée, trois aperçus rendus.
+Pages accessible pendant la comparaison. Retour sur le même lot sans nouvelle génération.
+B agrandie sans télécommande dans l’aperçu, originale intacte jusqu’au choix, B appliquée.
+
+$ npm run build
+✓ built in 1.63s
+✓ built in 1.85s
+✓ built in 1.55s
+$ node essais/atelier/14.mjs
+Panne simulée, second envoi bloqué et saisie conservée.
+Aucun sélecteur vide. Entrée crée une copie et la sélectionne.
+Nom déjà pris signalé. Commandes dans la fenêtre à 400 px et hautes de 44 px au moins.
+Copie [ 'groupe_1', 'b_valider_1', 'b_brouillon_1', 'b_annuler_1' ]
+Mode deux fenêtres, seconde copie indépendante créée à la souris.
+$ node essais/atelier/parcours-ui.mjs
+Édition, destination vierge, clic, canevas, réinitialisation confirmée et annulation vérifiés.
+$ node essais/atelier/archive-projet.mjs
+Confirmation obligatoire, réouverture depuis le disque et protection des modifications suivantes vérifiées.
+$ node essais/atelier/retouche-navigateur.mjs
+{"etape":"sélection","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"proposition","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"rejet","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"proposition","version":1,"revision":1,"libelle":"Choose a session","revisionTheme":0}
+{"etape":"application","version":2,"revision":1,"libelle":"Choisir un atelier","revisionTheme":1,"rayonDemande":"18px"}
+{"etape":"réouverture","version":2,"revision":1,"libelle":"Choisir un atelier","revisionTheme":1,"rayonDemande":"18px"}
+390 home action_0 sessions
+390 sessions action_0 signup
+390 sessions retour home
+390 signup action_0 confirmation
+390 signup retour sessions
+390 confirmation action_0 home
+390 px · six liens, trois homonymes, focus et Entrée vérifiés
+1440 home action_0 sessions
+1440 sessions action_0 signup
+1440 sessions retour home
+1440 signup action_0 confirmation
+1440 signup retour sessions
+1440 confirmation action_0 home
+1440 px · six liens, trois homonymes, focus et Entrée vérifiés
+{"etape":"annulation","version":3,"revision":1,"libelle":"Choose a session","revisionTheme":2}
+Rejet, application, redémarrage, annulation ciblée et conservation de l’autre retouche vérifiés
+$ node essais/atelier/remote-flow.mjs
+review_start Run a design review
+review_check Follow the first click
+review_finish Choose one change
+Three clicks, live title edit, canvas and four remote tabs passed.

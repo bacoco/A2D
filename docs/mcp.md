@@ -4,6 +4,14 @@
 
 Connecter le client MCP en HTTP Streamable à `/mcp` sur l’instance qui affiche le projet. Avec le lanceur de bureau, l’adresse par défaut est `http://127.0.0.1:5310/mcp`. Sous un préfixe comme `/shape/`, le point d’entrée est `/shape/mcp`. Les clients accèdent au même projet. Garder l’instance locale sur la boucle locale ou protéger l’accès au serveur partagé.
 
+## Mes projets
+
+`lire_projet` donne `nomProjet`, `espace`, les pages du projet actif et les archives. Le nom peut être vide. Le nombre d’esquisses correspond aux identifiants de page qui commencent par `esquisse_`. Le titre visible d’une page peut changer indépendamment de ce classement. Chaque archive expose son `id`, sa `date`, son `nomProjet`, son nombre de `pages` hors accueil temporaire et son nombre d’`esquisses`. Le champ historique `total` inclut l’accueil temporaire.
+
+- Pour renommer le projet, appeler `valider_plan` avec `nomProjet`, la dernière `revision`, `pages: []` et la liste complète des `liens` à conserver.
+- Après accord de la personne, `reinitialiser_projet` avec `action: "nouveau"`, `nomProjet` facultatif, `revision`, `surfaceId` et `confirmer: true` archive le projet courant et ouvre le suivant.
+- Pour rouvrir une archive après confirmation, passer `action: "archive"`, son identifiant dans `archive`, la dernière `revision` et `confirmer: true`. Le projet que l’on quitte est archivé à son tour. Relire le projet pour vérifier ses pages et ses liens.
+
 ## Disposer les pages sur le [canevas](canevas.md)
 
 Lire `lire_canevas` avec `{"apercus":true}` pour obtenir les positions, les liens, les versions et les aperçus disponibles. Envoyer à `placer_page` la `revision` du canevas, `canevas: true`, le `surfaceId` et les coordonnées `x` et `y`. Relire le canevas pour vérifier la position. Les anciens clients qui omettent `canevas` modifient encore les coordonnées historiques de la carte. La vue actuelle ne les utilise pas. Pour ouvrir une page, appeler `piloter_page` avec son identifiant dans `active`.

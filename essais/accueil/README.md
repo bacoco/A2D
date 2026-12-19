@@ -22,6 +22,16 @@ node essais/atelier/accueil-duo.mjs
 xvfb-run -a env SHAPE_IMAGES=1 node essais/atelier/accueil-duo.mjs
 ```
 
+## Mes projets
+
+[Avant, en révision aa31f83](projets-avant.png), la création de projet était une petite commande sous le paysage. [Après](projets.png), **Nouveau projet** et **Mes projets** sont les deux premières actions. Le jeu d’essai donne à la première page le nom « Esquisse 8 ». Ce nom apparaît sur la page, jamais à la place du nom du projet.
+
+1. [Ouvrir Mes projets](huit-projets.png), cliquer sur les huit esquisses de « Carnet de voyage », puis sur la deuxième vignette du [canevas](huit-canevas.png). Le client MCP confirme le changement de page.
+2. [Commencer un projet](confirmation.png), simuler une coupure avant enregistrement et réessayer. Le [chat](debut.png) reçoit le focus. Le projet précédent apparaît une seule fois dans les [archives](archives.png).
+3. Recharger la liste, ouvrir le projet archivé et comparer les quatre pages et les six liens. L’essai utilise le vrai serveur MCP, des projets fictifs et une configuration de conversation simulée.
+
+[Journal](projets.txt) · [Scénario Chrome et MCP](../atelier/accueil-projets.mjs). Compilation sous `/shape/`, Chrome sous Linux, fenêtres de 850 à 1 512 pixels.
+
 ## Un lien par objet dans le canevas
 
 Dans Chrome à 1 456 × 948, le projet public Ink Club modifié pour l’essai présente trois boutons groupés sur la première page. Sur `8ea8b34`, [la commande se trouve sous chaque page](objets-avant.png). Le test initial échoue avec quatre poignées de page au lieu de zéro. Dans cette révision, [chaque bouton a son propre rond](objets.png). Après trois dépôts, [le trait sélectionné relie « Mon billet » à Confirmation](troisieme.png). Le test ouvre les trois pages en cliquant sur les vrais boutons. Il contrôle aussi le déplacement et la suppression du seul lien choisi, puis le clic sur un titre.

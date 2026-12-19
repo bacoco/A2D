@@ -15,7 +15,7 @@ export function schemaPlan(chaine){
     visuels:z.array(chaine).max(2).optional(),
     composants:z.array(z.object({id:chaine,component:chaine}).passthrough()).min(1).max(512).optional(),
     donnees:z.record(z.unknown()).optional(),description:z.string().max(4000).optional(),boutons:z.array(nom).optional(),copie:chaine.optional()})
-  return z.object({revisionDesign:z.string().optional(),brief:z.string().max(60000).optional(),prd:z.string().max(60000).optional(),pages:z.array(page),liens:z.array(lien),revision:z.number().int().nonnegative()})
+  return z.object({nomProjet:nom.optional(),revisionDesign:z.string().optional(),brief:z.string().max(60000).optional(),prd:z.string().max(60000).optional(),pages:z.array(page),liens:z.array(lien),revision:z.number().int().nonnegative()})
 }
 
 // Chaque lancement du serveur est une nouvelle ouverture de l'atelier : l'aperçu y montre l'écran de bienvenue.
@@ -31,7 +31,7 @@ export function pages(outil,options,chaine){
     const pages=coeur.surfaces().map(id=>({id,nom:noms.get(id)||id}))
     // La navigation n'est pas sauvegardée : après un redémarrage, ou si la page active a disparu, la première page s'affiche.
     const active=pages.some(x=>x.id===options.navigation?.active)?options.navigation.active:pages[0]?.id
-    return {demarrage,retouche:options.retouches?.etat()??null,revision:p.revision,pages,liens:p.liens,espace:p.espace??"",positions:p.positions??{},...p.accueil&&{accueil:p.accueil.id},...options.navigation,active,...historique.etat()}
+    return {demarrage,nomProjet:p.nomProjet??'',retouche:options.retouches?.etat()??null,revision:p.revision,pages,liens:p.liens,espace:p.espace??"",positions:p.positions??{},...p.accueil&&{accueil:p.accueil.id},...options.navigation,active,...historique.etat()}
   }
   const historique=historiqueProjet(outil,options,lire,chaine)
   outil('lire_parcours',{},'Boutons et liens de chaque page, avec leur destination.',()=>{
@@ -67,7 +67,7 @@ export function pages(outil,options,chaine){
       options.navigation={...options.navigation,...a}
       return lire()
     })
-  outil('valider_plan',plan.shape,'Lire lire_guide_design avant une génération ou refonte. Créer des pages complètes (composants avec root, donnees facultatives), simples (description, boutons) ou des copies. Renommer les pages existantes par id et nom. Remplacer la liste complète des liens. Reprendre la révision et les liens à conserver de lire_projet.',a=>{
+  outil('valider_plan',plan.shape,'Lire lire_guide_design avant une génération ou refonte. Créer des pages complètes (composants avec root, donnees facultatives), simples (description, boutons) ou des copies. Renommer le projet avec nomProjet ou les pages existantes par id et nom. Remplacer la liste complète des liens. Reprendre la révision et les liens à conserver de lire_projet.',a=>{
     if(a.revisionDesign)options.chartes?.verifier(a.revisionDesign)
     const avant=lire()
     if(avant.revision!==a.revision)throw Error('Le projet a changé. Rechargez le plan.')
@@ -110,7 +110,7 @@ export function pages(outil,options,chaine){
       for(const args of nouveaux.values())coeur.appliquer('creer_surface',args)
       const briefs={...options.projet.briefs}
       if(a.brief)for(const id of nouveaux.keys())briefs[id]={texte:a.brief,version:coeur.versions(id).at(-1)?.numero}
-      options.projet={...options.projet,briefs,prd:a.prd??options.projet.prd,revision:a.revision+1,noms:[...noms],liens:a.liens}
+      options.projet={...options.projet,...a.nomProjet&&{nomProjet:a.nomProjet},briefs,prd:a.prd??options.projet.prd,revision:a.revision+1,noms:[...noms],liens:a.liens}
       retirerAccueil(options,[...nouveaux.keys()])
       return lire()
     }

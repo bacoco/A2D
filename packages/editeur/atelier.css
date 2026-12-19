@@ -62,48 +62,22 @@
 .bienvenue a[href]::after{display:none}
 .bienvenue :focus-visible{outline:3px solid #3059af;outline-offset:3px}
 .bienvenue-paysage{padding:24px var(--marge) clamp(86px,14vh,165px);text-align:center;min-height:44vh;background:#e6eeed url('../../docs/assets/baie.webp') center 43%/cover}
-.bienvenue-entete,.bienvenue-outils{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bienvenue-entete{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bienvenue-marque{display:flex;align-items:center;gap:6px;font-size:23px;font-weight:720;letter-spacing:-.05em}
-.bienvenue-paysage .bienvenue-entete a,.bienvenue-corps .bienvenue-outils button{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:550;color:#102b42}
+.bienvenue .bienvenue-entete .aide-projets{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:32px;background:#fffdf6de;padding:0 20px;min-height:44px;font-size:15px;font-weight:550;color:#102b42}
 .bienvenue-paysage h1{font:580 clamp(39px,6.6vw,102px)/1.07 ShapeGeist,system-ui;letter-spacing:-.065em;color:#0b2942;text-wrap:balance;margin:clamp(34px,6vh,90px) auto 14px}
 .bienvenue-paysage h1 em{font:italic 400 1.15em/1 ShapeSerif,Georgia,serif;letter-spacing:-.035em;color:#1b5082}
 .bienvenue-paysage p{max-width:min(65ch,72vw);margin:0 auto 26px;font:inherit;font-size:clamp(16px,1.58vw,21px);line-height:1.4;text-wrap:balance}
-.bienvenue-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
-.bienvenue .bienvenue-actions button{background:#fffcf4f2;border-radius:28px;min-height:48px;padding:12px 23px;font-size:15px;line-height:1.35;font-weight:580;max-width:100%;overflow-wrap:anywhere;box-shadow:0 1px 3px #102b4222}
+.bienvenue-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px}
+.bienvenue .bienvenue-actions button{border:0;display:inline-flex;align-items:center;gap:8px;justify-content:center;background:#fffcf4fa;border-radius:32px;min-height:56px;padding:12px 32px;font-size:18px;line-height:1.35;font-weight:580;max-width:100%;overflow-wrap:anywhere;box-shadow:0 1px 3px #102b4222}
 .bienvenue .bienvenue-actions .principal{background:#102b42;color:white}
 .bienvenue .bienvenue-actions button:hover{background:#d8e6e9}
 .bienvenue .bienvenue-actions .principal:hover{background:#1b5082}
 .bienvenue-corps{max-width:1450px;margin:auto;padding:clamp(28px,4.5vh,64px) var(--marge) 28px}
-.bienvenue-outils h2{color:#102b42;font:570 clamp(28px,3.4vw,47px)/1.14 ShapeGeist,system-ui;letter-spacing:-.05em;margin:0}
-.bienvenue .bienvenue-outils button{color:#1b5082;background:none}
-.bienvenue-choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.4vw,64px);margin:26px 0 32px}
-.bienvenue .bienvenue-choix :is(button,a){display:flex;align-items:flex-start;flex-direction:column;text-align:left;background:none;border:0;border-top:1px solid #aebdc3;border-radius:0;padding:17px 0 6px;gap:10px}
-.bienvenue-choix b{font-size:clamp(17px,1.8vw,22px);font-weight:600;line-height:1.28;letter-spacing:-.032em}
-.bienvenue-choix span{font-size:15px;line-height:1.5;color:#435868;flex:1}
-.bienvenue-choix strong,.bienvenue-corps .bienvenue-mcp a{display:inline-block;font-size:14px;color:#17538c;font-weight:570;margin-top:8px}
-.bienvenue-choix :is(button,a):hover strong,.bienvenue-entete a:hover,.bienvenue-outils button:hover,.bienvenue-mcp a:hover{text-decoration:underline;text-underline-offset:4px}
-.bienvenue-mcp{border-top:1px solid #d5dad9;padding-top:16px;font:14px/1.55 ShapeGeist,system-ui;color:#435868}
-.bienvenue-corps .bienvenue-mcp a{margin:0 0 0 6px}
 .bienvenue-galerie{background:#f4f5f8}
 .bienvenue-galerie .editer-page{border-radius:0 0 var(--r-lg) var(--r-lg)}
 .bienvenue-galerie .barre-canevas{position:sticky;top:0;z-index:3}
 .canevas .editer-page{width:100%;background:#eef1fc;font-weight:600;color:#283e91}
-@media(max-width:740px){
-  .bienvenue-paysage{padding-block:12px 78px}
-  .bienvenue-choix{grid-template-columns:1fr;gap:10px}
-  .bienvenue .bienvenue-choix :is(button,a){gap:4px}
-  .bienvenue-paysage h1{margin-top:24px}
-}
-@media(max-width:480px){
-  .bienvenue-paysage p{max-width:100%}
-  .bienvenue-paysage .bienvenue-entete a{font-size:12px}
-  .bienvenue-marque{font-size:19px}
-  .bienvenue-entete{gap:4px}
-}
-.bienvenue-confirmation{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:16px;border-radius:14px;background:#fff6f0;box-shadow:inset 0 0 0 1px #f3d6c4}
-.bienvenue-confirmation p{flex-basis:100%;margin:0 0 4px;font-size:15px;color:#3d2a1f}
-.bienvenue-confirmation button{min-height:44px;padding:0 18px;border-radius:12px;border:0;font:600 14px var(--font-text,system-ui);cursor:pointer;background:white;color:#14213b;box-shadow:inset 0 0 0 1.5px #d9c3b6}
-.bienvenue-confirmation button.principal{background:#b3401b;color:white;box-shadow:none}
 /* Mise en forme d'une page par le modèle : état visible dans la maquette (flottant) et dans la télécommande. */
 .suivi-forme{display:flex;align-items:flex-start;gap:12px;margin:4px 16px 8px;padding:12px 16px;border-radius:14px;background:#14213b;color:#fff;font:14px/1.4 var(--font-text,system-ui,sans-serif);font-variant-numeric:tabular-nums}
 .suivi-forme[data-flottant]{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1000;margin:0;width:max-content;max-width:min(560px,calc(100vw - 24px));box-shadow:0 6px 20px #14213b40}
@@ -112,3 +86,50 @@
 .suivi-forme-texte b{font-weight:600;overflow-wrap:anywhere}
 .suivi-forme-texte small{color:#c9d3ea;font-size:13px}
 @media (prefers-reduced-motion:reduce){.suivi-forme .point{animation:none}}
+
+.bienvenue-paysage.liste-projets{min-height:0;padding-bottom:48px;background-position:50% 35%}
+.liste-projets h1{margin-top:8px;margin-bottom:24px}
+.bienvenue .bienvenue-entete .aide-projets:hover{background:#fff}
+.bienvenue .bienvenue-actions svg{height:21px;width:21px}
+.bienvenue .bienvenue-corps button{border:0;background:transparent;display:flex;align-items:center;text-align:left;gap:8px;min-height:44px;font-weight:550;padding:0}
+.ligne-projet{display:flex;align-items:center;gap:24px;padding:16px 0;border-bottom:1px solid #cdd7db}
+.bienvenue .ligne-projet .ouvrir-projet{flex:1;min-width:0;gap:16px;flex-wrap:wrap}
+.ouvrir-projet>span:nth-child(2){flex:1;min-width:min(160px,100%);overflow-wrap:anywhere;display:grid;gap:4px}
+.ouvrir-projet b{font:600 clamp(20px,2.1vw,28px)/1.2 ShapeGeist,system-ui;letter-spacing:-.04em}
+.ouvrir-projet span span,.archives-projets p{font-size:16px;font-weight:450;color:#42586c}
+.ouvrir-projet strong{font:600 16px/1.4 ShapeGeist,system-ui;display:flex;align-items:center;gap:8px;color:#17538c}
+.symbole-projet{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#e2edef;color:#184a65}
+.symbole-projet svg{width:26px;height:26px}
+.ouvrir-projet:hover strong,.bienvenue-corps .renommer-projet:hover,.suite-projet button:hover,.dialogue-projet a:hover{text-decoration:underline;text-underline-offset:4px}
+.ouvrir-projet:hover .symbole-projet{background:#c9e2e8}
+.bienvenue .ligne-projet .renommer-projet{font-size:14px;color:#42586c}
+.suite-projet{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}
+.bienvenue .suite-projet button{color:#17538c;font-size:15px}
+.archives-projets{margin-top:40px}
+.bienvenue h2{color:#102b42;font:600 28px/1.15 ShapeGeist,system-ui;letter-spacing:-.04em;margin:0 0 16px}
+.bienvenue .dialogue-projet{box-sizing:border-box;width:min(480px,100% - 32px);max-height:calc(100% - 32px);margin:auto;padding:32px;color:#102b42;background:#fcfaf4;border:0;border-radius:20px;box-shadow:0 12px 48px #102b422e;font:16px/1.5 ShapeGeist,system-ui}
+.dialogue-projet::backdrop{background:#09233875}
+.dialogue-projet label{display:grid;gap:8px;font-weight:550}
+.dialogue-projet input{box-sizing:border-box;min-width:0;width:100%;height:48px;padding:0 16px;border:1px solid #879ba8;border-radius:10px;font:inherit;background:white;color:#102b42}
+.dialogue-projet p,.archives-projets p{margin:16px 0;color:#42586c;overflow-wrap:anywhere}
+.dialogue-projet p[role=alert]{color:#a12716}
+.dialogue-projet form>div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:24px}
+.dialogue-projet button,.debut-projet button{min-height:48px;border-radius:32px;border:0;background:#e5ecee;padding:8px 20px;font:600 15px/1.4 ShapeGeist,system-ui;color:#102b42}
+.dialogue-projet button.principal,.debut-projet>div button{background:#102b42;color:white}
+.dialogue-projet button:hover,.debut-projet button:hover{background:#1b5082;color:white}
+.dialogue-projet a{display:flex;align-items:center;min-height:48px;color:#17538c;background:none}
+.dialogue-projet>button{margin-top:16px}
+.debut-projet{padding:24px var(--marge)}
+.debut-projet>div{max-width:620px;margin:12vh auto 0}
+.debut-projet h1{font:600 clamp(32px,5vw,68px)/1.1 ShapeGeist,system-ui;color:#102b42;letter-spacing:-.06em;overflow-wrap:anywhere}
+.debut-projet p,.debut-projet blockquote{margin:24px 0;font:400 20px/1.5 ShapeGeist,system-ui;color:#31495c}
+.debut-projet blockquote{padding:0 24px;border-left:3px solid #81a9ba;font-size:18px}
+@media(max-width:740px){
+  .bienvenue-paysage{padding-block:16px 80px}
+  .bienvenue-paysage h1{margin-top:24px}
+  .bienvenue-paysage p{max-width:100%}
+  .bienvenue .bienvenue-actions button{font-size:16px;padding:12px 20px}
+  .ligne-projet{align-items:flex-start;gap:8px}
+  .symbole-projet{display:none}
+  .bienvenue .dialogue-projet{padding:24px}
+}

@@ -645,3 +645,5 @@ body:has(.remote-dock),.remote-dock .defilement {background:#f0effb}
 .commandes-esquisse dialog div{display:flex;gap:8px}
 .commandes-esquisse dialog button:last-child{background:#a0214a;color:white}
 .commentaires-partages{margin:8px 0;padding:8px;border:1px solid var(--trait);border-radius:8px}.commentaires-partages fieldset{border:0;padding:0;min-width:0}.commentaires-partages article{border-top:1px solid var(--trait);padding:8px 0;overflow-wrap:anywhere}.commentaires-partages small{display:block}.commentaires-partages button{margin:4px 0}.commentaires-partages label{display:block}.commentaires-partages :is(input,select){max-width:100%}
+.remote-dock .en-tete-remote .projets-remote{border:0;color:var(--encre);font:600 15px/1.2 var(--font-text);border-radius:8px;justify-content:flex-start;letter-spacing:-.02em}
+.remote-dock .projets-remote:hover{background:#e9e7fc;color:var(--accent)}

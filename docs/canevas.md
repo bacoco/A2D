@@ -2,7 +2,7 @@
 
 [Les quatre vidéos du canevas](https://bacoco.github.io/Shape/canevas/) · [Vue libre · 32 s](https://bacoco.github.io/Shape/canevas/#libre) · [Grille · 38 s](https://bacoco.github.io/Shape/canevas/#canevas) · [Trois boutons, trois pages · 50 s](https://bacoco.github.io/Shape/canevas/#relier) · [Chat et MCP · 47 s](https://bacoco.github.io/Shape/canevas/#pilotage)
 
-Dans la télécommande, cliquez sur **Pages**. Le canevas s’ouvre dans le volet de la maquette. Depuis l’[accueil](../essais/accueil/accueil.png), cliquez sur **Canevas**. Vous pouvez aussi ajouter `?canevas` à l’adresse de l’atelier à deux volets.
+Dans la télécommande, cliquez sur **Pages**. Le canevas s’ouvre dans le volet de la maquette. Depuis l’[accueil](../essais/accueil/accueil.png), cliquez sur **Mes projets** puis sur la ligne du projet. Elle indique le nombre d’esquisses et les autres pages. **← Mes projets** ramène à la liste. Vous pouvez aussi ajouter `?canevas` à l’adresse de l’atelier à deux volets.
 
 ![Quatre pages du projet Ink Club sur le canevas avec les liens](../essais/accueil/canevas.png)
 

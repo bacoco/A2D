@@ -44,7 +44,7 @@ try{
       return route.continue()
     })
     await p.goto(url)
-    await maquette.getByRole('button',{name:/Canevas/}).first().click()
+    await maquette.getByRole('button',{name:/Ouvrir le canevas/}).first().click()
     await maquette.locator('.plan-libre article').first().getByRole('button',{name:/Afficher/}).click()
     await maquette.locator('.scene [data-surface]').first().waitFor()
     const proposer=telecommande.getByRole('button',{name:'Proposer 3 variantes'})

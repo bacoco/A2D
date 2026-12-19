@@ -10,11 +10,17 @@ Shape est un **serveur MCP**. Claude Code, Codex ou un autre client MCP peut cr�
 
 [**Voir le film de présentation · 2 min 22**](https://bacoco.github.io/Shape/) · [25 démonstrations vidéo](https://bacoco.github.io/Shape/videos/) · [Galerie des interfaces](https://bacoco.github.io/Shape/#galerie)
 
+## Commencer ou reprendre un projet
+
+Choisissez **Nouveau projet** à l’accueil, donnez-lui un nom et décrivez vos premières pages dans le chat. Le projet en cours reste accessible dans les archives.
+
+Dans **Mes projets**, cliquez sur le nombre d’esquisses pour ouvrir le canevas. Cliquez sur une vignette pour ouvrir sa page. **Renommer** change le nom du projet et conserve le nom de chaque page. [Voir le parcours en images](essais/accueil/README.md#mes-projets).
+
 ## Le canevas réunit toutes vos pages
 
 [**Organiser le canevas libre · 32 s**](https://bacoco.github.io/Shape/videos/#libre) · [Comparer et retoucher en grille · 38 s](https://bacoco.github.io/Shape/videos/#canevas) · [Trois boutons, trois pages · 50 s](https://bacoco.github.io/Shape/videos/#relier) · [Chat et MCP · 47 s](https://bacoco.github.io/Shape/canevas/#pilotage) · [Guide du canevas](docs/canevas.md) · [Toutes les fonctions par usage](docs/site.md)
 
-Cliquez sur **Pages** dans la télécommande ou sur **Canevas** à l’accueil. Glissez les titres pour disposer vos maquettes. Activez **Liens**. Chaque bouton a son rond. Faites glisser celui de « Voir les séances » sur la page des séances, puis reliez « Mon billet » à la confirmation. Cliquez sur un trait pour l’isoler, faites glisser le point d’arrivée pour changer de page ou sélectionnez **Supprimer le lien**. Les mêmes liens sont modifiables depuis le [chat et le MCP](docs/canevas.md#pour-les-agents-mcp). **Terminer** quitte le mode Liens. **Modifier** ouvre la page choisie. **Retour au canevas** retrouve votre cadrage.
+Cliquez sur **Pages** dans la télécommande ou sur **Ouvrir le canevas** à l’accueil. Glissez les titres pour disposer vos maquettes. Activez **Liens**. Chaque bouton a son rond. Faites glisser celui de « Voir les séances » sur la page des séances, puis reliez « Mon billet » à la confirmation. Cliquez sur un trait pour l’isoler, faites glisser le point d’arrivée pour changer de page ou sélectionnez **Supprimer le lien**. Les mêmes liens sont modifiables depuis le [chat et le MCP](docs/canevas.md#pour-les-agents-mcp). **Terminer** quitte le mode Liens. **Modifier** ouvre la page choisie. **Retour au canevas** retrouve votre cadrage.
 
 [![Le canevas de Shape avec les quatre pages de l’Atelier du Port et leurs liens](docs/videos/images/libre-3.webp)](https://bacoco.github.io/Shape/videos/#libre)
 

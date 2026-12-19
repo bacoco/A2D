@@ -138,7 +138,9 @@ Le proxy transmet le chemin complet sans réécriture, y compris pour `/forme/mc
 
 La compilation prépare aussi les versions Brotli et gzip des scripts et styles. Déployer tout le dossier `dist` et conserver l’en-tête `Accept-Encoding` dans le proxy pour en bénéficier. Le navigateur peut réutiliser les fichiers dont le nom contient une empreinte, y compris entre les deux volets. La page HTML est relue à chaque ouverture.
 
-L’accueil ouvre la [vue libre des maquettes](canevas.md) via **Canevas** ou `?canevas`, le chat, une nouvelle esquisse et les démonstrations. Dans la télécommande, **Pages** ouvre le canevas. Activez **Liens**. Tirez le rond de chaque bouton vers sa page d’arrivée. Le [chat et le MCP](canevas.md#pour-les-agents-mcp) peuvent aussi modifier les liens. **Pages → Accueil de Shape** ramène à l’accueil.
+**Nouveau projet** ouvre la création depuis l’accueil ou le chat de la télécommande. Le nom est facultatif. Confirmez l’archivage du projet en cours puis décrivez les pages dans le chat. **Aide** rassemble les vidéos et la documentation.
+
+**Mes projets** ouvre la liste des projets à l’adresse `#projets`. Cliquez sur la ligne du projet ou sur le nombre d’esquisses pour ouvrir la [vue libre des maquettes](canevas.md). L’adresse `?canevas` reste disponible. Dans la télécommande, **Pages** ouvre le canevas. Activez **Liens**. Tirez le rond de chaque bouton vers sa page d’arrivée. Le [chat et le MCP](canevas.md#pour-les-agents-mcp) peuvent aussi modifier les liens. **Pages → Accueil de Shape** ramène à l’accueil.
 
 Dans la vue côte à côte, **Détacher** fait flotter la télécommande au-dessus de la maquette. Déplacer son bandeau à la souris ou avec les flèches du clavier. **Réduire** libère la place pendant le dessin. **Ancrer** remet la télécommande dans son panneau sans interrompre la prise de son. Ces commandes restent disponibles en **Plein écran**.
 

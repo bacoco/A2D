@@ -42,7 +42,7 @@ const attendre=async f=>{
   const fin=Date.now()+10000
   while(!await f()){assert.ok(Date.now()<fin,'État attendu absent');await new Promise(ok=>setTimeout(ok,100))}
 }
-const valide=async p=>{await p.locator('.bienvenue-actions button:nth-child(2)').click();await p.locator(element).waitFor()}
+const valide=async p=>{await p.getByRole('button',{name:/Continuer la dernière page/}).click();await p.locator(element).waitFor()}
 try{
   await lancer()
   await appel('valider_plan',plan)

@@ -86,3 +86,23 @@ test('Supprimer une page retire ses liens dans les deux sens ; l’annulation la
   for(const id of ['a','b'])r=await appel('supprimer_page',{revision:r.revision,surfaceId:id,confirmer:true})
   await assert.rejects(appel('supprimer_page',{revision:r.revision,surfaceId:'c',confirmer:true}),/au moins une page/)
 })
+
+test('Le nom du projet et le nombre d’esquisses suivent les archives indépendamment du nom des pages',async t=>{
+  const {appel,nouveau,page}=await projetNeuf(t)
+  const vide=await nouveau()
+  const actif=await appel('valider_plan',{nomProjet:'Atelier du port',revision:vide.revision,pages:[page('esquisse_1'),page('esquisse_2'),page('contact')],liens:[]})
+  assert.equal(actif.nomProjet,'Atelier du port')
+  const modifie=await appel('valider_plan',{revision:actif.revision,pages:[{id:'esquisse_1',nom:'Panier'},{id:'contact',nom:'Esquisse 8'}],liens:[]})
+  assert.equal(modifie.nomProjet,actif.nomProjet)
+  const neuf=await appel('reinitialiser_projet',{revision:modifie.revision,action:'nouveau',nomProjet:'Studio',confirmer:true})
+  const [ancien]=neuf.archives
+  assert.equal(neuf.nomProjet,'Studio')
+  assert.equal(ancien.nomProjet,'Atelier du port')
+  assert.equal(ancien.total,3)
+  assert.equal(ancien.esquisses,2)
+  const retour=await appel('reinitialiser_projet',{revision:neuf.revision,action:'archive',archive:ancien.id,confirmer:true})
+  assert.equal(retour.nomProjet,'Atelier du port')
+  assert.equal(retour.archives[0].nomProjet,'Studio')
+  assert.equal(retour.archives[0].pages,0)
+  assert.deepEqual(retour.pages,modifie.pages)
+})

@@ -66,8 +66,8 @@ export function historiqueProjet(outil,o,lire,chaine){
     if(!d||d.sens!==a.sens||d.signature!==signature())throw Error('Le contenu a changé depuis ce plan.')
     return mutation(()=>restaurer(d.avant),a.sens==='annuler'?'retablir':'annuler')
   })
-  outil('reinitialiser_projet',{revision,action:z.enum(['vider','nouveau','template','archive']),surfaceId:chaine.optional(),archive:z.string().optional(),confirmer:z.literal(true)},
-    'Après confirmation, vider une page ou archiver le projet et ouvrir un projet vierge, le modèle ou une archive.',a=>{
+  outil('reinitialiser_projet',{revision,action:z.enum(['vider','nouveau','template','archive']),surfaceId:chaine.optional(),archive:z.string().optional(),nomProjet:z.string().trim().min(1).max(120).optional(),confirmer:z.literal(true)},
+    'Après confirmation, vider une page ou archiver le projet et ouvrir un projet vierge (nomProjet facultatif), le modèle ou une archive.',a=>{
       verifier(a.revision)
       if([...o.prises?.values()??[]].some(p=>p.blocs||p.envoi))throw Error('Terminez la dictée avant de réinitialiser.')
       // Un projet encore vide peut s'ouvrir directement sur la page d'accueil, à l'identifiant fourni.
@@ -88,7 +88,7 @@ export function historiqueProjet(outil,o,lire,chaine){
           const modele=a.action==='template'
           const bienvenue=!modele&&o.accueil
           coeur.appliquer('creer_surface',{surfaceId:id,composants:modele?o.template:bienvenue||o.nouvellePage({})})
-          o.projet={revision:a.revision+1,session:a.revision+1,espace:randomUUID(),noms:[[id,modele||bienvenue?'Accueil':'Écran 1']],liens:[],
+          o.projet={revision:a.revision+1,session:a.revision+1,espace:randomUUID(),...a.action==='nouveau'&&a.nomProjet&&{nomProjet:a.nomProjet},noms:[[id,modele||bienvenue?'Accueil':'Écran 1']],liens:[],
             ...(bienvenue?{accueil:{id,numero:coeur.versions(id).at(-1).numero}}:{})}
         }else{
           const h=coeur.exporter()
@@ -121,7 +121,12 @@ export function historiqueProjet(outil,o,lire,chaine){
       })
     })
   return {mutation,etat:()=>({
-    session:o.projet.session??0,archives:(o.archives??[]).map(({id,date,avant})=>({id,date,total:avant.historique.journal.length})),
+    session:o.projet.session??0,archives:(o.archives??[]).map(({id,date,avant})=>{
+      const journal=avant.historique.journal
+      const pages=journal.filter(([cle])=>cle!==avant.projet.accueil?.id)
+      return {id,date,total:journal.length,nomProjet:avant.projet.nomProjet??'',pages:pages.length,
+        esquisses:pages.filter(([cle])=>cle.startsWith('esquisse_')).length}
+    }),
     annulable:o.derniere?.sens==='annuler'&&o.derniere.signature===signature(),
     retablissable:o.derniere?.sens==='retablir'&&o.derniere.signature===signature()
   })}

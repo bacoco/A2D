@@ -85,7 +85,7 @@ function Attribution({action}:{action:Intervention}){
   return <><b>{action.auteur}</b> · {action.annulation?tr('annulation','undo'):action.champ==='libelle'?tr('libellé','label'):action.champ==='titre'?tr('titre','title'):tr('texte','text')} · {action.id} <small>#{action.intervention.slice(0,8)}</small></>
 }
 export type Memoire={liens?:boolean,cadre?:Cadre,grille?:boolean,vue?:Vue}
-export function Canevas({catalogue,retour,selection,memoire}:{catalogue:Catalogue,memoire?:Memoire,retour?:()=>void,selection?:(page:string,mode:'Utiliser'|'Montrer')=>Promise<void>}){
+export function Canevas({catalogue,retour,selection,memoire,retourProjets}:{catalogue:Catalogue,retourProjets?:boolean,memoire?:Memoire,retour?:()=>void,selection?:(page:string,mode:'Utiliser'|'Montrer')=>Promise<void>}){
   const [vue,recevoir]=useState<Vue|undefined>(memoire?.vue)
   const [grille,basculer]=useState(memoire?.grille??new URLSearchParams(location.search).has('suivi'))
   const bascule=(active:boolean)=>{if(memoire)memoire.grille=active;basculer(active)}
@@ -134,7 +134,7 @@ export function Canevas({catalogue,retour,selection,memoire}:{catalogue:Catalogu
   const enCours=pages.reduce((n,p)=>n+p.enCours.length,0)
   const liens=useLiensCanevas(vue,horsLigne||!!attente,memoire?.liens)
   const entete=<div className="navigation-canevas">
-    {retour?<button onClick={retour}>← Accueil</button>:<Signature/>}
+    {retour?<button onClick={retour}>← {retourProjets?'Mes projets':'Accueil'}</button>:<Signature/>}
     <h1>{tr('Canevas','Canvas')}</h1>
     {pages.length>0&&<div role="group" aria-label={tr('Affichage du canevas','Canvas view')}>
       <button aria-pressed={!grille} onClick={()=>bascule(false)}>{intitule('vue libre','freeform')}</button>

@@ -61,6 +61,10 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
     if(nom==='Conversation')requestAnimationFrame(saisirDemande)
   }
   const [nouveauProjet,demanderNouveauProjet]=useState(0)
+  useEffect(()=>{
+    proposer(undefined)
+    demanderNouveauProjet(0)
+  },[projet.etat.espace])
   async function preparerPlan(demande:string,prd=false){
     if(preparation)return
     if(!prd&&demandeNouveauProjet(demande)){
@@ -593,7 +597,11 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   // L'aperçu demande une esquisse (écran de bienvenue) ou un ajout (le + posé sur l'élément choisi).
   useCanal(m=>{
     if(m.type==='editer-page'){viser(undefined);choisirOnglet('Édition');void projet.piloter()}
-    if(m.type==='ouvrir-chat'){deplier(true);ongletActif('Conversation')}
+    if(m.type==='ouvrir-chat'){
+      deplier(true)
+      ongletActif('Conversation')
+      void projet.piloter().then(()=>requestAnimationFrame(saisirDemande))
+    }
   })
   useCanal(m=>{if(m.type==='esquisse')annoterPage(m.page);if(m.type==='ajouter')ongletActif('Édition')})
   const [apercuFerme,voirApercu]=usePresenceApercu(couple)
@@ -697,7 +705,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
   </footer>
   return <div className={couple?'pupitre remote-dock':undefined}>
     {couple&&<header className="en-tete-remote">
-      <div className="marque"><Signature/><strong title="Agent to Design">Shape</strong><small>Agent to Design</small><span title={page?.nom??surfaceId}>{page?.nom??surfaceId}</span></div>
+      <button className="marque projets-remote" onClick={()=>diffuser({type:'mes-projets'})}><Signature/>{tr('Mes projets','My projects')}</button>
       <div className="actions-projet" role="group" aria-label={tr('Commandes du projet','Project controls')}>
         <button className="mode-test" aria-pressed={outil==='Utiliser'} title={outil==='Utiliser'?tr('Revenir à la modification','Back to editing'):tr('Tester la page comme le site final','Test the page like the final site')}
           onClick={()=>void projet.piloter(outil==='Utiliser'?{mode:'Montrer',deplacement:true}:{mode:'Utiliser'})}><Icone nom={outil==='Utiliser'?'Montrer':'Utiliser'}/>{outil==='Utiliser'&&<span>{tr('En test','Testing')}</span>}</button>
@@ -706,7 +714,7 @@ export function Micro({catalogue,modeleStyle}:{modeleStyle:PaletteModele,catalog
         {reglagesAudio}
       </div>
     </header>}
-    {couple&&!!projet.etat.demarrage&&<CommandesEsquisse key={surfaceId+':'+projet.etat.session} projet={projet} esquisse={dessinPossible}
+    {couple&&!!projet.etat.demarrage&&<CommandesEsquisse key={surfaceId+':'+projet.etat.session} projet={projet} esquisse={dessinPossible} projets={onglet==='Conversation'&&!actif}
       dessin={onglet==='Édition'&&outil==='Annoter'} prise={actif&&esquisseEnregistree.current}
       occupe={traitement||actif&&!esquisseEnregistree.current||etat==='Abandon'}
       variantes={disponible&&!surAccueil&&page&&pret?()=>{ongletActif('Conversation');deplier(true);void controle.current?.('variantes')}:undefined}
